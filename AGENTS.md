@@ -13,7 +13,7 @@ Either way the user runs `update` afterwards. Do not run it, and never activate 
 
 ## Change Validation
 
-Check only what the change can affect, with the smallest check that catches the likely failure. A prose-only change needs only a diff review.
+Check only what the change can affect, with the smallest check that catches the likely failure. A prose-only change needs only a diff review. A change that touches no Nix, script or config file has nothing for the test step to drive; run `/no-mistakes` with `--skip=test`.
 
 - **One setting or package list:** `nix eval --json .#nixosConfigurations.<host>.config.<option>` on each affected host. Search finds where a value is defined; evaluation decides what the host gets.
 - **Wiring, a new service, a flake input, or several hosts:** use the `nix-diff-audit` skill to see exactly what changed in each host's closure.
