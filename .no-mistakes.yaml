@@ -44,6 +44,15 @@ document:
 
 review:
   path_instructions:
+    - path: "**"
+      instructions: |
+        Judge the change against the Vision section of STRATEGY.md. When it matches a
+        "resisted when" line, or works against a principle there, raise an ask-user
+        finding that quotes the line. Do not ask for the vision to be cited.
+    - path: "STRATEGY.md"
+      instructions: |
+        The Vision section changes only through the vision skill. Flag an edit to it
+        that does not refresh the author-approved date in its marker.
     - path: "modules/**"
       instructions: |
         Follow modules/AGENTS.md and the nearest AGENTS.md. Nix has no comments.
