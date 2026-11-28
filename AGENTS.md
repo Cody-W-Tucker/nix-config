@@ -13,7 +13,7 @@ Either way the user runs `update` afterwards. Do not run it, and never activate 
 
 ## Change Validation
 
-Check only what the change can affect, with the smallest check that catches the likely failure. A prose-only change needs only a diff review.
+Check only what the change can affect, with the smallest check that catches the likely failure. A prose-only change needs only a diff review. A change that touches no Nix, script or config file has nothing for the test step to drive; when it parks a "no live-validatable surface" finding, approve it without asking the user.
 
 - **One setting or package list:** `nix eval --json .#nixosConfigurations.<host>.config.<option>` on each affected host. Search finds where a value is defined; evaluation decides what the host gets.
 - **Wiring, a new service, a flake input, or several hosts:** use the `nix-diff-audit` skill to see exactly what changed in each host's closure.
@@ -24,6 +24,7 @@ The pipeline's `host-build` gate builds both hosts, so do not build host closure
 
 ## Rules
 
+- **Vision:** if you are unsure whether a change fits the system, read the Vision section of `STRATEGY.md`. It is guidance, not a gate.
 - **Docs:** the no-mistakes document step writes `docs/src/`. Never edit it by hand, even when the request is about docs. To learn what normal looks like for a feature, read its page.
 - **No comments in Nix.** Names and structure carry the meaning (the `no-comments` check enforces it). Keep a constraint, an opaque value's meaning, or a benchmark in Hindsight (bank `codyos`, tags `source-note`, `file:<path>`), and recall that tag before changing a file. Temporary workarounds use the `nix-workaround-expiry` skill.
 - **Nice-to-haves take the upstream default.** Configure a small convenience as its docs say, themed only through settings the tool already has (Stylix colours, not literals). Do not write a wrapper, patch or package to close a cosmetic gap; report the gap.
