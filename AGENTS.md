@@ -24,7 +24,7 @@ The pipeline's `host-build` gate builds both hosts, so do not build host closure
 
 ## Rules
 
-- **Vision:** the Vision section of `STRATEGY.md` is the acceptance policy. Before proposing a feature or design, test it against that section's closing "aligns when" and "resisted when" lines, and say in the intent which principle it serves. Change that section only through the `vision` skill.
+- **Vision:** if you are unsure whether a change fits the system, read the Vision section of `STRATEGY.md`. It is guidance, not a gate.
 - **Docs:** the no-mistakes document step writes `docs/src/`. Never edit it by hand, even when the request is about docs. To learn what normal looks like for a feature, read its page.
 - **No comments in Nix.** Names and structure carry the meaning (the `no-comments` check enforces it). Keep a constraint, an opaque value's meaning, or a benchmark in Hindsight (bank `codyos`, tags `source-note`, `file:<path>`), and recall that tag before changing a file. Temporary workarounds use the `nix-workaround-expiry` skill.
 - **Nice-to-haves take the upstream default.** Configure a small convenience as its docs say, themed only through settings the tool already has (Stylix colours, not literals). Do not write a wrapper, patch or package to close a cosmetic gap; report the gap.
