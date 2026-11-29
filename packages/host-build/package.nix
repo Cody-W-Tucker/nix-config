@@ -28,7 +28,12 @@ writeShellApplication {
       echo "nixosConfigurations.$1.config.system.build.toplevel"
     }
 
-    mapfile -t hosts < <(nix eval --json .#nixosConfigurations --apply builtins.attrNames | tr -d '[]"' | tr ',' '\n')
+    hosts_json="$(nix eval --json .#nixosConfigurations --apply builtins.attrNames)"
+    mapfile -t hosts < <(printf '%s' "$hosts_json" | tr -d '[]"' | tr ',' '\n')
+    if [ "''${#hosts[@]}" -eq 0 ]; then
+      echo "Failed to enumerate hosts: empty host list" >&2
+      exit 1
+    fi
 
     targets=()
     for host in "''${hosts[@]}"; do
