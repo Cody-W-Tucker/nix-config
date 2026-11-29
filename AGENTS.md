@@ -20,7 +20,7 @@ Check only what the change can affect, with the smallest check that catches the 
 - **A package, script or generated file:** build it, e.g. `nix build --no-link .#<name>`, and run it.
 - **Unclear Den routing:** use the `den-trace` skill.
 
-The pipeline's `host-build` gate builds both hosts, so do not build host closures by default. Use `nix build .#checks.x86_64-linux.<name>` for one check instead of `nix flake check`. Report a check as passed only from its exit status and output; do not hide the status behind `| head` or `| tail`, and a pending check has not passed. Claims about hardware, services, secrets or networking need evidence from the affected host.
+The pipeline's `host-build` gate builds each host whose system derivation differs from `main` (`nix run .#host-build`), so do not build host closures by default. Use `nix build .#checks.x86_64-linux.<name>` for one check instead of `nix flake check`. Report a check as passed only from its exit status and output; do not hide the status behind `| head` or `| tail`, and a pending check has not passed. Claims about hardware, services, secrets or networking need evidence from the affected host.
 
 ## Rules
 
