@@ -6,6 +6,7 @@
     users.codyt = { };
     lan = "192.168.1.2";
     tailscale = "100.81.249.65";
+    lanInterface = "enp6s0";
   };
 
   den.aspects.nas = {
@@ -14,6 +15,7 @@
     nixos =
       {
         config,
+        host,
         lib,
         pkgs,
         ...
@@ -67,7 +69,7 @@
               id = "Wired connection 1";
               uuid = "faa5cfb6-2e8f-34f2-981e-194fbc74a105";
               type = "802-3-ethernet";
-              interface-name = "enp6s0";
+              interface-name = host.lanInterface;
               autoconnect = true;
               autoconnect-priority = 100;
             };

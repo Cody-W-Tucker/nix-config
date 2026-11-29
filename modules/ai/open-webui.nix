@@ -35,6 +35,9 @@
         };
       };
 
+      sops.secrets."qdrant-env" = { };
+      systemd.services.qdrant.serviceConfig.EnvironmentFile = config.sops.secrets."qdrant-env".path;
+
       services = {
         open-webui = {
           enable = true;
@@ -43,6 +46,7 @@
           });
           host = "127.0.0.1";
           port = 8080;
+          environmentFile = config.sops.secrets."qdrant-env".path;
           environment = {
             HOME = "/var/lib/open-webui";
             SCARF_NO_ANALYTICS = "True";
@@ -53,7 +57,7 @@
             WEBUI_SECRET_KEY = "local-only";
             USE_CUDA_DOCKER = "true";
             VECTOR_DB = "qdrant";
-            QDRANT_URI = "http://localhost:6333";
+            QDRANT_URI = "http://127.0.0.1:6333";
             ENABLE_QDRANT_MULTITENANCY_MODE = "True";
             QDRANT_ON_DISK = "True";
             CONTENT_EXTRACTION_ENGINE = "tika";
@@ -67,7 +71,7 @@
           enable = true;
           settings = {
             storage.hnsw_index.on_disk = true;
-            service.host = "0.0.0.0";
+            service.host = "127.0.0.1";
           };
         };
         nginx.virtualHosts =
