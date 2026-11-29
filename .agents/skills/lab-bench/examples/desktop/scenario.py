@@ -42,7 +42,8 @@ def press(name, key, wait=4):
     machine.send_key(key)
     machine.sleep(wait)
     windows = [(c["class"], c["workspace"]["id"], c["fullscreen"]) for c in hyprctl("clients")]
-    focused = hyprctl("activewindow").get("class")
+    active = hyprctl("activewindow")
+    focused = active.get("class") if isinstance(active, dict) else None
     note(f"{name}: windows={windows} workspace={hyprctl('activeworkspace')['id']} focused={focused}")
     machine.screenshot(name)
 

@@ -9,7 +9,8 @@
       inputs = codyos.inputs // {
         self = codyos;
       };
-      nixpkgs = if lab.channel == "unstable" then inputs.nixpkgs-unstable else inputs.nixpkgs;
+      lib = inputs.nixpkgs.lib;
+      nixpkgs = assert lib.assertMsg (lab.channel == "stable" || lab.channel == "unstable") "lab.nix channel must be \"stable\" or \"unstable\""; assert lib.assertMsg ((lab ? host) != (lab ? aspects)) "lab.nix must set exactly one of host or aspects"; if lab.channel == "unstable" then inputs.nixpkgs-unstable else inputs.nixpkgs;
       den =
         (nixpkgs.lib.evalModules {
           modules = [
