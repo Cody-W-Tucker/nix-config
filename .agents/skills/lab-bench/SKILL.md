@@ -1,0 +1,109 @@
+---
+name: lab-bench
+description: Boot the smallest CodyOS VM that can prove a feature or new capability, run one full usability pass in it as Cody would, record what it teaches, and hand the running VM to Cody to try. Use for higher-stakes changes whose failure only shows when the system runs or is used, such as a service flow, sandbox, mount, permission, keybind or desktop redesign, or a bookmarked candidate, before the change goes to a pull request.
+---
+
+# Lab bench
+
+A lab is a throwaway QEMU VM built from the worktree's own Den aspects plus stand-ins. The agent uses it the way Cody would, from the docs and the request, and keeps changing the Nix until the experience matches. A lab is optional. Use it when the stakes justify a few minutes of VM time, not for every change.
+
+## When to use it
+
+| The change | Check |
+| --- | --- |
+| A setting, package, keybind label, docs | Eval or build ([Change Validation](../../../AGENTS.md)); no lab |
+| A service flow, sandbox, mount, permission, timer, listener, user-side surprise | Lab, aspects mode |
+| The desktop: binds, launcher, Waybar, idle, a redesign of how Cody works | Lab, host mode |
+| A bookmarked or planned candidate Cody might adopt | Lab: package it, run it, show it |
+| GPU, CUDA, real disks or data, state already on a host, external APIs | Not in a lab; build it and say the runtime part is unproven |
+
+## The spec comes first
+
+Write the experience before building anything, in the PR draft or notes:
+
+1. **The request**, in Cody's words.
+2. **The promised experience**: the `docs/src/` page section that covers it, or for a new capability, a draft of what Cody will press, open or run and what then happens. The draft travels with the scenario; the no-mistakes document step still writes `docs/src/`.
+3. **The tasks** Cody would actually do, written from that page, not from the Nix.
+
+## Build the smallest lab
+
+All builds and VMs run on the NAS (`ssh nas`), as Cody's user, never on beast. Keep a VM to 8 GB and 4 cores and never use the NAS GPU. Work under `/tmp/lab/<branch>/` on the NAS.
+
+```bash
+b=<branch>; w=~/worktrees/codyos/$b; s=$w/.agents/skills/lab-bench
+ssh nas mkdir -p /tmp/lab/$b/bench
+rsync -a --delete --exclude .git $w/ nas:/tmp/lab/$b/src/
+rsync -a $s/flake.nix $s/examples/<example>/ nas:/tmp/lab/$b/bench/
+ssh nas "cd /tmp/lab/$b/bench && nix build \"path:\$PWD#driver\" \
+  --override-input codyos path:/tmp/lab/$b/src -o driver && mkdir -p out \
+  && ./driver/bin/nixos-test-driver -o out </dev/null"
+```
+
+The driver needs `out` to exist, and stdin from `/dev/null`: with an ssh pipe as stdin it can hang at `start all VLans` before QEMU starts.
+
+The bench is `flake.nix` plus three files you write from the closest example:
+
+- **`lab.nix`** picks what boots. **Aspects mode** (`examples/backups`): `aspects = a: [ ... ]` lists only the aspects the scenario touches; Den resolves their NixOS side. **Host mode** (`examples/desktop`): `host = "beast"` boots the whole host with Home Manager; use it when the user side, the desktop or cross-aspect wiring matters. `channel` matches the host (`beast` is unstable, `nas` stable).
+- **`stubs.nix`** replaces what a VM cannot have. Stand-ins only; never change what is being tested.
+- **`scenario.py`** is the usability pass (NixOS test driver Python).
+
+Use den-trace to find which aspects a feature pulls in. The bench resolves aspects with Den's internal `aspects.resolve`; when a Den bump breaks it, fix the bench and record it.
+
+### Stand-ins that are known to work
+
+| Missing in a VM | Stand-in |
+| --- | --- |
+| SOPS secrets (aspects mode) | the `sops.secrets` option stub in `examples/backups/stubs.nix`; the scenario writes `/run/secrets/<name>` with a test value. Host mode evaluates real sops and only warns |
+| NAS disks and shares | tmpfs `virtualisation.fileSystems` at the same paths |
+| ZFS | disable `zfs.autoSnapshot` and blank its activation script |
+| NVIDIA | default kernel, `modesetting`, null the NVIDIA session variables (`examples/desktop/stubs.nix`) |
+| Hyprland graphics | `-vga none -device virtio-gpu-pci`; Mesa falls back to llvmpipe |
+| NFS automounts from the NAS | `systemd.automounts = mkForce [ ]`, never `systemd.mounts` (that removes `run-wrappers.mount` and breaks PAM login) |
+| Login | greetd after `home-manager-codyt`, or Hyprland starts with its default config and every bind test is a lie |
+
+## The usability pass
+
+Do Cody's tasks from the spec, the way he would: keypresses (`machine.send_key("meta_l-q")`), commands as `codyt`, a browser for web UIs. After each step, record:
+
+- **Structured state**: `hyprctl -j clients|activeworkspace|activewindow` as `codyt`, `systemctl show`, service APIs, files.
+- **The screen**: `machine.screenshot(name)`, then copy `out/*.png` back and look at it.
+- **The journal** when something fails.
+- **Ergonomics**: keystrokes per task, chords and reach, conflicts, waits, what was hard to find.
+
+Confirm first that the VM runs Cody's config, not a default (for the desktop, Home Manager's Hyprland config exists before Hyprland starts). A pass on defaults proves nothing.
+
+Each run ends in one of four outcomes:
+
+1. **Docs, system and request agree and it feels right.** The capability works.
+2. **Docs and system disagree.** The docs drifted or the system regressed.
+3. **They agree but the experience is poor.** This is the finding: fix the design, not the test.
+4. **The request cannot be met as asked.** Report what is missing as a candidate.
+
+Iterate only through Nix changes in the worktree: edit, `rsync`, rebuild, rerun (about a minute for a small lab). Never fix the VM by hand; the config that passes must be the config that ships. End with a clean run of the final config.
+
+## Hand it to Cody
+
+When the pass succeeds and the change is one Cody will feel, offer him the running lab:
+
+```bash
+ssh nas "cd /tmp/lab/$b/bench && mkdir -p out && LAB_HOLD=/tmp/lab/$b/release QEMU_OPTS='-vnc 127.0.0.1:1' \
+  nohup ./driver/bin/nixos-test-driver -o out </dev/null > run.log 2>&1 &"
+ssh nas "grep -m1 'READY for Cody' /tmp/lab/$b/bench/run.log"
+```
+
+Before telling Cody it is ready, check the connection yourself from beast:
+
+```bash
+ssh -fN -L 5901:127.0.0.1:5901 nas
+nix shell nixpkgs#vncdo -c vncdo -s 127.0.0.1::5901 capture /tmp/lab-vnc.png
+```
+
+Cody connects the same way, with a VNC viewer on `localhost:5901`. Untested: beast's own Hyprland may catch `SUPER` chords before the viewer does. If it does, try the viewer in fullscreen with keyboard grab, and record what worked here. The scenario's `hold_for_cody()` keeps the VM up until `ssh nas touch /tmp/lab/$b/release`, or four hours. Tell him what to try, taken from the spec.
+
+## Record what it taught
+
+- **The PR** gets a "Lab evidence" section: the request, the tasks, the outcome of each, screenshots that matter, and what changed between the first and the last run (dependencies, user-side surprises, stand-ins). Label it as VM evidence: declared and tried in a lab, not observed on a host.
+- **Hindsight** (bank `codyos`, tags `lab-bench` and `file:<path>` for each changed feature): every surprise, failed attempt and stand-in a later lab will need.
+- **This skill**: a new stand-in or pitfall that will recur goes into the tables above in the same PR.
+
+Remove `/tmp/lab/<branch>` on the NAS when the PR merges, and check `pgrep -a qemu` is clean after every run.

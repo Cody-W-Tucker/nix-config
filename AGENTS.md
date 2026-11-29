@@ -19,6 +19,7 @@ Check only what the change can affect, with the smallest check that catches the 
 - **Wiring, a new service, a flake input, or several hosts:** use the `nix-diff-audit` skill to see exactly what changed in each host's closure.
 - **A package, script or generated file:** build it, e.g. `nix build --no-link .#<name>`, and run it.
 - **Unclear Den routing:** use the `den-trace` skill.
+- **A higher-stakes change whose failure only shows when it runs or is used** (a service flow, sandbox, desktop redesign, candidate): the `lab-bench` skill boots the smallest VM that proves it and runs a usability pass.
 
 The pipeline's `host-build` gate builds both hosts, so do not build host closures by default. Use `nix build .#checks.x86_64-linux.<name>` for one check instead of `nix flake check`. Report a check as passed only from its exit status and output; do not hide the status behind `| head` or `| tail`, and a pending check has not passed. Claims about hardware, services, secrets or networking need evidence from the affected host.
 
