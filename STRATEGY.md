@@ -29,7 +29,8 @@ Coding harnesses carry coding skills only; personal-assistant skills ship to Her
 Agents propose changes; Cody accepts them, and his `update` is the only path from `main` to a machine.
 An agent works on a branch in its own worktree, writes the commit message, and opens a pull request through the no-mistakes pipeline.
 A mechanical input update that passes both host builds may merge on its own, because `update` still decides when it reaches a machine.
-Agents run without root, so no agent switches, tests or boots a configuration, and none pushes to `main` on its own.
+Agents run without root, so no agent switches, tests or boots a configuration on a host, and none pushes to `main` on its own.
+A throwaway lab VM that an agent boots as Cody's user is not a host; it is where a change is tried before it becomes a pull request.
 Every change stays reversible through NixOS generations and nightly backups.
 
 ### Every change traces to intent
