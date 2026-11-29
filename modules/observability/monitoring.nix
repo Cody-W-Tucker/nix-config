@@ -17,6 +17,7 @@ in
       nixos =
         {
           config,
+          host,
           lib,
           mkNginxVhost,
           prometheus-targets,
@@ -105,6 +106,7 @@ in
             prometheus = {
               enable = true;
               extraFlags = [ "--web.enable-remote-write-receiver" ];
+              listenAddress = "127.0.0.1";
               port = 9001;
               exporters = {
                 nginx = {
@@ -336,10 +338,15 @@ in
             prometheus-zfs-exporter.serviceConfig.DynamicUser = lib.mkForce false;
           };
 
-          networking.firewall.allowedTCPPorts = [
-            config.services.loki.configuration.server.http_listen_port
-            9001
-          ];
+          networking.firewall.interfaces =
+            lib.genAttrs
+              [
+                host.lanInterface
+                "tailscale0"
+              ]
+              (_: {
+                allowedTCPPorts = [ config.services.loki.configuration.server.http_listen_port ];
+              });
         };
     };
   };

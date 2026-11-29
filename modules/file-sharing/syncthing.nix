@@ -65,7 +65,9 @@
           };
         };
 
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8384 ];
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = lib.optional (
+          !lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress
+        ) 8384;
         systemd.tmpfiles.rules = [
           "d /mnt 0755 root root - -"
           "d /mnt/backup 0755 ${user.name} users - -"
@@ -116,6 +118,8 @@
             };
           };
         };
+
+        services.syncthing.guiAddress = "127.0.0.1:8384";
 
         services.nginx = {
           upstreams = {

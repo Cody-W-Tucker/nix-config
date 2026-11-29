@@ -5,7 +5,7 @@
     beast.includes = [ den.aspects.nfs.client ];
 
     nfs.server.nixos =
-      { config, ... }:
+      { config, host, ... }:
       {
         services.nfs.server = {
           enable = true;
@@ -15,7 +15,7 @@
           '';
         };
 
-        networking.firewall.allowedTCPPorts = [ 2049 ];
+        networking.firewall.interfaces.${host.lanInterface}.allowedTCPPorts = [ 2049 ];
       };
 
     nfs.client.nixos =

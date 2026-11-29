@@ -15,7 +15,6 @@
         "input"
         "documents"
       ];
-      hashedPassword = "$y$j9T$2gGzaHfv1JMUMtHdaXBGF/$RoEaBINI46v1yFpR1bSgPc9ovAyzqjgSSTxuNhRiOn4";
       openssh = {
         authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJkUAtqd1GcKYejbmpxjLzXdMoDojpVuNXEEBhYQjVgY cody@tmvsocial.com"
@@ -24,6 +23,13 @@
         ];
       };
     };
+
+    provides.to-hosts.nixos =
+      { config, ... }:
+      {
+        sops.secrets."codyt-password".neededForUsers = true;
+        users.users.codyt.hashedPasswordFile = config.sops.secrets."codyt-password".path;
+      };
 
     homeManager.imports = [
       inputs.nixos-secrets.homeModules.default

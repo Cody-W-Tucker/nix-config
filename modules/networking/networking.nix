@@ -12,6 +12,8 @@
               enable = true;
               settings = {
                 PermitRootLogin = "no";
+                PasswordAuthentication = false;
+                KbdInteractiveAuthentication = false;
                 MaxAuthTries = 3;
                 ClientAliveInterval = 300;
                 ClientAliveCountMax = 2;

@@ -5,7 +5,9 @@
   den.aspects.dns.nixos =
     {
       config,
+      host,
       inputs,
+      lib,
       pkgs,
       ...
     }:
@@ -15,10 +17,16 @@
     in
     {
       networking = {
-        firewall = {
-          allowedUDPPorts = [ 53 ];
-          allowedTCPPorts = [ 53 ];
-        };
+        firewall.interfaces =
+          lib.genAttrs
+            [
+              host.lanInterface
+              "tailscale0"
+            ]
+            (_: {
+              allowedUDPPorts = [ 53 ];
+              allowedTCPPorts = [ 53 ];
+            });
         nameservers = [
           "127.0.0.1"
           "::1"
@@ -35,8 +43,13 @@
             ];
             port = 53;
             access-control = [
-              "0.0.0.0/0 allow"
-              "::0/0 allow"
+              "0.0.0.0/0 refuse"
+              "::0/0 refuse"
+              "127.0.0.0/8 allow"
+              "::1 allow"
+              "${config.codyos.site.lan.subnet} allow"
+              "100.64.0.0/10 allow"
+              "fd7a:115c:a1e0::/48 allow"
             ];
 
             local-zone = [ ''"${domain}." redirect'' ];
