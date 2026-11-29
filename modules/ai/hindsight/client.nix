@@ -13,7 +13,14 @@
       ...
     }:
     let
-      hindsightSource = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hindsight.src;
+      hindsight = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hindsight;
+
+      claudePluginSource = pkgs.fetchFromGitHub {
+        owner = "vectorize-io";
+        repo = "hindsight";
+        tag = "v1.1.0";
+        hash = "sha256-0+BuUhlf3mljlo9F9cVLcnOORZhMlK1mFY7Cqem6oYs=";
+      };
 
       endpoints = import ./_endpoints.nix;
       apiUrl =
@@ -75,7 +82,7 @@
       };
 
       claudePlugin = pkgs.runCommand "claude-plugin-hindsight" { nativeBuildInputs = [ pkgs.patch ]; } ''
-        cp -R ${hindsightSource}/hindsight-integrations/claude-code "$out"
+        cp -R ${claudePluginSource}/hindsight-integrations/claude-code "$out"
         chmod -R u+w "$out"
         # programs.mcp below already registers Hindsight; drop the plugin's local copy
         # and setup wizard so tools and skills are not duplicated.
@@ -91,5 +98,11 @@
       programs.mcp.servers.hindsight.url = "${apiUrl}/mcp/";
       xdg.configFile."opencode/plugins/hindsight.ts".source = opencodePlugin;
       codyos.harness.claudePlugins.hindsight = claudePlugin;
+
+      codyos.workarounds.hindsight-claude-plugin-pin = {
+        reason = "Hindsight ${hindsight.version} replaced the Python hindsight-integrations/claude-code plugin with the npm-built coding-agents package, so claudePlugin copies claude-code from the v1.1.0 tag. Remove after packaging coding-agents and porting bank-routing.patch; no evaluation-time signal shows that port is done.";
+        upstream = "https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/coding-agents";
+        reviewBy = "2027-02-28";
+      };
     };
 }

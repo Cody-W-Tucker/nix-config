@@ -15,29 +15,41 @@
       inherit (config.codyos.site) domain;
     in
     {
-      codyos.homepage.cards.MusicAssistant = {
-        group = "Consume";
-        order = 30;
-        card = {
-          href = "https://music-assistant.${domain}";
-          icon = "music-assistant";
-          description = "Music Management";
-        };
-      };
+      codyos = {
+        homepage.cards = {
+          MusicAssistant = {
+            group = "Consume";
+            order = 30;
+            card = {
+              href = "https://music-assistant.${domain}";
+              icon = "music-assistant";
+              description = "Music Management";
+            };
+          };
 
-      codyos.homepage.cards.HomeAssistant = {
-        group = "Network";
-        order = 40;
-        card = {
-          href = "https://home-assistant.${domain}";
-          icon = "home-assistant";
-          description = "Home Automation";
+          HomeAssistant = {
+            group = "Network";
+            order = 40;
+            card = {
+              href = "https://home-assistant.${domain}";
+              icon = "home-assistant";
+              description = "Home Automation";
+            };
+          };
+        };
+
+        workarounds.music-assistant-unstable = {
+          reason = "Stable ships Music Assistant ${pkgs.music-assistant.version}, whose python3Packages.gql 4.0.0 dependency fails its tests, so services.music-assistant.package tracks unstable. Its data is migrated forward, so stable must reach the unstable version before switching back.";
+          upstream = "https://github.com/NixOS/nixpkgs/commits/master/pkgs/by-name/mu/music-assistant";
+          reviewBy = "2027-02-28";
+          obsolete = lib.versionAtLeast pkgs.music-assistant.version "2.10.13";
         };
       };
 
       services = {
         music-assistant = {
           enable = true;
+          package = pkgs.unstable.music-assistant;
           openFirewall = true;
           providers = [
             "alexa"
