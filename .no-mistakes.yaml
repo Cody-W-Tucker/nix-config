@@ -14,10 +14,7 @@ commands:
 gates:
   - name: host-build
     after: lint
-    command: >-
-      nix build --no-link
-      .#nixosConfigurations.beast.config.system.build.toplevel
-      .#nixosConfigurations.nas.config.system.build.toplevel
+    command: nix run .#host-build
 
 protected_paths:
   - "flake.lock"
@@ -27,7 +24,7 @@ test:
   instructions: |
     Follow "Change Validation" in the root AGENTS.md: evaluate the merged option on each
     affected host, or build the changed package, script or generated file. The host-build
-    gate builds both hosts after lint, so do not build host closures here.
+    gate builds every host whose closure changed after lint, so do not build host closures here.
     Never activate anything: no `nixos-rebuild switch`, `test` or `boot`, and no `update`.
 
 document:
