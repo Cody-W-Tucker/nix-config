@@ -1,6 +1,6 @@
 # AI coding tools
 
-Claude Code, OpenCode, Codex and Pi run on both hosts with one shared set of MCP servers, skills and memory. The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
+Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with one shared set of MCP servers, skills and memory. The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
 
 ## Starting a client
 
@@ -11,7 +11,7 @@ On beast, open **OpenCode** from the app launcher for the local desktop app.
 | `claude` | Claude Code |
 | `op` | OpenCode on this host |
 | `op-` | OpenCode attached to the NAS server, already authenticated |
-| `codex`, `pi` | Codex, Pi |
+| `codex`, `pi`, `agy` | Codex, Pi, Antigravity CLI |
 
 Commands that an agent runs appear prefixed with `rtk`, which shortens long output. OpenCode never updates itself; new versions arrive with `update`.
 
@@ -19,7 +19,7 @@ Commands that an agent runs appear prefixed with `rtk`, which shortens long outp
 
 OpenCode, Claude Code, and Pi share a Nix-managed runtime for agent commands on both hosts. It provides Bash, Python, Node.js, and common command-line tools independently of the login shell. Fix a missing or broken baseline tool in the shared runtime rather than in each harness.
 
-The runtime loads the approved `.envrc` for each command's working directory. Project tools take precedence over the shared defaults. Codex runs outside the shared runtime and uses `direnv exec` to enter project environments.
+The runtime loads the approved `.envrc` for each command's working directory. Project tools take precedence over the shared defaults. Codex and Antigravity CLI run outside the shared runtime and use `direnv exec` to enter project environments.
 
 If direnv blocks a file, review and approve it on the host where the agent runs. Then retry the command.
 
@@ -45,7 +45,7 @@ In Herdr on beast, add the NAS under *Settings → Machines* to open its agent t
 
 Claude Code and OpenCode add relevant memories before each prompt (not for prompts under five characters) and save each turn. Each repository has its own bank (`/etc/nixos` → `codyos`); `cody` holds what applies everywhere. To turn off one half in OpenCode, start it with `HINDSIGHT_AUTO_RECALL=false` or `HINDSIGHT_AUTO_RETAIN=false`. Calls are traced to [Langfuse](ai-tools.md).
 
-For remote OpenCode, those flags go on the NAS server process, not on `op-`. Do not paste credentials into chat: automatic memory can include prompt and response text. Pi and Codex can use Hindsight through MCP but do not run the automatic memory hooks.
+For remote OpenCode, those flags go on the NAS server process, not on `op-`. Do not paste credentials into chat: automatic memory can include prompt and response text. Pi, Codex and Antigravity CLI can use Hindsight through MCP but do not run the automatic memory hooks.
 
 ## Inbox
 
@@ -64,6 +64,7 @@ To post a note yourself, run `inbox "<note>"`.
 | Locally authored skills | A folder in [`skills/`](../../skills/) |
 | Inbox command and when agents use it | [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
 | Memory behavior, banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
-| Claude Code, Codex, how agents delegate and enter project environments | [`harness.nix`](../../modules/ai/harness/harness.nix) |
+| Claude Code, Codex, Antigravity CLI, how agents delegate and enter project environments | [`harness.nix`](../../modules/ai/harness/harness.nix) |
+| Antigravity CLI package, MCP, skills | [`antigravity.nix`](../../modules/ai/harness/antigravity.nix) |
 | OpenCode, Desktop app, NAS server, `op-` | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Shared agent runtime and baseline tools | [`runtime.nix`](../../modules/ai/harness/runtime.nix) |
