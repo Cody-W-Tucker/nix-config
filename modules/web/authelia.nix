@@ -5,7 +5,9 @@
   den.aspects.authelia.nixos =
     {
       config,
+      lib,
       mkNginxVhost,
+      pkgs,
       ...
     }:
     let
@@ -14,25 +16,33 @@
       port = 9092;
       instance = config.services.authelia.instances.main;
       stateDir = "/var/lib/${instance.user}";
+      usersFile = "/run/${instance.user}/users.json";
+      usersTemplate = pkgs.writeText "authelia-users.json" (
+        builtins.toJSON {
+          users.${user.name} = {
+            displayname = user.name;
+            inherit (user) email;
+          };
+        }
+      );
       secretFor = name: {
         "authelia-${name}".owner = instance.user;
       };
     in
     {
       sops.secrets =
-        secretFor "jwt-secret"
-        // secretFor "session-secret"
-        // secretFor "storage-key"
-        // secretFor "password-hash";
+        secretFor "jwt-secret" // secretFor "session-secret" // secretFor "storage-key";
 
-      sops.templates."authelia-users" = {
-        owner = instance.user;
-        content = builtins.toJSON {
-          users.${user.name} = {
-            displayname = user.name;
-            inherit (user) email;
-            password = config.sops.placeholder."authelia-password-hash";
-          };
+      systemd.services.${instance.user} = {
+        preStart = lib.mkBefore ''
+          ${lib.getExe pkgs.jq} --rawfile hash "$CREDENTIALS_DIRECTORY/password-hash" \
+            '.users[].password = ($hash | rtrimstr("\n"))' ${usersTemplate} > ${usersFile}
+        '';
+        serviceConfig = {
+          LoadCredential = "password-hash:${config.sops.secrets."codyt-password".path}";
+          RuntimeDirectory = instance.user;
+          RuntimeDirectoryMode = "0700";
+          UMask = "0077";
         };
       };
 
@@ -49,7 +59,7 @@
           authentication_backend = {
             password_change.disable = true;
             password_reset.disable = true;
-            file.path = config.sops.templates."authelia-users".path;
+            file.path = usersFile;
           };
           access_control = {
             default_policy = "deny";
