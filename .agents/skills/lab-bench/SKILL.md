@@ -68,6 +68,8 @@ Use den-trace to find which aspects a feature pulls in. The bench resolves aspec
 | A web UI to look at | add `pkgs.chromium` in `stubs.nix` and run `chromium --headless=new --screenshot` with `--host-resolver-rules` pointing the vhost at 127.0.0.1, then `copy_from_vm` |
 | Web login flows (forms, redirects, cookies) | `python3.withPackages (p: [ p.selenium ])` with `pkgs.chromium` and `pkgs.chromedriver`, `--headless=new --no-sandbox --ignore-certificate-errors`; `networking.hosts."127.0.0.1"` lists the vhosts, and the ACME self-signed fallback serves TLS |
 | VPN-confined apps (`vpnConfinement`) | import `inputs.vpn-confinement.nixosModules.default`, set `systemd.services.<app>.vpnConfinement.enable = mkForce false`, and add the namespace address to `lo` with a oneshot unit (`networking.interfaces.lo` does not apply it) |
+| `pkgs.unstable` or repo packages (aspects mode) | `nixpkgs.overlays = [ inputs.self.overlays.default ];` in `stubs.nix`, as `modules/nix/nix.nix` does on the hosts |
+| A VPN to prove egress | extra nodes beside `machine` (add `// import ./nodes.nix` to the bench's `nodes`): a `vpn` node running `networking.wireguard` with NAT out `eth1`, and a `web` node that echoes the client address; write test-only keys into `/run/secrets/server-wg.conf` and restart `wg.service`. Requests through the tunnel arrive from the `vpn` node's address, direct ones from the NAS's |
 | Media folders on tmpfs | the tmpfs starts empty; a unit whose `ReadWritePaths` or `RequiresMountsFor` names a missing folder fails at `NAMESPACE`, so let the feature's own unit create its folders rather than seeding them in the scenario |
 
 ## The usability pass
