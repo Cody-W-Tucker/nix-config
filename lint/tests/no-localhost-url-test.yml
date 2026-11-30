@@ -1,0 +1,6 @@
+id: no-localhost-url
+valid:
+  - '{ proxyPass = "http://127.0.0.1:8096"; }'
+  - '{ proxyPass = "http://[::1]:8096"; }'
+invalid:
+  - '{ proxyPass = "http://localhost:8096"; }'

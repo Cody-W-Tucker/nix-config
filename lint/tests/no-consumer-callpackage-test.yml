@@ -1,0 +1,5 @@
+id: no-consumer-callpackage
+valid:
+  - '{ pkgs, ... }: { environment.systemPackages = [ pkgs.update ]; }'
+invalid:
+  - '{ pkgs, ... }: { environment.systemPackages = [ (pkgs.callPackage ../../packages/update/package.nix { }) ]; }'

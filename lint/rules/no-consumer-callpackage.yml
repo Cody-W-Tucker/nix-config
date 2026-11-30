@@ -1,0 +1,20 @@
+id: no-consumer-callpackage
+language: nix
+severity: error
+rule:
+  any:
+    - kind: select_expression
+      regex: '^(inputs\.)?self\.packages(\.|$)'
+    - kind: apply_expression
+      all:
+        - has:
+            field: function
+            regex: '(^|\.)callPackage$'
+        - has:
+            field: argument
+            kind: path_expression
+            regex: '(^|/)packages/'
+message: >-
+  Calling packages/ directly or reading self.packages is how most flakes reach
+  a local package, but here the shared overlay already builds each one against
+  the host's own nixpkgs channel. Use `pkgs.<name>`.

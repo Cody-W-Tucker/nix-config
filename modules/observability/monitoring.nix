@@ -96,19 +96,19 @@ in
                   {
                     name = "Prometheus";
                     type = "prometheus";
-                    url = "http://localhost:${toString config.services.prometheus.port}";
+                    url = "http://127.0.0.1:${toString config.services.prometheus.port}";
                   }
                   {
                     name = "Tempo";
                     type = "tempo";
                     uid = "tempo";
-                    url = "http://localhost:${toString config.services.tempo.settings.server.http_listen_port}";
+                    url = "http://127.0.0.1:${toString config.services.tempo.settings.server.http_listen_port}";
                   }
                   {
                     name = "Loki";
                     type = "loki";
                     uid = "loki";
-                    url = "http://localhost:${toString config.services.loki.configuration.server.http_listen_port}";
+                    url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
                   }
                 ];
               };

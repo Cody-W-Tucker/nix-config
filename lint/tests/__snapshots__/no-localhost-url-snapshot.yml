@@ -1,0 +1,9 @@
+id: no-localhost-url
+snapshots:
+  "{ proxyPass = \"http://localhost:8096\"; }":
+    fixed: "{ proxyPass = \"http://127.0.0.1:8096\"; }"
+    labels:
+    - source: http://localhost:8096
+      style: primary
+      start: 15
+      end: 36

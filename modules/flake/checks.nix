@@ -19,8 +19,7 @@ in
     deadnix = lint "deadnix" [
       pkgs.deadnix
     ] "deadnix --fail --no-lambda-arg --no-lambda-pattern-names .";
-    no-comments = lint "no-comments" [ pkgs.ast-grep ] "ast-grep scan .";
-    imports = lint "imports" [ pkgs.check-imports ] "check-imports .";
+    lint = lint "lint" [ pkgs.ast-grep ] "ast-grep test && ast-grep scan .";
     docs = lint "docs" [ pkgs.mdbook pkgs.jq ] ''mdbook build docs --dest-dir "$TMPDIR/book"'';
   };
 }

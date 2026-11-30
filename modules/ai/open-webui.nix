@@ -78,14 +78,14 @@
           (mkNginxVhost {
             host = "qdrant.${domain}";
             locations = {
-              "/".proxyPass = "http://localhost:6333";
+              "/".proxyPass = "http://127.0.0.1:6333";
               "/grpc" = {
-                proxyPass = "http://localhost:6334";
+                proxyPass = "http://127.0.0.1:6334";
                 extraConfig = ''
                   grpc_set_header Host $host;
                   grpc_set_header X-Real-IP $remote_addr;
                   grpc_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                  grpc_pass grpc://localhost:6334;
+                  grpc_pass grpc://127.0.0.1:6334;
                 '';
               };
             };

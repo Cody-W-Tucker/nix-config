@@ -1,0 +1,15 @@
+id: den-host-files-no-includes
+language: nix
+severity: error
+files:
+  - modules/hosts/*.nix
+rule:
+  kind: binding
+  has:
+    field: attrpath
+    regex: '(^|\.)includes$'
+message: >-
+  A classic configuration.nix lists everything the machine runs; here a host
+  file holds machine facts only and each feature switches itself on. Move this
+  to the feature's file: `den.aspects.<host>.includes = [
+  den.aspects.<feature> ];`.

@@ -1,0 +1,16 @@
+id: no-consumer-callpackage
+snapshots:
+  "{ pkgs, ... }: { environment.systemPackages = [ (pkgs.callPackage ../../packages/update/package.nix { }) ]; }":
+    labels:
+    - source: pkgs.callPackage ../../packages/update/package.nix
+      style: primary
+      start: 49
+      end: 99
+    - source: pkgs.callPackage
+      style: secondary
+      start: 49
+      end: 65
+    - source: ../../packages/update/package.nix
+      style: secondary
+      start: 66
+      end: 99

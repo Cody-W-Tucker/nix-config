@@ -1,0 +1,14 @@
+id: den-no-hostname-select
+language: nix
+severity: error
+rule:
+  kind: binary_expression
+  regex: '[!=]='
+  has:
+    kind: select_expression
+    regex: '(^|\.)hostName$|^host\.name$'
+message: >-
+  Comparing host names is the usual NixOS way to make config host-specific,
+  but in Den inclusion is the on switch. Include the aspect on that host from
+  the feature's own file, or branch on a host fact (host.localAi, host.lan,
+  ...) that says why.

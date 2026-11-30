@@ -1,0 +1,5 @@
+id: den-no-hostname-select
+valid:
+  - '{ host, lib, ... }: lib.mkIf host.localAi { }'
+invalid:
+  - '{ config, lib, ... }: lib.mkIf (config.networking.hostName == "nas") { }'

@@ -51,10 +51,7 @@
             };
           };
 
-          environment.systemPackages = [
-            pkgs.check-imports
-            pkgs.update
-          ];
+          environment.systemPackages = [ pkgs.update ];
 
           programs.command-not-found = {
             enable = true;

@@ -1,0 +1,5 @@
+id: den-host-files-no-includes
+valid:
+  - '{ den, ... }: { den.aspects.nas.nixos.networking.hostName = "nas"; }'
+invalid:
+  - '{ den, ... }: { den.aspects.nas.includes = [ den.aspects.media ]; }'

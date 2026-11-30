@@ -49,7 +49,7 @@
             settings = {
               PAPERLESS_ADMIN_USER = config.codyos.site.user.name;
               PAPERLESS_TIKA_ENABLED = "true";
-              PAPERLESS_TIKA_URL = "http://localhost:${toString config.services.tika.port}";
+              PAPERLESS_TIKA_URL = "http://127.0.0.1:${toString config.services.tika.port}";
               PAPERLESS_CONSUMER_RECURSIVE = "true";
               PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS = "true";
               PAPERLESS_CONSUMER_POLLING = "1";

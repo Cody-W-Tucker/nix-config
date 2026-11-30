@@ -26,11 +26,11 @@
           required = type: description: mkOption { inherit type description; };
         in
         {
-          minifluxUrl = option types.str "http://localhost:7777" "Miniflux instance URL";
+          minifluxUrl = option types.str "http://127.0.0.1:7777" "Miniflux instance URL";
           apiKeyFile = required types.path "Path to file containing Miniflux API key";
-          karakeepUrl = option types.str "http://localhost:3000" "Karakeep instance URL";
+          karakeepUrl = option types.str "http://127.0.0.1:3000" "Karakeep instance URL";
           karakeepApiKeyFile = required types.path "Path to file containing Karakeep API key";
-          openaiHost = option types.str "http://localhost:8080" "Embedding API host (OpenAI-compatible)";
+          openaiHost = option types.str "http://127.0.0.1:8080" "Embedding API host (OpenAI-compatible)";
           embedModel = option types.str "qwen3-embedding-8b" "Embedding model for similarity scoring";
           batchSize = option types.int 64 "Number of articles to embed per batch request (default: 64)";
           karakeepFetchLimit =

@@ -1,0 +1,12 @@
+id: den-no-hostname-select
+snapshots:
+  "{ config, lib, ... }: lib.mkIf (config.networking.hostName == \"nas\") { }":
+    labels:
+    - source: config.networking.hostName == "nas"
+      style: primary
+      start: 32
+      end: 67
+    - source: config.networking.hostName
+      style: secondary
+      start: 32
+      end: 58
