@@ -26,7 +26,7 @@
   "discovery": {
     "harnesses": ["pi", "opencode", "cursor", "hermes"],
     "since": "90d",
-    "worktreeGlobs": [],
+    "worktreeGlobs": ["~/worktrees/codyos/**", "~/.no-mistakes/worktrees/e5f9f84028b6/*"],
     "minUserTurns": 2
   },
   "jobs": 4
