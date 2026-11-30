@@ -25,12 +25,13 @@
           };
         }
       );
-      secretFor = name: {
-        "authelia-${name}".owner = instance.user;
-      };
     in
     {
-      sops.secrets = secretFor "jwt-secret" // secretFor "session-secret" // secretFor "storage-key";
+      sops.secrets = {
+        "authelia-jwt-secret" = { };
+        "authelia-session-secret" = { };
+        "authelia-storage-key" = { };
+      };
 
       systemd.services.${instance.user} = {
         preStart = lib.mkBefore ''
