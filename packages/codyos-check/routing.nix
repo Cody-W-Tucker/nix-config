@@ -42,11 +42,13 @@ let
         let
           path =
             if prefix == "" then name else "${prefix}.${name}";
+          value = attrs.${name};
         in
         if builtins.elem name reserved then
           [ ]
-        else if builtins.isAttrs attrs.${name} then
-          [ path ] ++ collect path attrs.${name}
+        else if builtins.isAttrs value then
+          (if builtins.any (key: builtins.hasAttr key value) reserved then [ path ] else [ ])
+          ++ collect path value
         else
           [ path ])
       (builtins.attrNames attrs));
