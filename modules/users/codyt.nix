@@ -31,8 +31,14 @@
         users.users.codyt.hashedPasswordFile = config.sops.secrets."codyt-password".path;
       };
 
-    homeManager.imports = [
-      inputs.nixos-secrets.homeModules.default
-    ];
+    homeManager =
+      { config, ... }:
+      {
+        sops = {
+          defaultSopsFile = inputs.nixos-secrets + "/secrets/secrets.yaml";
+          age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
+          gnupg.sshKeyPaths = [ ];
+        };
+      };
   };
 }

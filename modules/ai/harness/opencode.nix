@@ -92,9 +92,13 @@ in
               ];
             };
 
-            systemd.user.services.opencode-web.Service.EnvironmentFile = [
-              osConfig.sops.templates."opencode-env".path
-            ];
+            systemd.user.services.opencode-web = {
+              Unit = {
+                Wants = [ "sops-nix.service" ];
+                After = [ "sops-nix.service" ];
+              };
+              Service.EnvironmentFile = [ osConfig.sops.templates."opencode-env".path ];
+            };
           };
 
         provides.to-users.user.linger = true;
