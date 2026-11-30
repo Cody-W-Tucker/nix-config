@@ -158,7 +158,6 @@ fingerprint=$(
 state=${XDG_STATE_HOME:-$HOME/.local/state}/codyos-check/$(printf %s "$root" | sha256sum | cut -c1-16)
 mkdir -p "$state"
 [[ $(cat "$state/last" 2>/dev/null) != "$fingerprint" ]] || exit 0
-printf %s "$fingerprint" >"$state/last"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -166,4 +165,7 @@ trap 'rm -rf "$work"' EXIT
 check_untracked
 check_routing
 check_hosts
-respond
+status=0
+respond || status=$?
+printf %s "$fingerprint" >"$state/last"
+exit $status

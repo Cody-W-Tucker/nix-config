@@ -41,7 +41,7 @@ All of these, or it stays prose:
 Before adding an ast-grep rule, ask whether evaluation already catches it: a deprecated attribute raises a new warning, and a misplaced module fails to evaluate. Those need no rule.
 
 - Add a **problem** only when the agent must act; it blocks the turn once. Anything merely worth knowing is a **note**, which the user sees and the agent is not stopped for.
-- Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the same state again is silent, the fixed state exits 0. `--claude` reads `{"cwd": ...}` on stdin. Remove every probe edit.
+- Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the same state again is silent, the fixed state exits 0. `--claude` answers in Stop-hook JSON for DIR (default PWD). Remove every probe edit.
 - Build it with `nix build --no-link .#codyos-check`; shellcheck runs during the build.
 
 ## Delete the prose
