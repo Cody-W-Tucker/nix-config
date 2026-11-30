@@ -42,7 +42,7 @@
             gnome.enable = false;
             kde.enable = false;
             waybar.enable = false;
-            hyprlock.enable = false;
+            hyprlock.image.enable = false;
             fzf.enable = false;
             rofi.fonts.enable = false;
             firefox.profileNames = [ "default" ];
