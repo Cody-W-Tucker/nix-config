@@ -44,6 +44,7 @@
           enable = true;
           openFirewall = true;
           providers = [
+            "airplay"
             "alexa"
             "audible"
             "audiobookshelf"
@@ -62,8 +63,6 @@
             "sonos"
             "sonos_s1"
             "soundcloud"
-            "spotify"
-            "spotify_connect"
             "squeezelite"
             "subsonic_scrobble"
             "sync_group"
