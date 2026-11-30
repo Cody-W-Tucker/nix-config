@@ -61,7 +61,7 @@
             ENABLE_QDRANT_MULTITENANCY_MODE = "True";
             QDRANT_ON_DISK = "True";
             CONTENT_EXTRACTION_ENGINE = "tika";
-            TIKA_SERVER_URL = "https://tika.${domain}";
+            TIKA_SERVER_URL = "http://127.0.0.1:${toString config.services.tika.port}";
             ENABLE_RAG_HYBRID_SEARCH = "True";
 
             ENABLE_FORWARD_USER_INFO_HEADERS = "True";

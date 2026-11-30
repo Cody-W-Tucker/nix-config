@@ -129,6 +129,8 @@
         mkNginxVhost {
           host = "memory.${domain}";
           port = 9999;
+          sso = true;
+          ssoBypass = [ "= /favicon.ico" ];
         }
         // {
           "hindsight-tailnet" = {

@@ -35,6 +35,8 @@
         host = "uptime.${domain}";
         port = config.services.uptime-kuma.settings.UPTIME_KUMA_PORT;
         proxyWebsockets = true;
+        sso = true;
+        ssoBypass = [ "/api/push/" ];
       };
 
       nas.backups.sqlite = [

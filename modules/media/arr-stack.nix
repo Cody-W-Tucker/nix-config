@@ -33,6 +33,11 @@
           )
           // {
             proxyHost = namespaceAddress;
+            sso = true;
+            ssoBypass = [
+              "/api/"
+              "~ ^/[0-9]+/(api|download)"
+            ];
           }
         );
     in

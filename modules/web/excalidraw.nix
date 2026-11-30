@@ -36,6 +36,7 @@
       services.nginx.virtualHosts = mkNginxVhost {
         host = "draw.${domain}";
         port = 2919;
+        sso = true;
         locationExtraConfig = ''
           client_max_body_size 10M;
         '';
