@@ -1,28 +1,44 @@
 {
   den.aspects.harness.homeManager =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      check = lib.getExe pkgs.codyos-check;
+      plugin = file: pkgs.replaceVars file { check = lib.getExe pkgs.codyos-check; };
+      stopHook = hook: {
+        Stop = [
+          {
+            hooks = [
+              {
+                type = "command";
+                command = "codyos-check --hook=${hook}";
+                timeout = 300;
+              }
+            ];
+          }
+        ];
+      };
     in
     {
-      home.packages = [ pkgs.codyos-check ];
-
-      xdg.configFile."opencode/plugins/codyos-check.js".source =
-        pkgs.replaceVars ./_codyos-check/opencode.js
-          {
-            inherit check;
+      home = {
+        packages = [ pkgs.codyos-check ];
+        file = {
+          "${config.programs.pi-coding-agent.configDir}/extensions/codyos-check.js".source =
+            plugin ./_codyos-check/pi.js;
+          ".gemini/config/hooks.json".text = builtins.toJSON {
+            codyos-check = stopHook "antigravity";
           };
+        };
+      };
 
-      programs.claude-code.settings.hooks.Stop = [
-        {
-          hooks = [
-            {
-              type = "command";
-              command = "${check} --claude";
-              timeout = 300;
-            }
-          ];
-        }
-      ];
+      xdg.configFile."opencode/plugins/codyos-check.js".source = plugin ./_codyos-check/opencode.js;
+
+      programs = {
+        claude-code.settings.hooks = stopHook "claude";
+        codex.hooks = stopHook "claude";
+      };
     };
 }

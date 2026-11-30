@@ -15,6 +15,12 @@
         extensions = [ ".nix" ];
       };
 
+      home.file.".grok/lsp.json".text = builtins.toJSON {
+        ast-grep = server // {
+          extensionToLanguage.".nix" = "nix";
+        };
+      };
+
       programs.claude-code.plugins.ast-grep = pkgs.linkFarm "ast-grep-claude-plugin" {
         ".claude-plugin/plugin.json" = pkgs.writers.writeJSON "plugin.json" {
           name = "ast-grep";

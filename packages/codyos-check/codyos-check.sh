@@ -2,16 +2,18 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: codyos-check [--claude] [DIR]
+Usage: codyos-check [--hook=claude|antigravity] [DIR]
 
 End-of-turn check for a CodyOS checkout. When .nix files differ from the
-merge base with origin/main, it reports .nix files git cannot see and any
-host that no longer evaluates or has new evaluation warnings, and notes how
-Den routing changed. Each unchanged state is checked once.
+merge base with origin/main, it reports lint/rules hits in the changed files,
+.nix files git cannot see, and any host that no longer evaluates or has new
+evaluation warnings, and notes how Den routing changed. Each unchanged state
+is checked once. It does nothing inside a no-mistakes pipeline run.
 
 Exit 1 with a report when something is wrong, 0 otherwise.
 
-  --claude  Answer in Claude Code's Stop hook JSON.
+  --hook=claude       Answer as a Claude Code or Codex Stop hook.
+  --hook=antigravity  Read an Antigravity Stop event on stdin and answer it.
 EOF
 }
 
@@ -56,6 +58,20 @@ evaluate_host() {
 
 routing() {
   nix_eval --impure --json --expr "import $CODYOS_CHECK_ROUTING { flake = \"$1\"; }" 2>/dev/null | jq -r '.[]'
+}
+
+check_lint() {
+  local files hits
+  mapfile -t files < <(
+    {
+      git -C "$root" diff "$base" --name-only --diff-filter=d -- '*.nix'
+      printf '%s\n' "$untracked"
+    } | sed '/^$/d' | sort -u
+  )
+  ((${#files[@]})) || return 0
+  if ! hits=$(cd "$root" && ast-grep scan --color never --report-style short "${files[@]}" 2>/dev/null); then
+    problem "lint/rules flag these lines; each message says what to write instead:" "$(grep -E '^[^ ]+:[0-9]+:[0-9]+: ' <<<"$hits")"
+  fi
 }
 
 check_untracked() {
@@ -114,25 +130,30 @@ respond() {
   [[ -n ${report//[[:space:]]/} ]] || return 0
 
   if ((${#problems[@]})); then
-    if [[ $format == claude ]]; then
-      jq -n --arg reason "$report" '{decision: "block", reason: $reason}'
-      return 0
-    fi
-    printf '%s\n' "$report"
-    return 1
+    case $format in
+    claude) jq -n --arg reason "$report" '{decision: "block", reason: $reason}' ;;
+    antigravity) jq -n --arg reason "$report" '{decision: "continue", reason: $reason}' ;;
+    *)
+      printf '%s\n' "$report"
+      return 1
+      ;;
+    esac
+    return 0
   fi
-  if [[ $format == claude ]]; then
-    jq -n --arg message "$report" '{systemMessage: $message}'
-  else
-    printf '%s\n' "$report"
-  fi
+  case $format in
+  claude) jq -n --arg message "$report" '{systemMessage: $message}' ;;
+  antigravity) ;;
+  *) printf '%s\n' "$report" ;;
+  esac
 }
+
+[[ -z ${NO_MISTAKES_GATE:-} ]] || exit 0
 
 format=text
 dir=$PWD
 for arg; do
   case $arg in
-  --claude) format=claude ;;
+  --hook=claude | --hook=antigravity) format=${arg#--hook=} ;;
   -h | --help)
     usage
     exit 0
@@ -140,6 +161,12 @@ for arg; do
   *) dir=$arg ;;
   esac
 done
+
+if [[ $format == antigravity ]]; then
+  event=$(cat)
+  [[ $(jq -r '.terminationReason // ""' <<<"$event") == model_stop ]] || exit 0
+  dir=$(jq -r --arg dir "$dir" '.workspacePaths[0] // $dir' <<<"$event")
+fi
 
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [[ -f $root/flake.nix && -d $root/modules/hosts ]] || exit 0
@@ -162,6 +189,7 @@ mkdir -p "$state"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+check_lint
 check_untracked
 check_routing
 check_hosts
