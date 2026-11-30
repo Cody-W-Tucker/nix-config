@@ -333,9 +333,9 @@ in
                 ConditionPathIsMountPoint = [ "/mnt/backup/backups" ];
                 RequiresMountsFor = [ resticBackup.repository ];
               };
-              serviceConfig.DynamicUser = lib.mkForce false;
+              serviceConfig.DynamicUser = false;
             };
-            prometheus-zfs-exporter.serviceConfig.DynamicUser = lib.mkForce false;
+            prometheus-zfs-exporter.serviceConfig.DynamicUser = false;
           };
 
           networking.firewall.interfaces =

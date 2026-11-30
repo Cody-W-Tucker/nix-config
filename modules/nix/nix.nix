@@ -73,30 +73,9 @@
         gcCleanup = "sudo nix-collect-garbage -d && nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
       };
 
-      overlay.nixos =
-        {
-          host,
-          lib,
-          self,
-          ...
-        }:
-        let
-          stableDeno = inputs.nixpkgs.legacyPackages.${host.system}.deno;
-        in
-        lib.mkMerge [
-          { nixpkgs.overlays = [ self.overlays.default ]; }
-
-          (lib.mkIf (host.channel == "stable") {
-            nixpkgs.overlays = [ (final: _: { inherit (final.unstable) deno; }) ];
-
-            codyos.workarounds.stable-deno-unstable = {
-              reason = "Stable's backported deno ${stableDeno.version} pins a rusty-v8 that stable's gn cannot build, so the stable overlay replaces deno (used by music-assistant and yt-dlp) with unstable's.";
-              upstream = "https://github.com/NixOS/nixpkgs/issues/594759";
-              reviewBy = "2026-12-31";
-              obsolete = stableDeno.version != "2.9.8";
-            };
-          })
-        ];
+      overlay.nixos = { self, ... }: {
+        nixpkgs.overlays = [ self.overlays.default ];
+      };
     };
 
     default.includes = [ den.aspects.nix ];
