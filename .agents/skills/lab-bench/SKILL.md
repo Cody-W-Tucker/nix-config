@@ -41,6 +41,10 @@ ssh nas "cd /tmp/lab/$b/bench && nix build \"path:\$PWD#driver\" \
 
 The driver needs `out` to exist, and stdin from `/dev/null`: with an ssh pipe as stdin it can hang at `start all VLans` before QEMU starts.
 
+Build and run as two steps, and run only if the build produced a new `driver`: chained with `;`, a failed build silently reruns the previous driver.
+
+The VM's user-mode network reaches the NAS itself, so an address the lab does not serve (the `192.168.15.1` namespace, a LAN IP) lands on the real service. Set `virtualisation.restrictNetwork = true` in `stubs.nix` and make the scenario check that it is talking to the lab's own service before trusting a result.
+
 The bench is `flake.nix` plus three files you write from the closest example:
 
 - **`lab.nix`** picks what boots. **Aspects mode** (`examples/backups`): `aspects = a: [ ... ]` lists only the aspects the scenario touches; Den resolves their NixOS side. **Host mode** (`examples/desktop`): `host = "beast"` boots the whole host with Home Manager; use it when the user side, the desktop or cross-aspect wiring matters. `channel` matches the host (`beast` is unstable, `nas` stable).
@@ -62,6 +66,8 @@ Use den-trace to find which aspects a feature pulls in. The bench resolves aspec
 | Login | greetd after `home-manager-codyt`, or Hyprland starts with its default config and every bind test is a lie |
 | hyprlock `path = screenshot` | llvmpipe has no screencopy, so the lock screen shows only the background `color`; compare against a run of `origin/main` on the same bench, not against the host |
 | A web UI to look at | add `pkgs.chromium` in `stubs.nix` and run `chromium --headless=new --screenshot` with `--host-resolver-rules` pointing the vhost at 127.0.0.1, then `copy_from_vm` |
+| Web login flows (forms, redirects, cookies) | `python3.withPackages (p: [ p.selenium ])` with `pkgs.chromium` and `pkgs.chromedriver`, `--headless=new --no-sandbox --ignore-certificate-errors`; `networking.hosts."127.0.0.1"` lists the vhosts, and the ACME self-signed fallback serves TLS |
+| VPN-confined apps (`vpnConfinement`) | import `inputs.vpn-confinement.nixosModules.default`, set `systemd.services.<app>.vpnConfinement.enable = mkForce false`, and add the namespace address to `lo` with a oneshot unit (`networking.interfaces.lo` does not apply it) |
 | Media folders on tmpfs | the tmpfs starts empty; a unit whose `ReadWritePaths` or `RequiresMountsFor` names a missing folder fails at `NAMESPACE`, so let the feature's own unit create its folders rather than seeding them in the scenario |
 
 ## The usability pass
