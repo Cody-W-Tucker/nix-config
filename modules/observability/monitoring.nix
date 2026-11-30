@@ -249,27 +249,24 @@ in
                   grpc.endpoint = "127.0.0.1:4327";
                   http.endpoint = "127.0.0.1:4328";
                 };
-                ingester = {
-                  max_block_duration = "5m";
-                  lifecycler.ring = {
-                    kvstore.store = "inmemory";
-                    replication_factor = 1;
-                  };
-                };
                 memberlist = {
                   bind_addr = [ "127.0.0.1" ];
                   bind_port = 7946;
                 };
-                compactor.compaction = {
-                  block_retention = "168h";
-                  compacted_block_retention = "1h";
+                backend_worker.compaction.block_retention = "168h";
+                backend_scheduler = {
+                  local_work_path = "/var/lib/tempo/backend-scheduler";
+                  provider.compaction.compaction.block_retention = "168h";
+                };
+                live_store = {
+                  wal.path = "/var/lib/tempo/live-store/traces";
+                  shutdown_marker_dir = "/var/lib/tempo/live-store/shutdown-marker";
                 };
                 metrics_generator = {
                   ring = {
                     kvstore.store = "inmemory";
                     instance_addr = "127.0.0.1";
                   };
-                  processor.local_blocks.filter_server_spans = false;
                   registry.external_labels = {
                     source = "tempo";
                     host = "${config.networking.hostName}";
@@ -283,10 +280,8 @@ in
                       }
                     ];
                   };
-                  traces_storage.path = "/var/lib/tempo/generator/traces";
                 };
                 overrides.defaults.metrics_generator.processors = [
-                  "local-blocks"
                   "service-graphs"
                   "span-metrics"
                 ];
