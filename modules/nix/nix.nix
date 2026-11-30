@@ -73,10 +73,9 @@
         gcCleanup = "sudo nix-collect-garbage -d && nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
       };
 
-      overlay.nixos =
-        { self, ... }: {
-          nixpkgs.overlays = [ self.overlays.default ];
-        };
+      overlay.nixos = { self, ... }: {
+        nixpkgs.overlays = [ self.overlays.default ];
+      };
     };
 
     default.includes = [ den.aspects.nix ];
