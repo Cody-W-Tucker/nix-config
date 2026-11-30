@@ -67,15 +67,14 @@
 
       systemd.services = {
         shelfmark-dirs = {
-          description = "Create Shelfmark staging directory on the mounted media filesystem";
-          unitConfig.RequiresMountsFor = downloads;
+          description = "Create the Shelfmark destinations on the mounted media filesystem";
+          unitConfig.RequiresMountsFor = [
+            downloads
+            audiobooks
+          ];
           serviceConfig = {
             Type = "oneshot";
-            ExecStart = [
-              "${pkgs.coreutils}/bin/mkdir -p ${cfg.environment.INGEST_DIR}"
-              "${pkgs.coreutils}/bin/chown root:media ${cfg.environment.INGEST_DIR}"
-              "${pkgs.coreutils}/bin/chmod 2775 ${cfg.environment.INGEST_DIR}"
-            ];
+            ExecStart = "${pkgs.coreutils}/bin/install -d -o root -g media -m 2775 ${cfg.environment.INGEST_DIR} ${cfg.environment.DESTINATION_AUDIOBOOK}";
           };
         };
 

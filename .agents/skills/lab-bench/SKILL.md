@@ -60,6 +60,9 @@ Use den-trace to find which aspects a feature pulls in. The bench resolves aspec
 | Hyprland graphics | `-vga none -device virtio-gpu-pci`; Mesa falls back to llvmpipe |
 | NFS automounts from the NAS | `systemd.automounts = mkForce [ ]`, never `systemd.mounts` (that removes `run-wrappers.mount` and breaks PAM login) |
 | Login | greetd after `home-manager-codyt`, or Hyprland starts with its default config and every bind test is a lie |
+| hyprlock `path = screenshot` | llvmpipe has no screencopy, so the lock screen shows only the background `color`; compare against a run of `origin/main` on the same bench, not against the host |
+| A web UI to look at | add `pkgs.chromium` in `stubs.nix` and run `chromium --headless=new --screenshot` with `--host-resolver-rules` pointing the vhost at 127.0.0.1, then `copy_from_vm` |
+| Media folders on tmpfs | the tmpfs starts empty; a unit whose `ReadWritePaths` or `RequiresMountsFor` names a missing folder fails at `NAMESPACE`, so let the feature's own unit create its folders rather than seeding them in the scenario |
 
 ## The usability pass
 
