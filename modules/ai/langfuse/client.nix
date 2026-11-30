@@ -28,15 +28,15 @@
           settings.packages = [ "npm:@langfuse/pi-observability-plugin@0.1.2" ];
           extraPackages = [ pkgs.nodejs ];
         };
-        claude-code.settings.env.CC_LANGFUSE_CAPTURE_IMAGES = "false";
-      };
-
-      codyos.harness = {
-        agentEnvFiles = [ config.sops.templates."opencode-langfuse-env".path ];
-        claudePlugins.langfuse-observability = pkgs.callPackage ./_claude-package.nix {
-          inherit (pkgs.unstable) python3;
+        claude-code = {
+          settings.env.CC_LANGFUSE_CAPTURE_IMAGES = "false";
+          plugins.langfuse-observability = pkgs.callPackage ./_claude-package.nix {
+            inherit (pkgs.unstable) python3;
+          };
         };
       };
+
+      codyos.harness.agentEnvFiles = [ config.sops.templates."opencode-langfuse-env".path ];
 
       home.activation.removeMaterializedLangfusePlugins = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         rm -rf "${config.xdg.configHome}/opencode/plugins/langfuse-observability" \

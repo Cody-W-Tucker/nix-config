@@ -15,7 +15,7 @@
         extensions = [ ".nix" ];
       };
 
-      codyos.harness.claudePlugins.no-comments = pkgs.linkFarm "no-comments-claude-plugin" {
+      programs.claude-code.plugins.no-comments = pkgs.linkFarm "no-comments-claude-plugin" {
         ".claude-plugin/plugin.json" = pkgs.writers.writeJSON "plugin.json" {
           name = "no-comments";
           version = "1.0.0";

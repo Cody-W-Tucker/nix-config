@@ -37,19 +37,11 @@
             };
           };
         };
-
-        workarounds.music-assistant-unstable = {
-          reason = "Stable ships Music Assistant ${pkgs.music-assistant.version}, whose python3Packages.gql 4.0.0 dependency fails its tests, so services.music-assistant.package tracks unstable. Its data is migrated forward, so stable must reach the unstable version before switching back.";
-          upstream = "https://github.com/NixOS/nixpkgs/commits/master/pkgs/by-name/mu/music-assistant";
-          reviewBy = "2027-02-28";
-          obsolete = lib.versionAtLeast pkgs.music-assistant.version "2.10.13";
-        };
       };
 
       services = {
         music-assistant = {
           enable = true;
-          package = pkgs.unstable.music-assistant;
           openFirewall = true;
           providers = [
             "alexa"

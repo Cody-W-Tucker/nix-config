@@ -18,6 +18,12 @@ in
           opencode = {
             enable = true;
             enableMcpIntegration = true;
+            mutableSettings = true;
+            tui = lib.mkForce { };
+            cli.theme = {
+              name = "stylix";
+              mode = "system";
+            };
             settings = {
               autoupdate = false;
               small_model = "opencode-go/deepseek-v4.1-flash";

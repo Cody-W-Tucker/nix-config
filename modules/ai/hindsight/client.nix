@@ -97,7 +97,7 @@
     {
       programs.mcp.servers.hindsight.url = "${apiUrl}/mcp/";
       xdg.configFile."opencode/plugins/hindsight.ts".source = opencodePlugin;
-      codyos.harness.claudePlugins.hindsight = claudePlugin;
+      programs.claude-code.plugins.hindsight = claudePlugin;
 
       codyos.workarounds.hindsight-claude-plugin-pin = {
         reason = "Hindsight ${hindsight.version} replaced the Python hindsight-integrations/claude-code plugin with the npm-built coding-agents package, so claudePlugin copies claude-code from the v1.1.0 tag. Remove after packaging coding-agents and porting bank-routing.patch; no evaluation-time signal shows that port is done.";
