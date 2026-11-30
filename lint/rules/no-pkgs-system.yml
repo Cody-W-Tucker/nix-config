@@ -1,9 +1,0 @@
-id: no-pkgs-system
-language: nix
-severity: error
-rule:
-  kind: select_expression
-  regex: '^pkgs\.system$'
-fix: pkgs.stdenv.hostPlatform.system
-message: >-
-  `pkgs.system` is deprecated. Use `pkgs.stdenv.hostPlatform.system`.

@@ -1,7 +1,0 @@
-id: no-pkgs-system
-valid:
-  - 'inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}'
-  - '{ inherit (prev.stdenv.hostPlatform) system; }'
-invalid:
-  - 'inputs.nixpkgs-unstable.legacyPackages.${pkgs.system}'
-  - '{ system = pkgs.system; }'

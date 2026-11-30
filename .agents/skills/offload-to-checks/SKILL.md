@@ -36,7 +36,9 @@ All of these, or it stays prose:
 
 ## Add to the end-of-turn check
 
-`codyos-check` runs only when `.nix` files differ from the merge base with `origin/main`, caches the base's routing and warnings per revision, and reports one unchanged failure once. Keep those properties.
+`codyos-check` runs only when `.nix` files differ from the merge base with `origin/main`, caches the base's routing and warnings per revision, and checks each unchanged state once. Each check is one `check_*` function that calls `problem` or `note`; keep those properties.
+
+Before adding an ast-grep rule, ask whether evaluation already catches it: a deprecated attribute raises a new warning, and a misplaced module fails to evaluate. Those need no rule.
 
 - Add a **problem** only when the agent must act; it blocks the turn once. Anything merely worth knowing is a **note**, which the user sees and the agent is not stopped for.
 - Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the same state again is silent, the fixed state exits 0. `--claude` reads `{"cwd": ...}` on stdin. Remove every probe edit.

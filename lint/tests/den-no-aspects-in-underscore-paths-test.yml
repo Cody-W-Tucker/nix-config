@@ -1,7 +1,0 @@
-id: den-no-aspects-in-underscore-paths
-valid:
-  - '{ config, lib, ... }: { services.nginx.enable = true; }'
-  - '{ den, ... }: { imports = [ ./thing.nix ]; }'
-invalid:
-  - '{ den, ... }: { den.aspects.media.nixos = { }; }'
-  - '{ den, ... }: { includes = [ den.aspects.media ]; }'
