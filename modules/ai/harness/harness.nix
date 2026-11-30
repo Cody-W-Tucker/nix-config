@@ -37,6 +37,7 @@ in
         claude-code = {
           enable = true;
           enableMcpIntegration = true;
+          mutableSettings = true;
           context = managed;
           agents.explore = ./context/explore-agent.md;
           settings = {
@@ -47,6 +48,7 @@ in
         codex = {
           enable = true;
           enableMcpIntegration = true;
+          mutableSettings = true;
           context = minimal;
         };
         antigravity-cli.context.AGENTS = minimal;

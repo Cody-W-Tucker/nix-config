@@ -23,7 +23,7 @@
       servarrServices = lib.remove "bazarr" webApps;
       inherit (config.vpnNamespaces.wg) namespaceAddress;
       appPorts = [
-        config.services.bazarr.listenPort
+        config.services.bazarr.settings.general.port
       ]
       ++ map (name: config.services.${name}.settings.server.port) servarrServices;
       mkConfinedVhost =
@@ -33,7 +33,7 @@
             if name == "bazarr" then
               {
                 host = "bazarr.${domain}";
-                port = config.services.bazarr.listenPort;
+                port = config.services.bazarr.settings.general.port;
               }
             else
               { service = name; }
