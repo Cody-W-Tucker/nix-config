@@ -83,7 +83,7 @@ check_untracked() {
 check_routing() {
   local before=$state/routing-$base
   [[ -s $before ]] || routing "$baseref" >"$before" || rm -f "$before"
-  if [[ -s $before ]] && routing "$root" >"$work/routing"; then
+  if [[ -s $before ]] && routing "$root" >"$work/routing" && [[ -s $work/routing ]]; then
     local changed
     changed=$(diff "$before" "$work/routing" | sed -n -e 's/^< /- /p' -e 's/^> /+ /p' || true)
     if [[ -n $changed ]]; then
