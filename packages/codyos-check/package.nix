@@ -8,6 +8,7 @@
   gawk,
   nix,
   ast-grep,
+  diffutils,
 }:
 
 writeShellApplication {
@@ -21,6 +22,7 @@ writeShellApplication {
     gawk
     nix
     ast-grep
+    diffutils
   ];
   runtimeEnv.CODYOS_CHECK_ROUTING = ./routing.nix;
   text = builtins.readFile ./codyos-check.sh;
