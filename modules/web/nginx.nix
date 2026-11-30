@@ -54,7 +54,9 @@
                 error_page 401 =302 $redirection_url;
               '';
               ssoLocations =
-                lib.mapAttrs (_: location: location // { extraConfig = (location.extraConfig or "") + ssoGuard; }) appLocations
+                lib.mapAttrs (
+                  _: location: location // { extraConfig = (location.extraConfig or "") + ssoGuard; }
+                ) appLocations
                 // lib.genAttrs ssoBypass (_: proxyLocation)
                 // {
                   "/internal/authelia/authz" = {

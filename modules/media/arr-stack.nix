@@ -97,7 +97,9 @@
         content = ''
           chain forward {
             type filter hook forward priority filter; policy accept;
-            oifname "wg-br" ct status dnat tcp dport { ${lib.concatMapStringsSep ", " toString appPorts} } drop
+            oifname "wg-br" ct status dnat tcp dport { ${
+              lib.concatMapStringsSep ", " toString appPorts
+            } } drop
           }
         '';
       };

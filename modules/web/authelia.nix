@@ -30,8 +30,7 @@
       };
     in
     {
-      sops.secrets =
-        secretFor "jwt-secret" // secretFor "session-secret" // secretFor "storage-key";
+      sops.secrets = secretFor "jwt-secret" // secretFor "session-secret" // secretFor "storage-key";
 
       systemd.services.${instance.user} = {
         preStart = lib.mkBefore ''
