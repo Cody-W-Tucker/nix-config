@@ -152,7 +152,7 @@ for index in "${!hosts[@]}"; do
 $(clean <"$work/$host.err" | last_error | sed -n '1,40p' | indent)")
   fi
 done
-wait
+wait || true
 
 for host in "${hosts[@]}"; do
   fresh=$(comm -13 "$state/warnings-$base-$host" <(clean <"$work/$host.err" | warnings /dev/stdin) 2>/dev/null || true)
