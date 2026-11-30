@@ -17,6 +17,7 @@
       services.nginx.virtualHosts = mkNginxVhost {
         host = "tika.${domain}";
         inherit (config.services.tika) port;
+        sso = true;
         locationExtraConfig = ''
           proxy_set_header X-Tika-OCRLanguage "chi_sim+eng";
         '';

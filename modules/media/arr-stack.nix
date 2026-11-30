@@ -18,7 +18,12 @@
         "lidarr"
       ];
       mediaServices = lib.remove "prowlarr" confinedServices;
+      servarrServices = lib.remove "bazarr" confinedServices;
       namespaceAddress = "192.168.15.1";
+      appPorts = [
+        config.services.bazarr.listenPort
+      ]
+      ++ map (name: config.services.${name}.settings.server.port) servarrServices;
       mkConfinedVhost =
         name:
         mkNginxVhost (
@@ -33,6 +38,11 @@
           )
           // {
             proxyHost = namespaceAddress;
+            sso = true;
+            ssoBypass = [
+              "/api/"
+              "~ ^/[0-9]+/(api|download)"
+            ];
           }
         );
     in
@@ -82,17 +92,33 @@
         config.services.flaresolverr.port
       ];
 
-      services =
-        lib.genAttrs mediaServices (_: {
+      networking.nftables.tables.arr-nginx-only = {
+        family = "inet";
+        content = ''
+          chain forward {
+            type filter hook forward priority filter; policy accept;
+            oifname "wg-br" ct status dnat tcp dport { ${
+              lib.concatMapStringsSep ", " toString appPorts
+            } } drop
+          }
+        '';
+      };
+
+      services = lib.mkMerge [
+        (lib.genAttrs mediaServices (_: {
           enable = true;
           group = "media";
-        })
-        // {
+        }))
+        (lib.genAttrs servarrServices (_: {
+          settings.auth.method = "External";
+        }))
+        {
           prowlarr.enable = true;
           flaresolverr.enable = true;
 
           nginx.virtualHosts = lib.mergeAttrsList (map mkConfinedVhost confinedServices);
-        };
+        }
+      ];
 
       nas.backups.sqlite = [
         {

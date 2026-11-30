@@ -24,23 +24,57 @@
               locationExtraConfig ? "",
               locations ? null,
               listen ? null,
+              sso ? false,
+              ssoBypass ? [ ],
             }:
             let
               resolvedBaseHost = if baseHost != null then baseHost else useACMEHost;
               resolvedHost = if service != null then "${service}.${resolvedBaseHost}" else host;
               resolvedPort = if service != null then config.services.${service}.settings.server.port else port;
               hasCustomLocations = locations != null;
-              finalLocations =
-                if hasCustomLocations then
-                  locations
-                else
-                  {
-                    ${locationPath} = {
-                      proxyPass = "http://${proxyHost}:${toString resolvedPort}";
-                      inherit proxyWebsockets;
-                    }
-                    // lib.optionalAttrs (locationExtraConfig != "") { extraConfig = locationExtraConfig; };
+              proxyLocation = {
+                proxyPass = "http://${proxyHost}:${toString resolvedPort}";
+                inherit proxyWebsockets;
+              }
+              // lib.optionalAttrs (locationExtraConfig != "") { extraConfig = locationExtraConfig; };
+              appLocations = if hasCustomLocations then locations else { ${locationPath} = proxyLocation; };
+              authelia = config.services.authelia.instances.main or null;
+              autheliaAddress = lib.removeSuffix "/" (lib.removePrefix "tcp://" authelia.settings.server.address);
+              ssoGuard = ''
+                auth_request /internal/authelia/authz;
+                auth_request_set $user $upstream_http_remote_user;
+                auth_request_set $groups $upstream_http_remote_groups;
+                auth_request_set $name $upstream_http_remote_name;
+                auth_request_set $email $upstream_http_remote_email;
+                proxy_set_header Remote-User $user;
+                proxy_set_header Remote-Groups $groups;
+                proxy_set_header Remote-Name $name;
+                proxy_set_header Remote-Email $email;
+                auth_request_set $redirection_url $upstream_http_location;
+                error_page 401 =302 $redirection_url;
+              '';
+              ssoLocations =
+                lib.mapAttrs (
+                  _: location: location // { extraConfig = (location.extraConfig or "") + ssoGuard; }
+                ) appLocations
+                // lib.genAttrs ssoBypass (_: proxyLocation)
+                // {
+                  "/internal/authelia/authz" = {
+                    proxyPass = "http://${autheliaAddress}/api/authz/auth-request";
+                    recommendedProxySettings = false;
+                    extraConfig = ''
+                      internal;
+                      proxy_set_header X-Original-Method $request_method;
+                      proxy_set_header X-Original-URL $scheme://$host$request_uri;
+                      proxy_set_header X-Forwarded-For $remote_addr;
+                      proxy_set_header Content-Length "";
+                      proxy_set_header Connection "";
+                      proxy_pass_request_body off;
+                      proxy_http_version 1.1;
+                    '';
                   };
+                };
+              finalLocations = if sso then ssoLocations else appLocations;
             in
             assert lib.assertMsg (
               resolvedHost != null
@@ -48,6 +82,12 @@
             assert lib.assertMsg (
               hasCustomLocations || resolvedPort != null
             ) "mkNginxVhost: either `locations` or `port`/`service` must be provided";
+            assert lib.assertMsg (
+              !sso || authelia != null
+            ) "mkNginxVhost: `sso` needs the authelia aspect on this host";
+            assert lib.assertMsg (
+              ssoBypass == [ ] || (sso && !hasCustomLocations)
+            ) "mkNginxVhost: `ssoBypass` needs `sso` and a `port`/`service` upstream";
             {
               ${resolvedHost} = lib.filterAttrs (_: v: v != null) (
                 {

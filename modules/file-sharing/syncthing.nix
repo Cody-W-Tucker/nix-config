@@ -129,10 +129,12 @@
           virtualHosts =
             mkNginxVhost {
               host = "beast-syncthing.${domain}";
+              sso = true;
               locations."/".proxyPass = "http://beast_syncthing/";
             }
             // mkNginxVhost {
               host = "nas-syncthing.${domain}";
+              sso = true;
               locations."/".proxyPass = "http://nas_syncthing/";
             };
         };
