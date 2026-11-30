@@ -20,7 +20,7 @@ The other protected apps then open without asking again. Homepage asks for nothi
 | Excalidraw | [draw.homehub.tv](https://draw.homehub.tv) |
 | Hindsight | [memory.homehub.tv](https://memory.homehub.tv) |
 
-Bazarr asks for its own login after the single sign-on. The Servarr apps do not.
+After signing in once, Sonarr, Radarr, Readarr, Lidarr, Prowlarr and Bazarr open straight away with no second login. Uptime Kuma still shows its own login screen.
 
 ## Changing it
 
