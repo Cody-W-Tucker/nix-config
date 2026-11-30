@@ -29,8 +29,29 @@ let
       aspect = builtins.concatStringsSep "." (entry."aspect-chain" ++ [ entry.name ]);
       inherit (entry) class;
     }) (builtins.filter (entry: entry.hasClass && !entry.excluded) captured.entries);
+  reserved = [
+    "includes"
+    "nixos"
+    "homeManager"
+    "provides"
+  ];
+  collect =
+    prefix: attrs:
+    builtins.concatLists (map
+      (name:
+        let
+          path =
+            if prefix == "" then name else "${prefix}.${name}";
+        in
+        if builtins.elem name reserved then
+          [ ]
+        else if builtins.isAttrs attrs.${name} then
+          [ path ] ++ collect path attrs.${name}
+        else
+          [ path ])
+      (builtins.attrNames attrs));
 in
 {
-  aspects = builtins.attrNames den.aspects;
+  aspectPaths = collect "" den.aspects;
   hosts = builtins.mapAttrs (name: _: contributions name) den.hosts.x86_64-linux;
 }

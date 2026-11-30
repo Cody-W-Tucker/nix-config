@@ -82,7 +82,9 @@ rows() {
 }
 
 base_routing=$state/routing-$base.json
-[[ -s $base_routing ]] || routing "git+file://$root?rev=$base" >"$base_routing" || rm -f "$base_routing"
+if ! jq -e '.aspectPaths' "$base_routing" >/dev/null 2>&1; then
+  routing "git+file://$root?rev=$base" >"$base_routing" || rm -f "$base_routing"
+fi
 
 hosts=()
 if routing "$root" >"$work/routing.json"; then
@@ -95,8 +97,8 @@ if routing "$root" >"$work/routing.json"; then
 $(printf '%s\n%s' "$added" "$removed" | sed '/^$/d')")
     fi
     unreached=$(jq -r --slurpfile base "$base_routing" '
-      [.hosts[][] | .aspect | split(".")[0]] as $reached
-      | .aspects - $base[0].aspects - $reached | .[]' "$work/routing.json")
+      [.hosts[][] | .aspect] as $reached
+      | .aspectPaths - $base[0].aspectPaths - $reached | .[]' "$work/routing.json")
     if [[ -n $unreached ]]; then
       problems+=("New Den aspects that reach no host (include them from their own file, or remove them):
 $(indent <<<"$unreached")")

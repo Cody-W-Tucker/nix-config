@@ -1,5 +1,5 @@
-// Runs codyos-check when an OpenCode turn ends and, when it finds a problem,
-// sends its report back into the session so the agent fixes it. The script
+// Runs codyos-check when an OpenCode turn ends and, when it reports anything,
+// sends its report back into the session. The script
 // reports each unchanged failure once, so this cannot loop.
 // @check@ is filled in by ../codyos-check.nix.
 import { execFile } from "node:child_process"
@@ -10,7 +10,7 @@ const TURN_END = new Set(["session.execution.succeeded", "session.idle"])
 function check(directory) {
   return new Promise((resolve) => {
     execFile(CHECK, [directory], { timeout: 300_000, maxBuffer: 1 << 20 }, (error, stdout) => {
-      resolve(error?.code === 1 ? stdout.trim() : "")
+      resolve(stdout.trim())
     })
   })
 }
