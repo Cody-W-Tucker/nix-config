@@ -1,6 +1,6 @@
 ---
 name: lab-bench
-description: Boot the smallest CodyOS VM that can prove a feature or new capability, run one full usability pass in it as Cody would, record what it teaches, and hand the running VM to Cody to try. Use for higher-stakes changes whose failure only shows when the system runs or is used, such as a service flow, sandbox, mount, permission, keybind or desktop redesign, or a bookmarked candidate, before the change goes to a pull request.
+description: Boot the smallest CodyOS VM that can prove a feature or new capability, run one full usability pass in it as Cody would, record what it teaches, and hand the running VM to Cody to try. Use for higher-stakes changes whose failure only shows when the system runs or is used, such as a service flow, sandbox, mount, permission, keybind or desktop redesign, or a bookmarked candidate, before the change goes to a pull request. Before declaring sandbox, mount, permission, or network-isolation changes ready, run the smallest end-to-end lab usability test that exercises the affected behavior.
 ---
 
 # Lab bench
