@@ -15,40 +15,19 @@
       vpnNamespaces.wg = {
         enable = true;
         wireguardConfigFile = config.sops.secrets."server-wg.conf".path;
-        allowedIngress = [ "192.168.0.0/24" ];
-        allowedEgress = [ "192.168.15.5/32" ];
-        portMappings = [
-          {
-            from = 9091;
-            to = 9091;
-          }
-          {
-            from = 9696;
-            to = config.services.prowlarr.settings.server.port;
-          }
-          {
-            from = 8989;
-            to = config.services.sonarr.settings.server.port;
-          }
-          {
-            from = 7878;
-            to = config.services.radarr.settings.server.port;
-          }
-          {
-            from = 8787;
-            to = config.services.readarr.settings.server.port;
-          }
-          {
-            from = 6767;
-            to = config.services.bazarr.listenPort;
-          }
-          {
-            from = 8686;
-            to = config.services.lidarr.settings.server.port;
-          }
-        ];
+        portMappings = [ 9091 ];
         vpn.allowedTCPPorts = [ 60729 ];
         vpn.allowedUDPPorts = [ 60729 ];
+      };
+
+      networking.nftables.tables.wg-nas-only = {
+        family = "inet";
+        content = ''
+          chain forward {
+            type filter hook forward priority filter; policy accept;
+            oifname "wg-br" ct status dnat drop
+          }
+        '';
       };
 
       systemd.services.transmission = {

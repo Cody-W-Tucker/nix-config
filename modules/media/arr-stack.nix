@@ -16,10 +16,12 @@
         "readarr"
         "bazarr"
         "lidarr"
+        "flaresolverr"
       ];
-      mediaServices = lib.remove "prowlarr" confinedServices;
-      servarrServices = lib.remove "bazarr" confinedServices;
-      namespaceAddress = "192.168.15.1";
+      webApps = lib.remove "flaresolverr" confinedServices;
+      mediaServices = lib.remove "prowlarr" webApps;
+      servarrServices = lib.remove "bazarr" webApps;
+      inherit (config.vpnNamespaces.wg) namespaceAddress;
       appPorts = [
         config.services.bazarr.listenPort
       ]
@@ -88,21 +90,7 @@
         };
       });
 
-      networking.firewall.interfaces.wg-br.allowedTCPPorts = [
-        config.services.flaresolverr.port
-      ];
-
-      networking.nftables.tables.arr-nginx-only = {
-        family = "inet";
-        content = ''
-          chain forward {
-            type filter hook forward priority filter; policy accept;
-            oifname "wg-br" ct status dnat tcp dport { ${
-              lib.concatMapStringsSep ", " toString appPorts
-            } } drop
-          }
-        '';
-      };
+      vpnNamespaces.wg.portMappings = appPorts;
 
       services = lib.mkMerge [
         (lib.genAttrs mediaServices (_: {
@@ -116,7 +104,7 @@
           prowlarr.enable = true;
           flaresolverr.enable = true;
 
-          nginx.virtualHosts = lib.mergeAttrsList (map mkConfinedVhost confinedServices);
+          nginx.virtualHosts = lib.mergeAttrsList (map mkConfinedVhost webApps);
         }
       ];
 

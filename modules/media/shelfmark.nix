@@ -13,6 +13,7 @@
       cfg = config.services.shelfmark;
       downloads = "/mnt/media/Downloads";
       audiobooks = "/mnt/media/AudioBookShelf";
+      port = lib.toInt cfg.environment.FLASK_PORT;
     in
     {
       codyos.homepage.cards.Shelfmark = {
@@ -40,6 +41,7 @@
           package = pkgs.unstable.shelfmark;
           environment = {
             SEARCH_MODE = "universal";
+            FLASK_HOST = config.vpnNamespaces.wg.namespaceAddress;
 
             EXT_BYPASSER_URL = "http://127.0.0.1:${toString config.services.flaresolverr.port}";
 
@@ -60,10 +62,13 @@
 
         nginx.virtualHosts = mkNginxVhost {
           host = "shelfmark.${domain}";
-          port = lib.toInt cfg.environment.FLASK_PORT;
+          inherit port;
+          proxyHost = config.vpnNamespaces.wg.namespaceAddress;
           proxyWebsockets = true;
         };
       };
+
+      vpnNamespaces.wg.portMappings = [ port ];
 
       systemd.services = {
         shelfmark-dirs = {
@@ -85,6 +90,10 @@
           ];
           requires = [ "shelfmark-dirs.service" ];
           wants = [ "flaresolverr.service" ];
+          vpnConfinement = {
+            enable = true;
+            vpnNamespace = "wg";
+          };
           unitConfig.RequiresMountsFor = [
             downloads
             audiobooks
