@@ -93,7 +93,7 @@ check_routing() {
 }
 
 check_hosts() {
-  local hosts host fresh
+  local hosts host fresh baseline
   if ! hosts=$(nix_eval --json "$root#nixosConfigurations" --apply builtins.attrNames 2>"$work/flake.err" | jq -r '.[]'); then
     problem "The flake does not evaluate:" "$(clean <"$work/flake.err" | last_error)"
     return
@@ -101,8 +101,8 @@ check_hosts() {
 
   for host in $hosts; do
     { evaluate_host "$root" "$host" 2>"$work/$host.err" || touch "$work/$host.failed"; } &
-    if [[ ! -e $state/warnings-$base-$host ]]; then
-      { evaluate_host "$baseref" "$host" 2>&1 | clean | warnings >"$state/warnings-$base-$host" || true; } &
+    if [[ ! -s $state/warnings-$base-$host ]]; then
+      { evaluate_host "$baseref" "$host" 2>&1 | clean | warnings >"$state/warnings-$base-$host" || rm -f "$state/warnings-$base-$host"; } &
     fi
   done
   wait
@@ -111,7 +111,9 @@ check_hosts() {
     if [[ -e $work/$host.failed ]]; then
       problem "$host does not evaluate:" "$(clean <"$work/$host.err" | last_error)"
     fi
-    fresh=$(comm -13 "$state/warnings-$base-$host" <(clean <"$work/$host.err" | warnings))
+    baseline=$state/warnings-$base-$host
+    [[ -e $baseline ]] || baseline=/dev/null
+    fresh=$(comm -13 "$baseline" <(clean <"$work/$host.err" | warnings))
     if [[ -n $fresh ]]; then
       problem "New evaluation warnings on $host:" "$fresh"
     fi
