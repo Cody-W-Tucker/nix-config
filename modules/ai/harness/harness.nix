@@ -6,6 +6,7 @@ let
       builtins.readFile ./context/agents.md
     );
   managed = agentContext ./context/managed-shell.md;
+  minimal = agentContext ./context/minimal-shell.md;
 in
 {
   den.default.includes = [ den.aspects.harness ];
@@ -46,8 +47,9 @@ in
         codex = {
           enable = true;
           enableMcpIntegration = true;
-          context = agentContext ./context/minimal-shell.md;
+          context = minimal;
         };
+        antigravity-cli.context.AGENTS = minimal;
       };
     };
 }
