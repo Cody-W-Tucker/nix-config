@@ -32,6 +32,7 @@
         {
           programs = {
             codex = mutable "codex";
+            antigravity-cli = mutable "antigravity-cli";
             claude-code = mutable "claude-code" // {
               plugins =
                 if builtins.isList options.programs.claude-code.plugins.default then

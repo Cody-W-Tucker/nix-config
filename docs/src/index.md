@@ -30,7 +30,7 @@ flowchart LR
     what -. "file path and aspect name<br/>are the search keys" .-> why
 ```
 
-[Claude Code, OpenCode, Codex and Pi](harness.md) kept in sync with the same tools, mcp, and memory. Cross agent session search lets every harness read the other's sessions.
+[Claude Code, OpenCode, Codex, Pi and Antigravity CLI](harness.md) kept in sync with the same tools, mcp, and memory. Cross agent session search lets every harness read the other's sessions.
 
 ## How it works
 
