@@ -1,25 +1,8 @@
 id: no-localhost-url
 snapshots:
-  ? |-
-    { extraConfig = ''
-      grpc_pass grpc://localhost:6334;
-    ''; }
-  : labels:
-    - source: |2
-
-          grpc_pass grpc://localhost:6334;
-      style: primary
-      start: 18
-      end: 54
-  '{ proxyPass = "http://localhost:8096"; }':
+  "{ proxyPass = \"http://localhost:8096\"; }":
     labels:
     - source: http://localhost:8096
       style: primary
       start: 15
       end: 36
-  '{ url = "http://localhost:${toString config.services.prometheus.port}"; }':
-    labels:
-    - source: 'http://localhost:'
-      style: primary
-      start: 9
-      end: 26

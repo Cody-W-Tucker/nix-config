@@ -8,6 +8,7 @@ rule:
     kind: select_expression
     regex: '(^|\.)hostName$|^host\.name$'
 message: >-
-  Do not select features by host name. Include the aspect on that host from
-  the feature's own file, or read a host fact (`host.localAi`, `host.lan`, …)
-  through Den's `host` argument.
+  Comparing host names is the usual NixOS way to make config host-specific,
+  but in Den inclusion is the on switch. Include the aspect on that host from
+  the feature's own file, or branch on a host fact (host.localAi, host.lan,
+  ...) that says why.

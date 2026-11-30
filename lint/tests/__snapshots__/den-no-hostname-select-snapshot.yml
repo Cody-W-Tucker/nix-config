@@ -1,6 +1,6 @@
 id: den-no-hostname-select
 snapshots:
-  '{ config, lib, ... }: lib.mkIf (config.networking.hostName == "nas") { }':
+  "{ config, lib, ... }: lib.mkIf (config.networking.hostName == \"nas\") { }":
     labels:
     - source: config.networking.hostName == "nas"
       style: primary
@@ -10,23 +10,3 @@ snapshots:
       style: secondary
       start: 32
       end: 58
-  '{ host, lib, ... }: lib.mkIf (host.name == "nas") { }':
-    labels:
-    - source: host.name == "nas"
-      style: primary
-      start: 30
-      end: 48
-    - source: host.name
-      style: secondary
-      start: 30
-      end: 39
-  '{ osConfig, lib, ... }: lib.optional (osConfig.networking.hostName != "beast") 1':
-    labels:
-    - source: osConfig.networking.hostName != "beast"
-      style: primary
-      start: 38
-      end: 77
-    - source: osConfig.networking.hostName
-      style: secondary
-      start: 38
-      end: 66

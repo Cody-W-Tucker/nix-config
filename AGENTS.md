@@ -13,7 +13,7 @@ Either way the user runs `update` afterwards. Do not run it, and never activate 
 
 ## Change Validation
 
-Two checks run without being asked. The ast-grep language server reports the `lint/rules` standards while you edit. When your turn ends with `.nix` changes, `codyos-check` reports `.nix` files git cannot see, Den routing changes, and any host that no longer evaluates; do not evaluate a host only to learn whether it evaluates, act on its report. When an instruction you are following could be a rule or a check instead, use the `offload-to-checks` skill.
+Two checks run without being asked. The ast-grep language server reports the `lint/rules` standards while you edit. When your turn ends with `.nix` changes, `codyos-check` reports `.nix` files git cannot see, Den routing changes, and any host that no longer evaluates; do not evaluate a host only to learn whether it evaluates, act on its report. A lint message explains why the usual pattern is wrong here; follow it rather than working around it. When you catch yourself reaching for a pattern that works elsewhere but not here, or a rule no longer steers anything, use the `offload-to-checks` skill.
 
 Check only what the change can affect, with the smallest check that catches the likely failure. A prose-only change needs only a diff review. A change that touches no Nix, script or config file has nothing for the test step to drive; when it parks a "no live-validatable surface" finding, approve it without asking the user.
 

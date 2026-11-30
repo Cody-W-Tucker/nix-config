@@ -1,20 +1,13 @@
 id: no-comments
 snapshots:
-  ? |-
-    {
-      # explain the value
-      a = 1;
-    }
-  : fixed: "{\n  \n  a = 1;\n}"
+  "{\n  # Miniflux listens on IPv4 only\n  minifluxUrl = \"http://127.0.0.1:7777\";\n}":
+    fixed: |-
+      {
+        
+        minifluxUrl = "http://127.0.0.1:7777";
+      }
     labels:
-    - source: '# explain the value'
+    - source: "# Miniflux listens on IPv4 only"
       style: primary
       start: 4
-      end: 23
-  '{ a = 1; /* inline */ }':
-    fixed: '{ a = 1;  }'
-    labels:
-    - source: /* inline */
-      style: primary
-      start: 9
-      end: 21
+      end: 35

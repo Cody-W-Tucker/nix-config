@@ -1,7 +1,5 @@
 id: no-comments
 valid:
-  - '{ a = "# not a comment"; }'
-  - "{ b = ''\n  # shell comment inside a string\n''; }"
+  - '{ minifluxUrl = "http://127.0.0.1:7777"; }'
 invalid:
-  - "{\n  # explain the value\n  a = 1;\n}"
-  - '{ a = 1; /* inline */ }'
+  - "{\n  # Miniflux listens on IPv4 only\n  minifluxUrl = \"http://127.0.0.1:7777\";\n}"

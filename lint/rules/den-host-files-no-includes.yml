@@ -9,6 +9,7 @@ rule:
     field: attrpath
     regex: '(^|\.)includes$'
 message: >-
-  Host files hold machine facts only and never list features. Include the
-  feature from its own file with `den.aspects.<host>.includes = [
-  den.aspects.<feature> ];`, or `den.default.includes` for every host.
+  A classic configuration.nix lists everything the machine runs; here a host
+  file holds machine facts only and each feature switches itself on. Move this
+  to the feature's file: `den.aspects.<host>.includes = [
+  den.aspects.<feature> ];`.

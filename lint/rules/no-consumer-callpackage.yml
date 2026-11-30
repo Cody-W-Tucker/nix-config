@@ -15,6 +15,6 @@ rule:
             kind: path_expression
             regex: '(^|/)packages/'
 message: >-
-  Local packages reach every host through the shared overlay. Use
-  `pkgs.<name>` (taking other packages as function arguments) instead of
-  calling packages/ directly or reading `self.packages`.
+  Calling packages/ directly or reading self.packages is how most flakes reach
+  a local package, but here the shared overlay already builds each one against
+  the host's own nixpkgs channel. Use `pkgs.<name>`.

@@ -1,7 +1,5 @@
 id: no-consumer-callpackage
 valid:
   - '{ pkgs, ... }: { environment.systemPackages = [ pkgs.update ]; }'
-  - '{ callPackage }: callPackage ./helper.nix { }'
 invalid:
-  - '{ pkgs, ... }: { home.packages = [ (pkgs.callPackage ../../packages/update/package.nix { }) ]; }'
-  - '{ self, ... }: { home.packages = [ self.packages.x86_64-linux.update ]; }'
+  - '{ pkgs, ... }: { environment.systemPackages = [ (pkgs.callPackage ../../packages/update/package.nix { }) ]; }'

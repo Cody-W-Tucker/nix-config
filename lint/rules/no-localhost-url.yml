@@ -5,5 +5,6 @@ rule:
   kind: string_fragment
   regex: '[a-z][a-z0-9+.-]*://localhost(?:[:/\s''"]|$)'
 message: >-
-  Use 127.0.0.1 instead of localhost: localhost can resolve to ::1 while the
-  service listens on IPv4 only.
+  localhost leaves IPv4 or IPv6 to the resolver, and many services here listen
+  on IPv4 only, so a client trying ::1 first fails or stalls. Name the family
+  you verified the listener on: 127.0.0.1, or [::1] for IPv6.
