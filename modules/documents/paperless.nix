@@ -56,12 +56,16 @@
               PAPERLESS_URL = "https://paperless.${domain}";
               USE_X_FORWARD_HOST = "true";
               USE_X_FORWARD_PORT = "true";
+              PAPERLESS_ENABLE_HTTP_REMOTE_USER = "true";
+              PAPERLESS_LOGOUT_REDIRECT_URL = "https://auth.${domain}/logout";
             };
           };
 
           nginx.virtualHosts = mkNginxVhost {
             host = "paperless.${domain}";
             inherit port;
+            sso = true;
+            ssoBypass = [ "/api/" ];
             locationExtraConfig = ''
               client_max_body_size 100M;
 

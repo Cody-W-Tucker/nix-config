@@ -79,6 +79,16 @@ in
                   domain = "monitoring.${domain}";
                   root_url = "https://monitoring.${domain}";
                 };
+                "auth.proxy" = {
+                  enabled = true;
+                  header_name = "Remote-User";
+                  header_property = "username";
+                  headers = "Email:Remote-Email Name:Remote-Name";
+                  auto_sign_up = true;
+                  whitelist = "127.0.0.1";
+                };
+                auth.signout_redirect_url = "https://auth.${domain}/logout";
+                users.auto_assign_org_role = "Admin";
               };
               provision.datasources.settings = {
                 apiVersion = 1;
@@ -318,6 +328,7 @@ in
               host = "monitoring.${domain}";
               port = config.services.grafana.settings.server.http_port;
               proxyWebsockets = true;
+              sso = true;
             };
           };
 
