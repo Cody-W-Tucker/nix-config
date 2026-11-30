@@ -45,7 +45,7 @@
             };
             optimise.automatic = true;
             gc = {
-              automatic = true;
+              automatic = !config.services.harmonia.gc.automatic;
               dates = "weekly";
               options = "--delete-older-than 7d";
             };

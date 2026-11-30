@@ -15,12 +15,20 @@
         {
           sops.secrets."nas-cache-signing-key" = { };
 
-          services.harmonia.cache = {
-            enable = true;
-            signKeyPaths = [ config.sops.secrets."nas-cache-signing-key".path ];
-            settings = {
-              bind = "[::]:${toString port}";
-              priority = 30;
+          services.harmonia = {
+            cache = {
+              enable = true;
+              signKeyPaths = [ config.sops.secrets."nas-cache-signing-key".path ];
+              settings = {
+                bind = "[::]:${toString port}";
+                priority = 30;
+              };
+            };
+            gc = {
+              enable = true;
+              automatic = true;
+              dates = "weekly";
+              deleteOlderThan = "7d";
             };
           };
 
