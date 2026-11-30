@@ -18,6 +18,7 @@
         "lidarr"
       ];
       mediaServices = lib.remove "prowlarr" confinedServices;
+      servarrServices = lib.remove "bazarr" confinedServices;
       namespaceAddress = "192.168.15.1";
       mkConfinedVhost =
         name:
@@ -87,17 +88,21 @@
         config.services.flaresolverr.port
       ];
 
-      services =
-        lib.genAttrs mediaServices (_: {
+      services = lib.mkMerge [
+        (lib.genAttrs mediaServices (_: {
           enable = true;
           group = "media";
-        })
-        // {
+        }))
+        (lib.genAttrs servarrServices (_: {
+          settings.auth.method = "External";
+        }))
+        {
           prowlarr.enable = true;
           flaresolverr.enable = true;
 
           nginx.virtualHosts = lib.mergeAttrsList (map mkConfinedVhost confinedServices);
-        };
+        }
+      ];
 
       nas.backups.sqlite = [
         {

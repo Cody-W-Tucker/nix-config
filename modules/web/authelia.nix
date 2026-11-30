@@ -11,7 +11,7 @@
     let
       inherit (config.codyos.site) domain user;
       host = "auth.${domain}";
-      port = 9091;
+      port = 9092;
       instance = config.services.authelia.instances.main;
       stateDir = "/var/lib/${instance.user}";
       secretFor = name: {
