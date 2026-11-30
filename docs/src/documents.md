@@ -23,7 +23,7 @@ flowchart LR
 
 ## Find and edit
 
-Open [paperless.homehub.tv](https://paperless.homehub.tv) (user `codyt`) to search, read and edit. Upload limit 100 MB.
+Open [paperless.homehub.tv](https://paperless.homehub.tv) behind [single sign-on](single-sign-on.md) to search, read and edit. Upload limit 100 MB.
 
 ## AI help (Paperless-GPT)
 

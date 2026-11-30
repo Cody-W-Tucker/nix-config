@@ -68,6 +68,7 @@
         host = "paperless-gpt.${domain}";
         port = 28983;
         proxyWebsockets = true;
+        sso = true;
       };
     };
 }

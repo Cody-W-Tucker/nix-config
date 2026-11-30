@@ -57,7 +57,18 @@
                 lib.mapAttrs (
                   _: location: location // { extraConfig = (location.extraConfig or "") + ssoGuard; }
                 ) appLocations
-                // lib.genAttrs ssoBypass (_: proxyLocation)
+                // lib.genAttrs ssoBypass (
+                  _:
+                  proxyLocation
+                  // {
+                    extraConfig = (proxyLocation.extraConfig or "") + ''
+                      proxy_set_header Remote-User "";
+                      proxy_set_header Remote-Groups "";
+                      proxy_set_header Remote-Name "";
+                      proxy_set_header Remote-Email "";
+                    '';
+                  }
+                )
                 // {
                   "/internal/authelia/authz" = {
                     proxyPass = "http://${autheliaAddress}/api/authz/auth-request";
