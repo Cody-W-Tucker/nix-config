@@ -7,7 +7,7 @@ Web tools around the local models and Hermes, plus one CLI on both hosts.
 | URL | Use |
 | --- | --- |
 | [chat.homehub.tv](https://chat.homehub.tv) | Open WebUI: chat with the local models. Attached files (up to 256 MB) become searchable in the chat. |
-| [memory.homehub.tv](https://memory.homehub.tv) | Hindsight: browse, edit and delete memories. No sign-in. Agents cannot delete memories; only this page can. |
+| [memory.homehub.tv](https://memory.homehub.tv) | Hindsight: browse, edit and delete memories behind [single sign-on](single-sign-on.md). Agents cannot delete memories; only this page can. |
 | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Langfuse: what each agent call sent and received. Shows errors for about a minute after a restart, then recovers. |
 | [opencode.homehub.tv](https://opencode.homehub.tv) | OpenCode in the browser. See [AI coding tools](harness.md). |
 

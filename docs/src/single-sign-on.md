@@ -1,0 +1,30 @@
+# Single sign-on
+
+One sign-in covers the admin web apps. Open a protected app, sign in once, and the others open without asking again.
+
+## Sign in
+
+1. Open a protected app from the list below.
+2. At [auth.homehub.tv](https://auth.homehub.tv), enter user `codyt` with the system password.
+3. The app opens.
+
+The other protected apps then open without asking again. Homepage asks for nothing. Vaultwarden, Home Assistant, Jellyfin and the other apps keep their own sign-in.
+
+## Protected apps
+
+| App | URL |
+| --- | --- |
+| Sonarr, Radarr, Readarr, Lidarr, Bazarr, Prowlarr | `https://<app>.homehub.tv` (for example [sonarr.homehub.tv](https://sonarr.homehub.tv)) |
+| Syncthing | [beast-syncthing.homehub.tv](https://beast-syncthing.homehub.tv), [nas-syncthing.homehub.tv](https://nas-syncthing.homehub.tv) |
+| Uptime Kuma | [uptime.homehub.tv](https://uptime.homehub.tv) |
+| Excalidraw | [draw.homehub.tv](https://draw.homehub.tv) |
+| Hindsight | [memory.homehub.tv](https://memory.homehub.tv) |
+
+Bazarr asks for its own login after the single sign-on. The Servarr apps do not.
+
+## Changing it
+
+| To change | Edit |
+| --- | --- |
+| Sign-in, session, protected apps | [`authelia.nix`](../../modules/web/authelia.nix) |
+| How a vhost opts in | [`nginx.nix`](../../modules/web/nginx.nix) |

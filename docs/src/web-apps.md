@@ -18,7 +18,7 @@ The NAS's web apps, each at `https://<name>.homehub.tv` with a valid certificate
 | Immich | [photos.homehub.tv](https://photos.homehub.tv) | Photos and video |
 | Vaultwarden | [vault.homehub.tv](https://vault.homehub.tv) | Passwords. See [Passwords](passwords.md). |
 
-Each app has its own accounts. Karakeep has sign-ups disabled (`DISABLE_SIGNUPS`).
+Each app has its own accounts, except the ones behind [single sign-on](single-sign-on.md). Karakeep has sign-ups disabled (`DISABLE_SIGNUPS`).
 
 Devices that use the NAS as their DNS server get ad and malware domains blocked (StevenBlack list): those names do not resolve.
 
