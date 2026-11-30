@@ -1,0 +1,20 @@
+id: no-consumer-callpackage
+language: nix
+severity: error
+rule:
+  any:
+    - kind: select_expression
+      regex: '^(inputs\.)?self\.packages(\.|$)'
+    - kind: apply_expression
+      all:
+        - has:
+            field: function
+            regex: '(^|\.)callPackage$'
+        - has:
+            field: argument
+            kind: path_expression
+            regex: '(^|/)packages/'
+message: >-
+  Local packages reach every host through the shared overlay. Use
+  `pkgs.<name>` (taking other packages as function arguments) instead of
+  calling packages/ directly or reading `self.packages`.

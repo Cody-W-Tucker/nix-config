@@ -1,0 +1,7 @@
+id: no-comments
+valid:
+  - '{ a = "# not a comment"; }'
+  - "{ b = ''\n  # shell comment inside a string\n''; }"
+invalid:
+  - "{\n  # explain the value\n  a = 1;\n}"
+  - '{ a = 1; /* inline */ }'

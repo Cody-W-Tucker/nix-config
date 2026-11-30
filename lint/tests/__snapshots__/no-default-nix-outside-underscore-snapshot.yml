@@ -1,0 +1,8 @@
+id: no-default-nix-outside-underscore
+snapshots:
+  '{ imports = [ ./a.nix ]; }':
+    labels:
+    - source: '{ imports = [ ./a.nix ]; }'
+      style: primary
+      start: 0
+      end: 26

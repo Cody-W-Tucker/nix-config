@@ -1,0 +1,22 @@
+id: no-consumer-callpackage
+snapshots:
+  '{ pkgs, ... }: { home.packages = [ (pkgs.callPackage ../../packages/update/package.nix { }) ]; }':
+    labels:
+    - source: pkgs.callPackage ../../packages/update/package.nix
+      style: primary
+      start: 36
+      end: 86
+    - source: pkgs.callPackage
+      style: secondary
+      start: 36
+      end: 52
+    - source: ../../packages/update/package.nix
+      style: secondary
+      start: 53
+      end: 86
+  '{ self, ... }: { home.packages = [ self.packages.x86_64-linux.update ]; }':
+    labels:
+    - source: self.packages.x86_64-linux.update
+      style: primary
+      start: 35
+      end: 68

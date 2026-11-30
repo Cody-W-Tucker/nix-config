@@ -1,0 +1,13 @@
+id: no-default-nix-outside-underscore
+language: nix
+severity: error
+files:
+  - modules/**/default.nix
+ignores:
+  - modules/**/_*/**
+rule:
+  kind: source_code
+message: >-
+  import-tree loads every .nix file outside `_` paths as a Den module, so a
+  default.nix here is a mistake. Name the file after its feature, or move a
+  plain NixOS/Home Manager module tree under a `_` path.

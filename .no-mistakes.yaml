@@ -6,8 +6,7 @@ commands:
     .#checks.x86_64-linux.formatting
     .#checks.x86_64-linux.statix
     .#checks.x86_64-linux.deadnix
-    .#checks.x86_64-linux.no-comments
-    .#checks.x86_64-linux.imports
+    .#checks.x86_64-linux.lint
     .#checks.x86_64-linux.docs
   format: nix fmt
 

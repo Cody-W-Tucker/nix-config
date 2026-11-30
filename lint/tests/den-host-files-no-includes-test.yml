@@ -1,0 +1,7 @@
+id: den-host-files-no-includes
+valid:
+  - '{ den.hosts.x86_64-linux.nas.lan = "192.0.2.2"; }'
+  - '{ den.aspects.nas.nixos.system.stateVersion = "25.05"; }'
+invalid:
+  - '{ den, ... }: { den.aspects.nas.includes = [ den.aspects.media ]; }'
+  - '{ den, ... }: { den.aspects.beast = { includes = [ den.aspects.gaming ]; }; }'

@@ -111,7 +111,7 @@
           // s3 "MEDIA_UPLOAD" { PREFIX = "media/"; }
           // s3 "BATCH_EXPORT" {
             PREFIX = "exports/";
-            EXTERNAL_ENDPOINT = "http://localhost:9090";
+            EXTERNAL_ENDPOINT = "http://127.0.0.1:9090";
           };
           app = {
             environment = commonEnv;

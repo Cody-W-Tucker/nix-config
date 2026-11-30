@@ -1,0 +1,22 @@
+id: den-host-files-no-includes
+snapshots:
+  '{ den, ... }: { den.aspects.beast = { includes = [ den.aspects.gaming ]; }; }':
+    labels:
+    - source: includes = [ den.aspects.gaming ];
+      style: primary
+      start: 38
+      end: 72
+    - source: includes
+      style: secondary
+      start: 38
+      end: 46
+  '{ den, ... }: { den.aspects.nas.includes = [ den.aspects.media ]; }':
+    labels:
+    - source: den.aspects.nas.includes = [ den.aspects.media ];
+      style: primary
+      start: 16
+      end: 65
+    - source: den.aspects.nas.includes
+      style: secondary
+      start: 16
+      end: 40

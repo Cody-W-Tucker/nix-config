@@ -1,0 +1,9 @@
+id: no-localhost-url
+valid:
+  - '{ proxyPass = "http://127.0.0.1:8096"; }'
+  - '{ hosts = "127.0.0.1 localhost"; }'
+  - '{ url = "https://localhost.example.org"; }'
+invalid:
+  - '{ proxyPass = "http://localhost:8096"; }'
+  - '{ url = "http://localhost:${toString config.services.prometheus.port}"; }'
+  - "{ extraConfig = ''\n  grpc_pass grpc://localhost:6334;\n''; }"

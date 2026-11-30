@@ -1,0 +1,10 @@
+id: no-localhost-url
+language: nix
+severity: error
+rule:
+  kind: string_fragment
+  regex: '[a-z][a-z0-9+.-]*://localhost(?:[:/\s''"]|$)'
+message: >-
+  Use 127.0.0.1 instead of localhost in this URL. localhost can resolve to ::1
+  first while the service listens on IPv4 only, which breaks the connection
+  (fixed three times before: nginx upstreams, Grafana, Prometheus).

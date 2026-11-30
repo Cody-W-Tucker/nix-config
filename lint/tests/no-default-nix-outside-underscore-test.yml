@@ -1,0 +1,4 @@
+id: no-default-nix-outside-underscore
+valid: []
+invalid:
+  - '{ imports = [ ./a.nix ]; }'

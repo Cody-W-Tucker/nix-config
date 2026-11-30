@@ -1,0 +1,16 @@
+id: no-pkgs-system
+snapshots:
+  inputs.nixpkgs-unstable.legacyPackages.${pkgs.system}:
+    fixed: inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}
+    labels:
+    - source: pkgs.system
+      style: primary
+      start: 41
+      end: 52
+  '{ system = pkgs.system; }':
+    fixed: '{ system = pkgs.stdenv.hostPlatform.system; }'
+    labels:
+    - source: pkgs.system
+      style: primary
+      start: 11
+      end: 22

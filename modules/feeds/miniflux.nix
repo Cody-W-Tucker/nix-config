@@ -57,7 +57,7 @@
         };
 
         miniflux-curator = {
-          minifluxUrl = "http://localhost:7777";
+          minifluxUrl = "http://127.0.0.1:7777";
           apiKeyFile = config.sops.secrets."miniflux/API_KEY".path;
           karakeepUrl = "https://karakeep.${domain}";
           karakeepApiKeyFile = config.sops.secrets."karakeep-api-key".path;

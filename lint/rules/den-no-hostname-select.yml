@@ -1,0 +1,13 @@
+id: den-no-hostname-select
+language: nix
+severity: error
+rule:
+  kind: binary_expression
+  regex: '[!=]='
+  has:
+    kind: select_expression
+    regex: '(^|\.)hostName$|^host\.name$'
+message: >-
+  Do not select features by host name. Include the aspect on that host from
+  the feature's own file, or read a host fact (`host.localAi`, `host.lan`, …)
+  through Den's `host` argument.

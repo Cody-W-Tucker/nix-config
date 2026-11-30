@@ -1,2 +1,4 @@
 ruleDirs:
-  - lint
+  - lint/rules
+testConfigs:
+  - testDir: lint/tests

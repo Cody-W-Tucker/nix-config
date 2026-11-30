@@ -1,0 +1,20 @@
+id: no-comments
+snapshots:
+  ? |-
+    {
+      # explain the value
+      a = 1;
+    }
+  : fixed: "{\n  \n  a = 1;\n}"
+    labels:
+    - source: '# explain the value'
+      style: primary
+      start: 4
+      end: 23
+  '{ a = 1; /* inline */ }':
+    fixed: '{ a = 1;  }'
+    labels:
+    - source: /* inline */
+      style: primary
+      start: 9
+      end: 21

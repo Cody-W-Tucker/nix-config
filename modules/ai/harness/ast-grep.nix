@@ -10,20 +10,20 @@
     {
       home.packages = [ pkgs.ast-grep ];
 
-      programs.opencode.settings.lsp.no-comments = {
+      programs.opencode.settings.lsp.ast-grep = {
         command = [ server.command ] ++ server.args;
         extensions = [ ".nix" ];
       };
 
-      programs.claude-code.plugins.no-comments = pkgs.linkFarm "no-comments-claude-plugin" {
+      programs.claude-code.plugins.ast-grep = pkgs.linkFarm "ast-grep-claude-plugin" {
         ".claude-plugin/plugin.json" = pkgs.writers.writeJSON "plugin.json" {
-          name = "no-comments";
+          name = "ast-grep";
           version = "1.0.0";
-          description = "Reports Nix comments as errors through the ast-grep language server.";
+          description = "Reports the repository's lint/ rules as diagnostics through the ast-grep language server.";
           author.name = "codyos";
         };
         ".lsp.json" = pkgs.writers.writeJSON "lsp.json" {
-          no-comments = server // {
+          ast-grep = server // {
             extensionToLanguage.".nix" = "nix";
           };
         };

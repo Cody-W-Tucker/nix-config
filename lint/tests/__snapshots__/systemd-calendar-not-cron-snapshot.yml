@@ -1,0 +1,56 @@
+id: systemd-calendar-not-cron
+snapshots:
+  '{ gc.dates = "0 3 * * 0"; }':
+    labels:
+    - source: 0 3 * * 0
+      style: primary
+      start: 14
+      end: 23
+    - source: gc.dates
+      style: secondary
+      start: 2
+      end: 10
+    - source: gc.dates = "0 3 * * 0";
+      style: secondary
+      start: 2
+      end: 25
+    - source: '"0 3 * * 0"'
+      style: secondary
+      start: 13
+      end: 24
+  '{ schedule = "0 */4 * * *"; }':
+    labels:
+    - source: 0 */4 * * *
+      style: primary
+      start: 14
+      end: 25
+    - source: schedule
+      style: secondary
+      start: 2
+      end: 10
+    - source: schedule = "0 */4 * * *";
+      style: secondary
+      start: 2
+      end: 27
+    - source: '"0 */4 * * *"'
+      style: secondary
+      start: 13
+      end: 26
+  '{ systemd.services.x.startAt = "30 2 * * 1"; }':
+    labels:
+    - source: 30 2 * * 1
+      style: primary
+      start: 32
+      end: 42
+    - source: systemd.services.x.startAt
+      style: secondary
+      start: 2
+      end: 28
+    - source: systemd.services.x.startAt = "30 2 * * 1";
+      style: secondary
+      start: 2
+      end: 44
+    - source: '"30 2 * * 1"'
+      style: secondary
+      start: 31
+      end: 43
