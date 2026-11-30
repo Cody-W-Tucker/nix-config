@@ -5,11 +5,17 @@
 import { execFile } from "node:child_process"
 
 const CHECK = "@check@"
-const TURN_END = new Set(["session.execution.succeeded", "session.idle"])
+const TURN_END = new Set([
+  "session.execution.succeeded",
+  "session.execution.failed",
+  "session.execution.interrupted",
+  "session.idle",
+])
 
 function check(directory) {
   return new Promise((resolve) => {
     execFile(CHECK, [directory], { timeout: 300_000, maxBuffer: 1 << 20 }, (error, stdout) => {
+      if (error && error.code !== 1) console.error(`[codyos-check] ${error?.message || error}`)
       resolve(stdout.trim())
     })
   })
