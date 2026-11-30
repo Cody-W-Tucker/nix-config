@@ -39,7 +39,7 @@ let
     '';
     outputHashMode = "nar";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-U/dXDXVx4d/dmx+HYmoBakgZQkRJjO2pBL7i1kMrKd4=";
+    outputHash = "sha256-t6uTlnBHfPHUuurnGKuwyLvIZSkQ70T/jjWmSJV8/F0=";
   };
 in
 stdenv.mkDerivation {
