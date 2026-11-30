@@ -17,13 +17,8 @@ in
     in
     {
       home.packages = with llmPkgs; [
-        cursor-agent
-        muse-code
         grok
-        herdr-core
         tuicr
-        spec-kit
-        backlog-md
         gnhf
         no-mistakes
       ];

@@ -2,6 +2,7 @@
   den.aspects.shelfmark.nixos =
     {
       config,
+      lib,
       pkgs,
       mkNginxVhost,
       ...
@@ -9,11 +10,9 @@
 
     let
       inherit (config.codyos.site) domain;
-      port = 8084;
-      mountAndDirs = [
-        "mnt-media.mount"
-        "shelfmark-dirs.service"
-      ];
+      cfg = config.services.shelfmark;
+      downloads = "/mnt/media/Downloads";
+      audiobooks = "/mnt/media/AudioBookShelf";
     in
     {
       codyos.homepage.cards.Shelfmark = {
@@ -28,79 +27,81 @@
 
       users.users.shelfmark = {
         isSystemUser = true;
-        group = "shelfmark";
+        group = "media";
         uid = 340;
         description = "Shelfmark book/audiobook downloader";
       };
-      users.groups.shelfmark = { };
 
-      systemd = {
-        tmpfiles.rules = [
-          "d /var/lib/shelfmark 0750 shelfmark media - -"
-        ];
+      services = {
+        flaresolverr.enable = true;
 
-        services = {
-          shelfmark-dirs = {
-            description = "Create Shelfmark staging directory on the mounted media filesystem";
-            after = [ "mnt-media.mount" ];
-            requires = [ "mnt-media.mount" ];
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = [
-                "${pkgs.coreutils}/bin/mkdir -p /mnt/media/Downloads/Shelfmark"
-                "${pkgs.coreutils}/bin/chown root:media /mnt/media/Downloads/Shelfmark"
-                "${pkgs.coreutils}/bin/chmod 2775 /mnt/media/Downloads/Shelfmark"
-              ];
-            };
+        shelfmark = {
+          enable = true;
+          package = pkgs.unstable.shelfmark;
+          environment = {
+            SEARCH_MODE = "universal";
+
+            EXT_BYPASSER_URL = "http://127.0.0.1:${toString config.services.flaresolverr.port}";
+
+            INGEST_DIR = "${downloads}/Shelfmark";
+            HARDLINK_TORRENTS = "false";
+            TRANSMISSION_DOWNLOAD_DIR = "${downloads}/books";
+            DESTINATION_AUDIOBOOK = "${audiobooks}/Books";
+            HARDLINK_TORRENTS_AUDIOBOOK = "false";
+            FILE_ORGANIZATION_AUDIOBOOK = "organize";
+            TEMPLATE_AUDIOBOOK_ORGANIZE = "{Author}/{Title}/{Title}";
+
+            CALIBRE_WEB_URL = "https://books.${domain}";
+            AUDIOBOOK_LIBRARY_URL = "https://audiobooks.${domain}";
+
+            SESSION_COOKIE_SECURE = "true";
           };
+        };
 
-          "${config.virtualisation.oci-containers.backend}-shelfmark" = {
-            after = mountAndDirs;
-            requires = mountAndDirs;
-          };
+        nginx.virtualHosts = mkNginxVhost {
+          host = "shelfmark.${domain}";
+          port = lib.toInt cfg.environment.FLASK_PORT;
+          proxyWebsockets = true;
         };
       };
 
-      virtualisation.oci-containers.containers.shelfmark = {
-        image = "ghcr.io/calibrain/shelfmark:v1.3.15@sha256:9602290324993c801b319d3166b202b96bd9039af2416f0916dae03a5bdca815";
-        environment = {
-          PUID = toString config.users.users.shelfmark.uid;
-          PGID = toString config.users.groups.media.gid;
-
-          CONFIG_DIR = "/config";
-          FLASK_HOST = "0.0.0.0";
-          FLASK_PORT = toString port;
-          TZ = config.time.timeZone;
-
-          UMASK = "002";
-
-          SEARCH_MODE = "universal";
-
-          INGEST_DIR = "/mnt/media/Downloads/Shelfmark";
-          HARDLINK_TORRENTS = "false";
-          TRANSMISSION_DOWNLOAD_DIR = "/mnt/media/Downloads/books";
-          DESTINATION_AUDIOBOOK = "/audiobooks/Books";
-          HARDLINK_TORRENTS_AUDIOBOOK = "false";
-          FILE_ORGANIZATION_AUDIOBOOK = "organize";
-          TEMPLATE_AUDIOBOOK_ORGANIZE = "{Author}/{Title}/{Title}";
-
-          CALIBRE_WEB_URL = "https://books.${domain}";
-          AUDIOBOOK_LIBRARY_URL = "https://audiobooks.${domain}";
-
-          SESSION_COOKIE_SECURE = "true";
+      systemd.services = {
+        shelfmark-dirs = {
+          description = "Create the Shelfmark destinations on the mounted media filesystem";
+          unitConfig.RequiresMountsFor = [
+            downloads
+            audiobooks
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${pkgs.coreutils}/bin/install -d -o root -g media -m 2775 ${cfg.environment.INGEST_DIR} ${cfg.environment.DESTINATION_AUDIOBOOK}";
+          };
         };
-        volumes = [
-          "/var/lib/shelfmark:/config"
-          "/mnt/media/Downloads:/mnt/media/Downloads"
-          "/mnt/media/AudioBookShelf:/audiobooks"
-        ];
-        extraOptions = [ "--network=host" ];
-      };
 
-      services.nginx.virtualHosts = mkNginxVhost {
-        host = "shelfmark.${domain}";
-        inherit port;
-        proxyWebsockets = true;
+        shelfmark = {
+          after = [
+            "shelfmark-dirs.service"
+            "flaresolverr.service"
+          ];
+          requires = [ "shelfmark-dirs.service" ];
+          wants = [ "flaresolverr.service" ];
+          unitConfig.RequiresMountsFor = [
+            downloads
+            audiobooks
+          ];
+          serviceConfig = {
+            DynamicUser = lib.mkForce false;
+            User = "shelfmark";
+            Group = "media";
+            PrivateUsers = lib.mkForce false;
+            StateDirectoryMode = "0750";
+            UMask = lib.mkForce "0002";
+            ReadWritePaths = [
+              downloads
+              audiobooks
+            ];
+          };
+        };
       };
     };
 }

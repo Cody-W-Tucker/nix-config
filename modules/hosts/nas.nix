@@ -17,7 +17,6 @@
         config,
         host,
         lib,
-        pkgs,
         ...
       }:
       let
@@ -82,10 +81,6 @@
             ipv6.method = "auto";
           };
         };
-        virtualisation.docker.package = pkgs.docker_29;
-
-        environment.systemPackages = [ pkgs.cudaPackages.cudatoolkit ];
-
         hardware = {
           nvidia-container-toolkit.enable = true;
           bluetooth.enable = true;

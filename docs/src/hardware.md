@@ -12,7 +12,7 @@ The smaller pieces of beast's desk setup.
 | Razer lighting | Open Polychromatic; its tray icon does not start at login. Lighting stays on when the screen blanks. |
 | A new project | `project new <template> <dir>`, `project init <template>`, `project help`. Then `direnv allow`. |
 
-The CPU runs at full performance at all times. Docker prunes unused data weekly (also on the NAS). Wake-on-LAN is off while beast is on Wi-Fi; `git revert 922f8ac4` restores it.
+The CPU runs at full performance at all times. Docker on the NAS prunes unused data weekly. Wake-on-LAN is off while beast is on Wi-Fi; `git revert 922f8ac4` restores it.
 
 ## Changing it
 
@@ -23,5 +23,5 @@ The CPU runs at full performance at all times. Docker prunes unused data weekly 
 | Games | [`gaming.nix`](../../modules/gaming.nix) |
 | NVIDIA driver (both hosts) | [`nvidia.nix`](../../modules/hardware/nvidia.nix) |
 | Razer | [`openrazer.nix`](../../modules/hardware/openrazer.nix) |
-| Docker (both hosts) | [`docker.nix`](../../modules/containers/docker.nix) |
+| Docker (NAS) | [`docker.nix`](../../modules/containers/docker.nix) |
 | `project` templates | [`_scripts/project.nix`](../../modules/development/_scripts/project.nix) |
