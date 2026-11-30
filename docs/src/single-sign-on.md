@@ -26,5 +26,6 @@ After signing in once, Sonarr, Radarr, Readarr, Lidarr, Prowlarr and Bazarr open
 
 | To change | Edit |
 | --- | --- |
-| Sign-in, session, protected apps | [`authelia.nix`](../../modules/web/authelia.nix) |
+| Sign-in, session | [`authelia.nix`](../../modules/web/authelia.nix) |
+| Whether an app is protected | The app's file, for example [`arr-stack.nix`](../../modules/media/arr-stack.nix) |
 | How a vhost opts in | [`nginx.nix`](../../modules/web/nginx.nix) |
