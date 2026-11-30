@@ -20,6 +20,10 @@
       mediaServices = lib.remove "prowlarr" confinedServices;
       servarrServices = lib.remove "bazarr" confinedServices;
       namespaceAddress = "192.168.15.1";
+      appPorts = [
+        config.services.bazarr.listenPort
+      ]
+      ++ map (name: config.services.${name}.settings.server.port) servarrServices;
       mkConfinedVhost =
         name:
         mkNginxVhost (
@@ -87,6 +91,16 @@
       networking.firewall.interfaces.wg-br.allowedTCPPorts = [
         config.services.flaresolverr.port
       ];
+
+      networking.nftables.tables.arr-nginx-only = {
+        family = "inet";
+        content = ''
+          chain forward {
+            type filter hook forward priority filter; policy accept;
+            oifname "wg-br" ct status dnat tcp dport { ${lib.concatMapStringsSep ", " toString appPorts} } drop
+          }
+        '';
+      };
 
       services = lib.mkMerge [
         (lib.genAttrs mediaServices (_: {
