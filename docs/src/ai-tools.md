@@ -17,9 +17,9 @@ If Langfuse still shows errors after startup, check `journalctl -u docker-langfu
 
 ## Local models
 
-Open WebUI, dictation, Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). A model loads on request, so the first answer after a pause can take longer. Embeddings can stay loaded when you switch between 4B summarization and dictation. The 35B, OCR and diarization each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
+Open WebUI, dictation, Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). A model loads on request, so the first answer after a pause can take longer. Embeddings can stay loaded when you switch between 4B summarization and dictation. Inkling 2 Mini, OCR and diarization each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
 
-The 4B, 9B, embedding, OCR and dictation cleanup models need enough GPU memory for all their layers. If there is not enough room, they can fail to load instead of running partly on the CPU. The 35B can use both GPU and CPU memory.
+The 4B, 9B, embedding, OCR and dictation cleanup models need enough GPU memory for all their layers. If there is not enough room, they can fail to load instead of running partly on the CPU. Inkling 2 Mini can use both GPU and CPU memory.
 
 If a multimodal GGUF rejects images with `image input is not supported`, check that the model sets its matching projector in `_models.nix`.
 

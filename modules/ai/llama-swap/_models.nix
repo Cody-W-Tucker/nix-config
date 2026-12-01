@@ -9,7 +9,6 @@ let
     };
 
   qwenNonThinkingSampling = args "--temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
-  qwenThinkingSampling = args "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 1.5";
 in
 {
   "qwen-3.5-4b" = {
@@ -40,20 +39,20 @@ in
       args "--fit off --reasoning off --parallel 4 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0"
       ++ qwenNonThinkingSampling;
   };
-  "qwen-3.6-35b-a3b" = {
+  "inkling-2-mini" = {
     file =
-      hf "michaelw9999/Qwen3.6-35B-A3B-NVFP4-MTP-GGUF" "df112dd576e55b1daa1331a7831b64ec9c03dbae"
-        "Qwen3.6-35B-A3B-NVFP4-MTP-TURBO.gguf"
-        "f3d2fdc74e3ef19925ccbf794b04d7f6f11fb12eba7722b7749219d0cc5c36ed";
-    contextSize = 262144;
+      hf "oracomputing/Inkling-2-Mini-Ora-GGUF" "bb3f8842fbaa865e000796de404d737b604b2728"
+        "Inkling-2-Mini-Ora-2.4bpw.gguf"
+        "f81ccaa973398ca861ddbd84b7cfe951730454f3dcdd7febd15b854f7cd35a51";
+    contextSize = 32768;
     ttl = 300;
-    batchSize = 2048;
-    ubatchSize = 1024;
+    batchSize = 512;
+    ubatchSize = 32;
+    gpuLayers = 999;
     extraArgs =
-      args "--fit-target 512 --parallel 1 --cache-type-k q8_0 --cache-type-v q4_0 --load-mode none --reasoning-budget 2048 --reasoning-budget-message"
-      ++ [ "Wait, I am overthinking. I should answer now." ]
-      ++ args "--spec-type draft-mtp --spec-draft-n-max 2"
-      ++ qwenThinkingSampling;
+      args "--fit off --parallel 1 --cache-type-k q4_0 --cache-type-v q4_0 --no-op-offload --load-mode none --cpu-moe --moe-cache-mib 5600 --jinja --chat-template-kwargs"
+      ++ [ "{\"reasoning_effort\":\"none\"}" ]
+      ++ args "--temp 1.0";
   };
   "qwen3-embedding-0.6b" = {
     file =
