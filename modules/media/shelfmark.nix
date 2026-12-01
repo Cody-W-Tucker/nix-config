@@ -38,7 +38,6 @@
 
         shelfmark = {
           enable = true;
-          package = pkgs.unstable.shelfmark;
           environment = {
             SEARCH_MODE = "universal";
             FLASK_HOST = config.vpnNamespaces.wg.namespaceAddress;

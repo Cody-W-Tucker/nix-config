@@ -8,19 +8,7 @@
 
   den.aspects.apps = {
     includes = [ den.aspects.google-workspace.desktop ];
-    nixos.networking.firewall =
-      let
-        kdeConnectPorts = [
-          {
-            from = 1714;
-            to = 1764;
-          }
-        ];
-      in
-      {
-        allowedTCPPortRanges = kdeConnectPorts;
-        allowedUDPPortRanges = kdeConnectPorts;
-      };
+    nixos.programs.kdeconnect.openFirewall = true;
     provides.to-users.homeManager =
       { pkgs, ... }:
       let
