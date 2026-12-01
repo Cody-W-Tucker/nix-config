@@ -92,13 +92,13 @@
           lua ''hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })''
         ))
         (actionBind "${mainMod} + H" (lua ''hl.dsp.focus({ direction = "l" })''))
-        (execBind "${mainMod} + SHIFT + H" "hyprnome --previous --move")
+        (actionBind "${mainMod} + SHIFT + H" (
+          lua ''hl.dsp.window.move({ workspace = "-1", follow = true })''
+        ))
         (actionBind "${mainMod} + L" (lua ''hl.dsp.focus({ direction = "r" })''))
-        (execBind "${mainMod} + SHIFT + L" "hyprnome --move")
-        (execBind "${mainMod} + mouse_down" "hyprnome --previous")
-        (execBind "${mainMod} + mouse_up" "hyprnome")
-        (execBind "${mainMod} + SHIFT + mouse_down" "hyprnome --previous --move")
-        (execBind "${mainMod} + SHIFT + mouse_up" "hyprnome --move")
+        (actionBind "${mainMod} + SHIFT + L" (
+          lua ''hl.dsp.window.move({ workspace = "+1", follow = true })''
+        ))
         (actionBind "${mainMod} + Return" (lua ''hl.dsp.workspace.toggle_special("ai")''))
         (actionBind "${mainMod} + D" (lua ''hl.dsp.workspace.toggle_special("dev")''))
         (actionBind "${mainMod} + E" (lua ''hl.dsp.workspace.toggle_special("think")''))
