@@ -22,7 +22,10 @@ let
 in
 {
   services.hermes-agent = {
-    extraPlugins = [ agenda engagements ];
+    extraPlugins = [
+      agenda
+      engagements
+    ];
     extraPythonPackages = [ config.services.hermes-agent.package.python.pkgs.pyyaml ];
     settings.plugins.entries.agenda.settings.reminders = "off";
   };
