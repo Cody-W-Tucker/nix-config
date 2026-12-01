@@ -50,7 +50,7 @@ in
     ubatchSize = 32;
     gpuLayers = 999;
     extraArgs =
-      args "--fit off --parallel 1 --cache-type-k q4_0 --cache-type-v q4_0 --no-op-offload --load-mode none --cpu-moe --moe-cache-mib 5120 --jinja --chat-template-kwargs"
+      args "--fit off --parallel 1 --cache-type-k q4_0 --cache-type-v q4_0 --no-op-offload --load-mode none --cpu-moe --moe-cache-mib 5600 --jinja --chat-template-kwargs"
       ++ [ "{\"reasoning_effort\":\"none\"}" ]
       ++ args "--temp 1.0";
   };
