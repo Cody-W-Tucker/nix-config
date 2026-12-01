@@ -41,6 +41,10 @@ The long-lived credential stays outside Hermes. `gws` in the terminal uses a sho
 
 To check Gmail access without sending anything, ask Hermes to run `gws gmail users labels list --params '{"userId":"me"}'` in its terminal. A successful token refresh alone does not verify that the terminal can use Gmail.
 
+## Track commitments and clients
+
+Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes to keep notes on a client or project, then ask for its current state. Hermes does not remind you on its own; ask for the list. These lists live only in Hermes; the coding tools cannot see them.
+
 ## Manage skills
 
 Open **Skills** in the Hermes dashboard, or enter `/skills` in a chat. Install and enable skills in Hermes; a CodyOS update does not reinstall them.
@@ -77,3 +81,4 @@ If the copy succeeds, start `hermes-agent` and `hermes-backend` again. Open **Sk
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
 | Secrets | [`secrets/default.nix`](../../modules/ai/hermes-agent/_nixos/secrets/default.nix) |
 | Per-platform tool access | [`toolsets/`](../../modules/ai/hermes-agent/_nixos/toolsets) |
+| Personal plugins (Agenda, Engagements) | [`plugins/personal.nix`](../../modules/ai/hermes-agent/_nixos/plugins/personal.nix) |
