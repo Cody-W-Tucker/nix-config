@@ -31,6 +31,7 @@
 - [Media](media.md)
 - [Documents (Paperless)](documents.md)
 - [Feeds and bookmarks](feeds-and-bookmarks.md)
+- [Browsing history (Hister)](browsing-history.md)
 - [File sharing and sync](file-sharing.md)
 
 # Keeping it running

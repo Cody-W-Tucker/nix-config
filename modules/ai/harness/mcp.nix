@@ -24,14 +24,27 @@
           exec npx -y @karakeep/mcp "$@"
         '';
       };
+      histerMcp = pkgs.writeShellApplication {
+        name = "hister-mcp";
+        text = ''
+          HISTER_AUTH="Bearer $(< ${config.sops.secrets.hister-access-token.path})"
+          export HISTER_AUTH
+          exec ${
+            lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.mcp-remote
+          } "https://hister.${osConfig.codyos.site.domain}/mcp" \
+            --header "Authorization:\''${HISTER_AUTH}" "$@"
+        '';
+      };
     in
     {
       sops.secrets.karakeep-api-key = { };
+      sops.secrets.hister-access-token = { };
 
       programs.mcp = {
         enable = true;
         servers = {
           karakeep.command = lib.getExe karakeepMcp;
+          hister.command = lib.getExe histerMcp;
           qmd =
             if host.localAi then
               {

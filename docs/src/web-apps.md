@@ -17,6 +17,7 @@ The NAS's web apps, each at `https://<name>.homehub.tv` with a valid certificate
 | Excalidraw | [draw.homehub.tv](https://draw.homehub.tv) | Whiteboard |
 | Immich | [photos.homehub.tv](https://photos.homehub.tv) | Photos and video |
 | Vaultwarden | [vault.homehub.tv](https://vault.homehub.tv) | Passwords. See [Passwords](passwords.md). |
+| Hister | [hister.homehub.tv](https://hister.homehub.tv) | Browsing history. See [Browsing history](browsing-history.md). |
 
 Each app has its own accounts, except the ones behind [single sign-on](single-sign-on.md). Karakeep has sign-ups disabled (`DISABLE_SIGNUPS`).
 
