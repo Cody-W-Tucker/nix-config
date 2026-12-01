@@ -18,22 +18,15 @@ If you remove a key from Nix, remove it from the live configuration too. Activat
 
 After rotating a Hermes secret and applying the new configuration, restart the affected system unit if needed: `sudo systemctl restart hermes-agent` for agent credentials or `sudo systemctl restart hermes-backend` for the dashboard.
 
-## Have Hermes change CodyOS
+## What Hermes helps with
 
-Ask Hermes for a CodyOS change, for example by @mentioning it in reply to an [inbox](harness.md#inbox) note. Hermes cannot edit `/etc/nixos` or rebuild the system. It works in its own clone at `/var/lib/hermes/workspace/codyos`. The clone fetches from the NAS's `/etc/nixos`, so a branch starts from what the NAS last deployed: run `update --nas` first if the change builds on newer commits. Hermes makes one `inbox/<slug>` branch per request, commits there, and replies with the branch, what it checked, and what it could not check.
+Ask Hermes about personal and business work: meetings, commitments, correspondence, client context, and the household.
 
-To review and take a branch on beast:
-
-```bash
-cd /etc/nixos
-git fetch nas:/var/lib/hermes/workspace/codyos inbox/<slug>
-git diff HEAD...FETCH_HEAD
-git merge FETCH_HEAD
-```
+Hermes does not edit software or infrastructure repositories, and does not start or dispatch coding work. When a request needs a software change, Hermes clarifies the need and gives a short brief to carry into a coding session.
 
 ## What Hermes can reach
 
-Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal has internet access, but ordinary SSH on port 22 and connections to private-network addresses are blocked except for the services configured for Hermes. Use `nix eval --offline` for CodyOS checks.
+Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal has internet access, but ordinary SSH on port 22 and connections to private-network addresses are blocked except for the services configured for Hermes.
 
 Once Google Workspace is authorized, ask Hermes to triage your inbox, reply to a message or add an event. Put attachments in its workspace. In the private secrets repo, open `sops edit secrets/hermes-gws.yaml`. Add the JSON from `gws auth export --unmasked` as a YAML block string under `oauth: |-`, indenting every JSON line by two spaces. Use a `gws` login with only the scopes you want Hermes to have, and keep the export out of terminal output and chat. Follow [the secret update steps](secrets.md#add-or-change-a-secret) to publish the encrypted file and update the NAS's lock. A login on your own account does not sign Hermes in.
 
@@ -72,7 +65,7 @@ If the copy succeeds, start `hermes-agent` and `hermes-backend` again. Open **Sk
 | Service settings | [`_nixos/default.nix`](../../modules/ai/hermes-agent/_nixos/default.nix) |
 | Memory provider settings | [`plugins/hindsight/default.nix`](../../modules/ai/hermes-agent/_nixos/plugins/hindsight/default.nix) |
 | MCP tools | [`mcp/default.nix`](../../modules/ai/hermes-agent/_nixos/mcp/default.nix) |
-| Instructions for working on CodyOS | [`documents/default.nix`](../../modules/ai/hermes-agent/_nixos/documents/default.nix) |
+| Personal and business role instructions | [`documents/default.nix`](../../modules/ai/hermes-agent/_nixos/documents/default.nix) |
 | Terminal filesystem and network access | [`plugins/bubblewrap/default.nix`](../../modules/ai/hermes-agent/_nixos/plugins/bubblewrap/default.nix), [`egress/default.nix`](../../modules/ai/hermes-agent/_nixos/egress/default.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
 | Secrets | [`secrets/default.nix`](../../modules/ai/hermes-agent/_nixos/secrets/default.nix) |
