@@ -25,15 +25,15 @@ If a multimodal GGUF rejects images with `image input is not supported`, check t
 
 ## Local classifiers
 
-Send a text or JSON input (`state`) to `POST http://nas:8081/v1/systemone` with `model: "laya"`. Vega runs on the CPU alongside the other models. `journalctl -u laya` shows errors. Name a classifier from `modules/ai/llama-swap/_classifiers.nix` with `classifier` (optionally `questions` as a list of its question IDs), or send your own typed `questions` instead. Each answer names its `source`: `vega`, `fallback` (an OpenCode Go decision model, Jev 1.14 by default, answered for review), or `unresolved` (neither was confident). For a fallback, read `label`; the model's raw answer is under `fallback`. Questions Vega is unsure about leave the NAS unless the classifier's `teacher` is `null`.
+Send a text or JSON input (`state`) to `POST http://nas:8081/v1/systemone` with `model: "laya"`. Vega runs on the GPU in its own worker; embeddings stay loaded alongside it. `journalctl -u laya` shows errors. Name a classifier from `modules/ai/llama-swap/_classifiers.nix` with `classifier` (optionally `questions` as a list of its question IDs), or send your own typed `questions` instead. Each answer names its `source`: `vega`, `fallback` (an OpenCode Go decision model, Jev 1.14 by default, answered for review), or `unresolved` (neither was confident). For a fallback, read `label`; the model's raw answer is under `fallback`. Questions Vega is unsure about leave the NAS unless the classifier's `teacher` is `null`.
 
-In the llama-swap web UI, look for **Vega (Laya CPU worker)** in the running models. `laya` remains the request name for classifiers; its peer entry does not show worker residency.
+In the llama-swap web UI, look for **Vega (Laya GPU worker)** in the running models. `laya` remains the request name for classifiers; its peer entry does not show worker residency.
 
 The `bookmark-route` classifier reads one saved bookmark (`title`, `url`, `type`, `summary`) and asks two independent questions: `route`, the single Agency service ID or `none` it is most worth inspecting for, and `codyos`, yes or no for whether CodyOS could adopt or adapt something specific from it. Vega answers each question or sends it to Jev, and Jev's confident answers are kept as training labels.
 
 To confirm labels, pipe JSON (one object, or one per line) with `classifier`, `state` and `gold` to `sudo -u laya laya-feedback` on the NAS. `--source imported` loads bulk labels that were not individually checked. A confirmed label overrides an imported one, and both override a fallback answer. Your edits to bookmark lists also become confirmed labels (see [sorted bookmarks](feeds-and-bookmarks.md#sorted-bookmarks)). Labels and learned heads stay in `/var/lib/laya`; changing a classifier's question text starts a new set. Labels are backed up. Learned heads are not, because the refit rebuilds them from the labels.
 
-At 1 a.m. NAS time, Laya refits on the CPU while local models keep serving. Laya keeps answering while the refit runs. The refit has a 45-minute limit. If the refit fails or does not pass validation, Laya keeps the last published classifier. See `journalctl -u laya-train` for the result.
+At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to refit, the refit pauses local models, including classifiers, and resumes them when it finishes. The refit has a 45-minute limit. If the refit fails or does not pass validation, Laya keeps the last published classifier. See `journalctl -u laya-train` for the result.
 
 ## CLIs
 
