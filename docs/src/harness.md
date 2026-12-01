@@ -49,7 +49,7 @@ For remote OpenCode, those flags go on the NAS server process, not on `op-`. Do 
 
 ## Inbox
 
-When an agent keeps running into something on the system, such as a missing tool or a recurring error, it posts a one-line note to the **#inbox** channel in Discord: what got in the way, where, the evidence, and the change that would remove it. The note ends with the agent and host that sent it. Hermes does not answer these notes. To hand one to Hermes, see [Have Hermes change CodyOS](hermes.md#have-hermes-change-codyos).
+When an agent keeps running into something on the system, such as a missing tool or a recurring error, it posts a one-line note to the **#inbox** channel in Discord: what got in the way, where, the evidence, and the change that would remove it. The note ends with the agent and host that sent it. Hermes does not pick these notes up. Handle them in your own coding session.
 
 To post a note yourself, run `inbox "<note>"`.
 
