@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 let
   buildPlugin = import ./lib/build-plugin.nix pkgs;
   agenda = buildPlugin {
@@ -26,7 +26,6 @@ in
       agenda
       engagements
     ];
-    extraPythonPackages = [ config.services.hermes-agent.package.python.pkgs.pyyaml ];
     settings.plugins.entries.agenda.settings.reminders = "off";
   };
 }
