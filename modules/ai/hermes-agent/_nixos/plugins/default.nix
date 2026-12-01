@@ -6,6 +6,8 @@
     "advanced-delegation"
     "bubblewrap"
     "memory-wiki"
+    "agenda"
+    "engagements"
   ];
 
   imports = [
@@ -16,5 +18,6 @@
     ./bubblewrap
     ./memory-wiki
     ./claude-subscription-directsdk
+    ./personal.nix
   ];
 }
