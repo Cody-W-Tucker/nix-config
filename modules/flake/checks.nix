@@ -19,7 +19,14 @@ in
     deadnix = lint "deadnix" [
       pkgs.deadnix
     ] "deadnix --fail --no-lambda-arg --no-lambda-pattern-names .";
-    lint = lint "lint" [ pkgs.ast-grep ] "ast-grep test && ast-grep scan .";
+    lint = lint "lint" [ pkgs.ast-grep pkgs.gnugrep ] ''
+      ast-grep test
+      ast-grep scan .
+      if grep -rnE --include='*.nix' --exclude-dir=.agents '(#|/\*)[[:space:]]*ast-grep-ignore' .; then
+        echo "lint/rules cannot be suppressed: remove the ast-grep-ignore directive and fix the code it hides." >&2
+        exit 1
+      fi
+    '';
     docs = lint "docs" [ pkgs.mdbook pkgs.jq ] ''mdbook build docs --dest-dir "$TMPDIR/book"'';
   };
 }
