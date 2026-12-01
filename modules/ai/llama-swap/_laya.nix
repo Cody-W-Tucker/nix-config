@@ -11,7 +11,15 @@ let
   policies = "/var/cache/laya/policies";
   hub = "/var/cache/laya/hub";
   registry = pkgs.writeText "laya-classifiers.json" (builtins.toJSON cfg.classifiers);
-  command = "${pkgs.laya-vega}/bin/python3 ${./laya-service.py} --classifiers ${registry}";
+  run = python: "${python}/bin/python3 ${./laya-service.py} --classifiers ${registry}";
+  command = run pkgs.laya-vega;
+  gpu = run (pkgs.laya-vega.override { cudaSupport = true; });
+  resumeMarker = "/run/laya-train/resume-llama-swap";
+  resume = pkgs.writeShellScript "laya-resume-llama-swap" ''
+    if test -e ${resumeMarker}; then
+      exec ${lib.getExe pkgs.curl} --fail --silent --show-error --max-time 60 -X POST ${llamaSwap}/api/models/resume
+    fi
+  '';
   publish = pkgs.writeShellScript "laya-publish" ''
     set -euo pipefail
     shopt -s nullglob
@@ -142,16 +150,17 @@ in
 
     services.llama-swap.settings.models.vega = {
       ttl = 600;
-      cmd = "${command} worker --device cpu --port \${PORT} --state-dir /run/vega/policies";
+      cmd = "${gpu} worker --device cuda --port \${PORT} --state-dir /run/vega/policies";
       env = lib.mapAttrsToList (key: value: "${key}=${value}") (
         env
         // {
           HF_HOME = "/run/vega/hf";
           HF_HUB_OFFLINE = "1";
+          TRITON_CACHE_DIR = "/var/cache/llama-swap/vega-triton";
         }
       );
       checkEndpoint = "/health";
-      name = "Vega (Laya CPU worker)";
+      name = "Vega (Laya GPU worker)";
     };
     services.llama-swap.settings.peers.laya-gateway = {
       proxy = "http://127.0.0.1:${toString endpoint.layaPort}";
@@ -197,16 +206,25 @@ in
 
         laya-train = {
           description = "Refit Laya heads from stored labels";
+          bindsTo = [ "llama-swap.service" ];
           after = [
             "laya.service"
             "llama-swap.service"
           ];
-          environment = env;
+          environment = env // {
+            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+            TRITON_CACHE_DIR = "/var/cache/laya/triton";
+          };
           path = [ pkgs.coreutils ];
           serviceConfig = sandbox // {
             Type = "oneshot";
-            ExecStart = "${command} train --device cpu";
-            ExecStopPost = "-${publish}";
+            ExecStart = "${gpu} train --device cuda --llama-swap-url ${llamaSwap} --resume-marker ${resumeMarker}";
+            ExecStopPost = [
+              resume
+              "-${publish}"
+            ];
+            RuntimeDirectory = "laya-train";
+            PrivateDevices = false;
             Nice = 15;
             CPUQuota = "200%";
             IOWeight = 10;
