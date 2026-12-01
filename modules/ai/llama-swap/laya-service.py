@@ -671,6 +671,11 @@ def main():
         if not weights_cached():
             new_agent(args.device)  # Download the pinned checkpoint for the worker, which reads offline.
     elif args.mode == "worker":
+        if args.device == "cpu":
+            import torch
+
+            # llama-swap denies executable writable memory; oneDNN's convolution needs a JIT.
+            torch.backends.mkldnn.enabled = False
         # Reads only published policies and the shared weights; never labels, feedback or the Jev key.
         service = DecisionService(args.state_dir, registry, None, None, "", args.device)
         service.load_agent()  # Ready, and shown as running in llama-swap, only once the weights are loaded.
