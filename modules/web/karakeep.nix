@@ -6,7 +6,6 @@
     {
       config,
       mkNginxVhost,
-      pkgs,
       ...
     }:
     let
@@ -25,7 +24,6 @@
 
       services.karakeep = {
         enable = true;
-        package = pkgs.unstable.karakeep;
         extraEnvironment = {
           PORT = "3005";
           DB_WAL_MODE = "true";

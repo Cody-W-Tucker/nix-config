@@ -101,11 +101,9 @@
           ripgrep.enable = true;
           yazi = {
             enable = true;
-            package = pkgs.unstable.yazi;
-            enableZshIntegration = true;
             shellWrapperName = "rr";
             plugins = {
-              inherit (pkgs.unstable.yaziPlugins) git piper;
+              inherit (pkgs.yaziPlugins) git piper;
               whatchanged = pkgs.fetchFromGitHub {
                 owner = "WhoSowSee";
                 repo = "whatchanged.yazi";
@@ -200,7 +198,6 @@
           };
           fzf = {
             enable = true;
-            enableZshIntegration = true;
             colors = lib.mkIf themed {
               "fg+" = "#${colors.base0D}";
               "bg+" = "-1";

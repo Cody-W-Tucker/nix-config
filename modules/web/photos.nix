@@ -6,7 +6,6 @@
     {
       config,
       mkNginxVhost,
-      pkgs,
       ...
     }:
 
@@ -26,7 +25,6 @@
 
       services.immich = {
         enable = true;
-        package = pkgs.unstable.immich;
         host = "127.0.0.1";
         mediaLocation = "/mnt/backup/photos";
         group = "media";
