@@ -8,7 +8,7 @@ The repo enforces its standards with flake checks. The no-mistakes pipeline runs
 | --- | --- | --- |
 | `formatting` | Nix not formatted with nixfmt. `nix fmt` corrects it. | no-mistakes, PRs |
 | `statix`, `deadnix` | Lint warnings, unused bindings | no-mistakes, PRs |
-| `lint` | Nix that breaks a standard in `lint/rules`. OpenCode and Claude Code show the same error while editing. | no-mistakes |
+| `lint` | Nix that breaks a standard in `lint/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | no-mistakes |
 | `docs` | This book does not build, or links a repo file that does not exist | no-mistakes, PRs, and the docs deploy |
 
 No full `nix flake check` runs on pull requests.
