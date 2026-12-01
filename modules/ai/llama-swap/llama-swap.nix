@@ -100,9 +100,10 @@
             settings.matrix = {
               vars = matrixModels;
               sets = {
-                summarization = "summary & embed & vega";
-                chat = "text & embed & vega";
-                audio = "stt & cleanup & tts & embed & vega";
+                summarization = "summary & embed";
+                chat = "text & embed";
+                audio = "stt & cleanup & tts & embed";
+                classify = "vega & embed";
               };
             };
           };

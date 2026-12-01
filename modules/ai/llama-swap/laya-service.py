@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 import pickle
 import re
+import signal
 import socketserver
 import sqlite3
 import sys
@@ -169,13 +170,15 @@ def versions(folder):
 
 
 REVISION = "6aee375845724d2cca21d5fd5c043a028dbc1b48"
+CHECKPOINT = "nandakishorm/vega-U"
+BACKBONE = "Qwen/Qwen3.5-0.8B"
 GPU_FREE_BYTES = int(2.5 * 1024 ** 3)
 
 
 def new_agent(device="cpu"):
     from laya import VegaAgent
 
-    return VegaAgent(vegaml="nandakishorm/vega-U", device=device, revision=REVISION)
+    return VegaAgent(vegaml=CHECKPOINT, backbone=BACKBONE, device=device, revision=REVISION)
 
 
 def training_device():
@@ -198,10 +201,30 @@ def serving_device(requested):
     return training_device() if requested == "cuda" else "cpu"
 
 
-def weights_cached():
-    """Whether the pinned Vega checkpoint is in the Hugging Face cache the worker reads."""
-    hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
-    return (hub / "models--nandakishorm--vega-U" / "snapshots" / REVISION).is_dir()
+def policy_key(key, device):
+    return f"{key}-cuda" if device == "cuda" else key
+
+
+def pause_swap(url, marker):
+    marker.touch()
+    request = urllib.request.Request(url + "/api/models/pause", method="POST")
+    with closing(urllib.request.urlopen(request, timeout=300)) as response:
+        if json.load(response).get("paused") is not True:
+            raise RuntimeError("llama-swap did not confirm the GPU training pause")
+
+
+def cache_weights():
+    """Seed the worker's offline cache without loading the reader or taking the GPU."""
+    from huggingface_hub import snapshot_download
+
+    for repo, revision, patterns in (
+        (CHECKPOINT, REVISION, None),
+        (BACKBONE, None, ["*.json", "*.safetensors", "*.txt", "*.jinja"]),
+    ):
+        try:
+            snapshot_download(repo, revision=revision, local_files_only=True)
+        except FileNotFoundError:
+            snapshot_download(repo, revision=revision, allow_patterns=patterns)
 
 
 class ReadCache:
@@ -266,12 +289,13 @@ def split_rows(rows, calibrate_on=("human",), share=1.0):
     return fit, calibrate
 
 
-def train(root, registry, cache_dir, device="cpu"):
+def train(root, registry, cache_dir, device="cpu", pause=None):
     """Refit classifiers with enough new labels."""
     if not (root / "labels.sqlite").exists():
         return
-    cache = ReadCache(cache_dir / "vega-reads.sqlite")
+    cache = ReadCache(cache_dir / f"{policy_key('vega-reads', device)}.sqlite")
     agents = {}
+    paused = False
 
     def agent(device):
         if device not in agents:
@@ -287,7 +311,7 @@ def train(root, registry, cache_dir, device="cpu"):
                 if len(rows) < MIN_ROWS:
                     continue
                 latest = rows[0][0]
-                folder = root / key
+                folder = root / policy_key(key, device)
                 folder.mkdir(mode=0o700, exist_ok=True)
                 marker = folder / "last-attempt"
                 previous = int(marker.read_text()) if marker.exists() else 0
@@ -307,11 +331,16 @@ def train(root, registry, cache_dir, device="cpu"):
                                  name, "/".join(calibrate_on))
                     continue
                 logging.info("refitting Laya classifier %s with %d new reads", name, cache.pending(key, pairs))
+                if pause and not paused:
+                    pause()
+                    paused = True
                 try:
                     fit_policy(agent, fit, calibrate, spec["questions"], folder / f"policy-{latest}", device)
                 except ValueError as exc:
                     logging.warning("could not fit Laya classifier %s at version %d: %s", name, latest, exc)
                 except RuntimeError as exc:
+                    if device == "cuda":
+                        raise
                     logging.warning("Laya classifier %s deferred: %s", name, exc)
                     continue
                 cache.mark(key, pairs)
@@ -328,13 +357,10 @@ def fit_policy(agent, fit, calibrate, questions, target, device="cpu"):
 
     if target.exists():
         return
-    reader = agent(serving_device(device))
-    reader.vega.heads.clear()
-    reader.calibration = None
-    report = reader.fit(fit, questions=questions, calibrate=False)
     serving = agent(serving_device(device))
     serving.vega.heads.clear()
-    serving.vega.heads.update(reader.vega.heads)
+    serving.calibration = None
+    report = serving.fit(fit, questions=questions, calibrate=False)
     report = dict(report, calibration=serving.calibrate(calibrate, questions))
     band = report["calibration"]["band"] or {}
     held = getattr(serving.calibration, "report", None)
@@ -402,7 +428,7 @@ class DecisionService:
 
         if name is None:
             return {}, None
-        candidates = versions(self.root / dataset_key(name, self.registry))
+        candidates = versions(self.root / policy_key(dataset_key(name, self.registry), self.device))
         latest = candidates[-1] if candidates else None
         cached = self.policies.get(name)
         if cached and cached[0] == latest:
@@ -638,6 +664,10 @@ def read_items(data):
         return [json.loads(line) for line in data.splitlines() if line.strip()]
 
 
+def stop_worker(_signal, _frame):
+    raise SystemExit(0)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["serve", "worker", "feedback", "train"])
@@ -651,9 +681,13 @@ def main():
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu",
                         help="where Vega serves and is calibrated; cuda requires GPU memory")
     parser.add_argument("--worker-url", help="Vega worker that serves predictions; the gateway then never loads Vega")
+    parser.add_argument("--llama-swap-url", help="Pause local inference before a scheduled CUDA refit")
+    parser.add_argument("--resume-marker", type=Path, help="Tell the training unit to resume llama-swap on exit")
     parser.add_argument("--feedback-socket", help="Unix socket that takes human labels")
     parser.add_argument("--feedback-group", default="laya-feedback", help="group allowed to open it")
     args = parser.parse_args()
+    if bool(args.llama_swap_url) != bool(args.resume_marker):
+        parser.error("--llama-swap-url and --resume-marker must be supplied together")
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
     registry = load_registry(args.classifiers)
@@ -667,10 +701,11 @@ def main():
             parser.error(str(exc))
         print(f"Saved {changed} {args.source} example(s).")
     elif args.mode == "train":
-        train(args.state_dir, registry, args.cache_dir, device=args.device)
-        if not weights_cached():
-            new_agent(args.device)  # Download the pinned checkpoint for the worker, which reads offline.
+        pause = (lambda: pause_swap(args.llama_swap_url, args.resume_marker)) if args.llama_swap_url else None
+        cache_weights()
+        train(args.state_dir, registry, args.cache_dir, device=args.device, pause=pause)
     elif args.mode == "worker":
+        signal.signal(signal.SIGTERM, stop_worker)
         if args.device == "cpu":
             import torch
 

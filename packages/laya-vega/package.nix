@@ -1,4 +1,5 @@
 {
+  fetchurl,
   lib,
   unstable,
   cudaSupport ? false,
@@ -47,8 +48,8 @@ let
         version = "0.19.0";
         format = "pyproject";
 
-        src = self.fetchPypi {
-          inherit pname version;
+        src = fetchurl {
+          url = "https://files.pythonhosted.org/packages/b9/1d/9603b7d1eb29bfa448b20bbdfdb6d191dce22acb49fc5e4af4c46c829f33/vegaml-${version}.tar.gz";
           hash = "sha256-g7tDXOtuyJs/W8iHNxsQxXEo4zQ+1xiTif4vBPZiF5o=";
         };
 
@@ -68,7 +69,14 @@ let
     };
   };
 in
-python.withPackages (ps: [
-  ps.laya
-  ps.vegaml
-])
+python.withPackages (
+  ps:
+  [
+    ps.laya
+    ps.vegaml
+  ]
+  ++ lib.optionals cudaSupport [
+    ps.causal-conv1d
+    ps.flash-linear-attention
+  ]
+)
