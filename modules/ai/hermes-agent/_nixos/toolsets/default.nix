@@ -16,6 +16,8 @@ let
     "a2a"
     "todo"
     "homeassistant"
+    "agenda"
+    "engagements"
   ];
   cronToolsets = [
     "web"

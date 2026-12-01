@@ -6,6 +6,7 @@ pkgs:
   requiresHermes,
   owner ? "NousResearch",
   repo ? "hermes-official-plugins",
+  subdir ? name,
 }:
 let
   source = pkgs.fetchFromGitHub {
@@ -18,7 +19,7 @@ let
   };
 in
 pkgs.runCommand name { } ''
-  cp -R ${source}/${name} "$out"
+  cp -R ${source}/${subdir} "$out"
   substituteInPlace "$out/plugin.yaml" \
     --replace-fail 'requires_hermes: ">=${requiresHermes}"' 'requires_hermes: ">=0.0.0"'
 ''
