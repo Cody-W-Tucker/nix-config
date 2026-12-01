@@ -8,6 +8,7 @@
     "memory-wiki"
     "agenda"
     "engagements"
+    "google-meet"
   ];
 
   imports = [
@@ -19,5 +20,6 @@
     ./memory-wiki
     ./claude-subscription-directsdk
     ./personal.nix
+    ./google-meet
   ];
 }
