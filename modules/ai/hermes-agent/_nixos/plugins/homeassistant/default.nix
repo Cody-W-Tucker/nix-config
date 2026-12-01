@@ -7,8 +7,8 @@
 let
   homeAssistantPlugin = import ../lib/build-plugin.nix pkgs {
     name = "homeassistant";
-    rev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
-    hash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
+    rev = "de573b2d884606d8e00895e3ce347a6e52e38959";
+    hash = "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
     requiresHermes = "0.21.5";
   };
 in
