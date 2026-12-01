@@ -13,7 +13,7 @@ commands:
 gates:
   - name: host-build
     after: lint
-    command: nix run .#host-build
+    command: nix build --no-link .#checks.x86_64-linux.lint && nix run .#host-build
 
 protected_paths:
   - "flake.lock"

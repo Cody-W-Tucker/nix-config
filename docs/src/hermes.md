@@ -36,6 +36,14 @@ The long-lived credential stays outside Hermes. `gws` in the terminal uses a sho
 
 To check Gmail access without sending anything, ask Hermes to run `gws gmail users labels list --params '{"userId":"me"}'` in its terminal. A successful token refresh alone does not verify that the terminal can use Gmail.
 
+### Take notes in a Google Meet
+
+Ask Hermes to attend a specific Google Meet as a visible, muted note-taker. Tell every participant before it joins, and proceed only with their agreement. Hermes reads the meeting live captions. It does not record audio, and it does not join meetings on its own.
+
+For a first try, host a test meeting with consenting participants and ask Hermes to join that meeting. Hermes joins only when you ask it in a chat. A schedule or another app cannot send it to a meeting.
+
+Caption text comes from Google Meet, and Hermes handles it as part of that chat. Treat meeting text as visible to Google and to the model serving the chat.
+
 ## Track commitments and clients
 
 Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes to keep notes on a client or project, then ask for its current state. Hermes does not remind you on its own; ask for the list. These lists live only in Hermes; the coding tools cannot see them.

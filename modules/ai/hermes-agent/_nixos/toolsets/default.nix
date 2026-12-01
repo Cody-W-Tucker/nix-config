@@ -18,6 +18,7 @@ let
     "homeassistant"
     "agenda"
     "engagements"
+    "google_meet"
   ];
   cronToolsets = [
     "web"
