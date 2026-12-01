@@ -18,14 +18,15 @@ Beast boots straight into Hyprland: greetd logs in `codyt` on VT1 with no greete
 
 ## Windows and workspaces
 
-| Keys                      | Action                           |
-| ------------------------- | -------------------------------- |
-| `SUPER + W`               | Close the window                 |
-| `SUPER + F`               | Toggle fullscreen                |
-| `SUPER + H` / `SUPER + L` | Move focus left / right          |
-| `SUPER + 1`…`9`           | Go to workspace 1–9              |
-| `SUPER + Shift + 1`…`9`   | Move the window to workspace 1–9 |
-| `SUPER` + LMB / RMB drag  | Move / resize the window         |
+| Keys                                  | Action                                                       |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `SUPER + W`                           | Close the window                                             |
+| `SUPER + F`                           | Toggle fullscreen                                            |
+| `SUPER + H` / `SUPER + L`             | Move focus left / right                                      |
+| `SUPER + 1`…`9`                       | Go to workspace 1–9                                          |
+| `SUPER + Shift + 1`…`9`               | Move the window to workspace 1–9                             |
+| `SUPER + Shift + H` / `SUPER + Shift + L` | Move the window to the previous / next workspace and follow it |
+| `SUPER` + LMB / RMB drag              | Move / resize the window                                     |
 
 Each of these keys toggles a special workspace over the current one. The first toggle starts its program.
 

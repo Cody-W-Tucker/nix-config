@@ -52,9 +52,6 @@
           wttrbar
           playerctl
           wl-clipboard
-          (hyprnome.overrideAttrs (old: {
-            patches = (old.patches or [ ]) ++ [ ./_hyprland/hyprnome-lua-config-provider.patch ];
-          }))
         ];
 
         xdg.configFile."uwsm/env".source =
