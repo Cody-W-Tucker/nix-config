@@ -32,7 +32,12 @@
       bashExe = lib.getExe pkgs.bash;
       direnvExe = lib.getExe pkgs.direnv;
       run = pkgs.writeShellScript "agent-project-shell" ''
+        mode=$1
+        shift
         export PATH=${lib.makeBinPath tools}''${PATH:+:"$PATH"}
+        if [[ $mode == pipeline ]]; then
+          exec ${bashExe} --noprofile --norc "$@"
+        fi
         exec ${direnvExe} exec . ${bashExe} --noprofile --norc "$@"
       '';
       shell = lib.getExe (
@@ -41,12 +46,16 @@
           case "''${1-}" in
             --version|--help) exec ${bashExe} "$@" ;;
           esac
+          mode=project
+          if [[ ''${NO_MISTAKES_GATE-} == 1 ]]; then
+            mode=pipeline
+          fi
           # Unload any environment inherited from the launching terminal before setting
           # the baseline PATH. direnv exec does not change the working directory.
           if [[ -n ''${DIRENV_DIFF-} ]]; then
-            exec ${direnvExe} exec ${builtins.storeDir} ${run} "$@"
+            exec ${direnvExe} exec ${builtins.storeDir} ${run} "$mode" "$@"
           fi
-          exec ${run} "$@"
+          exec ${run} "$mode" "$@"
         ''
       );
 

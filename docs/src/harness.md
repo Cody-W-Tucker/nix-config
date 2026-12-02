@@ -19,7 +19,7 @@ Commands that an agent runs appear prefixed with `rtk`, which shortens long outp
 
 OpenCode, Claude Code, and Pi share a Nix-managed runtime for agent commands on both hosts. It provides Bash, Python, Node.js, and common command-line tools independently of the login shell. Fix a missing or broken baseline tool in the shared runtime rather than in each harness.
 
-The runtime loads the approved `.envrc` for each command's working directory. Project tools take precedence over the shared defaults. Codex and Antigravity CLI run outside the shared runtime and use `direnv exec` to enter project environments.
+In a regular session, the runtime loads the approved `.envrc` for each command's working directory. Project tools take precedence over the shared defaults. Codex and Antigravity CLI run outside the shared runtime and use `direnv exec` to enter project environments.
 
 If direnv blocks a file, review and approve it on the host where the agent runs. Then retry the command.
 
