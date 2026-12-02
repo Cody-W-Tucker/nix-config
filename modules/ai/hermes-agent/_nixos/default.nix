@@ -87,7 +87,7 @@ in
     settings = {
       skills.external_dirs = [ ];
       model = {
-        default = "gpt-6.1-terra";
+        default = "gpt-6.2-sol";
         provider = "openai-codex";
       };
       fallback_model = {
