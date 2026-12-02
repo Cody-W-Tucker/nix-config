@@ -1,9 +1,15 @@
 { config, ... }:
 
+let
+  githubConfigDir = "/run/hermes-github";
+in
 {
+  services.hermes-agent.environment.GH_CONFIG_DIR = githubConfigDir;
+
   sops = {
     secrets = {
       "hermes" = { };
+      "hermes-github-token" = { };
       "opencode-api-key" = { };
       "karakeep-api-key" = { };
       "mealie-api-key" = { };
@@ -13,6 +19,17 @@
     };
 
     templates = {
+      "hermes-github-hosts" = {
+        path = "${githubConfigDir}/hosts.yml";
+        owner = config.services.hermes-agent.user;
+        content = ''
+          github.com:
+            user: Cody-W-Tucker
+            oauth_token: "${config.sops.placeholder."hermes-github-token"}"
+        '';
+        restartUnits = [ "hermes-agent.service" ];
+      };
+
       "hermes-env" = {
         content = ''
           OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
