@@ -565,11 +565,11 @@
     },
     "nixos-secrets": {
       "locked": {
-        "lastModified": 1796135174,
-        "narHash": "sha256-1lJNlsMQejCBQxAxjegsu4WcfMtKWRn00Qd9OS4wUIY=",
+        "lastModified": 1796240819,
+        "narHash": "sha256-Jp5rZ5LMB+ALE2S30dwSrPlSi4Y3/we77FMF3uR7hDQ=",
         "owner": "Cody-W-Tucker",
         "repo": "nixos-secrets",
-        "rev": "5b8cbc7c6ae57b3626613806ea36194a6474768b",
+        "rev": "f6ac5b6f16c9975ee0f71023e974c36896f5d7f6",
         "type": "github"
       },
       "original": {
