@@ -7,8 +7,8 @@
 let
   bubblewrapPlugin = import ../lib/build-plugin.nix pkgs {
     name = "bubblewrap";
-    rev = "e7a218f26db88426ab3e7376f0e000b6e356f5e7";
-    hash = "sha256-zDjiWUVmWUPAyasy74mUuh+d/dpBi1SBh7GZvuTjxcI=";
+    rev = "ce149bc8d772e263e7c3ce2c196a22cb6ee70f5e";
+    hash = "sha256-NGdqJRAwNW6lRl+PZte+jmkURWSE+lw8AehuHLaMLPI=";
     requiresHermes = "0.22.6";
   };
   cfg = config.codyos.hermes-agent.sandbox;
