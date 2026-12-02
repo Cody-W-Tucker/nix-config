@@ -66,6 +66,7 @@ in
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
       curl
       ffmpeg
+      gh
       glibc.bin
       jq
       libopus
