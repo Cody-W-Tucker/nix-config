@@ -6,6 +6,8 @@ in
 {
   services.hermes-agent.environment.GH_CONFIG_DIR = githubConfigDir;
 
+  systemd.tmpfiles.rules = [ "d ${githubConfigDir} 0755 root root -" ];
+
   sops = {
     secrets = {
       "hermes" = { };
@@ -21,7 +23,9 @@ in
     templates = {
       "hermes-github-hosts" = {
         path = "${githubConfigDir}/hosts.yml";
-        owner = config.services.hermes-agent.user;
+        owner = "root";
+        group = config.services.hermes-agent.group;
+        mode = "0440";
         content = ''
           github.com:
             user: Cody-W-Tucker
