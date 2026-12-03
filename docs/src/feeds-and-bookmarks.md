@@ -25,24 +25,24 @@ On the NAS, run `systemctl list-timers miniflux-curator.timer` to see its last a
 
 ## Sorted bookmarks
 
-At half past each hour the NAS files new bookmarks in Karakeep, newest first, once Karakeep has summarized them. It adds list entries and the `ai-route:unsure` and `ai-codyos:unsure` tags, and never removes any. A bookmark Jev could not be reached for is tried again on a later run.
+At half past each hour the NAS files new bookmarks in Karakeep, newest first, once Karakeep has summarized them. It adds list entries only: it never adds or removes tags, and never removes any list entry. Tags already on a bookmark stay as they are, as does Karakeep's own automatic tagging. A bookmark Jev could not be reached for is tried again on a later run.
 
 | In Karakeep | Means |
 | --- | --- |
 | *Agency: \<service\>* list | Most worth inspecting for that Agency service. |
 | *CodyOS: candidates* list | Shows something specific CodyOS could adopt or adapt. Review candidates before adopting them. |
-| `ai-route:unsure` tag | Jev was not confident which Agency list it belongs in. |
-| `ai-codyos:unsure` tag | Jev was not confident whether it is a CodyOS candidate. |
+| `ai-route:unsure` tag | On older bookmarks: Jev was not confident which Agency list it belongs in. No new ones are added. |
+| `ai-codyos:unsure` tag | On older bookmarks: Jev was not confident whether it is a CodyOS candidate. No new ones are added. |
 
 `svc:` and `svc-kind:` tags are different: a harvest agent put them there after reading the source.
 
 Each bookmark gets at most one *Agency* list, and separately may be a *CodyOS* candidate, so it can be in both. Bookmarks sorted on November 25, 2026, when *CodyOS* was one of the single-list choices, are sorted again under the two questions; lists and `ai-route:unsure` tags from that earlier pass stay. Bookmarks filed before November 25, 2026 may be in several lists and may carry `ai-kind:` tags from the earlier classifiers. `ai-topic:`, `ai-svc:` and `ai-duplicate` tags on older bookmarks are left over from before November 25, 2026; the lists replace them.
 
-Every *Agency* list and *CodyOS: candidates* exists from the first run, even while empty. The lists are yours to curate: once you add a bookmark to an *Agency* list or take one out, the next run teaches Vega the one *Agency* list it is now in, or `none` if it is in none, as your own answer; one in several *Agency* lists teaches nothing about its service until only one is left. Adding a bookmark to *CodyOS: candidates* or taking it out teaches yes or no for CodyOS. A bookmark you have curated is not sorted again. Entries you leave alone teach nothing. The NAS never puts back a bookmark you took out, and the tags are not read back.
+Every *Agency* list and *CodyOS: candidates* exists from the first run, even while empty. The lists are yours to curate: once you add a bookmark to an *Agency* list or take one out, the next run teaches Vega the one *Agency* list it is now in, or `none` if it is in none, as your own answer; one in several *Agency* lists teaches nothing about its service until only one is left. Adding a bookmark to *CodyOS: candidates* or taking it out teaches yes or no for CodyOS. A bookmark you have curated is not sorted again. Entries you leave alone teach nothing. The NAS never puts back a bookmark you took out, and existing tags are left alone and not read back.
 
-A bookmark with an unsure tag is one Jev answered without confidence for that question, so it gets no list from it. These are the most useful ones to file by hand.
+An unsure answer leaves the bookmark out of the list for that question; the other question can still file it. Bookmarks with no list from either question are the most useful ones to file by hand.
 
-The list answers come from the [local classifiers](ai-tools.md#local-classifiers). Where Vega is unsure, the bookmark's title, link and summary go to Jev on OpenCode Go. On weekdays from 8 am to 5 pm a run sorts at most 50 bookmarks, otherwise 400, so the first pass over the whole collection takes about a night. A bookmark in no list and without an unsure tag fits none, or is still waiting.
+The list answers come from the [local classifiers](ai-tools.md#local-classifiers). Where Vega is unsure, the bookmark's title, link and summary go to Jev on OpenCode Go. On weekdays from 8 am to 5 pm a run sorts at most 50 bookmarks, otherwise 400, so the first pass over the whole collection takes about a night. A bookmark in no list fits none, or is still waiting.
 
 On the NAS, `sudo systemctl start karakeep-triage` runs it now, and `journalctl -u karakeep-triage` shows each run, ending with one line per question (`route`, `codyos`): how many Vega answered on its own, how many went to Jev, how many Jev was unsure of, and how many could not reach Jev and wait for the next run.
 
