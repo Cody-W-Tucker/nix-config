@@ -42,6 +42,6 @@ Besides the general update steps, also:
    - `optional-dependencies` - If relevant to your use case
 
 2. **Handle breaking changes**: New versions may:
-   - Drop Python version support (update `pythonOlder` or `disabled`)
+   - Drop Python version support (set `disabled`, or `meta.problems.unsupportedPython` for a custom message; check `pkg ? meta.problems.unsupportedPython`, not `pkg.disabled`)
    - Change build backends (update `build-system` based on `pyproject.toml`)
    - Add new test dependencies (update `nativeCheckInputs` or `checkInputs`)
