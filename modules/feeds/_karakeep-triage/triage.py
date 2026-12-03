@@ -7,8 +7,7 @@ CodyOS could borrow from it (filed to the `CodyOS: candidates` list).
 Karakeep writes only ever add. A later different answer is logged in the state database,
 never removed from Karakeep.
 
-A question no one was sure of (Jev answered, but not confidently) gets its unsure tag:
-`ai-route:unsure` or `ai-codyos:unsure`.
+An unsure answer does not file the bookmark for that question.
 
 The service and CodyOS lists are the user's to curate. A bookmark they added to or took out of
 an Agency list goes to Laya as their `route` label: the one Agency list it is now in, or `none`
@@ -39,7 +38,6 @@ CODYOS_LIST = "CodyOS: candidates"
 ROUTE = "bookmark-route"
 QUESTIONS = ("route", "codyos")
 NONE = "none"
-UNSURE = {qid: f"ai-{qid}:unsure" for qid in QUESTIONS}
 TEXT_LIMIT = 4000
 
 
@@ -135,16 +133,15 @@ def answered(answers):
 
 
 def targets(answers):
-    """Tags and lists for one bookmark's answers ({classifier: {question: answer}})."""
+    """Lists for one bookmark's answers ({classifier: {question: answer}})."""
     asked = answers.get(ROUTE, {})
-    tags = [UNSURE[qid] for qid in QUESTIONS if who(asked.get(qid)) == "unsure"]
     lists = []
     route = label(asked.get("route"))
     if isinstance(route, str) and route != NONE:
         lists.append(SERVICE_LIST.format(route))
     if label(asked.get("codyos")) is True:
         lists.append(CODYOS_LIST)
-    return tags, lists
+    return lists
 
 
 def route_lists(services):
@@ -305,22 +302,19 @@ class Filer:
             self.lists[name] = self.karakeep.call("POST", "/api/v1/lists", {"name": name, "icon": icon})["id"]
         return self.lists[name]
 
-    def file(self, bid, tags=(), lists=()):
-        done = {t for (t,) in self.db.execute("SELECT target FROM filed WHERE id = ?", (bid,))}
-        tags = [t for t in tags if t not in done]
-        lists = [l for l in lists if "list:" + l not in done]
-        if not (tags or lists):
+    def file(self, bid, lists):
+        done = {t for (t,) in self.db.execute(
+            "SELECT target FROM filed WHERE id = ? AND target LIKE 'list:%'", (bid,))}
+        lists = [name for name in lists if "list:" + name not in done]
+        if not lists:
             return
         if self.dry_run:
-            print(json.dumps({"bookmark": bid, "tags": tags, "lists": lists}))
+            print(json.dumps({"bookmark": bid, "lists": lists}))
             return
-        if tags:
-            self.karakeep.call("POST", f"/api/v1/bookmarks/{bid}/tags",
-                               {"tags": [{"tagName": t} for t in tags]})
         for name in lists:
             self.karakeep.call("PUT", f"/api/v1/lists/{self.list_id(name)}/bookmarks/{bid}")
         self.db.executemany("INSERT OR IGNORE INTO filed VALUES (?, ?, ?)",
-                            [(bid, t, now()) for t in tags] + [(bid, "list:" + l, now()) for l in lists])
+                            [(bid, "list:" + name, now()) for name in lists])
         self.db.commit()
 
 
@@ -368,8 +362,7 @@ def run(args, token):
             if not args.dry_run:
                 record_answers(db, bid, answers)
                 db.commit()
-            tags, lists = targets(answers)
-            filer.file(bid, tags, lists)
+            filer.file(bid, targets(answers))
         logging.info("asked about %d of %d waiting bookmarks", sum(tally.values()) // len(QUESTIONS), len(queue))
         for qid in QUESTIONS:
             logging.info("%s: vega %d, jev %d, unsure %d, unreached %d", qid,
