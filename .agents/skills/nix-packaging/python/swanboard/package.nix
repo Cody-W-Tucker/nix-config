@@ -1,7 +1,6 @@
 {
   lib,
   buildPythonPackage,
-  pythonOlder,
   fetchFromGitHub,
   pytestCheckHook,
   hatchling,
@@ -26,8 +25,6 @@ buildPythonPackage rec {
   pname = "swanboard";
   version = "0.1.7-beta.1";
   format = "pyproject";
-
-  disabled = pythonOlder "3.8";
 
   src = fetchFromGitHub {
     owner = "SwanHubX";
