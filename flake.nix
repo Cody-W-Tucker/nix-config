@@ -84,6 +84,10 @@
       url = "github:StevenBlack/hosts";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    dev-templates = {
+      url = "github:Cody-W-Tucker/dev-templates";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

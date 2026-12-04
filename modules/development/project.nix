@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects = {
     beast.includes = [ den.aspects.project ];
@@ -6,7 +6,7 @@
     project.provides.to-users.homeManager =
       { pkgs, ... }:
       {
-        home.packages = [ (pkgs.callPackage ./_scripts/project.nix { }) ];
+        home.packages = [ inputs.dev-templates.packages.${pkgs.stdenv.hostPlatform.system}.project ];
       };
   };
 }
