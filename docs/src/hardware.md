@@ -24,4 +24,3 @@ The CPU runs at full performance at all times. Docker on the NAS prunes unused d
 | NVIDIA driver (both hosts) | [`nvidia.nix`](../../modules/hardware/nvidia.nix) |
 | Razer | [`openrazer.nix`](../../modules/hardware/openrazer.nix) |
 | Docker (NAS) | [`docker.nix`](../../modules/containers/docker.nix) |
-| `project` templates | [`_scripts/project.nix`](../../modules/development/_scripts/project.nix) |

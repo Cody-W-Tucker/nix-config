@@ -182,6 +182,26 @@
         "type": "github"
       }
     },
+    "dev-templates": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796398494,
+        "narHash": "sha256-WYHRYRjNHCuvz0l3ACjLndqjoqQqK9ckWm1gq23F9Uo=",
+        "owner": "Cody-W-Tucker",
+        "repo": "dev-templates",
+        "rev": "f69fb68dc3a4fb3ac988fca0c9261b53ede38c34",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cody-W-Tucker",
+        "repo": "dev-templates",
+        "type": "github"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -751,6 +771,7 @@
         "ai-usagebar": "ai-usagebar",
         "cognitive-assistant": "cognitive-assistant",
         "den": "den",
+        "dev-templates": "dev-templates",
         "flake-programs-sqlite": "flake-programs-sqlite",
         "googleworkspace-cli": "googleworkspace-cli",
         "hermes-agent": "hermes-agent",
