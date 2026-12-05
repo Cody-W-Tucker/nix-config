@@ -26,54 +26,31 @@ let
       substituteInPlace pyproject.toml \
         --replace-fail 'uv_build>=0.11.2,<0.12.0' 'uv_build>=0.11.2'
     '';
-    dependencies = with hermesPythonPackages; [
-      httpx
-      pydantic
-      backoff
-      wrapt
-      packaging
-      opentelemetry-api
-      opentelemetry-sdk
-      opentelemetry-exporter-otlp-proto-http
-      typing-extensions
-    ];
+    dependencies = [ hermesPythonPackages.backoff ];
+    dontCheckRuntimeDeps = true;
     doCheck = false;
     pythonImportsCheck = [ ];
   };
-  hermesPythonPath = lib.makeSearchPath hermesPython.sitePackages (
-    with hermesPythonPackages;
-    [
-      backoff
-      langfuse415
-      wrapt
-      opentelemetry-api
-      opentelemetry-sdk
-      opentelemetry-semantic-conventions
-      opentelemetry-exporter-otlp-proto-http
-      opentelemetry-exporter-otlp-proto-common
-      opentelemetry-proto
-    ]
-  );
 in
 {
-  systemd.services = {
-    hermes-agent = {
-      preStart = ''
-        ln -sfn ${langfusePlugin} ${config.services.hermes-agent.stateDir}/.hermes/plugins/langfuse
-      '';
-      environment.PYTHONPATH = hermesPythonPath;
-    };
-    hermes-backend.environment.PYTHONPATH = hermesPythonPath;
-  };
+  systemd.services.hermes-agent.preStart = ''
+    ln -sfn ${langfusePlugin} ${config.services.hermes-agent.stateDir}/.hermes/plugins/langfuse
+  '';
   codyos.workarounds.hermes-langfuse-uv-build = {
     reason = "Langfuse 4.15.2 caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
     upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
+    reviewBy = "2027-01-15";
+  };
+  codyos.workarounds.hermes-langfuse-venv-deps = {
+    reason = "extraPythonPackages join Hermes's sealed venv, and nixpkgs' pydantic brings annotated-types 0.7.0, which collides with the lock's 0.8.0. langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv.";
+    upstream = "https://github.com/NousResearch/hermes-agent/commit/8b11f47bc7";
     reviewBy = "2027-01-15";
   };
 
   codyos.hermes-agent.egress.loopbackPorts = [ 3030 ];
   services.hermes-agent = {
     extraPlugins = lib.mkOrder 1000 [ langfusePlugin ];
+    extraPythonPackages = [ langfuse415 ];
     environment.HERMES_LANGFUSE_BASE_URL = "http://127.0.0.1:3030";
   };
 }

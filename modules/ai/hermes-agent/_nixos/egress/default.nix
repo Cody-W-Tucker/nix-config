@@ -64,26 +64,20 @@ in
           -e 's/skuid != { root, ${owner}, ${user} }/skuid != { 0, 1000, 65534 }/g' -i ruleset.conf
     '';
 
-    systemd.services =
-      lib.genAttrs
-        [
-          "hermes-agent"
-          "hermes-backend"
-        ]
-        (_: {
-          after = [ "nftables.service" ];
-          requires = [ "nftables.service" ];
-          serviceConfig.InaccessiblePaths = [
-            "/home"
-            "/root"
-            "-/mnt"
-            "-/data"
-            "-/run/tailscale"
-            "-/run/nscd"
-            "-/run/ssh-unix-local"
-            "-/run/postgresql"
-            "-/run/docker.sock"
-          ];
-        });
+    systemd.services.hermes-agent = {
+      after = [ "nftables.service" ];
+      requires = [ "nftables.service" ];
+      serviceConfig.InaccessiblePaths = [
+        "/home"
+        "/root"
+        "-/mnt"
+        "-/data"
+        "-/run/tailscale"
+        "-/run/nscd"
+        "-/run/ssh-unix-local"
+        "-/run/postgresql"
+        "-/run/docker.sock"
+      ];
+    };
   };
 }

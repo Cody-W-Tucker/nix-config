@@ -4,7 +4,10 @@ let
   githubConfigDir = "/run/hermes-github";
 in
 {
-  services.hermes-agent.environment.GH_CONFIG_DIR = githubConfigDir;
+  services.hermes-agent = {
+    environment.GH_CONFIG_DIR = githubConfigDir;
+    environmentFiles = [ config.sops.templates."hermes-dashboard-env".path ];
+  };
 
   systemd.tmpfiles.rules = [ "d ${githubConfigDir} 0755 root root -" ];
 
@@ -52,12 +55,8 @@ in
 
       "hermes-dashboard-env" = {
         content = config.sops.placeholder."hermes-dashboard";
-        restartUnits = [ "hermes-backend.service" ];
+        restartUnits = [ "hermes-agent.service" ];
       };
     };
   };
-
-  systemd.services.hermes-backend.serviceConfig.EnvironmentFile = [
-    config.sops.templates."hermes-dashboard-env".path
-  ];
 }

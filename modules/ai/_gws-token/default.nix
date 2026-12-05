@@ -49,7 +49,6 @@ in
 
     services = {
       hermes-agent.serviceConfig.ReadWritePaths = [ cacheDir ];
-      hermes-backend.serviceConfig.ReadWritePaths = [ cacheDir ];
 
       hermes-gws-token = lib.mkIf enrolled {
         description = "Refresh Hermes's Google Workspace access token";
