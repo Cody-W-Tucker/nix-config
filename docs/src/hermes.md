@@ -2,9 +2,9 @@
 
 Hermes starts when the NAS boots and runs as its own system user. On beast, use [the Waybar voice button](speech.md#talking-to-hermes) for a spoken conversation.
 
-## Open the dashboard
+## Open the Webapp
 
-Join Tailscale and open [the Hermes dashboard](http://nas:9119). Hermes saves and recalls memories in the `cody` bank. Open [Hindsight](ai-tools.md) to browse them.
+Join Tailscale and open [the Hermes Webapp](http://nas:9119). Hermes saves and recalls memories in the `cody` bank. Open [Hindsight](ai-tools.md) to browse them.
 
 When Hermes Desktop is connected to the NAS, the microphone button sends audio to Hermes on the NAS for transcription. The desktop does not have to connect to the speech service separately.
 
@@ -12,11 +12,11 @@ Cron results and cross-platform messages go to the `#hermes-home` Discord channe
 
 ## Apply a configuration change
 
-Make changes to Nix-managed settings in Nix. Activation restores those settings and preserves settings Hermes manages, including skill toggles. Check the service on the NAS with `systemctl status hermes-agent hermes-backend` and its log with `journalctl -u hermes-agent`.
+Make changes to Nix-managed settings in Nix. Activation restores those settings and preserves settings Hermes manages, including skill toggles. Check the service on the NAS with `systemctl status hermes-agent` and its log with `journalctl -u hermes-agent`.
 
 If you remove a key from Nix, remove it from the live configuration too. Activation does not delete keys omitted from Nix.
 
-After rotating a Hermes secret and applying the new configuration, restart the affected system unit if needed: `sudo systemctl restart hermes-agent` for agent credentials or `sudo systemctl restart hermes-backend` for the dashboard.
+After rotating a Hermes secret and applying the new configuration, restart Hermes if needed: `sudo systemctl restart hermes-agent`.
 
 ## What Hermes helps with
 
@@ -50,12 +50,12 @@ Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes 
 
 ## Manage skills
 
-Open **Skills** in the Hermes dashboard, or enter `/skills` in a chat. Install and enable skills in Hermes; a CodyOS update does not reinstall them.
+Enter `/skills` in a chat. Install and enable skills in Hermes; a CodyOS update does not reinstall them.
 
 To start the default profile with only CodyOS tool skills, use the starter files after the NAS update. Stop Hermes before moving its skill library. This keeps a copy of the old library and leaves chats, memory, and named profiles alone. Scheduled jobs that reference an archived skill need that skill restored before they can use it again.
 
 ```bash
-sudo systemctl stop hermes-agent hermes-backend
+sudo systemctl stop hermes-agent
 sudo -u hermes bash -eu -c '
   cd /var/lib/hermes/.hermes
   for pack in cli deja google-workspace; do
@@ -70,7 +70,7 @@ sudo -u hermes bash -eu -c '
 '
 ```
 
-If the copy succeeds, start `hermes-agent` and `hermes-backend` again. Open **Skills** to check the starter list. Hermes can also include its own essential skills.
+If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to check the starter list. Hermes can also include its own essential skills.
 
 ## Changing it
 
