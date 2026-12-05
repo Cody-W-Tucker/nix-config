@@ -61,6 +61,7 @@
           "${config.home.homeDirectory}/Projects/Cognitive-Assistant" = "cognitive-assistant";
         };
         autoInject = "recall";
+        autoInjectEveryTurns = 1;
         manageBankConfig = false;
         autoSeed = false;
         codebaseSurvey = false;
