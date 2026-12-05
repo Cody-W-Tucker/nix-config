@@ -54,6 +54,7 @@
               PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS = "true";
               PAPERLESS_CONSUMER_POLLING = "1";
               PAPERLESS_URL = "https://paperless.${domain}";
+              PAPERLESS_ALLOWED_HOSTS = "127.0.0.1";
               USE_X_FORWARD_HOST = "true";
               USE_X_FORWARD_PORT = "true";
               PAPERLESS_ENABLE_HTTP_REMOTE_USER = "true";
