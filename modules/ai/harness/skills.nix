@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   den.aspects.harness.homeManager =
     {
@@ -48,7 +49,7 @@
       };
 
       config = {
-        codyos.harness.skills = {
+        codyos.harness.skills = inputs.dev-templates.skills // {
           humanizer =
             fetch "blader" "humanizer" "8b3a17889fbf12bedae20974a3c9f9de746ed754"
               "sha256-3yO13MKUK/zF36Sq+CACMM401BhtmYz5cZmC5FX4VQw=";
