@@ -10,6 +10,7 @@ let
   bridge = import ../../_bridge/endpoints.nix;
   owner = config.codyos.site.user;
   hermes = config.services.hermes-agent;
+  paperless = config.services.paperless;
   deja = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
 in
 {
@@ -40,6 +41,7 @@ in
     3005
     bridge.qmd.port
     bridge.deja.port
+    paperless.port
   ];
 
   environment.etc."hermes/starter-skills/deja".source = pkgs.linkFarm "hermes-deja-starter-skills" {
@@ -63,6 +65,16 @@ in
       ];
       env.KARAKEEP_API_ADDR = "http://127.0.0.1:3005";
       env.KARAKEEP_API_KEY = "\${KARAKEEP_API_KEY}";
+    };
+    paperless = {
+      command = lib.getExe' pkgs.nodejs "npx";
+      args = [
+        "-y"
+        "@baruchiro/paperless-mcp@2.3.1"
+      ];
+      env.PAPERLESS_URL = "http://127.0.0.1:${toString paperless.port}";
+      env.PAPERLESS_PUBLIC_URL = paperless.settings.PAPERLESS_URL;
+      env.PAPERLESS_API_KEY = "\${PAPERLESS_API_TOKEN}";
     };
     deja.url = "http://127.0.0.1:${toString bridge.deja.port}/mcp";
     qmd.url = "http://127.0.0.1:${toString bridge.qmd.port}/mcp";
