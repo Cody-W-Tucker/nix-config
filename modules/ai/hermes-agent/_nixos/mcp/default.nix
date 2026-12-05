@@ -63,8 +63,10 @@ in
         "-y"
         "@karakeep/mcp"
       ];
-      env.KARAKEEP_API_ADDR = "http://127.0.0.1:3005";
-      env.KARAKEEP_API_KEY = "\${KARAKEEP_API_KEY}";
+      env = {
+        KARAKEEP_API_ADDR = "http://127.0.0.1:3005";
+        KARAKEEP_API_KEY = "\${KARAKEEP_API_KEY}";
+      };
     };
     paperless = {
       command = lib.getExe' pkgs.nodejs "npx";
@@ -72,9 +74,11 @@ in
         "-y"
         "@baruchiro/paperless-mcp@2.3.1"
       ];
-      env.PAPERLESS_URL = "http://127.0.0.1:${toString paperless.port}";
-      env.PAPERLESS_PUBLIC_URL = paperless.settings.PAPERLESS_URL;
-      env.PAPERLESS_API_KEY = "\${PAPERLESS_API_TOKEN}";
+      env = {
+        PAPERLESS_URL = "http://127.0.0.1:${toString paperless.port}";
+        PAPERLESS_PUBLIC_URL = paperless.settings.PAPERLESS_URL;
+        PAPERLESS_API_KEY = "\${PAPERLESS_API_TOKEN}";
+      };
     };
     deja.url = "http://127.0.0.1:${toString bridge.deja.port}/mcp";
     qmd.url = "http://127.0.0.1:${toString bridge.qmd.port}/mcp";
