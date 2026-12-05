@@ -6,7 +6,7 @@ NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server), comp
 
 Pick the route before writing any repository file. Write the commit messages yourself. No explicit direct-to-main authorization means the PR route; create its worktree before the first repository write.
 
-- **Pull request (default):** `git fetch origin`, then `git worktree add -b <branch> ~/worktrees/codyos/<branch> origin/main`. Never work in `/etc/nixos` or under `~/Projects` (synced between hosts). Commit there and run `/no-mistakes` with the user's request as the intent. Bring every `ask-user` finding to the user. At `checks-passed`, give the user the PR link. When they say merge, run `gh pr merge --squash --delete-branch` and remove the worktree.
+- **Pull request (default):** use `project start <branch> "$HOME/worktrees/codyos/<branch>"`. Never edit in `/etc/nixos` or under `~/Projects` (synced between hosts). Commit in the worktree and run `project ship` with the user's request as the intent. Bring every `ask-user` finding to the user and share the PR link at `checks-passed`. When the user authorizes merging, use `project finish <PR-number> <full-reviewed-head-SHA>`.
 - **Direct to main:** only when the user says so. In `/etc/nixos`, run the `lint` command from `.no-mistakes.yaml` before committing. Do not push.
 
 Either way the user runs `update` afterwards. Do not run it, and never activate (`nixos-rebuild switch`/`test`/`boot`) without the user's authorization.
