@@ -2,18 +2,15 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: codyos-check [--hook=claude|antigravity] [DIR]
+Usage: codyos-check [DIR]
 
-End-of-turn check for a CodyOS checkout. When .nix files differ from the
-merge base with origin/main, it reports lint/rules hits in the changed files,
-.nix files git cannot see, and any host that no longer evaluates or has new
-evaluation warnings, and notes how Den routing changed. Each unchanged state
-is checked once. It does nothing inside a no-mistakes pipeline run.
+End-of-turn check for a CodyOS checkout, run as the flake's turn-check by the
+playbook harness. When .nix files differ from the merge base with origin/main,
+it reports lint/rules hits in the changed files, .nix files git cannot see,
+and any host that no longer evaluates or has new evaluation warnings, and
+notes how Den routing changed.
 
 Exit 1 with a report when something is wrong, 0 otherwise.
-
-  --hook=claude       Answer as a Claude Code or Codex Stop hook.
-  --hook=antigravity  Read an Antigravity Stop event on stdin and answer it.
 EOF
 }
 
@@ -122,40 +119,17 @@ check_hosts() {
 
 respond() {
   local report
-  report=$(
-    if ((${#problems[@]})); then
-      echo "codyos-check ran at the end of your turn and found problems. Fix them, or explain why they are expected:"
-    fi
-    printf '\n%s\n' "${problems[@]}" "${notes[@]}"
-  )
+  report=$(printf '\n%s\n' "${problems[@]}" "${notes[@]}")
   report=${report#$'\n'}
   [[ -n ${report//[[:space:]]/} ]] || return 0
 
-  if ((${#problems[@]})); then
-    case $format in
-    claude) jq -n --arg reason "$report" '{decision: "block", reason: $reason}' ;;
-    antigravity) jq -n --arg reason "$report" '{decision: "continue", reason: $reason}' ;;
-    *)
-      printf '%s\n' "$report"
-      return 1
-      ;;
-    esac
-    return 0
-  fi
-  case $format in
-  claude) jq -n --arg message "$report" '{systemMessage: $message}' ;;
-  antigravity) ;;
-  *) printf '%s\n' "$report" ;;
-  esac
+  printf '%s\n' "$report"
+  ((${#problems[@]} == 0))
 }
 
-[[ -z ${NO_MISTAKES_GATE:-} ]] || exit 0
-
-format=text
 dir=$PWD
 for arg; do
   case $arg in
-  --hook=claude | --hook=antigravity) format=${arg#--hook=} ;;
   -h | --help)
     usage
     exit 0
@@ -164,29 +138,15 @@ for arg; do
   esac
 done
 
-if [[ $format == antigravity ]]; then
-  event=$(cat)
-  [[ $(jq -r '.terminationReason // ""' <<<"$event") == model_stop ]] || exit 0
-  dir=$(jq -r --arg dir "$dir" '.workspacePaths[0] // $dir' <<<"$event")
-fi
-
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [[ -f $root/flake.nix && -d $root/modules/hosts ]] || exit 0
 base=$(git -C "$root" merge-base HEAD origin/main 2>/dev/null || git -C "$root" rev-parse HEAD)
 baseref="git+file://$root?rev=$base"
 untracked=$(git -C "$root" ls-files --others --exclude-standard -- '*.nix')
-
-fingerprint=$(
-  {
-    git -C "$root" diff "$base" -- '*.nix' flake.lock
-    for file in $untracked; do cat "$root/$file"; done
-  } | sha256sum | cut -c1-64
-)
 [[ -n $(git -C "$root" diff "$base" --name-only -- '*.nix' flake.lock)$untracked ]] || exit 0
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/codyos-check/$(printf %s "$root" | sha256sum | cut -c1-16)
 mkdir -p "$state"
-[[ $(cat "$state/last" 2>/dev/null) != "$fingerprint" ]] || exit 0
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -195,7 +155,4 @@ check_lint
 check_untracked
 check_routing
 check_hosts
-status=0
-respond || status=$?
-printf %s "$fingerprint" >"$state/last"
-exit $status
+respond

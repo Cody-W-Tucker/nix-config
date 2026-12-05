@@ -43,9 +43,9 @@ Read `lint/rules` when the agents move to a new model, or when the design a rule
 
 ## The end-of-turn check
 
-`codyos-check` runs when `.nix` files differ from the merge base with `origin/main`, caches the base's routing and warnings per revision, and checks each unchanged state once. Each check is one `check_*` function that calls `problem` (the agent must act; blocks the turn once) or `note` (the user sees it; the agent is not stopped). Add a check only for a class of failure evaluation can see, never for one instance.
+`codyos-check` is the flake's `turn-check`; the playbook harness runs it when a turn ends, once per unchanged state, and answers each harness in its own format. It acts when `.nix` files differ from the merge base with `origin/main` and caches the base's routing and warnings per revision. Each check is one `check_*` function that calls `problem` (the agent must act; blocks the turn once) or `note` (the user sees it; the agent is not stopped). Add a check only for a class of failure evaluation can see, never for one instance.
 
-- Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the same state again is silent, the fixed state exits 0. `--hook=claude` answers as a Claude Code or Codex Stop hook for DIR (default PWD); `--hook=antigravity` reads the Antigravity Stop event on stdin. Remove every probe edit.
+- Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the fixed state exits 0. Remove every probe edit.
 - Build it with `nix build --no-link .#codyos-check`; shellcheck runs during the build.
 
 ## Commands agents are told to run
