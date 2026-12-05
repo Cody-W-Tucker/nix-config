@@ -48,7 +48,10 @@ let
     cp -R ${hindsightSource}/hindsight-integrations/hermes "$out"
   '';
   hindsightPython = python.toPythonModule (
-    pkgs.runCommand "hermes-hindsight-python" { } ''
+    pkgs.runCommand "hermes-hindsight-python" {
+      pname = "hermes-hindsight-python";
+      inherit (hindsightClient) version;
+    } ''
       mkdir -p "$out/${config.services.hermes-agent.package.python.sitePackages}"
       for package in ${hindsightClient} ${hindsightEmbed}; do
         cp -R "$package/${config.services.hermes-agent.package.python.sitePackages}/." \
