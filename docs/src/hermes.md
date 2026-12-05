@@ -84,4 +84,4 @@ If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to c
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
 | Secrets | [`secrets/default.nix`](../../modules/ai/hermes-agent/_nixos/secrets/default.nix) |
 | Per-platform tool access | [`toolsets/`](../../modules/ai/hermes-agent/_nixos/toolsets) |
-| Personal plugins (Agenda, Engagements) | [`plugins/personal.nix`](../../modules/ai/hermes-agent/_nixos/plugins/personal.nix) |
+| Personal plugin (Agenda) | [`plugins/personal.nix`](../../modules/ai/hermes-agent/_nixos/plugins/personal.nix) |
