@@ -5,9 +5,7 @@
     "homeassistant"
     "advanced-delegation"
     "bubblewrap"
-    "memory-wiki"
     "agenda"
-    "engagements"
     "google-meet"
   ];
 
@@ -17,7 +15,6 @@
     ./homeassistant
     ./advanced-delegation
     ./bubblewrap
-    ./memory-wiki
     ./claude-subscription-directsdk
     ./personal.nix
     ./google-meet

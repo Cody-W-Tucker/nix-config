@@ -17,7 +17,6 @@ let
     "todo"
     "homeassistant"
     "agenda"
-    "engagements"
     "google_meet"
   ];
   cronToolsets = [
