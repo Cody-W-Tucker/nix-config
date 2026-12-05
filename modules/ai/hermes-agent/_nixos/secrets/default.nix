@@ -17,6 +17,7 @@ in
       "hermes-github-token" = { };
       "opencode-api-key" = { };
       "karakeep-api-key" = { };
+      "paperless-ai-env" = { };
       "mealie-api-key" = { };
       "opencode-password" = { };
       "hass-token" = { };
@@ -44,6 +45,7 @@ in
           KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
           MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
           HASS_TOKEN=${config.sops.placeholder."hass-token"}
+          ${config.sops.placeholder."paperless-ai-env"}
         '';
         restartUnits = [ "hermes-agent.service" ];
       };
