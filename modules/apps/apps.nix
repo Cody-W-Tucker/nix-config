@@ -86,6 +86,8 @@
               extraEnv = {
                 ELECTRON_OZONE_PLATFORM_HINT = "wayland";
                 HERMES_DESKTOP_NVIDIA_SWIFTSHADER = "0";
+                HERMES_DESKTOP_HERMES = "";
+                HERMES_DESKTOP_IGNORE_EXISTING = "1";
               };
             }).overrideAttrs
               (old: {
