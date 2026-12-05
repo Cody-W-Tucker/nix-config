@@ -10,7 +10,7 @@ The smaller pieces of beast's desk setup.
 | Printing | Canon UFR II printers; network printers are discovered |
 | Games | Steam (GameMode, gamescope), Prism Launcher (Minecraft) |
 | Razer lighting | Open Polychromatic; its tray icon does not start at login. Lighting stays on when the screen blanks. |
-| A new project | `project new <template> <dir>`, `project init <template>`, `project help`. Then `direnv allow`. |
+| A new project, on beast or the NAS | `project new <template> <dir>`, `project init <template>`, `project help`. Then `direnv allow`. |
 
 The CPU runs at full performance at all times. Docker on the NAS prunes unused data weekly. Wake-on-LAN is off while beast is on Wi-Fi; `git revert 922f8ac4` restores it.
 

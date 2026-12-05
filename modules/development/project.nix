@@ -1,12 +1,10 @@
 { den, inputs, ... }:
 {
-  den.aspects = {
-    beast.includes = [ den.aspects.project ];
+  den.default.includes = [ den.aspects.project ];
 
-    project.provides.to-users.homeManager =
-      { pkgs, ... }:
-      {
-        home.packages = [ inputs.dev-templates.packages.${pkgs.stdenv.hostPlatform.system}.project ];
-      };
-  };
+  den.aspects.project.provides.to-users.homeManager =
+    { pkgs, ... }:
+    {
+      home.packages = [ inputs.dev-templates.packages.${pkgs.stdenv.hostPlatform.system}.project ];
+    };
 }
