@@ -29,7 +29,7 @@ in
     ./secrets
     ./documents
     ./toolsets
-    ./dashboard
+    ./webapp
   ];
 
   codyos.workarounds.hermes-patchelf = {

@@ -6,6 +6,11 @@ wraps the pinned upstream NixOS module. QMD runs as Cody via `_bridge/`;
 Neither mounts his home into Hermes. Do not reintroduce a Home Manager gateway
 or dashboard.
 
+- The gateway (`hermes-agent`) is the only Hermes process. `webapp/` has it
+  serve the Webapp on 9119 for Desktop and browsers. Do not bring back
+  `backend.mode` or a `hermes dashboard` unit: each is a second copy of Hermes
+  that runs its own chats and needs every unit-level fix applied twice.
+
 - `services.hermes-agent.stateDir` belongs to the `hermes` system user.
   Upstream installs `config.yaml` and `.env` into `${stateDir}/.hermes` at
   activation; put lasting settings in Nix, not in that file at runtime.
@@ -24,4 +29,4 @@ or dashboard.
   commands.
 
 Check Den routing and merged settings before debugging the live service.
-Gateway and dashboard diagnostics use system `journalctl`, not `--user`.
+Gateway and Webapp diagnostics use system `journalctl`, not `--user`.

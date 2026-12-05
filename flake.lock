@@ -444,11 +444,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796440200,
-        "narHash": "sha256-pTP3jvztPdSSrdVprNzhnDoEuzonPzI1D0N3bgWJTCc=",
+        "lastModified": 1796488337,
+        "narHash": "sha256-HZl8mvcnpKcEK4R1wUGk+5oz1+KZ8w/CLIPoR7XhVTY=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "37b33ed14eba593738c78c0c3e4b53d726687373",
+        "rev": "6626c16874dec069a471293e613e85d01a656d73",
         "type": "github"
       },
       "original": {
