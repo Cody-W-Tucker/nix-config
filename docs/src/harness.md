@@ -43,9 +43,9 @@ In Herdr on beast, add the NAS under *Settings → Machines* to open its agent t
 
 ## Memory
 
-Claude Code and OpenCode add relevant memories before each prompt (not for prompts under five characters) and save each turn. Each repository has its own bank (`/etc/nixos` → `codyos`); `cody` holds what applies everywhere. To turn off one half in OpenCode, start it with `HINDSIGHT_AUTO_RECALL=false` or `HINDSIGHT_AUTO_RETAIN=false`. Calls are traced to [Langfuse](ai-tools.md).
+Claude Code and OpenCode add relevant memories before each prompt and save each turn. Each repository has its own bank (`/etc/nixos` → `codyos`); the `cody` bank stays with Hermes. Calls are traced to [Langfuse](ai-tools.md).
 
-For remote OpenCode, those flags go on the NAS server process, not on `op-`. Do not paste credentials into chat: automatic memory can include prompt and response text. Pi, Codex and Antigravity CLI can use Hindsight through MCP but do not run the automatic memory hooks.
+Do not paste credentials into chat: automatic memory can include prompt and response text. Pi, Codex and Antigravity CLI can use Hindsight through MCP but do not run the automatic memory hooks.
 
 ## Inbox
 
