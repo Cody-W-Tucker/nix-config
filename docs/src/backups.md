@@ -39,7 +39,7 @@ For an older night, restore `/mnt/backup/backups/<app>` from Restic first, then 
 
 ### Hermes
 
-Hermes keeps its databases in `/var/lib/hermes/.hermes`. Each export in `/mnt/backup/backups/hermes/` has the same relative path, for example `profiles/research/state.db`. Restic stores the other Hermes files under `/var/lib/hermes`; for snapshots from before the system service migration, look under `/home/codyt/.local/share/hermes`.
+Hermes keeps its databases in `/var/lib/hermes/.hermes`. Each export in `/mnt/backup/backups/hermes/` has the same relative path, for example `state.db`. Restic stores the other Hermes files under `/var/lib/hermes`; for snapshots from before the system service migration, look under `/home/codyt/.local/share/hermes`.
 
 1. Stop Hermes: `sudo systemctl stop hermes-agent`.
 2. Move the live database and its `-wal` and `-shm` files aside.
