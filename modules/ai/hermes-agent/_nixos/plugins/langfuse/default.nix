@@ -42,12 +42,16 @@ in
       upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
       reviewBy = "2027-01-15";
       breaks = "The Hermes Langfuse plugin package fails to build because its uv_build requirement is capped below the 0.12 that Hermes's Python set ships.";
+      undo = "In modules/ai/hermes-agent/_nixos/plugins/langfuse/default.nix, delete the `postPatch` that runs substituteInPlace on pyproject.toml from langfuse415; if nixpkgs' langfuse in hermesPythonPackages is new enough, delete langfuse415 entirely and put hermesPythonPackages.langfuse in extraPythonPackages.";
+      obsolete = lib.versionAtLeast hermesPythonPackages.langfuse.version "4.15.2";
     };
     workarounds.hermes-langfuse-venv-deps = {
       reason = "extraPythonPackages join Hermes's sealed venv, and nixpkgs' pydantic brings annotated-types 0.7.0, which collides with the lock's 0.8.0. langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv.";
       upstream = "https://github.com/NousResearch/hermes-agent/commit/8b11f47bc7";
       reviewBy = "2027-01-15";
       breaks = "The Hermes Python environment fails to build because annotated-types 0.7.0 from nixpkgs' pydantic collides with the 0.8.0 in Hermes's lock.";
+      undo = "In modules/ai/hermes-agent/_nixos/plugins/langfuse/default.nix, delete langfuse415's `dependencies = [ hermesPythonPackages.backoff ]` override together with `dontCheckRuntimeDeps`, and let extraPythonPackages use the nixpkgs langfuse with its regular dependencies.";
+      obsolete = lib.versionAtLeast hermesPythonPackages.annotated-types.version "0.8.0";
     };
   };
   codyos.hermes-agent.egress.loopbackPorts = [ 3030 ];

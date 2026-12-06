@@ -37,6 +37,11 @@ in
     upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
     reviewBy = "2027-01-15";
     breaks = "Building the Hermes agent package fails because the patch Hermes backports onto patchelf 0.15.2 does not apply.";
+    undo = "In modules/ai/hermes-agent/_nixos/default.nix, replace the `package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override { pmPackages = ...; };` expression in services.hermes-agent with `inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default`, dropping the pmPackages override that passes patchelfUnstable into pm-packages.nix.";
+    obsolete =
+      lib.versionAtLeast
+        inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.patchelf.version
+        "0.19.2";
   };
 
   codyos.hermes-agent.egress.loopbackPorts = [
