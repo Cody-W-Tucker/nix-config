@@ -11,7 +11,7 @@ in
     ];
     shellHook = ''
       ${playbook.playbook-skills}/bin/playbook-skills
-      ${playbook.playbook-rules}/bin/playbook-rules init nix bash javascript
+      ${playbook.playbook-rules}/bin/playbook-rules init nix bash javascript python lua
     '';
   };
 }
