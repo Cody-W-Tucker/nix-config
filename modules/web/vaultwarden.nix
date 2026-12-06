@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.vaultwarden ];
+  den.aspects = {
+    nas.includes = [ den.aspects.vaultwarden ];
+    vaultwarden.meta.need = "My Bitwarden apps and extensions sync with my own vault.";
+  };
 
   den.aspects.vaultwarden.nixos =
     {
@@ -15,13 +18,6 @@
       dataDir = "/var/lib/vaultwarden";
     in
     {
-      playbook.needs.passwords = {
-        experience = "My Bitwarden apps and extensions sync with my own vault.";
-        servedBy = [
-          "services.vaultwarden"
-        ];
-      };
-
       codyos.homepage.cards.Vaultwarden = {
         group = "Tools";
         order = 80;

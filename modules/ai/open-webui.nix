@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.open-webui ];
+  den.aspects = {
+    nas.includes = [ den.aspects.open-webui ];
+    open-webui.meta.need = "I talk to local models in Open WebUI.";
+  };
 
   den.aspects.open-webui.nixos =
     {

@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.excalidraw ];
+  den.aspects = {
+    nas.includes = [ den.aspects.excalidraw ];
+    excalidraw.meta.need = "I sketch on a browser whiteboard.";
+  };
 
   den.aspects.excalidraw.nixos =
     {
@@ -13,13 +16,6 @@
       inherit (config.codyos.site) domain;
     in
     {
-      playbook.needs.whiteboard = {
-        experience = "I sketch on a browser whiteboard.";
-        servedBy = [
-          "virtualisation.oci-containers.containers.excalidraw"
-        ];
-      };
-
       codyos.homepage.cards.ExcaliDraw = {
         group = "Tools";
         order = 40;

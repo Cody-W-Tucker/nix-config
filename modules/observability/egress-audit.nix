@@ -1,5 +1,9 @@
 { den, ... }:
 {
+  den.aspects.egress-audit.meta.need = {
+    experience = "I see which programs on either host connect out, and to where.";
+    partOf = "monitoring";
+  };
   den.aspects = {
     beast.includes = [
       den.aspects.egress-audit
@@ -108,11 +112,6 @@
             }
           ];
         };
-
-      opensnitch.nixos.playbook.needs.monitoring = {
-        experience = "I see both hosts' metrics, logs, traces, uptime and outbound connections in one place.";
-        servedBy = [ "services.opensnitch" ];
-      };
 
       opensnitch.nixos.services.opensnitch = {
         enable = true;

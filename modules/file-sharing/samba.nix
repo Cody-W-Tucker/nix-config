@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.samba.server ];
+  den.aspects = {
+    nas.includes = [ den.aspects.samba.server ];
+    samba.server.meta.need = "My files are reachable from other devices on the LAN.";
+  };
 
   den.aspects.samba.server.nixos =
     { config, ... }:
@@ -18,14 +21,6 @@
       };
     in
     {
-      playbook.needs.shared-files = {
-        experience = "My files stay in sync across my devices and are reachable from the LAN.";
-        servedBy = [
-          "services.samba"
-          "services.samba-wsdd"
-        ];
-      };
-
       services = {
         samba = {
           enable = true;

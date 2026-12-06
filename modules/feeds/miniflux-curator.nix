@@ -1,6 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.miniflux-curator ];
+  den.aspects = {
+    nas.includes = [ den.aspects.miniflux-curator ];
+    miniflux-curator.meta.need = {
+      experience = "Off-topic articles are marked read, so what stays unread is worth reading.";
+      partOf = "miniflux";
+    };
+  };
 
   den.aspects.miniflux-curator.nixos =
     {

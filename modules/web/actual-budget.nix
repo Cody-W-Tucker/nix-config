@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.actual-budget ];
+  den.aspects = {
+    nas.includes = [ den.aspects.actual-budget ];
+    actual-budget.meta.need = "I track my budget and spending in Actual.";
+  };
 
   den.aspects.actual-budget.nixos =
     {
@@ -13,13 +16,6 @@
       inherit (config.codyos.site) domain;
     in
     {
-      playbook.needs.budgeting = {
-        experience = "I track my budget and spending in Actual.";
-        servedBy = [
-          "services.actual"
-        ];
-      };
-
       codyos.homepage.cards.ActualBudget = {
         group = "Tools";
         order = 50;

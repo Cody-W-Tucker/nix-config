@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.karakeep ];
+  den.aspects = {
+    nas.includes = [ den.aspects.karakeep ];
+    karakeep.meta.need = "I save links and find them again.";
+  };
 
   den.aspects.karakeep.nixos =
     {
@@ -12,22 +15,6 @@
       inherit (config.codyos.site) domain;
     in
     {
-      playbook.needs.feeds-and-bookmarks = {
-        experience = "I save links and read RSS, with off-topic articles marked read and bookmarked topics kept unread.";
-        servedBy = [
-          "services.karakeep"
-          "services.miniflux"
-          "systemd.services.miniflux-curator"
-          "systemd.services.karakeep-triage"
-          "systemd.timers.karakeep-triage"
-          "environment.systemPackages.karakeep-triage"
-          "systemd.services.laya"
-          "systemd.services.laya-train"
-          "systemd.timers.laya-train"
-          "environment.systemPackages.laya-feedback"
-        ];
-      };
-
       codyos.homepage.cards.Karakeep = {
         group = "Tools";
         order = 60;

@@ -1,4 +1,5 @@
 {
+  den.aspects.navidrome.meta.need = "I play my music library.";
   den.aspects.navidrome.nixos =
     {
       config,
@@ -10,15 +11,6 @@
       inherit (config.codyos.site) domain;
     in
     {
-      playbook.needs.music = {
-        experience = "I play my music library on the speakers around the house.";
-        servedBy = [
-          "services.navidrome"
-          "services.music-assistant"
-          "services.lidarr"
-        ];
-      };
-
       codyos.homepage.cards.Navidrome = {
         group = "Consume";
         order = 20;

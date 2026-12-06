@@ -4,10 +4,15 @@ let
 in
 {
   den.aspects.workarounds = {
-    nixos = {
-      imports = [ inputs.playbook.nixosModules.workarounds ];
-      playbook = { inherit today; };
-    };
+    nixos =
+      { host, ... }:
+      {
+        imports = [ inputs.playbook.nixosModules.workarounds ];
+        playbook = {
+          inherit today;
+          needs = inputs.playbook.lib.denNeeds host;
+        };
+      };
     provides.to-users.homeManager = {
       imports = [ inputs.playbook.homeManagerModules.workarounds ];
       playbook = { inherit today; };

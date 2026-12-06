@@ -1,6 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.hindsight ];
+  den.aspects = {
+    nas.includes = [ den.aspects.hindsight ];
+    hindsight.meta.need = {
+      experience = "My agents remember across sessions, and I can inspect what they keep.";
+      partOf = "local-ai";
+    };
+  };
 
   den.aspects.hindsight.nixos =
     {

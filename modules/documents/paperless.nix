@@ -1,5 +1,9 @@
 { den, ... }:
 {
+  den.aspects.paperless = {
+    meta.need = "I find and read my documents in Paperless.";
+    scanner.meta.need = "A document I scan lands in Paperless.";
+  };
   den.aspects = {
     nas.includes = [ den.aspects.paperless ];
     beast.includes = [ den.aspects.paperless.scanner ];
@@ -16,15 +20,6 @@
         port = 28981;
       in
       {
-        playbook.needs.paper-documents = {
-          experience = "I scan or drop a document and later find and read it in Paperless.";
-          servedBy = [
-            "services.paperless"
-            "services.tika"
-            "virtualisation.oci-containers.containers.paperless-gpt"
-          ];
-        };
-
         codyos.homepage.cards.Paperless = {
           group = "Collect";
           order = 40;
@@ -194,15 +189,6 @@
         '';
       in
       {
-        playbook.needs.paper-documents = {
-          experience = "I scan or drop a document and later find and read it in Paperless.";
-          servedBy = [
-            "systemd.services.scanbd"
-            "systemd.services.paperless-scan-delivery"
-            "systemd.timers.paperless-scan-delivery"
-          ];
-        };
-
         system.fsPackages = [ pkgs.cifs-utils ];
         systemd = {
           mounts = [

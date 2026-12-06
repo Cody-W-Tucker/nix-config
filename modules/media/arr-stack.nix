@@ -1,4 +1,6 @@
 {
+  den.aspects.arr-stack.meta.need =
+    "Requested movies, shows, music and books are found, fetched and subtitled for me.";
   den.aspects.arr-stack.nixos =
     {
       config,
@@ -49,20 +51,6 @@
         );
     in
     {
-      playbook.needs.video-and-tv = {
-        experience = "I watch movies and TV and request new titles from one library.";
-        servedBy = [
-          "services.jellyfin"
-          "services.seerr"
-          "services.radarr"
-          "services.sonarr"
-          "services.prowlarr"
-          "services.bazarr"
-          "services.flaresolverr"
-          "services.transmission"
-        ];
-      };
-
       codyos.homepage.cards =
         lib.mapAttrs
           (name: card: {

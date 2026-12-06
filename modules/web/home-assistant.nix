@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.home-assistant ];
+  den.aspects = {
+    nas.includes = [ den.aspects.home-assistant ];
+    home-assistant.meta.need = "I control the house from Home Assistant and play music on the speakers around it.";
+  };
 
   den.aspects.home-assistant.nixos =
     {
@@ -15,13 +18,6 @@
       inherit (config.codyos.site) domain;
     in
     {
-      playbook.needs.home-automation = {
-        experience = "I control the house from Home Assistant.";
-        servedBy = [
-          "services.home-assistant"
-        ];
-      };
-
       codyos = {
         homepage.cards = {
           MusicAssistant = {

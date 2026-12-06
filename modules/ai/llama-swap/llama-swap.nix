@@ -1,6 +1,19 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.llama-swap ];
+  den.aspects = {
+    nas.includes = [ den.aspects.llama-swap ];
+    llama-swap.meta.need = {
+      experience = "Local models answer my apps, my agents and my dictation.";
+      partOf = "local-ai";
+      servedBy = [
+        "systemd.services.speech-history"
+        "systemd.services.laya"
+        "systemd.services.laya-train"
+        "systemd.timers.laya-train"
+        "environment.systemPackages.laya-feedback"
+      ];
+    };
+  };
 
   den.aspects.llama-swap.nixos =
     {
@@ -77,14 +90,6 @@
       };
     in
     {
-      playbook.needs.speech = {
-        experience = "I dictate into any window and talk with Hermes, and my transcripts are kept while audio expires after 30 days.";
-        servedBy = [
-          "services.llama-swap"
-          "systemd.services.speech-history"
-        ];
-      };
-
       imports = [
         ./_audio.nix
         ./_laya.nix

@@ -26,7 +26,13 @@ let
   };
 in
 {
-  den.default.includes = [ den.aspects.logging ];
+  den = {
+    default.includes = [ den.aspects.logging ];
+    aspects.logging.meta.need = {
+      experience = "Both hosts send their logs to one place I can search.";
+      partOf = "monitoring";
+    };
+  };
 
   den.aspects = {
     beast.includes = [
@@ -56,13 +62,6 @@ in
           '';
         in
         {
-          playbook.needs.monitoring = {
-            experience = "I see both hosts' metrics, logs, traces, uptime and outbound connections in one place.";
-            servedBy = [
-              "services.fluent-bit"
-            ];
-          };
-
           services = {
             prometheus.exporters = {
               node = {

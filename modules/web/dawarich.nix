@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.dawarich ];
+  den.aspects = {
+    nas.includes = [ den.aspects.dawarich ];
+    dawarich.meta.need = "I can look back at where I have been.";
+  };
 
   den.aspects.dawarich.nixos =
     {
@@ -14,13 +17,6 @@
       inherit (config.codyos.site) domain;
     in
     {
-      playbook.needs.location-history = {
-        experience = "I can look back at where I have been.";
-        servedBy = [
-          "services.dawarich"
-        ];
-      };
-
       codyos.homepage.cards.Dawarich = {
         group = "Collect";
         order = 30;

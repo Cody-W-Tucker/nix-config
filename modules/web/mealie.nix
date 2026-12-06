@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.mealie ];
+  den.aspects = {
+    nas.includes = [ den.aspects.mealie ];
+    mealie.meta.need = "I keep and find my recipes.";
+  };
 
   den.aspects.mealie.nixos =
     {
@@ -14,13 +17,6 @@
       cfg = config.services.mealie;
     in
     {
-      playbook.needs.recipes = {
-        experience = "I keep and find my recipes.";
-        servedBy = [
-          "services.mealie"
-        ];
-      };
-
       services.mealie.enable = true;
 
       services.nginx.virtualHosts = mkNginxVhost {

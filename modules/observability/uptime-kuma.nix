@@ -1,6 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.uptime-kuma ];
+  den.aspects = {
+    nas.includes = [ den.aspects.uptime-kuma ];
+    uptime-kuma.meta.need = {
+      experience = "I find out when an app goes down.";
+      partOf = "monitoring";
+    };
+  };
 
   den.aspects.uptime-kuma.nixos =
     {

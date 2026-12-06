@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.hister ];
+  den.aspects = {
+    nas.includes = [ den.aspects.hister ];
+    hister.meta.need = "I search every page I have visited, and coding agents can search it too.";
+  };
 
   den.aspects.hister.nixos =
     {
@@ -15,13 +18,6 @@
       port = 4433;
     in
     {
-      playbook.needs.browsing-history = {
-        experience = "I search every page I have visited, and coding agents can search it too.";
-        servedBy = [
-          "services.hister"
-        ];
-      };
-
       codyos.homepage.cards.Hister = {
         group = "Tools";
         order = 61;

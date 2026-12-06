@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.miniflux ];
+  den.aspects = {
+    nas.includes = [ den.aspects.miniflux ];
+    miniflux.meta.need = "I read my RSS feeds.";
+  };
 
   den.aspects.miniflux.nixos =
     {

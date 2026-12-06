@@ -1,4 +1,5 @@
 {
+  den.aspects.transmission.meta.need = "Library downloads finish without me watching them.";
   den.aspects.transmission.nixos =
     {
       pkgs,

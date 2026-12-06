@@ -4,6 +4,7 @@ let
   inherit (den.lib.policy) pipe;
 in
 {
+  den.aspects.monitoring.meta.need = "I see both hosts' metrics, logs and traces in Grafana.";
   den = {
     quirks.prometheus-targets.description = "Scrape endpoints advertised by selected exporter aspects.";
     policies.collect-prometheus-targets = { host, ... }: [
@@ -56,17 +57,6 @@ in
               resticBackup.passwordFile;
         in
         {
-          playbook.needs.monitoring = {
-            experience = "I see both hosts' metrics, logs, traces, uptime and outbound connections in one place.";
-            servedBy = [
-              "services.grafana"
-              "services.prometheus"
-              "services.loki"
-              "services.tempo"
-              "services.uptime-kuma"
-            ];
-          };
-
           codyos.homepage.cards.Grafana = {
             group = "Network";
             order = 10;
