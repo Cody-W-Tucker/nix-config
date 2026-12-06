@@ -1,14 +1,10 @@
-# mdBook preprocessor (see book.toml). mdBook runs it from docs/.
-#
-# Pages link to repository files relatively (../../modules/...), which works when browsing on
-# GitHub. On the published site those paths do not exist, so this rewrites them to GitHub URLs.
-# It also fails the build when a relative link points at a file that is not there.
 set -euo pipefail
 
-# mdBook asks whether each renderer is supported; this works for all of them.
 [ "${1:-}" = supports ] && exit 0
 
-repo_url="https://github.com/Cody-W-Tucker/nix-config/blob/main"
+input=$(cat)
+repo=$(jq -r '.[0].config.output.html."git-repository-url" // empty' <<<"$input")
+branch=$(jq -r '.[0].config.preprocessor."source-links".branch // "main"' <<<"$input")
 
 dead=0
 while IFS= read -r hit; do
@@ -24,10 +20,14 @@ while IFS= read -r hit; do
     printf 'source-links: %s links to missing %s\n' "$page" "$target" >&2
     dead=1
   fi
-done < <(grep -oE '\]\([^) ]+' src/*.md)
+done < <(grep -oE '\]\([^) ]+' src/*.md || true)
 [ "$dead" -eq 0 ] || exit 1
 
-jq --arg url "$repo_url/" '.[1] | walk(
-  if type == "object" and (.content | type) == "string"
-  then .content |= gsub("\\]\\(\\.\\./\\.\\./"; "](" + $url)
-  else . end)'
+if [ -z "$repo" ]; then
+  jq '.[1]' <<<"$input"
+else
+  jq --arg url "$repo/blob/$branch/" '.[1] | walk(
+    if type == "object" and (.content | type) == "string"
+    then .content |= gsub("\\]\\(\\.\\./\\.\\./"; "](" + $url)
+    else . end)' <<<"$input"
+fi
