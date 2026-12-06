@@ -60,6 +60,13 @@ in
         ) groups;
       in
       {
+        playbook.needs.app-dashboard = {
+          experience = "I open one page that links every app and shows the NAS's status.";
+          servedBy = [
+            "services.homepage-dashboard"
+          ];
+        };
+
         services = {
           nginx.virtualHosts = mkNginxVhost {
             host = domain;

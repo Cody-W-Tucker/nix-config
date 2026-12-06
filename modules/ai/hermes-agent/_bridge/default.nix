@@ -24,6 +24,13 @@ let
   };
 in
 {
+  playbook.needs.local-ai = {
+    experience = "I chat with local models, and Hermes and my coding agents work for me with memory I can inspect.";
+    servedBy = [
+      "systemd.user.services.qmd-mcp"
+    ];
+  };
+
   systemd.user.services.qmd-mcp =
     service "QMD search over Cody's notes, for Hermes"
       "${lib.getExe llmAgents.qmd} mcp --http --host 127.0.0.1 --port ${toString endpoints.qmd.port}"

@@ -5,6 +5,13 @@
   den.aspects.castsponsorskip.nixos =
     { config, host, ... }:
     {
+      playbook.needs.tv-sponsor-skip = {
+        experience = "Sponsor segments are skipped when YouTube plays on the TV.";
+        servedBy = [
+          "services.castsponsorskip"
+        ];
+      };
+
       sops.secrets."castsponsorskip-env" = { };
 
       services.castsponsorskip.enable = true;

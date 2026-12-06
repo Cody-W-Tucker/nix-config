@@ -56,6 +56,17 @@ in
               resticBackup.passwordFile;
         in
         {
+          playbook.needs.monitoring = {
+            experience = "I see both hosts' metrics, logs, traces, uptime and outbound connections in one place.";
+            servedBy = [
+              "services.grafana"
+              "services.prometheus"
+              "services.loki"
+              "services.tempo"
+              "services.uptime-kuma"
+            ];
+          };
+
           codyos.homepage.cards.Grafana = {
             group = "Network";
             order = 10;

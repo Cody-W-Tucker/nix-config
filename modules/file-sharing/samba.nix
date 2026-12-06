@@ -18,6 +18,14 @@
       };
     in
     {
+      playbook.needs.shared-files = {
+        experience = "My files stay in sync across my devices and are reachable from the LAN.";
+        servedBy = [
+          "services.samba"
+          "services.samba-wsdd"
+        ];
+      };
+
       services = {
         samba = {
           enable = true;

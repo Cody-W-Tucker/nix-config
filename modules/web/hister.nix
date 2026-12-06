@@ -15,6 +15,13 @@
       port = 4433;
     in
     {
+      playbook.needs.browsing-history = {
+        experience = "I search every page I have visited, and coding agents can search it too.";
+        servedBy = [
+          "services.hister"
+        ];
+      };
+
       codyos.homepage.cards.Hister = {
         group = "Tools";
         order = 61;

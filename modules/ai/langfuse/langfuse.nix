@@ -26,7 +26,6 @@
       };
 
       imports = [
-        ./_review-queue.nix
         ./_backups.nix
       ];
 

@@ -24,6 +24,14 @@
         inherit (hermesPackage) hermesDesktop;
       in
       {
+        playbook.needs.phone-and-desktop = {
+          experience = "My phone pairs with the desktop and my Bluetooth headphones control playback.";
+          servedBy = [
+            "services.kdeconnect"
+            "services.mpris-proxy"
+          ];
+        };
+
         playbook.workarounds.hermes-desktop-patchelf = {
           reason = "Hermes's pm-packages backport a patch onto patchelf 0.15.2; hermesPackage swaps in patchelfUnstable, which already has the fix.";
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";

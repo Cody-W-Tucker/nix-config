@@ -13,6 +13,13 @@
       inherit (config.codyos.site) domain;
     in
     {
+      playbook.needs.photos = {
+        experience = "Photos and videos from my phone land in my library.";
+        servedBy = [
+          "services.immich"
+        ];
+      };
+
       codyos.homepage.cards.Photos = {
         group = "Collect";
         order = 20;

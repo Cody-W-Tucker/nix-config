@@ -13,6 +13,13 @@
       inherit (config.codyos.site) domain;
     in
     {
+      playbook.needs.budgeting = {
+        experience = "I track my budget and spending in Actual.";
+        servedBy = [
+          "services.actual"
+        ];
+      };
+
       codyos.homepage.cards.ActualBudget = {
         group = "Tools";
         order = 50;

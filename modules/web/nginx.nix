@@ -123,6 +123,14 @@
           inherit (config.codyos.site) domain;
         in
         {
+          playbook.needs.home-names = {
+            experience = "My devices reach home apps by name, with valid certificates, and ad and malware domains are blocked.";
+            servedBy = [
+              "services.nginx"
+              "services.unbound"
+            ];
+          };
+
           sops.secrets = {
             cloudflare-api-email = { };
             cloudflare-api-key = { };

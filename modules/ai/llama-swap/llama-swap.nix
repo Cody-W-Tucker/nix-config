@@ -77,6 +77,14 @@
       };
     in
     {
+      playbook.needs.speech = {
+        experience = "I dictate into any window and talk with Hermes, and my transcripts are kept while audio expires after 30 days.";
+        servedBy = [
+          "services.llama-swap"
+          "systemd.services.speech-history"
+        ];
+      };
+
       imports = [
         ./_audio.nix
         ./_laya.nix

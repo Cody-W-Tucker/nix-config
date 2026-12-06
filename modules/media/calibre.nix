@@ -11,6 +11,18 @@
       inherit (config.codyos.site) domain;
     in
     {
+      playbook.needs.books-and-audiobooks = {
+        experience = "I find books, read them or send them to my Kobo, and listen to audiobooks.";
+        servedBy = [
+          "services.audiobookshelf"
+          "services.calibre-server"
+          "services.calibre-web"
+          "services.shelfmark"
+          "systemd.services.shelfmark-dirs"
+          "services.readarr"
+        ];
+      };
+
       codyos.homepage.cards.CalibreWeb = {
         group = "Consume";
         order = 50;

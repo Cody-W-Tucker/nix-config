@@ -785,7 +785,6 @@
         "stylix": "stylix",
         "vpn-confinement": "vpn-confinement",
         "whisper-diarization": "whisper-diarization",
-        "workflow": "workflow",
         "zen-browser": "zen-browser"
       }
     },
@@ -1077,26 +1076,6 @@
       "original": {
         "owner": "Cody-W-Tucker",
         "repo": "whisper-diarization",
-        "type": "github"
-      }
-    },
-    "workflow": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791820469,
-        "narHash": "sha256-nUf//cbHbO9ZWUclbujpegrAHKW8xOYqz/K2vXej9AY=",
-        "owner": "Cody-W-Tucker",
-        "repo": "runtime",
-        "rev": "b60da064d9124c78a03f9a309a8cbd11b0ff4c82",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "runtime",
         "type": "github"
       }
     },

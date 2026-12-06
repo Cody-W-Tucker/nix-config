@@ -109,6 +109,11 @@
           ];
         };
 
+      opensnitch.nixos.playbook.needs.monitoring = {
+        experience = "I see both hosts' metrics, logs, traces, uptime and outbound connections in one place.";
+        servedBy = [ "services.opensnitch" ];
+      };
+
       opensnitch.nixos.services.opensnitch = {
         enable = true;
         settings = {

@@ -15,6 +15,13 @@
       inherit (config.codyos.site) domain;
     in
     {
+      playbook.needs.home-automation = {
+        experience = "I control the house from Home Assistant.";
+        servedBy = [
+          "services.home-assistant"
+        ];
+      };
+
       codyos = {
         homepage.cards = {
           MusicAssistant = {

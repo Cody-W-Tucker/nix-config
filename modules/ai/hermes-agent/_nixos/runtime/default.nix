@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
@@ -8,7 +7,6 @@
 
 let
   cfg = config.services.hermes-agent;
-  inherit (inputs.workflow.packages.${pkgs.stdenv.hostPlatform.system}) workflowCli;
   crmDir = "${cfg.stateDir}/crm";
   ldLibraryPath = lib.concatStringsSep ":" [
     "/run/opengl-driver/lib"
@@ -18,13 +16,9 @@ let
 in
 
 {
-  services.hermes-agent.extraPackages = [
-    pkgs.crm-cli
-    workflowCli
-  ];
+  services.hermes-agent.extraPackages = [ pkgs.crm-cli ];
   environment.etc."hermes/starter-skills/cli".source = pkgs.linkFarm "hermes-cli-starter-skills" {
     "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
-    "operational/verified-work-run" = "${inputs.workflow}/skills/operational/verified-work-run";
   };
 
   systemd.tmpfiles.rules = [

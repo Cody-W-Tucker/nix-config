@@ -1,6 +1,5 @@
 {
   den,
-  inputs,
   ...
 }:
 {
@@ -17,10 +16,34 @@
         hermesHome = "${config.services.hermes-agent.stateDir}/.hermes";
       in
       {
-        imports = [
-          inputs.workflow.nixosModules.default
-          ./_nixos
-        ];
+        playbook.needs.local-ai = {
+          experience = "I chat with local models, and Hermes and my coding agents work for me with memory I can inspect.";
+          servedBy = [
+            "services.hermes-agent"
+            "services.open-webui"
+            "services.qdrant"
+            "environment.systemPackages.llama-cpp"
+            "systemd.services.hindsight"
+            "systemd.services.hindsight-db"
+            "systemd.services.hindsight-control-plane"
+            "systemd.services.hindsight-bank-instructions"
+            "services.postgresql"
+            "systemd.services.docker-network-langfuse"
+            "virtualisation.oci-containers.containers.langfuse-web"
+            "virtualisation.oci-containers.containers.langfuse-worker"
+            "virtualisation.oci-containers.containers.clickhouse"
+            "virtualisation.oci-containers.containers.minio"
+            "virtualisation.oci-containers.containers.postgres"
+            "virtualisation.oci-containers.containers.redis"
+            "systemd.services.langfuse-clickhouse-backup"
+            "systemd.services.langfuse-postgres-backup"
+            "systemd.services.hermes-deja-mcp"
+            "systemd.services.hermes-gws-token"
+            "systemd.timers.hermes-gws-token"
+          ];
+        };
+
+        imports = [ ./_nixos ];
 
         users.users.${site.user.name}.extraGroups = [ config.services.hermes-agent.group ];
 

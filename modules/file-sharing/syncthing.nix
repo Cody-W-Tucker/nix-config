@@ -21,6 +21,13 @@
         ];
       in
       {
+        playbook.needs.shared-files = {
+          experience = "My files stay in sync across my devices and are reachable from the LAN.";
+          servedBy = [
+            "services.syncthing"
+          ];
+        };
+
         services.syncthing = {
           enable = true;
           user = user.name;

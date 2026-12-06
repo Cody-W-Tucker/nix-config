@@ -14,6 +14,13 @@
       inherit (config.codyos.site) domain;
     in
     {
+      playbook.needs.location-history = {
+        experience = "I can look back at where I have been.";
+        servedBy = [
+          "services.dawarich"
+        ];
+      };
+
       codyos.homepage.cards.Dawarich = {
         group = "Collect";
         order = 30;

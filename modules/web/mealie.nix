@@ -14,6 +14,13 @@
       cfg = config.services.mealie;
     in
     {
+      playbook.needs.recipes = {
+        experience = "I keep and find my recipes.";
+        servedBy = [
+          "services.mealie"
+        ];
+      };
+
       services.mealie.enable = true;
 
       services.nginx.virtualHosts = mkNginxVhost {

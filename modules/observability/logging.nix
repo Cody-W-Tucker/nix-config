@@ -56,6 +56,13 @@ in
           '';
         in
         {
+          playbook.needs.monitoring = {
+            experience = "I see both hosts' metrics, logs, traces, uptime and outbound connections in one place.";
+            servedBy = [
+              "services.fluent-bit"
+            ];
+          };
+
           services = {
             prometheus.exporters = {
               node = {

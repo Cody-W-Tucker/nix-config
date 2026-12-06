@@ -6,6 +6,13 @@
     nixos =
       { config, pkgs, ... }:
       {
+        playbook.needs.razer-lighting = {
+          experience = "I control my Razer lighting.";
+          servedBy = [
+            "environment.systemPackages.polychromatic"
+          ];
+        };
+
         hardware.openrazer = {
           enable = true;
           users = [ config.codyos.site.user.name ];
