@@ -1,0 +1,27 @@
+name: Update flake inputs
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 0"
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  token:
+    name: Require the private-input token
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check NIX_SECRETS_READ
+        env:
+          TOKEN: ${{ secrets.NIX_SECRETS_READ }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "Set the NIX_SECRETS_READ secret with read access to Cody-W-Tucker/nixos-secrets and Cody-W-Tucker/runtime (flake input workflow)." >&2
+            exit 1
+          fi
+  update:
+    name: Update flake inputs
+    needs: token
+    uses: Cody-W-Tucker/dev-templates/.github/workflows/update-inputs.yml@6218eb2ffde05d6b290108cb5825061f8714d158
+    secrets:
+      nix-access-tokens: github.com=${{ secrets.NIX_SECRETS_READ }}

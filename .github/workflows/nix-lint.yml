@@ -1,0 +1,22 @@
+name: Nix lint
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  public-safe-pr-check:
+    name: Public-safe PR check (no private flakes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - name: Check formatting without evaluating local flake
+        run: nix run nixpkgs#nixfmt-tree -- --ci .
+      - name: Lint (statix)
+        run: nix run nixpkgs#statix -- check --config statix.toml .
+      - name: Find dead code (deadnix)
+        run: nix run nixpkgs#deadnix -- --fail --no-lambda-arg --no-lambda-pattern-names .
