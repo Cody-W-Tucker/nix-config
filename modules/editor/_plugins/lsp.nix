@@ -28,6 +28,10 @@ in
       };
       ast_grep = {
         enable = true;
+        cmd = [
+          "playbook-harness"
+          "lsp"
+        ];
         filetypes = [ "nix" ];
       };
       dockerls.enable = true;

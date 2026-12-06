@@ -14,13 +14,12 @@ This skill only says where those pieces live here.
 | What it is | Here |
 | --- | --- |
 | How the system thinks: Den, change routes, judgment calls | The nearest `AGENTS.md` |
-| A training-data habit that is wrong here and still evaluates | `lint/rules/<id>.yml`, with its test in `lint/tests/<id>-test.yml` and snapshots in `lint/tests/__snapshots__/`; the root `sgconfig.yml` loads them |
 | Anything that breaks evaluation or adds a warning | Nothing new: `codyos-check` already reports it at turn end |
 | A fact about one file or service | Hindsight, bank `codyos`, tags `source-note`, `file:<path>` |
 | Behavior only a running system shows | The `lab-bench` skill, or evidence from the host |
 
 Rules here use `language: nix` and `severity: error`; `no-comments.yml` is the model for a message.
-`ast-grep test` and `ast-grep scan .` must both exit 0, and `nix build --no-link .#checks.x86_64-linux.lint` runs both.
+`nix build --no-link .#checks.x86_64-linux.lint` runs the rule tests, including snapshots, and scans the checkout.
 
 ## The end-of-turn check
 

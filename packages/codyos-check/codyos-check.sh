@@ -6,7 +6,7 @@ Usage: codyos-check [DIR]
 
 End-of-turn check for a CodyOS checkout, run as the flake's turn-check by the
 playbook harness. When .nix files differ from the merge base with origin/main,
-it reports lint/rules hits in the changed files, .nix files git cannot see,
+it reports checks/rules hits in the changed files, .nix files git cannot see,
 and any host that no longer evaluates or has new evaluation warnings, and
 notes how Den routing changed.
 
@@ -66,8 +66,8 @@ check_lint() {
     } | sed '/^$/d' | sort -u
   )
   ((${#files[@]})) || return 0
-  if ! hits=$(cd "$root" && ast-grep scan --color never --report-style short "${files[@]}" 2>/dev/null); then
-    problem "lint/rules flag these lines; each message says what to write instead:" "$(grep -E '^[^ ]+:[0-9]+:[0-9]+: ' <<<"$hits")"
+  if ! hits=$(cd "$root" && ast-grep scan --config checks/sgconfig.yml --color never --report-style short "${files[@]}" 2>/dev/null); then
+    problem "checks/rules flag these lines; each message says what to write instead:" "$(grep -E '^[^ ]+:[0-9]+:[0-9]+: ' <<<"$hits")"
   fi
 }
 
