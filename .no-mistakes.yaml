@@ -18,8 +18,7 @@ gates:
 protected_paths:
   - "flake.lock"
   - ".github/**"
-  - "lint/**"
-  - "sgconfig.yml"
+  - "checks/**"
   - "modules/flake/checks.nix"
 
 test:
@@ -43,12 +42,10 @@ document:
 
 review:
   path_instructions:
-    - path: "lint/**"
+    - path: "checks/**"
       instructions: &guards |
         These files are the guards every agent is checked against. Raise any change to them
         as an ask-user finding, so Cody approves it, however small or well argued.
-    - path: "sgconfig.yml"
-      instructions: *guards
     - path: "modules/flake/checks.nix"
       instructions: *guards
     - path: "modules/**"

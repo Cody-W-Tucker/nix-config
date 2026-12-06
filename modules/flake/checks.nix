@@ -20,10 +20,10 @@ in
       pkgs.deadnix
     ] "deadnix --fail --no-lambda-arg --no-lambda-pattern-names .";
     lint = lint "lint" [ pkgs.ast-grep pkgs.gnugrep ] ''
-      ast-grep test
-      ast-grep scan .
+      ast-grep test --config checks/sgconfig.yml
+      ast-grep scan --config checks/sgconfig.yml .
       if grep -rnE --include='*.nix' --exclude-dir=.agents '(#|/\*)[[:space:]]*ast-grep-ignore' .; then
-        echo "lint/rules cannot be suppressed: remove the ast-grep-ignore directive and fix the code it hides." >&2
+        echo "checks/rules cannot be suppressed: remove the ast-grep-ignore directive and fix the code it hides." >&2
         exit 1
       fi
     '';
