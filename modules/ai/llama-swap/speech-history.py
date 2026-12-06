@@ -23,7 +23,6 @@ from urllib.parse import parse_qs, urlparse
 
 logger = logging.getLogger("speech-history")
 
-# A correction longer than this on either side is a rewrite, not a vocabulary fix.
 MAX_RULE_WORDS = 4
 
 TOKEN = re.compile(r"[\w'’-]+|[^\w\s]")
@@ -58,7 +57,6 @@ class Store:
         self.audio_dir = state_dir / "audio"
         self.audio_dir.mkdir(parents=True, exist_ok=True)
         self.vocabulary = vocabulary
-        # SCOWL word lists are ISO-8859-1.
         self.common = {
             w.strip().lower() for w in words.read_text(encoding="latin-1").splitlines() if w.strip()
         }
@@ -66,8 +64,6 @@ class Store:
         self.db = sqlite3.connect(state_dir / "history.sqlite", check_same_thread=False)
         self.db.execute("pragma journal_mode=wal")
         self.db.executescript(SCHEMA)
-
-    # Rules -----------------------------------------------------------------
 
     def declared_rules(self) -> list[dict]:
         if self.vocabulary is None or not self.vocabulary.exists():
@@ -91,8 +87,6 @@ class Store:
         if not rules or not text:
             return text
         by_source = {" ".join(r["from"].split()).lower(): r["to"] for r in rules}
-        # Longest source first so "nix os" wins over "os"; one pass, so a
-        # replacement is never rewritten by a later rule.
         sources = sorted(by_source, key=len, reverse=True)
         pattern = re.compile(
             "|".join(
@@ -113,7 +107,6 @@ class Store:
         for op, i1, i2, j1, j2 in matcher.get_opcodes():
             if op != "replace":
                 continue
-            # Trim punctuation at the edges so "Hypoland," -> "Hyprland," teaches the word.
             while i1 < i2 and j1 < j2 and not WORD.fullmatch(a[i1][0]) and a[i1][0] == b[j1][0]:
                 i1, j1 = i1 + 1, j1 + 1
             while i1 < i2 and j1 < j2 and not WORD.fullmatch(a[i2 - 1][0]) and a[i2 - 1][0] == b[j2 - 1][0]:
@@ -140,15 +133,11 @@ class Store:
                 (seen,) = self.db.execute(
                     "select seen from candidates where source = ? and target = ?", (source, target)
                 ).fetchone()
-                # A swap between common words ("their" -> "there") is right in one
-                # sentence and wrong in the next, so it never applies everywhere on
-                # its own; it waits in /suggestions for the declared vocabulary.
                 if unusual:
                     self.db.execute(
                         "update candidates set learned = coalesce(learned, ?) where source = ? and target = ?",
                         (now, source, target),
                     )
-                    # One source maps to one target: the newest correction wins.
                     self.db.execute(
                         "update candidates set learned = null where lower(source) = lower(?) and target != ?",
                         (source, target),
@@ -171,8 +160,6 @@ class Store:
                 "update candidates set learned = null, seen = 0 where lower(source) = lower(?)", (source,)
             )
         return cur.rowcount
-
-    # Transcriptions ----------------------------------------------------------
 
     def record(self, body: dict) -> dict:
         tid = uuid.uuid4().hex

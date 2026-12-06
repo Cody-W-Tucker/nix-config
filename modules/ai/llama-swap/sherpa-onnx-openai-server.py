@@ -27,6 +27,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 logger = logging.getLogger("sherpa-onnx-openai-server")
 
 SAMPLE_RATE = 16000
+ENERGY_FRAMES_PER_SECOND = 10
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -69,7 +70,7 @@ def record_history(url: str, model_id: str, client: str, filename: str, audio: b
         with urllib.request.urlopen(req, timeout=2) as resp:
             result = json.load(resp)
         return result["id"], result["text"]
-    except Exception as exc:  # history must never break transcription
+    except Exception as exc:
         logger.warning("speech-history unavailable: %s", exc)
         return None, text
 
@@ -90,8 +91,6 @@ def make_recognizer(model_dir: Path, provider: str, num_threads: int):
 
 
 def decode_audio(ffmpeg: str, audio_bytes: bytes) -> np.ndarray:
-    # ffmpeg accepts every container clients send (WAV dictation, Ogg/Opus
-    # chat voice notes, MP3/M4A uploads) and resamples to 16 kHz mono.
     proc = subprocess.run(
         [
             ffmpeg,
@@ -124,7 +123,7 @@ def split_samples(samples: np.ndarray, max_seconds: float) -> list[np.ndarray]:
     if max_len <= 0 or len(samples) <= max_len:
         return [samples]
 
-    frame = SAMPLE_RATE // 10  # 100 ms energy frames
+    frame = SAMPLE_RATE // ENERGY_FRAMES_PER_SECOND
     search = min(10 * SAMPLE_RATE, max_len // 2)
     chunks = []
     start = 0
@@ -159,8 +158,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
         app.state.recognizer = make_recognizer(
             args.model_dir, args.provider, args.num_threads
         )
-        # Run one decode before /health succeeds so llama-swap only routes
-        # requests once the provider session is initialised and warm.
         transcribe_samples(np.zeros(SAMPLE_RATE, dtype=np.float32))
         logger.warning(
             "Loaded %s from %s with provider=%s in %.1fs",
@@ -202,8 +199,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
         temperature: str | None = Form(default=None),
         task: str | None = Form(default=None),
     ):
-        # Fluid Speech Pro detects its 25 European languages itself and has no
-        # prompt or sampling controls; accept and ignore those fields.
         del model, prompt, temperature
 
         if task not in (None, "transcribe"):
@@ -237,8 +232,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
             return PlainTextResponse(text)
         body = {"text": text}
         if transcription_id:
-            # Not part of the OpenAI shape; dictation uses it to attach its
-            # normalized text and later corrections to this transcription.
             body["id"] = transcription_id
         if language:
             body["language"] = language

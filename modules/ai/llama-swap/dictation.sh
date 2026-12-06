@@ -9,7 +9,6 @@ norm_url="$base_url/v1/chat/completions"
 transcription_id=""
 
 warm_model() {
-  # Ask llama-swap to bring up both backends without sending fake requests.
   curl --silent --show-error --fail \
     --max-time 60 \
     "$warmup_url" >/dev/null 2>&1 &
@@ -112,9 +111,6 @@ cleanup_stale_recording() {
     rm -f "$pidfile"
   fi
 
-  # If pid bookkeeping is stale but the path is still known, only look
-  # for a recorder tied to that exact path. Avoid broad scans here so
-  # normal start/stop stays immediate.
   if [ "$mode" = start ] && [ -n "$path" ] && [ "$stopped" -eq 0 ]; then
     for orphan_pid in $(find_recording_pids "$path"); do
       [ "$orphan_pid" = "$pid" ] && continue
@@ -151,8 +147,20 @@ recover_recording() {
   [ "$recovered" -eq 1 ]
 }
 
+normalization_is_plausible() {
+  original="$1"
+  candidate="$2"
+
+  case "$candidate" in
+    *"<think>"*|*"</think>"*) return 1 ;;
+  esac
+
+  original_bytes="$(printf '%s' "$original" | wc -c)"
+  candidate_bytes="$(printf '%s' "$candidate" | wc -c)"
+  [ "$candidate_bytes" -le $((original_bytes * 3 + 200)) ] || return 1
+}
+
 normalize_text() {
-  # Print nothing on failure so the caller can use the raw transcript.
   text="$1"
   system_prompt="You are a text normalizer for speech-to-text transcripts. The input begins with a control line specifying the styling, structure, and context settings; clean the transcript to match those settings and output only the cleaned text."
 
@@ -176,23 +184,12 @@ normalize_text() {
 
   [ -n "$response" ] || return 1
 
-  # Reject unreasonable output before typing: a reasoning model that
-  # leaks or truncates its <think> scratch, or returns far more text
-  # than was dictated, is not a usable normalization.
-  case "$response" in
-    *"<think>"*|*"</think>"*) return 1 ;;
-  esac
-
-  raw_bytes="$(printf '%s' "$text" | wc -c)"
-  response_bytes="$(printf '%s' "$response" | wc -c)"
-  [ "$response_bytes" -le $((raw_bytes * 3 + 200)) ] || return 1
+  normalization_is_plausible "$text" "$response" || return 1
 
   printf '%s' "$response"
 }
 
 finish_recording() {
-  # Shared stop-and-transcribe path used by both `stop` and `toggle` so the
-  # duplicate transcribe/cleanup logic lives in one place.
   cleanup_stale_recording stop || true
 
   path=""
@@ -212,12 +209,7 @@ finish_recording() {
   rm -f "$path"
 }
 
-type_text_once() {
-  # Type $1 as a single wtype process. Preserves full text segments and
-  # maps every internal newline to Shift+Return in source order. Internal
-  # blank lines are preserved; a terminal newline is NOT mapped to a
-  # trailing Shift+Return. Text is passed through the argv array so it is
-  # never re-split or shell-reinterpreted (no eval, no per-line loops).
+type_with_shift_return_newlines() {
   text="$1"
   args=()
   first=1
@@ -235,7 +227,6 @@ type_text_once() {
 }
 
 request_transcript() {
-  # Prints the response JSON; .id is set when the NAS recorded it in speech-history.
   curl --silent --show-error --fail \
     --max-time 120 \
     -X POST "$api_url" \
@@ -244,10 +235,7 @@ request_transcript() {
     -F "language=en"
 }
 
-apply_history() {
-  # Record the normalized text against the transcription and apply the
-  # vocabulary rules again, since s1-mini may reintroduce a misspelling.
-  # Print nothing on failure so the caller types the text it has.
+record_final_and_reapply_vocabulary() {
   [ -n "$transcription_id" ] || return 1
   jq -n --arg text "$1" '{text: $text}' \
     | curl --silent --show-error --fail --max-time 5 \
@@ -262,8 +250,6 @@ fix_last() {
     return 1
   }
   id="$(printf '%s' "$last" | jq -r '.id')"
-  # rofi edits one line; corrections are compared word by word, so
-  # flattening line breaks loses nothing.
   text="$(printf '%s' "$last" | jq -r '.text' | tr '\n' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')"
   corrected="$(rofi -dmenu -p "Fix" -filter "$text" -l 0 < /dev/null)" || return 0
   [ -n "$corrected" ] && [ "$corrected" != "$text" ] || return 0
@@ -303,25 +289,18 @@ transcribe_and_type() {
     return 1
   fi
 
-  # Normalize the raw transcript through s1-mini; fall back to the raw text
-  # when normalization fails, times out, or returns nothing.
   cleaned="$(normalize_text "$raw_text" || true)"
 
   if [ -z "$cleaned" ]; then
     cleaned="$raw_text"
   fi
 
-  final="$(apply_history "$cleaned" || true)"
+  final="$(record_final_and_reapply_vocabulary "$cleaned" || true)"
   if [ -n "$final" ]; then
     cleaned="$final"
   fi
 
-  # Type the cleaned transcript with one wtype process. Every internal
-  # newline becomes Shift+Return (so target UIs insert a line break
-  # instead of submitting), in source order, with full segments and blank
-  # lines preserved. A single process avoids the per-line width/dropped
-  # text bugs of the old per-line loop.
-  type_text_once "$cleaned"
+  type_with_shift_return_newlines "$cleaned"
 }
 
 command="${1:-}"
@@ -342,7 +321,6 @@ case "$command" in
     finish_recording || exit 1
     ;;
   toggle)
-    # If already recording, stop and transcribe; otherwise start.
     if [ -f "$pidfile" ]; then
       pid="$(tr -d '[:space:]' < "$pidfile" 2>/dev/null || true)"
       path=""
@@ -350,11 +328,9 @@ case "$command" in
         path="$(tr -d '[:space:]' < "$pathfile" 2>/dev/null || true)"
       fi
       if is_recording_pid "$pid" "$path"; then
-        # Recording active — treat as stop.
         finish_recording || exit 1
         exit 0
       fi
-      # Stale pid — fall through to start.
     fi
     cleanup_stale_recording start || true
     warm_model
@@ -371,11 +347,9 @@ case "$command" in
     fix_last || exit 1
     ;;
   vocabulary)
-    # Active rules in the format of llama-swap/_speech-vocabulary.json.
     curl --silent --show-error --fail "$history_url/vocabulary" | jq .
     ;;
   suggestions)
-    # Common-word corrections that are never applied automatically.
     curl --silent --show-error --fail "$history_url/suggestions" | jq .
     ;;
   forget)
