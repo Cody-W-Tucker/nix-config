@@ -36,6 +36,7 @@ in
     reason = "Hermes's pm-packages backport a patch onto patchelf 0.15.2; services.hermes-agent.package swaps in patchelfUnstable, which already has the fix.";
     upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
     reviewBy = "2027-01-15";
+    breaks = "Building the Hermes agent package fails because the patch Hermes backports onto patchelf 0.15.2 does not apply.";
   };
 
   codyos.hermes-agent.egress.loopbackPorts = [

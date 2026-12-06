@@ -34,6 +34,7 @@ in
     reason = "ai-usagebar's package omits the SQLite its Rust binaries link against, so aiUsagebar adds it to buildInputs.";
     upstream = "https://github.com/akitaonrails/ai-usagebar/blob/main/nix/package.nix";
     reviewBy = "2027-02-27";
+    breaks = "The ai-usagebar package fails to build or run because its Rust binaries cannot find the SQLite library they link against.";
     obsolete = lib.any (dep: lib.getName dep == "sqlite") (upstreamAiUsagebar.buildInputs or [ ]);
   };
 

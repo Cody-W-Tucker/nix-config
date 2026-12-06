@@ -48,11 +48,13 @@
           reason = "OpenCode auto-loads every directory under ~/.config/opencode/plugins, so the old activation-installed Langfuse plugin would trace each turn twice next to the npm one. Drop removeMaterializedLangfusePlugins once beast and the NAS have activated it.";
           upstream = "https://opencode.ai/docs/plugins/";
           reviewBy = "2026-12-31";
+          breaks = "OpenCode traces every turn twice in Langfuse because it also loads the old activation-installed plugin directory next to the npm plugin.";
         };
         langfuse-claude-uv-build = {
           reason = "Langfuse 4.15.2 caps uv_build below 0.12 while nixpkgs has 0.12.x, so _claude-package.nix relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
           upstream = "https://github.com/langfuse/langfuse-python/blob/main/pyproject.toml";
           reviewBy = "2027-01-15";
+          breaks = "The Claude Langfuse package fails to build because its uv_build requirement is capped below the 0.12 that nixpkgs ships.";
         };
       };
     };

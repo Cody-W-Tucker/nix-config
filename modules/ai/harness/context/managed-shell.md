@@ -1,4 +1,4 @@
-The harness uses Bash. Each command runs in the project's own environment: the project's `.envrc` when one applies, otherwise its flake's default dev shell. Tools come from that environment; do not assume a language runtime or project dependency is installed outside it.
+The harness uses Bash with a baseline of the core utilities, Git, jq, ripgrep, `python3` and `node`. Each command also runs in the project's own environment on top of that: the project's `.envrc` when one applies, otherwise its flake's default dev shell. Do not assume project dependencies are installed outside that environment.
 
 Set the shell tool's working directory to the project directory. If a command changes to another project directory, start a new tool call in that directory so its environment loads.
 
