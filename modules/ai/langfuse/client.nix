@@ -43,7 +43,7 @@
           "${config.home.homeDirectory}/.pi/agent/langfuse-plugin"
       '';
 
-      codyos.workarounds = {
+      playbook.workarounds = {
         langfuse-materialized-plugins = {
           reason = "OpenCode auto-loads every directory under ~/.config/opencode/plugins, so the old activation-installed Langfuse plugin would trace each turn twice next to the npm one. Drop removeMaterializedLangfusePlugins once beast and the NAS have activated it.";
           upstream = "https://opencode.ai/docs/plugins/";

@@ -36,7 +36,7 @@ in
   systemd.services.hermes-agent.preStart = ''
     ln -sfn ${langfusePlugin} ${config.services.hermes-agent.stateDir}/.hermes/plugins/langfuse
   '';
-  codyos = {
+  playbook = {
     workarounds.hermes-langfuse-uv-build = {
       reason = "Langfuse 4.15.2 caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
       upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
@@ -47,8 +47,8 @@ in
       upstream = "https://github.com/NousResearch/hermes-agent/commit/8b11f47bc7";
       reviewBy = "2027-01-15";
     };
-    hermes-agent.egress.loopbackPorts = [ 3030 ];
   };
+  codyos.hermes-agent.egress.loopbackPorts = [ 3030 ];
   services.hermes-agent = {
     extraPlugins = lib.mkOrder 1000 [ langfusePlugin ];
     extraPythonPackages = [ langfuse415 ];
