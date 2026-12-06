@@ -11,7 +11,7 @@
     provides.to-users.homeManager.imports = [ ./_bridge ];
 
     nixos =
-      { config, lib, ... }:
+      { config, ... }:
       let
         site = config.codyos.site;
         hermesHome = "${config.services.hermes-agent.stateDir}/.hermes";
@@ -29,16 +29,22 @@
           9119
         ];
 
-        services.restic.backups.nas-files.exclude = map (suffix: "${hermesHome}/${suffix}") [
-          "audio_cache"
-          "cache"
-          "**/*.db"
-          "**/*.db-wal"
-          "**/*.db-shm"
-          "**/*.sqlite"
-          "**/*.sqlite-wal"
-          "**/*.sqlite-shm"
-        ];
+        services.restic.backups.nas-files.exclude =
+          map (suffix: "${hermesHome}/${suffix}") [
+            "audio_cache"
+            "cache"
+            "**/*.db"
+            "**/*.db-wal"
+            "**/*.db-shm"
+            "**/*.sqlite"
+            "**/*.sqlite-wal"
+            "**/*.sqlite-shm"
+          ]
+          ++ map (profile: "/mnt/backup/backups/hermes/profiles/${profile}") [
+            "builder"
+            "research"
+            "tmv-sales"
+          ];
 
         nas.backups.sqlite = [
           {
@@ -54,33 +60,18 @@
               source = "${hermesHome}/${rel}";
               filename = rel;
             })
-            (
-              [
-                "state.db"
-                "kanban.db"
-                "shared-state.db"
-                "memory_store.db"
-                "projects.db"
-                "response_store.db"
-                "runs_idempotency.db"
-                "verification_evidence.db"
-                "cron/executions.db"
-                "cron/notepad.db"
-              ]
-              ++
-                lib.concatMap
-                  (profile: [
-                    "profiles/${profile}/state.db"
-                    "profiles/${profile}/memory_store.db"
-                    "profiles/${profile}/projects.db"
-                    "profiles/${profile}/cron/executions.db"
-                  ])
-                  [
-                    "builder"
-                    "research"
-                    "tmv-sales"
-                  ]
-            );
+            [
+              "state.db"
+              "kanban.db"
+              "shared-state.db"
+              "memory_store.db"
+              "projects.db"
+              "response_store.db"
+              "runs_idempotency.db"
+              "verification_evidence.db"
+              "cron/executions.db"
+              "cron/notepad.db"
+            ];
         nas.backups.dataDirectories = [
           hermesHome
           "${config.services.hermes-agent.stateDir}/cognitive-assistant"
