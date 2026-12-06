@@ -27,7 +27,7 @@ Check by hand only what those cannot see, with the smallest check that answers i
 - **A package, script or generated file:** build it, e.g. `nix build --no-link .#<name>`, and run it.
 - **Behavior:** claims about hardware, services, secrets or networking need evidence from the affected host. A change whose failure only shows when it runs or is used goes through the `lab-bench` skill.
 
-A prose-only change needs only a diff review; when the test step parks a "no live-validatable surface" finding, approve it without asking the user. Report a check as passed only from its exit status and output; do not hide the status behind `| head` or `| tail`, and a pending check has not passed. When you catch yourself reaching for a pattern that works elsewhere but not here, or a lint rule no longer steers anything, use the `offload-to-checks` skill.
+A prose-only change needs only a diff review; when the test step parks a "no live-validatable surface" finding, approve it without asking the user. Report a check as passed only from its exit status and output; do not hide the status behind `| head` or `| tail`, and a pending check has not passed.
 
 ## Rules
 
