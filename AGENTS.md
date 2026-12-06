@@ -34,7 +34,7 @@ A prose-only change needs only a diff review; when the test step parks a "no liv
 - **Before completing a report,** verify every requested acceptance criterion with direct evidence from sources you opened in the current session.
 - **Vision:** if you are unsure whether a change fits the system, read the Vision section of `STRATEGY.md`. It is guidance, not a gate.
 - **Docs:** the no-mistakes document step writes `docs/src/`. Never edit it by hand, even when the request is about docs. To learn what normal looks like for a feature, read its page.
-- **Before changing a file,** recall its Hindsight notes (bank `codyos`, tags `source-note`, `file:<path>`): constraints live there because Nix has no comments. Temporary workarounds use the `nix-workaround-expiry` skill.
+- **Before changing a file,** recall its Hindsight notes (bank `codyos`, tags `source-note`, `file:<path>`): constraints live there because Nix has no comments. Temporary workarounds use the `playbook-workarounds` skill.
 - **Nice-to-haves take the upstream default.** Configure a small convenience as its docs say, themed only through settings the tool already has (Stylix colours, not literals). Do not write a wrapper, patch or package to close a cosmetic gap; report the gap.
 - **Files:** lowercase kebab-case names; match upstream package names. Put durable editing rules in the nearest `AGENTS.md`, not a README.
 - **Secrets:** SOPS only, declared next to the consuming service; quote dashed keys (`sops.secrets."paperless-password"`). The user adds secrets with `sops edit` and pushes `nixos-secrets`; when they say it is pushed, run `nix flake update nixos-secrets` and commit the lock.
