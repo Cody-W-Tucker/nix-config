@@ -15,11 +15,9 @@ On beast, open **OpenCode** from the app launcher for the local desktop app.
 
 Commands that an agent runs appear prefixed with `rtk`, which shortens long output. OpenCode never updates itself; new versions arrive with `update`.
 
-## Shared agent runtime
+## Agent commands
 
-OpenCode, Claude Code, and Pi share a Nix-managed runtime for agent commands on both hosts. It provides Bash, Python, Node.js, and common command-line tools independently of the login shell. Fix a missing or broken baseline tool in the shared runtime rather than in each harness.
-
-In a regular session, the runtime loads the approved `.envrc` for each command's working directory. Project tools take precedence over the shared defaults. Codex and Antigravity CLI run outside the shared runtime and use `direnv exec` to enter project environments.
+Every agent command runs in the project's own environment: the project's `.envrc` when one applies, otherwise its flake's default dev shell.
 
 If direnv blocks a file, review and approve it on the host where the agent runs. Then retry the command.
 
@@ -67,4 +65,4 @@ To post a note yourself, run `inbox "<note>"`.
 | Claude Code, Codex, Antigravity CLI, how agents delegate and enter project environments | [`harness.nix`](../../modules/ai/harness/harness.nix) |
 | Antigravity CLI package, MCP, skills | [`antigravity.nix`](../../modules/ai/harness/antigravity.nix) |
 | OpenCode, Desktop app, NAS server, `op-` | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
-| Shared agent runtime and baseline tools | [`runtime.nix`](../../modules/ai/harness/runtime.nix) |
+| Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |
