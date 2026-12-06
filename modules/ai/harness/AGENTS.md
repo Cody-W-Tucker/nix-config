@@ -6,7 +6,7 @@
 - `runtime.nix`: how the agents run. The agent shell (direnv-aware Bash with a baseline PATH), rtk's command rewriting, and the OpenCode, Claude Code and Pi packages, which source `codyos.harness.agentEnvFiles` so secrets reach those three and nothing else.
 - `opencode.nix`: everything OpenCode. Shared settings on `harness`, the NAS web server (`opencode.web`), Beast's remote alias (`opencode.remote`) and desktop app plus browse MCP (`opencode.desktop`).
 - `pi.nix`, `antigravity.nix`, `deja.nix`, `inbox.nix`: one tool each, with its skill and MCP entry.
-- `playbook.nix`: the dev-templates playbook module, which wires every harness once: the project's `nix run .#turn-check` when a turn ends (a Stop hook for Claude Code, Codex and Antigravity, a plugin for OpenCode, an extension for Pi) and the ast-grep language server with the project's rules while agents edit. Grok gets the language server only; its Stop hook cannot answer the agent. This repository's `turn-check` is `codyos-check`, from `packages/`.
+- `playbook.nix`: the playbook's Home Manager module, which wires every harness once: the project's `nix run .#turn-check` when a turn ends (a Stop hook for Claude Code, Codex and Antigravity, a plugin for OpenCode, an extension for Pi) and the ast-grep language server with the project's rules while agents edit. Grok gets the language server only; its Stop hook cannot answer the agent. This repository's `turn-check` is `codyos-check`, from `packages/`.
 - `mcp.nix`: MCP servers that belong to no single tool here.
 - `skills.nix`: `codyos.harness.skills`, which fans each skill out to Claude Code and `~/.agents/skills`.
 

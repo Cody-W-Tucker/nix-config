@@ -5,11 +5,11 @@ in
 {
   den.aspects.workarounds = {
     nixos = {
-      imports = [ inputs.dev-templates.nixosModules.workarounds ];
+      imports = [ inputs.playbook.nixosModules.workarounds ];
       playbook = { inherit today; };
     };
     provides.to-users.homeManager = {
-      imports = [ inputs.dev-templates.homeManagerModules.workarounds ];
+      imports = [ inputs.playbook.homeManagerModules.workarounds ];
       playbook = { inherit today; };
     };
   };

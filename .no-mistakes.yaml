@@ -1,13 +1,7 @@
 agent: pi
 
 commands:
-  lint: >-
-    nix build --no-link
-    .#checks.x86_64-linux.formatting
-    .#checks.x86_64-linux.statix
-    .#checks.x86_64-linux.deadnix
-    .#checks.x86_64-linux.lint
-    .#checks.x86_64-linux.docs
+  lint: nix flake check
   format: nix fmt
 
 gates:
