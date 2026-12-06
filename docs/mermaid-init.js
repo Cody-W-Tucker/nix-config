@@ -1,4 +1,3 @@
-// Render ```mermaid blocks. Mermaid loads only on pages that have a diagram.
 (() => {
   const blocks = document.querySelectorAll("code.language-mermaid");
   if (blocks.length === 0) return;

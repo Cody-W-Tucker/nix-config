@@ -1,0 +1,10 @@
+id: no-localhost-url-bash
+valid:
+  - 'curl http://127.0.0.1:8080/health'
+  - 'curl "http://[::1]:8080/health"'
+  - 'host=localhost'
+  - 'curl http://localhost-proxy.lan:8080'
+invalid:
+  - 'curl http://localhost:8080/health'
+  - 'curl "http://localhost:$port/v1"'
+  - "curl 'http://localhost/'"

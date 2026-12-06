@@ -19,16 +19,12 @@ in
     deadnix = lint "deadnix" [
       pkgs.deadnix
     ] "deadnix --fail --no-lambda-arg --no-lambda-pattern-names .";
-    lint = lint "lint" [ pkgs.ast-grep pkgs.gnugrep ] ''
+    lint = lint "lint" [ pkgs.ast-grep inputs.playbook.packages.x86_64-linux.playbook-lint ] ''
       ast-grep test --config checks/sgconfig.yml
-      ast-grep scan --config checks/sgconfig.yml .
-      if grep -rnE --include='*.nix' --exclude-dir=.agents '(#|/\*)[[:space:]]*ast-grep-ignore' .; then
-        echo "checks/rules cannot be suppressed: remove the ast-grep-ignore directive and fix the code it hides." >&2
-        exit 1
-      fi
+      playbook-lint
     '';
     docs = lint "docs" [
-      inputs.dev-templates.packages.x86_64-linux.playbook-docs
+      inputs.playbook.packages.x86_64-linux.playbook-docs
     ] "playbook-docs check";
   };
 }

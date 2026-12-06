@@ -1,0 +1,10 @@
+id: no-localhost-url-python
+valid:
+  - 'BASE = "http://127.0.0.1:8080"'
+  - 'BASE = "http://[::1]:8080"'
+  - 'HOST = "localhost"'
+  - 'BASE = "http://localhost-proxy.lan:8080"'
+invalid:
+  - 'BASE = "http://localhost:8080"'
+  - 'BASE = f"http://localhost:{port}/v1"'
+  - "BASE = 'ws://localhost/'"

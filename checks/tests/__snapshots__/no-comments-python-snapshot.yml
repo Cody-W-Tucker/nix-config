@@ -1,0 +1,20 @@
+id: no-comments-python
+snapshots:
+  "# TODO: type: later\nprint(1)\n":
+    labels:
+    - source: "# TODO: type: later"
+      style: primary
+      start: 0
+      end: 19
+  "# explains the next line\nprint(1)\n":
+    labels:
+    - source: "# explains the next line"
+      style: primary
+      start: 0
+      end: 24
+  "print(1)  # trailing note\n":
+    labels:
+    - source: "# trailing note"
+      style: primary
+      start: 10
+      end: 25

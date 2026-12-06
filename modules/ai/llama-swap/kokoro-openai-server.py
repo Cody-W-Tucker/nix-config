@@ -11,17 +11,13 @@ from fastapi.responses import Response
 from kokoro import KPipeline
 from pydantic import BaseModel
 
-# Map OpenAI (and other common) voice names to Kokoro voices.
-# llama-server and OpenAI clients default to these names for /v1/audio/speech.
-# We ship a small set of Kokoro assets via pkgs.kokoro.
-VOICE_MAP = {
+OPENAI_TO_KOKORO_VOICE = {
     "alloy": "af_alloy",
     "echo": "am_adam",
     "fable": "af_bella",
     "onyx": "am_michael",
     "nova": "af_heart",
     "shimmer": "af_sky",
-    # Seen in the wild causing 404 on coral.pt; map to a reliable default.
     "coral": "af_heart",
 }
 
@@ -32,7 +28,7 @@ def _normalize_voice(v: str | None) -> str:
     v = v.lower()
     if v.endswith(".pt"):
         v = v[:-3]
-    return VOICE_MAP.get(v, v)
+    return OPENAI_TO_KOKORO_VOICE.get(v, v)
 
 
 def _install_local_voice_provider(voices_dir: str) -> None:
@@ -58,11 +54,8 @@ def _install_local_voice_provider(voices_dir: str) -> None:
                 return str(p)
         return orig(repo_id=repo_id, filename=filename, **kw)
 
-    # Patch the public entry point
     hfh.hf_hub_download = local_or_orig
 
-    # Also patch the submodule where the implementation actually lives in
-    # modern huggingface_hub; kokoro sometimes imports from here directly.
     try:
         import huggingface_hub.file_download as _fd  # type: ignore
 
@@ -71,16 +64,12 @@ def _install_local_voice_provider(voices_dir: str) -> None:
     except Exception:
         pass
 
-    # Re-bind the name in any already-imported kokoro submodules.
-    # This covers `from huggingface_hub import hf_hub_download` done at
-    # kokoro import time; name lookup inside those modules will now find ours.
     for mod_name in ("kokoro.pipeline", "kokoro.model"):
         mod = sys.modules.get(mod_name)
         if mod is not None:
             if hasattr(mod, "hf_hub_download"):
                 mod.hf_hub_download = local_or_orig
 
-    # Explicit imports in case sys.modules lookup was too early
     try:
         import kokoro.pipeline as kp  # type: ignore
 
@@ -164,8 +153,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
         if not torch.cuda.is_available():
             raise RuntimeError("Kokoro requires CUDA")
 
-        # Prefer explicit pre-fetched model files (from pkgs.kokoro) so we
-        # never hit the network for the big weights/config at startup.
         kmodel = None
         if args.model_path and args.config_path:
             from kokoro.model import KModel
@@ -174,9 +161,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
                 repo_id=repo_id,
                 config=args.config_path,
                 model=args.model_path,
-                # The default complex STFT path has been flaky here with local
-                # preloaded models, surfacing as "could not create a primitive"
-                # during synthesis.
                 disable_complex=True,
             ).to("cuda").eval()
 
@@ -222,7 +206,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
                 if x.is_file()
             )
             return {"object": "list", "data": [{"id": n, "object": "voice"} for n in names]}
-        # Fallback: report the configured default (so clients see something)
         dv = getattr(app.state, "default_voice", None)
         return {
             "object": "list",

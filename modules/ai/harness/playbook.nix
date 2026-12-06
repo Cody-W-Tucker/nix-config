@@ -3,7 +3,7 @@
   den.aspects.harness.homeManager =
     { pkgs, ... }:
     {
-      imports = [ inputs.dev-templates.homeManagerModules.default ];
+      imports = [ inputs.playbook.homeManagerModules.default ];
 
       programs.playbook = {
         enable = true;

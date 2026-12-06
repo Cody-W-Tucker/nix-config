@@ -1,0 +1,22 @@
+id: no-localhost-url-python
+language: python
+severity: error
+ignores:
+  - ".agents/**"
+rule:
+  kind: string_content
+  regex: '[a-z][a-z0-9+.-]*://localhost(?:[:/\s''"]|$)'
+  pattern: $URL
+transform:
+  IPV4:
+    replace:
+      source: $URL
+      replace: '://localhost'
+      by: '://127.0.0.1'
+fix: $IPV4
+message: >-
+  localhost leaves IPv4 or IPv6 to the resolver, and many services here listen
+  on IPv4 only, so a client trying ::1 first fails or stalls. Name the family
+  you verified the listener on: 127.0.0.1 (the quick fix), or [::1] for IPv6.
+metadata:
+  lesson: no-localhost-url

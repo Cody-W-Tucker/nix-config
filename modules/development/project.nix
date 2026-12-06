@@ -5,6 +5,6 @@
   den.aspects.project.provides.to-users.homeManager =
     { pkgs, ... }:
     {
-      home.packages = [ inputs.dev-templates.packages.${pkgs.stdenv.hostPlatform.system}.project ];
+      home.packages = [ inputs.playbook.packages.${pkgs.stdenv.hostPlatform.system}.project ];
     };
 }

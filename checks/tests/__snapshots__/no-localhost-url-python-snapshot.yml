@@ -1,0 +1,23 @@
+id: no-localhost-url-python
+snapshots:
+  "BASE = \"http://localhost:8080\"":
+    fixed: BASE = "http://127.0.0.1:8080"
+    labels:
+    - source: http://localhost:8080
+      style: primary
+      start: 8
+      end: 29
+  "BASE = 'ws://localhost/'":
+    fixed: BASE = 'ws://127.0.0.1/'
+    labels:
+    - source: ws://localhost/
+      style: primary
+      start: 8
+      end: 23
+  "BASE = f\"http://localhost:{port}/v1\"":
+    fixed: BASE = f"http://127.0.0.1:{port}/v1"
+    labels:
+    - source: "http://localhost:"
+      style: primary
+      start: 9
+      end: 26

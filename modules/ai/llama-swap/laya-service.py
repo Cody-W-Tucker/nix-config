@@ -75,7 +75,6 @@ def check_questions(questions):
             raise ValueError("expected question instructions")
         if len(options(q)) > 24:
             raise ValueError("too many options")
-    # Use identical option ordering for inference and training.
     return json.loads(encode(questions))
 
 
@@ -322,7 +321,6 @@ def train(root, registry, cache_dir, device="cpu", pause=None):
                                             spec.get("calibrationShare", 1.0))
                 pairs = [(r[1], q) for r in rows for q in json.loads(r[3])]
                 if len(calibrate) < spec["minConfirmed"]:
-                    # Not an attempt: the labels that arrived meanwhile still count toward the next one.
                     logging.info("Laya classifier %s has %d of %d %s labels needed to calibrate",
                                  name, len(calibrate), spec["minConfirmed"], "/".join(calibrate_on))
                     continue
@@ -421,7 +419,7 @@ class DecisionService:
         self.write_lock = threading.Lock()
         self.teacher_slots = threading.BoundedSemaphore(4)
         self.agent = None
-        self.policies = {}  # classifier -> (policy path, heads, calibration)
+        self.policies = {}
 
     def heads(self, agent, name):
         from vegaml.policy import load_policy
@@ -474,8 +472,6 @@ class DecisionService:
             agent.vega.heads.update(heads)
             agent.calibration = calibration
             out = agent.predict(state, questions)
-            # A registered classifier answers alone only from a published, calibrated version;
-            # until then the base model's zero-shot reads go to the fallback.
             if name is not None:
                 band = getattr(calibration, "band", None) if heads else None
                 for qid, answer in out["answers"].items():
@@ -551,7 +547,7 @@ class Handler(BaseHTTPRequestHandler):
     timeout = 15
 
     def log_message(self, *_):
-        pass  # No input or caller-supplied paths in logs.
+        pass
 
     def reply(self, status, body):
         data = encode(body).encode()
@@ -652,7 +648,7 @@ class UnixServer(socketserver.ThreadingUnixStreamServer):
 
     def get_request(self):
         request, _ = super().get_request()
-        return request, ("local", 0)  # BaseHTTPRequestHandler expects a host and port.
+        return request, ("local", 0)
 
 
 def read_items(data):
@@ -709,18 +705,16 @@ def main():
         if args.device == "cpu":
             import torch
 
-            # llama-swap denies executable writable memory; oneDNN's convolution needs a JIT.
             torch.backends.mkldnn.enabled = False
-        # Reads only published policies and the shared weights; never labels, feedback or the Jev key.
         service = DecisionService(args.state_dir, registry, None, None, "", args.device)
-        service.load_agent()  # Ready, and shown as running in llama-swap, only once the weights are loaded.
+        service.load_agent()
         with ThreadingHTTPServer(("127.0.0.1", args.port), WorkerHandler) as server:
             server.service = service
             server.slots = threading.BoundedSemaphore(4)
             server.serve_forever()
     else:
         with closing(connect(args.state_dir)) as db, db:
-            pass  # The nightly backup expects the label store to exist.
+            pass
         with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
             server.service = DecisionService(args.state_dir, registry, args.teacher_url,
                                              args.default_teacher, os.environ.get("OPENCODE_GO_API_KEY", ""),

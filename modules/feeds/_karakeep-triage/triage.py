@@ -90,7 +90,6 @@ def state_of(bookmark):
     if kind == "text" and content.get("text"):
         state["text"] = content["text"][:TEXT_LIMIT]
     state = {k: v for k, v in state.items() if v}
-    # Wait for Karakeep's summary on links; a bare URL is not enough to judge.
     if not (state.get("summary") or state.get("text")):
         return None
     return state
@@ -218,18 +217,14 @@ def curate(db, filer, karakeep, lists, states, laya_socket, dry_run):
         filed = {bid for (bid,) in db.execute("SELECT id FROM filed WHERE target = ?", ("list:" + name,))}
         for bid in inside:
             members.setdefault(bid, {}).setdefault(qid, set()).add(value)
-        # Added by the user, or an entry triage made that they took out.
         edited = (inside - filed) | (filed - inside)
         for bid in edited:
             touched.setdefault(bid, set()).add(qid)
         marks += [(bid, name, int(bid in inside), now()) for bid in edited]
-    # Lists the user edited on an earlier run stay theirs.
     for bid, name in db.execute("SELECT id, list FROM curated"):
         if name in lists:
             touched.setdefault(bid, set()).add(lists[name][0])
-    # The gold last sent for each bookmark, as sorted JSON.
     sent = dict(db.execute("SELECT id, route FROM routed"))
-    # Deleted bookmarks are not labels; ones still awaiting a summary wait for it.
     labels = gold_from_lists(members, {b: q for b, q in touched.items() if b in states}, sent)
     if not labels:
         return set()
@@ -329,13 +324,10 @@ def run(args, token):
         created = {b["id"]: b.get("createdAt", "") for b in bookmarks}
         logging.info("%d bookmarks, %d ready to triage", len(bookmarks), len(states))
 
-        # The lists become Laya's labels.
         lists = route_lists(args.services)
         filer.ensure(lists)
         labelled = curate(db, filer, karakeep, lists, states, args.laya_feedback, args.dry_run)
 
-        # Laya, newest unrouted first, including bookmarks Jev never answered. Bookmarks
-        # the user has labelled are not asked.
         if args.ids:
             queue = [bid for bid in args.ids if bid in states]
         else:

@@ -28,7 +28,6 @@ def refresh(credentials, destination, group):
     if not isinstance(token, str) or not token or not token.isascii() or not token.isprintable():
         raise ValueError("invalid access token")
 
-    # Bind the directory in bubblewrap, not this file: rename replaces the inode.
     with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as temporary:
         source = Path(temporary.name)
         try:

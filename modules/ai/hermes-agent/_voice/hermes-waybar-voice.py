@@ -427,9 +427,6 @@ class PipewireAudioStream:
         self.reader: threading.Thread | None = None
 
     def __enter__(self) -> "PipewireAudioStream":
-        # --raw is required: when writing to stdout, pw-record otherwise wraps
-        # the stream in a Sun AU container (header plus big-endian samples),
-        # which the VAD reads as loud byte-swapped noise instead of speech.
         command = [
             "pw-record",
             "--raw",
@@ -705,10 +702,6 @@ def worker_loop() -> None:
                             utterance_path.unlink()
                         except OSError:
                             pass
-                # The stream context above closes pw-record before this
-                # point, so the microphone is off while the TTS reply plays
-                # and cannot capture the assistant's own speech into the
-                # next turn.
                 if STOP:
                     break
                 if turn_canceled() or not transcript:
@@ -739,9 +732,6 @@ def worker_loop() -> None:
                 if turn_canceled():
                     return_to_listening(remove_messages=2)
                     continue
-                # Let the tail of the TTS playback settle before the next
-                # iteration reopens the microphone, so echo of the assistant's
-                # own speech does not trigger the next recording.
                 time.sleep(POST_PLAYBACK_SETTLE_SECONDS)
                 save_messages(messages)
         except (
