@@ -5,6 +5,7 @@
   git,
   gnused,
   jq,
+  nix,
 }:
 
 writeShellApplication {
@@ -15,6 +16,7 @@ writeShellApplication {
     git
     gnused
     jq
+    nix
   ];
   runtimeEnv.DEN_ROUTING = ./routing.nix;
   text = builtins.readFile ./den-routing.sh;
