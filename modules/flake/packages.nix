@@ -11,7 +11,10 @@ in
         pkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../packages)
       )
       // {
-        turn-check = pkgs.codyos-check;
+        turn-check = inputs.playbook.lib.turnCheck {
+          inherit pkgs;
+          steps = [ pkgs.den-routing ];
+        };
       };
   };
 }

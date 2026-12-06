@@ -14,7 +14,7 @@ This skill only says where those pieces live here.
 | What it is | Here |
 | --- | --- |
 | How the system thinks: Den, change routes, judgment calls | The nearest `AGENTS.md` |
-| Anything that breaks evaluation or adds a warning | Nothing new: `codyos-check` already reports it at turn end |
+| Anything that breaks evaluation or adds a warning | Nothing new: the turn check already reports it at turn end |
 | A fact about one file or service | Hindsight, bank `codyos`, tags `source-note`, `file:<path>` |
 | Behavior only a running system shows | The `lab-bench` skill, or evidence from the host |
 
@@ -23,10 +23,11 @@ Rules here use `language: nix` and `severity: error`; `no-comments.yml` is the m
 
 ## The end-of-turn check
 
-`codyos-check` is the flake's `turn-check`; the playbook harness runs it when a turn ends, once per unchanged state, and answers each harness in its own format.
-It acts when `.nix` files differ from the merge base with `origin/main`, and caches the base's routing and warnings per revision.
-Each check is one `check_*` function that calls `problem` (the agent must act; blocks the turn once) or `note` (the user sees it; the agent is not stopped).
-Add a check only for a class of failure evaluation can see, never for one instance.
+The flake's `turn-check` is the playbook's `playbook-turn-check` composed with `lib.turnCheck`; the playbook harness runs it when a turn ends, once per unchanged state, and answers each harness in its own format.
+The playbook's part lints every language in `checks/rules`, lists files git cannot see, and evaluates every host when `.nix` files or the lock differ from the merge base, reporting hosts that stop evaluating or gain warnings.
+This repository adds one step, `packages/den-routing`, which notes how Den routing changed and never blocks the turn.
+A new step is a package in `packages/` added to `steps` in `modules/flake/packages.nix`: it exits 1 with its report on stdout when the agent must act, and 0 otherwise; anything it prints on success reaches the person.
+Add a step only for a class of failure evaluation can see, never for one instance, and offer a step every NixOS project would want back to the playbook.
 
 - Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the fixed state exits 0. Remove every probe edit.
-- Build it with `nix build --no-link .#codyos-check`; shellcheck runs during the build.
+- Build it with `nix build --no-link .#<step>`; shellcheck runs during the build.

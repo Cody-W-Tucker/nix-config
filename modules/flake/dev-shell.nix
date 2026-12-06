@@ -8,6 +8,8 @@ in
     packages = [
       playbook.playbook-lint
       playbook.playbook-lsp
+      pkgs.nix-diff
+      pkgs.nvd
     ];
     shellHook = ''
       ${playbook.playbook-skills}/bin/playbook-skills

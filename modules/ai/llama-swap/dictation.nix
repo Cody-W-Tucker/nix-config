@@ -44,6 +44,7 @@ in
         reason = "wtype 0.5 still sends control-range keycodes for mixed text and key commands, so wtypeFixedKeycodes patches them.";
         upstream = "https://github.com/atx/wtype/pull/74";
         reviewBy = "2027-02-27";
+        breaks = "Dictated text that mixes typed words and key presses comes out wrong at the cursor because wtype sends control-range keycodes.";
         obsolete = lib.versionAtLeast pkgs.wtype.version "0.6";
       };
 

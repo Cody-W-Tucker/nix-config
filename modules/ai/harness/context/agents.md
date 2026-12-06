@@ -15,4 +15,3 @@ Unless otherwise stated, you are operating in a NixOS system.
 @environment@
 
 If direnv blocks the `.envrc` or reports that it failed to load, stop and report the problem. Do not run `direnv allow` yourself or silently use the default tools.
-If there is no `.envrc` and the project has a flake dev shell, use `nix develop --command <command>` unless the project documents a different entry point.
