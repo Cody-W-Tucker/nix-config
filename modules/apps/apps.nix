@@ -24,7 +24,7 @@
         inherit (hermesPackage) hermesDesktop;
       in
       {
-        codyos.workarounds.hermes-desktop-patchelf = {
+        playbook.workarounds.hermes-desktop-patchelf = {
           reason = "Hermes's pm-packages backport a patch onto patchelf 0.15.2; hermesPackage swaps in patchelfUnstable, which already has the fix.";
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
           reviewBy = "2027-01-15";

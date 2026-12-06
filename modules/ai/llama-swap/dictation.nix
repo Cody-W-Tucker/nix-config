@@ -40,7 +40,7 @@ in
       };
     in
     {
-      codyos.workarounds.wtype-keycodes = {
+      playbook.workarounds.wtype-keycodes = {
         reason = "wtype 0.5 still sends control-range keycodes for mixed text and key commands, so wtypeFixedKeycodes patches them.";
         upstream = "https://github.com/atx/wtype/pull/74";
         reviewBy = "2027-02-27";

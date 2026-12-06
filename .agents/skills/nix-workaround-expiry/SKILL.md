@@ -5,12 +5,12 @@ description: Policy for temporary NixOS/nixpkgs workarounds and insecure-package
 
 # Nix Workaround Expiry
 
-Every temporary workaround in this repo declares a `codyos.workarounds.<name>` entry next to the code it changes. The entry is the reminder: [`modules/nix/workarounds.nix`](../../../modules/nix/workarounds.nix) turns it into a build warning. The repo has no comments, so nothing else records the workaround in the source.
+Every temporary workaround in this repo declares a `playbook.workarounds.<name>` entry next to the code it changes. The entry is the reminder: the dev-templates playbook's workarounds module, which [`modules/nix/workarounds.nix`](../../../modules/nix/workarounds.nix) imports on every host and user, turns it into a build warning. The repo has no comments, so nothing else records the workaround in the source.
 
 ## Required for every workaround
 
 ```nix
-codyos.workarounds.<name> = {
+playbook.workarounds.<name> = {
   reason = "What is broken upstream, and which binding works around it.";
   upstream = "https://github.com/<owner>/<repo>/issues/<n>";
   reviewBy = "YYYY-MM-DD";
@@ -44,7 +44,7 @@ Do not read a fetched source at evaluation time (`builtins.readFile "${src}/..."
 ### Version threshold
 
 ```nix
-codyos.workarounds.mealie-unstable = {
+playbook.workarounds.mealie-unstable = {
   reason = "Stable ships Mealie ${pkgs.mealie.version}, but the database was migrated by 3.22.0, so services.mealie.package tracks unstable.";
   upstream = "https://github.com/NixOS/nixpkgs/commits/master/pkgs/by-name/me/mealie";
   reviewBy = "2027-02-27";
@@ -55,7 +55,7 @@ codyos.workarounds.mealie-unstable = {
 ### Upstream derivation predicate
 
 ```nix
-codyos.workarounds.ai-usagebar-sqlite = {
+playbook.workarounds.ai-usagebar-sqlite = {
   reason = "ai-usagebar's package omits SQLite, so aiUsagebar adds it to buildInputs.";
   upstream = "https://github.com/akitaonrails/ai-usagebar/blob/main/nix/package.nix";
   reviewBy = "2027-02-27";
@@ -66,7 +66,7 @@ codyos.workarounds.ai-usagebar-sqlite = {
 ### Insecure-package exception
 
 ```nix
-codyos.workarounds.karakeep-pnpm = {
+playbook.workarounds.karakeep-pnpm = {
   reason = "Karakeep builds with pnpm-9.15.9, so it is in permittedInsecurePackages.";
   upstream = "https://github.com/karakeep-app/karakeep/issues/<n>";
   reviewBy = "2027-01-15";
@@ -82,7 +82,7 @@ A disabled consumer must not make `obsolete` true, because its dependencies cann
 
 ## Review checklist before committing a workaround
 
-- [ ] `codyos.workarounds.<name>` entry in the same module as the workaround
+- [ ] `playbook.workarounds.<name>` entry in the same module as the workaround
 - [ ] `reason` names the binding or option it sits on
 - [ ] `upstream` link present
 - [ ] `reviewBy` date present
