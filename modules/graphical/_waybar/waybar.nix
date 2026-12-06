@@ -35,6 +35,7 @@ in
     upstream = "https://github.com/akitaonrails/ai-usagebar/blob/main/nix/package.nix";
     reviewBy = "2027-02-27";
     breaks = "The ai-usagebar package fails to build or run because its Rust binaries cannot find the SQLite library they link against.";
+    undo = "In modules/graphical/_waybar/waybar.nix, delete the `aiUsagebar` override that appends pkgs.sqlite to buildInputs and use `upstreamAiUsagebar` for `aiUsagebarCmd`, home.packages, and the custom/ai-usage on-click.";
     obsolete = lib.any (dep: lib.getName dep == "sqlite") (upstreamAiUsagebar.buildInputs or [ ]);
   };
 

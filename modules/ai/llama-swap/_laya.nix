@@ -134,6 +134,8 @@ in
       upstream = "https://github.com/pytorch/pytorch/issues/143651";
       reviewBy = "2027-03-06";
       breaks = "Laya's CPU worker fails with \"could not create a primitive\" on convolutions because the sandbox forbids the executable memory oneDNN's JIT needs.";
+      undo = "In modules/ai/llama-swap/laya-service.py, delete the `if args.device == \"cpu\":` block in the worker command that imports torch and sets `torch.backends.mkldnn.enabled = False`.";
+      files = [ ./laya-service.py ];
     };
 
     users = {

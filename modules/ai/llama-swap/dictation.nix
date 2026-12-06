@@ -45,6 +45,7 @@ in
         upstream = "https://github.com/atx/wtype/pull/74";
         reviewBy = "2027-02-27";
         breaks = "Dictated text that mixes typed words and key presses comes out wrong at the cursor because wtype sends control-range keycodes.";
+        undo = "In modules/ai/llama-swap/dictation.nix, delete the `wtypeFixedKeycodes` binding and put `pkgs.wtype` in llamaDictate's runtimeInputs instead.";
         obsolete = lib.versionAtLeast pkgs.wtype.version "0.6";
       };
 
