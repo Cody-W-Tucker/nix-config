@@ -58,7 +58,7 @@
           breaks = "The Claude Langfuse package fails to build because its uv_build requirement is capped below the 0.12 that nixpkgs ships.";
           undo = "In modules/ai/langfuse/_claude-package.nix, delete the `postPatch` that runs substituteInPlace on pyproject.toml; if nixpkgs' langfuse is new enough, delete the whole `packageOverrides` langfuse override and the `python` binding around it, using `python3` directly for pythonEnv.";
           files = [ ./_claude-package.nix ];
-          obsolete = lib.versionAtLeast pkgs.unstable.python3.pkgs.langfuse.version "4.15.2";
+          obsolete = lib.versionOlder "4.15.2" pkgs.unstable.python3.pkgs.langfuse.version;
         };
       };
     };

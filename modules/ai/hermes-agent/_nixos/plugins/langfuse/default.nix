@@ -43,7 +43,7 @@ in
       reviewBy = "2027-01-15";
       breaks = "The Hermes Langfuse plugin package fails to build because its uv_build requirement is capped below the 0.12 that Hermes's Python set ships.";
       undo = "In modules/ai/hermes-agent/_nixos/plugins/langfuse/default.nix, delete the `postPatch` that runs substituteInPlace on pyproject.toml from langfuse415; delete langfuse415 entirely and put hermesPythonPackages.langfuse in extraPythonPackages only once both hermes-langfuse-uv-build and hermes-langfuse-venv-deps read obsolete.";
-      obsolete = lib.versionAtLeast hermesPythonPackages.langfuse.version "4.15.2";
+      obsolete = lib.versionOlder "4.15.2" hermesPythonPackages.langfuse.version;
     };
     workarounds.hermes-langfuse-venv-deps = {
       reason = "extraPythonPackages join Hermes's sealed venv, and nixpkgs' pydantic brings annotated-types 0.7.0, which collides with the lock's 0.8.0. langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv.";
