@@ -1,0 +1,23 @@
+id: no-localhost-url-bash
+snapshots:
+  "curl \"http://localhost:$port/v1\"":
+    fixed: curl "http://127.0.0.1:$port/v1"
+    labels:
+    - source: "http://localhost:"
+      style: primary
+      start: 6
+      end: 23
+  "curl 'http://localhost/'":
+    fixed: curl 'http://127.0.0.1/'
+    labels:
+    - source: "'http://localhost/'"
+      style: primary
+      start: 5
+      end: 24
+  "curl http://localhost:8080/health":
+    fixed: curl http://127.0.0.1:8080/health
+    labels:
+    - source: http://localhost:8080/health
+      style: primary
+      start: 5
+      end: 33

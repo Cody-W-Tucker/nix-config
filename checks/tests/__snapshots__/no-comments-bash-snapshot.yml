@@ -1,0 +1,14 @@
+id: no-comments-bash
+snapshots:
+  "# explains the next line\necho hi\n":
+    labels:
+    - source: "# explains the next line"
+      style: primary
+      start: 0
+      end: 24
+  "echo hi # trailing note\n":
+    labels:
+    - source: "# trailing note"
+      style: primary
+      start: 8
+      end: 23

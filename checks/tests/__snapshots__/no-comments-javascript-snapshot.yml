@@ -1,0 +1,14 @@
+id: no-comments-javascript
+snapshots:
+  "// note\nexport default [];\n":
+    labels:
+    - source: // note
+      style: primary
+      start: 0
+      end: 7
+  "export default []; // note\n":
+    labels:
+    - source: // note
+      style: primary
+      start: 19
+      end: 26
