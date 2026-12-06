@@ -8,11 +8,9 @@
       programs.playbook = {
         enable = true;
         grok = true;
+        shell = true;
       };
 
-      home.packages = [
-        pkgs.ast-grep
-        pkgs.codyos-check
-      ];
+      home.packages = [ pkgs.ast-grep ];
     };
 }

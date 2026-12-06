@@ -80,6 +80,12 @@ in
     mode = "0400";
   };
 
+  playbook.workarounds.kokoro-local-voices = {
+    reason = "kokoro offers no way to load its model, config and voices from local files, so kokoro-openai-server.py replaces hf_hub_download in huggingface_hub and the kokoro modules with a lookup in the pre-fetched kokoro assets. No release reports offline support, so obsolete stays false.";
+    upstream = "https://github.com/hexgrad/kokoro/issues/279";
+    reviewBy = "2027-03-06";
+  };
+
   services.llama-swap.settings.models = {
     "fluid-speech-pro-clean" = {
       ttl = 0;
