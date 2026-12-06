@@ -27,6 +27,8 @@ in
         exit 1
       fi
     '';
-    docs = lint "docs" [ pkgs.mdbook pkgs.jq ] ''mdbook build docs --dest-dir "$TMPDIR/book"'';
+    docs = lint "docs" [
+      inputs.dev-templates.packages.x86_64-linux.playbook-docs
+    ] "playbook-docs check";
   };
 }
