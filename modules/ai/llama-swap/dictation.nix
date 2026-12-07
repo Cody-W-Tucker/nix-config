@@ -4,6 +4,8 @@ let
 in
 {
   den.aspects.beast.includes = [ den.aspects.llama-swap.dictation ];
+  den.aspects.llama-swap.dictation.meta.need =
+    "I dictate into any app on the desktop and a local model types it out.";
 
   den.aspects.llama-swap.dictation.provides.to-users.homeManager =
     { lib, pkgs, ... }:

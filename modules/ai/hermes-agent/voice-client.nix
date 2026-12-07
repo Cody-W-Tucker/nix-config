@@ -1,4 +1,8 @@
 {
+  den.aspects.hermes-voice-client.meta.need = {
+    experience = "I talk to Hermes by voice from the desktop.";
+    partOf = "hermes-agent";
+  };
   den.aspects.hermes-voice-client.provides.to-users.homeManager =
     {
       config,

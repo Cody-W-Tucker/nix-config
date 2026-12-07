@@ -12,6 +12,7 @@
       {
         mkNginxVhost,
         config,
+        host,
         ...
       }:
 
@@ -32,16 +33,14 @@
 
         sops.secrets."paperless-password" = { };
 
+        networking.firewall.interfaces.${host.lanInterface}.allowedTCPPorts = [ 2049 ];
+
         services = {
-          samba.settings.PaperlessConsume = {
-            "path" = "/var/lib/paperless/consume";
-            "browseable" = "yes";
-            "read only" = "no";
-            "guest ok" = "yes";
-            "force user" = "paperless";
-            "force group" = "paperless";
-            "create mask" = "0664";
-            "directory mask" = "2775";
+          nfs.server = {
+            enable = true;
+            exports = ''
+              ${config.services.paperless.consumptionDir} ${config.codyos.site.lan.subnet}(rw,sync,no_subtree_check,all_squash,anonuid=${toString config.ids.uids.paperless},anongid=${toString config.ids.gids.paperless})
+            '';
           };
 
           paperless = {
@@ -189,14 +188,16 @@
         '';
       in
       {
-        system.fsPackages = [ pkgs.cifs-utils ];
+        system.fsPackages = [ pkgs.nfs-utils ];
         systemd = {
           mounts = [
             {
-              what = "//${site.hosts.nas.lan}/PaperlessConsume";
+              what = "${site.hosts.nas.lan}:/var/lib/paperless/consume";
               where = "/mnt/paperless-consume";
-              type = "cifs";
-              options = "guest,uid=${toString config.ids.uids.scanner},gid=${toString config.ids.gids.scanner}";
+              type = "nfs";
+              options = "noatime";
+              requires = [ "network-online.target" ];
+              after = [ "network-online.target" ];
               mountConfig.TimeoutSec = "10s";
             }
           ];

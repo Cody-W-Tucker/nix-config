@@ -1,11 +1,5 @@
 {
   den.aspects.graphical = {
-    nixos =
-      { pkgs, ... }:
-      {
-        environment.systemPackages = [ pkgs.rofi-network-manager ];
-      };
-
     provides.to-users.homeManager =
       { config, pkgs, ... }:
       {

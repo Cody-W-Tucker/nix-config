@@ -71,6 +71,14 @@
               };
           };
         };
+        playbook.needs.terminal-viewers = {
+          experience = "Word and Excel files open for reading in the terminal, so I never need an office suite.";
+          servedBy = [
+            "home.packages.doxx"
+            "home.packages.xleak"
+          ];
+        };
+
         home.packages = with pkgs; [
           feh
           zathura

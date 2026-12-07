@@ -85,10 +85,8 @@
 
         home = {
           packages = with pkgs; [
-            fastfetch
             fd
             glow
-            tree
             unzip
             zip
           ];

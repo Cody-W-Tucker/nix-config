@@ -44,6 +44,14 @@ in
             config.services.prometheus.exporters.nvidia-gpu.port
           ];
 
+          playbook.needs = lib.optionalAttrs (host ? nvidiaPowerLimit) {
+            gpu-cooling = {
+              experience = "The graphics card runs local models all day without overheating in its small case.";
+              partOf = "local-ai";
+              servedBy = [ "systemd.services.nvidia-power-limit" ];
+            };
+          };
+
           systemd.services = lib.optionalAttrs (host ? nvidiaPowerLimit) {
             nvidia-power-limit = {
               description = "Cap NVIDIA GPU board power (nvidia-smi -pl)";

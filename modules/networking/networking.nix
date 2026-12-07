@@ -4,6 +4,7 @@
     nas.includes = [ den.aspects.networking.strict-fail2ban ];
 
     networking = {
+      meta.need = "I reach each machine from my phone or my desk over Tailscale and SSH, and repeated bad logins get blocked.";
       nixos =
         { config, ... }:
         {

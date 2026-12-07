@@ -2,7 +2,7 @@
 {
   den.aspects = {
     beast.includes = [ den.aspects.openrazer ];
-    openrazer.meta.need = "I control my Razer lighting.";
+    openrazer.meta.need = "My Razer mouse and keyboard lighting stay in sync.";
   };
 
   den.aspects.openrazer = {

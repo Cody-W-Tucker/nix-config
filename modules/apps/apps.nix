@@ -7,7 +7,6 @@
   den.aspects.beast.includes = [ den.aspects.apps ];
 
   den.aspects.apps = {
-    includes = [ den.aspects.google-workspace.desktop ];
     nixos.programs.kdeconnect.openFirewall = true;
     provides.to-users.homeManager =
       { pkgs, ... }:
@@ -24,12 +23,49 @@
         inherit (hermesPackage) hermesDesktop;
       in
       {
-        playbook.needs.phone-and-desktop = {
-          experience = "My phone pairs with the desktop and my Bluetooth headphones control playback.";
-          servedBy = [
-            "services.kdeconnect"
-            "services.mpris-proxy"
-          ];
+        playbook.needs = {
+          phone-and-desktop = {
+            experience = "My phone pairs with the desktop and its contacts show up there.";
+            servedBy = [
+              "services.kdeconnect"
+              "home.packages.kpeople"
+            ];
+          };
+          pixel-buds = {
+            experience = "My Pixel Buds pair with the desktop, I set their noise cancelling and EQ, and their buttons control playback.";
+            servedBy = [ "services.mpris-proxy" ];
+          };
+          navidrome = {
+            experience = "I play my music library.";
+            partOf = "media";
+            servedBy = [ "home.packages.feishin" ];
+          };
+          hermes-agent = {
+            experience = "Hermes works for me across my Google Workspace, notes and past sessions.";
+            partOf = "local-ai";
+            servedBy = [ "home.packages.hermes-desktop" ];
+          };
+          agents-learn = {
+            experience = "What agents learned in past sessions comes back in later ones, and they tell me when the system gets in their way.";
+            partOf = "agents";
+            servedBy = [ "home.packages.backpass" ];
+          };
+          remote-help = {
+            experience = "I help other people on their computers from my desk.";
+            servedBy = [ "home.packages.rustdesk" ];
+          };
+          web-apps = {
+            experience = "Home apps and AI chats open in their own windows, apart from my browser.";
+            servedBy = [ "programs.chromium" ];
+          };
+          cursor = {
+            experience = "Cursor is ready when I want it, since I pay for its subscription and it gives me Grok.";
+            servedBy = [ "programs.cursor" ];
+          };
+          demos = {
+            experience = "I record my screen for demos.";
+            servedBy = [ "programs.obs-studio" ];
+          };
         };
 
         playbook.workarounds.hermes-desktop-patchelf = {
@@ -90,7 +126,6 @@
             enable = true;
             indicator = true;
           };
-          tailscale-systray.enable = true;
           mpris-proxy.enable = true;
         };
 
@@ -111,16 +146,13 @@
                 '';
               })
           )
-          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-app
           backpass
           libnotify
-          nautilus
           nixd
           gcalcli
           feishin
           vesktop
           rustdesk-flutter
-          tuxedo
           imagemagick
           libsecret
           kdePackages.kpeople

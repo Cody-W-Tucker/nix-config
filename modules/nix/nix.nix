@@ -52,6 +52,11 @@
           };
 
           environment.systemPackages = [ pkgs.update ];
+          playbook.needs.update = {
+            experience = "I bring a machine up to the latest main with one command, when I choose.";
+            partOf = "nightly-build";
+            servedBy = [ "environment.systemPackages.update" ];
+          };
 
           programs.command-not-found = {
             enable = true;
