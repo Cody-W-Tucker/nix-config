@@ -158,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError as error:
                 raise ShelfError(400, "Send a valid Content-Length") from error
+            if length < 0:
+                raise ShelfError(400, "Send a valid Content-Length")
             if length > 4096:
                 raise ShelfError(413, "Request body too large")
             self.reply(200, shelve(requested_book_id(self.rfile.read(length))))
