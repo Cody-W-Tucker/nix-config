@@ -33,9 +33,11 @@
         ];
       };
 
-      xdg.configFile."deja/exclude".text = lib.mkIf (host.name != "nas") ''
-        harness:pi
-      '';
+      xdg.configFile = lib.mkIf (host.name != "nas") {
+        "deja/exclude".text = ''
+          harness:pi
+        '';
+      };
 
       codyos.harness.skills.deja-search = "${deja.src}/skills/deja-search";
 
