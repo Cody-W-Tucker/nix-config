@@ -28,6 +28,10 @@ Hermes does not edit software or infrastructure repositories, and does not start
 
 Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal has internet access, but ordinary SSH on port 22 and connections to private-network addresses are blocked except for the services configured for Hermes.
 
+Ask Hermes about unread feed articles from [Miniflux](feeds-and-bookmarks.md). Name a feed or ask for recent unread items.
+
+Put an EPUB in its workspace and ask Hermes to add it to your [books](media.md). If the book is already in the library, Hermes reports it as a duplicate and adds nothing.
+
 Ask Hermes about [Home Assistant](web-apps.md) by area and device. Name the room first, for example "kitchen motion sensor". Hermes searches for the matching entity and lists candidates before acting.
 
 Once Google Workspace is authorized, ask Hermes to triage your inbox, reply to a message or add an event. Put attachments in its workspace. In the private secrets repo, open `sops edit secrets/hermes-gws.yaml`. Add the JSON from `gws auth export --unmasked` as a YAML block string under `oauth: |-`, indenting every JSON line by two spaces. Use a `gws` login with only the scopes you want Hermes to have, and keep the export out of terminal output and chat. Follow [the secret update steps](secrets.md#add-or-change-a-secret) to publish the encrypted file and update the NAS's lock. A login on your own account does not sign Hermes in.
