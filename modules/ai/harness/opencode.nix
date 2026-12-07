@@ -121,6 +121,11 @@ in
           '';
         };
 
+      desktop.meta.need = {
+        experience = "I drive OpenCode in a desktop window, and its agents can use a browser.";
+        partOf = "agents-anywhere";
+      };
+
       desktop.provides.to-users.homeManager =
         {
           inputs,

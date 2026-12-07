@@ -2,7 +2,7 @@
 {
   den.aspects = {
     nas.includes = [ den.aspects.vaultwarden ];
-    vaultwarden.meta.need = "My Bitwarden apps and extensions sync with my own vault.";
+    vaultwarden.meta.need = "Our Bitwarden apps and extensions sync with our own vaults.";
   };
 
   den.aspects.vaultwarden.nixos =

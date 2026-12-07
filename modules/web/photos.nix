@@ -2,7 +2,7 @@
 {
   den.aspects = {
     nas.includes = [ den.aspects.photos ];
-    photos.meta.need = "Photos and videos from my phone land in my library.";
+    photos.meta.need = "Photos and videos from our phones land in the family library.";
   };
 
   den.aspects.photos.nixos =

@@ -14,6 +14,9 @@
         "systemd.services.hermes-gws-token"
         "systemd.timers.hermes-gws-token"
         "home-manager.users.codyt.systemd.user.services.qmd-mcp"
+        "home-manager.users.codyt.home.packages.qmd"
+        "home-manager.users.codyt.home.packages.crm-cli"
+        "home-manager.users.codyt.home.packages.gws"
       ];
     };
   };

@@ -1,6 +1,6 @@
 # Documents (Paperless)
 
-Paper and PDFs go into Paperless on the NAS, at [paperless.homehub.tv](https://paperless.homehub.tv). There are two ways in: the scanner button on beast, or a file dropped on the `PaperlessConsume` share.
+Paper and PDFs go into Paperless on the NAS, at [paperless.homehub.tv](https://paperless.homehub.tv). There are two ways in: the scanner button on beast, or a file copied into the consume directory over NFS.
 
 ## Scan
 
@@ -11,13 +11,13 @@ Both sides of every page are scanned, cropped to the paper with a small margin, 
 
 ## Drop a file
 
-Copy a PDF or Office file to `\\smbnix\PaperlessConsume` from any LAN machine. No password. Paperless picks it up within seconds. Folders become tags: a file in `Taxes/2025/` gets the tags `Taxes` and `2025`.
+Mount `nas:/var/lib/paperless/consume` over NFS from any LAN machine and copy a PDF or Office file into it. No password. Paperless picks it up within seconds. Folders become tags: a file in `Taxes/2025/` gets the tags `Taxes` and `2025`.
 
 ```mermaid
 flowchart LR
     scan["Scanner button (beast)"] --> held["Held on beast"]
-    held -- "about every minute" --> consume["PaperlessConsume (NAS)"]
-    drop["File dropped on the share"] --> consume
+    held -- "about every minute" --> consume["Consume directory (NAS)"]
+    drop["File copied over NFS"] --> consume
     consume --> paperless["Paperless"]
 ```
 

@@ -59,6 +59,13 @@
         services.blueman.enable = true;
 
         environment.systemPackages = [ pkgs.pbpctrl ];
+        playbook.needs.pixel-buds = {
+          experience = "My Pixel Buds pair with the desktop, I set their noise cancelling and EQ, and their buttons control playback.";
+          servedBy = [
+            "services.blueman"
+            "environment.systemPackages.pbpctrl"
+          ];
+        };
       };
     provides.to-users.homeManager =
       { pkgs, ... }:

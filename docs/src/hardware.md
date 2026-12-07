@@ -1,4 +1,4 @@
-# Sound, printing, gaming and hardware
+# Sound, gaming and hardware
 
 The smaller pieces of beast's desk setup.
 
@@ -7,19 +7,17 @@ The smaller pieces of beast's desk setup.
 | Calls without background noise | Select the **Noise Canceling source** microphone |
 | A Bluetooth headset on a call | Switch its profile in sound settings; headsets stay in music mode until you do |
 | Bluetooth pairing | Blueman (Bluetooth Low Energy-only devices may not pair) |
-| Printing | Canon UFR II printers; network printers are discovered |
-| Games | Steam (GameMode, gamescope), Prism Launcher (Minecraft) |
+| Games | Steam with GameMode |
 | Razer lighting | Open Polychromatic; its tray icon does not start at login. Lighting stays on when the screen blanks. |
 | A new project, on beast or the NAS | `project new <template> <dir>`, `project init <template>`, `project help`. Then `direnv allow`. |
 
-The CPU runs at full performance at all times. Docker on the NAS prunes unused data weekly. Wake-on-LAN is off while beast is on Wi-Fi; `git revert 922f8ac4` restores it.
+Docker on the NAS prunes unused data weekly. Wake-on-LAN is off while beast is on Wi-Fi; `git revert 922f8ac4` restores it.
 
 ## Changing it
 
 | To change | Edit |
 | --- | --- |
 | Sound, Bluetooth audio | [`audio.nix`](../../modules/audio.nix) |
-| Printing | [`printing.nix`](../../modules/printing.nix) |
 | Games | [`gaming.nix`](../../modules/gaming.nix) |
 | NVIDIA driver (both hosts) | [`nvidia.nix`](../../modules/hardware/nvidia.nix) |
 | Razer | [`openrazer.nix`](../../modules/hardware/openrazer.nix) |

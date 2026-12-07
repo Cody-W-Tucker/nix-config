@@ -1,6 +1,6 @@
 # File sharing and sync
 
-On beast, `~/Projects` and `~/Knowledge` are the NAS's directories, and the media folders in `$HOME` sync with the NAS. Other LAN devices reach the NAS over SMB as `smbnix`. NFS and SMB work on the LAN only, not over Tailscale.
+On beast, `~/Projects` and `~/Knowledge` are the NAS's directories, and the media folders in `$HOME` sync with the NAS. NFS works on the LAN only, not over Tailscale.
 
 ## On beast
 
@@ -11,11 +11,7 @@ On beast, `~/Projects` and `~/Knowledge` are the NAS's directories, and the medi
 
 ## From other devices
 
-| SMB share on `smbnix` | Contents | Sign-in |
-| --- | --- | --- |
-| `codytHome` | `Share`: Documents, Music, Pictures, Videos | `codyt` |
-| `Music` | The media library's music (not beast's `~/Music`) | `codyt` |
-| `PaperlessConsume` | Drop box for [Documents](documents.md) | Guest |
+Other LAN machines can mount the NAS's NFS exports directly: `/mnt/projects`, `/mnt/knowledge`, and the [Documents](documents.md) consume directory.
 
 ## Syncthing
 
@@ -28,5 +24,5 @@ All in [`modules/file-sharing/`](../../modules/file-sharing):
 | To change | Edit |
 | --- | --- |
 | NFS exports, beast mounts | [`nfs.nix`](../../modules/file-sharing/nfs.nix) |
-| SMB shares (`PaperlessConsume`: [`paperless.nix`](../../modules/documents/paperless.nix)) | [`samba.nix`](../../modules/file-sharing/samba.nix) |
+| Paperless consume-directory export | [`paperless.nix`](../../modules/documents/paperless.nix) |
 | Synced folders, ignores, devices | [`syncthing.nix`](../../modules/file-sharing/syncthing.nix) |

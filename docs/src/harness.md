@@ -35,10 +35,6 @@ Ask an agent to write or refine a project vision to use the shared `vision` skil
 
 Browse uses the sites you're already signed in to. It works in tabs it opens or tabs you lend it from the toolbar.
 
-## Herdr
-
-In Herdr on beast, add the NAS under *Settings → Machines* to open its agent terminals over SSH. After `update` changes Herdr, run `hc server restart` on the NAS. Running terminals survive the restart.
-
 ## Memory
 
 Claude Code and OpenCode add relevant memories before each prompt and save each turn. Each repository has its own bank (`/etc/nixos` → `codyos`); the `cody` bank stays with Hermes. Calls are traced to [Langfuse](ai-tools.md).

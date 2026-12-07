@@ -41,6 +41,16 @@ in
 
   home.packages = [ aiUsagebar ];
 
+  playbook.needs.status-bar = {
+    experience = "The bar shows my next meeting, which I click to join, the weather, and which AI subscription still has usage left.";
+    servedBy = [
+      "programs.waybar"
+      "home.packages.ai-usagebar"
+      "home.packages.gcalcli"
+      "home.packages.wttrbar"
+    ];
+  };
+
   programs.waybar = {
     enable = true;
     systemd.enable = true;

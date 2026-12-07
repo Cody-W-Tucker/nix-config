@@ -19,12 +19,9 @@ pkgs.writeShellApplication {
 
     URLS=(
       ["❄️ Nix Options"]="https://mynixos.com/search?q="
-      ["💻 GitHub"]="https://github.com/search?q="
     )
 
-    URL_SUFFIXES=(
-      ["💻 GitHub"]="&type=code"
-    )
+    URL_SUFFIXES=()
 
     gen_list() {
       for i in "''${!URLS[@]}"

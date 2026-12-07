@@ -8,11 +8,10 @@ The everyday applications on beast. Open any of them from the launcher (`SUPER +
 | Terminal       | **Kitty**; closes without a prompt, no bell                                       |
 | Notes          | **Obsidian**, with the `Personal` and `Base` vaults in `~/Knowledge`              |
 | Code           | Cursor and Neovim                                                                 |
-| AI             | Hermes Desktop, [Herdr](harness.md#herdr) |
+| AI             | Hermes Desktop                                                                |
 | Phone          | KDE Connect, in the tray                                                          |
 | Chat and music | Vesktop (Discord), Feishin (music player)                                         |
 | Remote help    | RustDesk                                                                          |
-| Files          | Nautilus                                                                          |
 | Recording      | OBS Studio                                                                        |
 
 Media keys on Bluetooth headphones control whatever is playing.

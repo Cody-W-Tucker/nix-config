@@ -2,7 +2,7 @@
 {
   den.aspects = {
     nas.includes = [ den.aspects.dawarich ];
-    dawarich.meta.need = "I can look back at where I have been.";
+    dawarich.meta.need = "I can look back at where I have been, including when I visited clients.";
   };
 
   den.aspects.dawarich.nixos =

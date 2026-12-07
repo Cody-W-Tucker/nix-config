@@ -79,7 +79,6 @@
         (execBind "${mainMod} + Q" terminal)
         (actionBind "${mainMod} + 0" (focusOrRun "zen-beta" browser))
         (execBind "${mainMod} + SHIFT + Return" "[workspace special:ai] ${webApp}=https://grok.com/")
-        (execBind "${mainMod} + A" "${webApp}=https://chat.${domain}")
         (execBind "${mainMod} + Tab" "rofi-launcher")
         (execBind "${mainMod} + V" "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
         (execBind "${mainMod} + SHIFT + Tab" "web-search")

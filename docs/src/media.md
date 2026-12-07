@@ -13,7 +13,7 @@ The NAS hosts video, music, books, and audiobooks. Open these apps at home or ov
 | Request a movie or series | [Seerr](https://request.homehub.tv) |
 | Find a book | [Shelfmark](https://shelfmark.homehub.tv) |
 
-If downloads stop but the apps still open, check the [media VPN](networking.md#the-vpn). To add music from another computer, use the `Music` [SMB share](file-sharing.md#from-other-devices).
+If downloads stop but the apps still open, check the [media VPN](networking.md#the-vpn).
 
 ## Changing it
 
