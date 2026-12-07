@@ -54,15 +54,6 @@ Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes 
 
 Nix publishes each tool pack to `/etc/hermes/skills/<pack>`, and every pack is a read-only `skills.external_dirs` entry. Hermes owns `~/.hermes/skills`, what it learns or installs there, and every skill's enable/disable state. Enter `/skills` in a chat to enable or disable skills; a CodyOS update does not change those toggles.
 
-If this NAS previously imported starter skills into the skill library, remove those copies once. They shadow the Nix packs of the same name.
-
-```bash
-sudo -u hermes bash -eu -c '
-  cd /var/lib/hermes/.hermes/skills
-  rm -rf tools/crm-cli tools/deja-search tools/homelab media/reading tools/gws-shared tools/gws-calendar tools/gws-calendar-agenda tools/gws-calendar-insert tools/gws-gmail tools/gws-gmail-read tools/gws-gmail-reply tools/gws-gmail-send tools/gws-gmail-triage tools/gws-people tools/gws-tasks
-'
-```
-
 ## Changing it
 
 | To change | Edit |
