@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   den.aspects.harness.homeManager =
     {
@@ -49,7 +48,7 @@
       };
 
       config = {
-        codyos.harness.skills = inputs.playbook.skills // {
+        codyos.harness.skills = config.programs.playbook.skills // {
           humanizer =
             fetch "blader" "humanizer" "8b3a17889fbf12bedae20974a3c9f9de746ed754"
               "sha256-3yO13MKUK/zF36Sq+CACMM401BhtmYz5cZmC5FX4VQw=";
@@ -61,10 +60,6 @@
             fetch "caldoai" "skills" "d5b68dace378219890d821adb3685538e2c69b04"
               "sha256-VkGhevHArTXRUV87vR5stCIOb6hPqTRJFIOsvwB68Lg="
           }/skills/untangle-codebase";
-          vision = "${
-            fetch "kunchenguid" "vision" "acf4d656188e55ce9633774e4d0c848e9ae49a02"
-              "sha256-nHweNF9lUhwbeC58XBSlgGfbVGZvJTfRoNAO/vLdkoQ="
-          }/skills/vision";
         };
 
         programs.claude-code.skills = skills;

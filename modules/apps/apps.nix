@@ -146,7 +146,6 @@
                 '';
               })
           )
-          backpass
           libnotify
           nixd
           gcalcli

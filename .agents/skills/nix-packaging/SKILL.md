@@ -39,7 +39,7 @@ Do not add a `default.nix` wrapper. `modules/flake/_overlay.nix` discovers every
   lib,
   stdenv,
   fetchFromGitHub,
-  # Other local packages are ordinary arguments, e.g. `acpx`.
+  # Other local packages are ordinary arguments, named like their directory under `packages/`.
 }:
 
 stdenv.mkDerivation {

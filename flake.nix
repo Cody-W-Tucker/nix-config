@@ -82,7 +82,10 @@
     };
     playbook = {
       url = "github:Cody-W-Tucker/dev-templates";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        llm-agents.follows = "llm-agents";
+      };
     };
   };
 
