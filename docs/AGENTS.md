@@ -15,6 +15,8 @@ Apply two tests to each sentence:
 
 Keep custom keybinds, addresses, commands that exist only here, flows that cross machines, and results that look like a fault but are intended.
 
+No one-time steps. A cleanup or migration the user runs once after a change goes to the user directly in the conversation, never into a page.
+
 The book is grouped by feature area, not by host. A page names the host only where the user meets the difference.
 
 The one exception to "no reasons" is [The Den layout](den-native-layout.md): why the repo is organized by aspects is part of how you work in it. Agent conventions and recipes go in [`modules/AGENTS.md`](../../modules/AGENTS.md), not in the book.
