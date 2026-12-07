@@ -7,4 +7,4 @@
 - Register the service's data with the [NAS backup contract](../backups/AGENTS.md).
 - Put cross-host proxy routes in the ingress. Register a Homepage card in the aspect that owns its URL; cards appear only on the host that includes them.
 - Custom options go under `codyos.*` or `nas.*`, unless you are deliberately extending an upstream module.
-- Import an upstream NixOS module only in the one aspect that uses it (`vpn-confinement` in `media`, `workflow` in `hermes-agent`).
+- Import an upstream NixOS module only in the one aspect that uses it (`vpn-confinement` in `media`).
