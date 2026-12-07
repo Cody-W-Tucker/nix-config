@@ -1,6 +1,13 @@
-beast=$1
-hermes=$2
+set -euo pipefail
+
+beast=${1:?beast copy path is required}
+hermes=${2:?hermes export path is required}
 state=${STATE_DIRECTORY:?}
+
+if [[ ! -d $beast/home ]]; then
+  printf 'No Beast session copy at %s/home yet\n' "$beast" >&2
+  exit 1
+fi
 
 import_pending() {
   local batches=$1
@@ -39,11 +46,6 @@ ingest() {
 }
 
 ingest hermes hermes "$state" DEJA_STORES=hermes "DEJA_HERMES_DB=$hermes"
-
-if [[ ! -d $beast/home ]]; then
-  printf 'No Beast session copy at %s/home yet\n' "$beast" >&2
-  exit 1
-fi
 
 ingest beast beast "$beast/home" \
   DEJA_STORES=claude,codex,copilot-chat,cursor,grok,opencode,pi \
