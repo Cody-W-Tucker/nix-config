@@ -7,10 +7,10 @@
   firewall and backups.
 - `settings.nix`: models, toolsets per platform, channels and voice.
 - `plugins.nix`: every Hermes plugin and the Python packages it needs.
-- `egress.nix`: the `hermes` user's nftables fallback and the unit's path
-  boundaries.
-- `context.nix`: the SOUL and documents, the `codyos.hermes-agent.services`
-  option behind the SOUL's service map, MCP servers, and the bridge that runs
+- `egress.nix`: the `hermes` user's nftables egress policy and hidden paths.
+- `homelab.nix`: the `codyos.hermes-agent.services` option and the `homelab`
+  starter skill built from it.
+- `context.nix`: the SOUL and documents, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
@@ -34,23 +34,18 @@ Do not reintroduce a Home Manager gateway or dashboard.
   can publish starter files under `/etc/hermes/starter-skills` for manual import;
   do not seed or reconcile the active skill library on activation.
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
-- Hermes is a trusted personal assistant with the whole homelab. The threat
-  is someone else steering it, so guard who can command it, what a hijacked
-  turn can reach that grants more power than Hermes has, and recovery. Its
-  terminal runs on the host backend inside the gateway's systemd unit; do not
-  add a per-tool sandbox or per-service allowlists. The fallbacks are the
-  unit (`ProtectSystem=strict`; `InaccessiblePaths` over the backup
-  repository, app databases and system sockets), the egress policy that
-  rejects only SSH and the Starlink management planes, and the root-run
-  Google token refresh that keeps the refresh token out of Hermes. Hermes's
-  smart approvals cover the rest.
+- Hermes is a trusted personal assistant. Its terminal runs on the host
+  backend inside the gateway's systemd unit; do not add a per-tool sandbox.
+  The boundaries are the ones every Hermes process shares: the unit
+  (`ProtectSystem=strict`, `InaccessiblePaths`), the egress policy, and the
+  root-run Google token refresh that keeps the refresh token out of Hermes.
+  Hermes's own approvals and file safety cover the rest.
 - Hermes acts on GitHub (issues, triage) through `gh` with the root-owned
   `hosts.yml` under `GH_CONFIG_DIR`. Do not move the token into `.env` as
   `GH_TOKEN`/`GITHUB_TOKEN`: Hermes scrubs those from child processes and
   `env_passthrough` cannot re-allow them.
-- Give Hermes a new service by declaring `codyos.hermes-agent.services.<name>`
-  next to the code that wires it; the SOUL lists it on the next restart.
-  Upstream replaces rather than merges lists in `settings`.
+- Declare each service Hermes uses as `codyos.hermes-agent.services.<name>`
+  beside its wiring; upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
   `workingDirectory`, which upstream requires when `documents` is set.
   `plugins.enabled` is an allowlist: an installed plugin missing from it is
