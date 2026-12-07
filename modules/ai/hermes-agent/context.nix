@@ -95,35 +95,37 @@ in
         paperless.port
       ];
 
-      systemd.tmpfiles.rules = [ "d ${caHome} 2770 ${cfg.user} ${cfg.group} - -" ];
-      systemd.services.hermes-agent = {
-        environment.CA_HOME = caHome;
-        preStart = lib.mkAfter ''
-          ${ca}/bin/ca soul compile --prefix-file ${soulPrefix} --suffix-file ${soulSuffix} --reason activation
-          ${ca}/bin/ca soul link ${hermesHome}
-        '';
-      };
-
-      systemd.services.hermes-deja-mcp = {
-        description = "Read-only search over Cody's agent sessions, for Hermes";
-        wantedBy = [ "multi-user.target" ];
-        after = [
-          "nftables.service"
-          "home-manager-${owner.name}.service"
-        ];
-        requires = [ "nftables.service" ];
-        path = [ pkgs.sqlite ];
-        environment = {
-          HOME = owner.home;
-          DEJA_HERMES_HOME = hermesHome;
+      systemd = {
+        tmpfiles.rules = [ "d ${caHome} 2770 ${cfg.user} ${cfg.group} - -" ];
+        services.hermes-agent = {
+          environment.CA_HOME = caHome;
+          preStart = lib.mkAfter ''
+            ${ca}/bin/ca soul compile --prefix-file ${soulPrefix} --suffix-file ${soulSuffix} --reason activation
+            ${ca}/bin/ca soul link ${hermesHome}
+          '';
         };
-        serviceConfig = {
-          User = owner.name;
-          SupplementaryGroups = [ cfg.group ];
-          ExecStart = "${lib.getExe (llmAgents pkgs).deja-vu} mcp --context-search --http 127.0.0.1:${toString endpoint.dejaPort}";
-          Restart = "on-failure";
-          RestartSec = 10;
-          NoNewPrivileges = true;
+
+        services.hermes-deja-mcp = {
+          description = "Read-only search over Cody's agent sessions, for Hermes";
+          wantedBy = [ "multi-user.target" ];
+          after = [
+            "nftables.service"
+            "home-manager-${owner.name}.service"
+          ];
+          requires = [ "nftables.service" ];
+          path = [ pkgs.sqlite ];
+          environment = {
+            HOME = owner.home;
+            DEJA_HERMES_HOME = hermesHome;
+          };
+          serviceConfig = {
+            User = owner.name;
+            SupplementaryGroups = [ cfg.group ];
+            ExecStart = "${lib.getExe (llmAgents pkgs).deja-vu} mcp --context-search --http 127.0.0.1:${toString endpoint.dejaPort}";
+            Restart = "on-failure";
+            RestartSec = 10;
+            NoNewPrivileges = true;
+          };
         };
       };
 

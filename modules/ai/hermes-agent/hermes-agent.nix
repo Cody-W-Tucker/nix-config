@@ -154,7 +154,7 @@
             "hermes-github-hosts" = {
               path = "${githubConfigDir}/hosts.yml";
               owner = "root";
-              group = cfg.group;
+              inherit (cfg) group;
               mode = "0440";
               content = ''
                 github.com:
