@@ -48,9 +48,9 @@
             "users"
           ];
           ReadWritePaths = [
-            "/mnt/media"
-            "/mnt/projects"
-            "/mnt/knowledge"
+            "-/mnt/media"
+            "-/mnt/projects"
+            "-/mnt/knowledge"
           ];
           InaccessiblePaths = [
             "/home"
