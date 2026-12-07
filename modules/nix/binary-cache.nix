@@ -1,4 +1,11 @@
 { den, ... }:
+let
+  cachePort = 5000;
+  markerPort = 5001;
+  markerPath = "/gc-generation";
+  gcState = "harmonia-gc";
+  refresh = "harmonia-narinfo-refresh";
+in
 {
   den.aspects = {
     nas.includes = [ den.aspects.binary-cache.server ];
@@ -8,9 +15,15 @@
       includes = [ den.aspects.nightly-build ];
 
       nixos =
-        { config, ... }:
+        { config, pkgs, ... }:
         let
-          port = 5000;
+          publishGeneration = pkgs.writeShellApplication {
+            name = "harmonia-publish-gc-generation";
+            text = ''
+              printf '%s\n' "$INVOCATION_ID" > "$STATE_DIRECTORY/generation.new"
+              mv -f "$STATE_DIRECTORY/generation.new" "$STATE_DIRECTORY/generation"
+            '';
+          };
         in
         {
           sops.secrets."nas-cache-signing-key" = { };
@@ -20,7 +33,7 @@
               enable = true;
               signKeyPaths = [ config.sops.secrets."nas-cache-signing-key".path ];
               settings = {
-                bind = "[::]:${toString port}";
+                bind = "[::]:${toString cachePort}";
                 priority = 30;
               };
             };
@@ -32,19 +45,113 @@
             };
           };
 
-          networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ port ];
+          systemd.services.harmonia-gc.serviceConfig = {
+            StateDirectory = gcState;
+            ExecStopPost = "${publishGeneration}/bin/harmonia-publish-gc-generation";
+          };
+
+          services.nginx.virtualHosts."harmonia-gc-tailnet" = {
+            listen = [
+              {
+                addr = "0.0.0.0";
+                port = markerPort;
+              }
+            ];
+            locations."= ${markerPath}".extraConfig = ''
+              allow ${config.codyos.site.hosts.beast.tailscale};
+              deny all;
+              alias /var/lib/${gcState}/generation;
+              default_type text/plain;
+              open_file_cache off;
+              add_header Cache-Control no-store always;
+              access_log off;
+              log_not_found off;
+            '';
+          };
+
+          networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
+            cachePort
+            markerPort
+          ];
         };
     };
 
     binary-cache.client.nixos =
-      { config, lib, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        nas = config.codyos.site.hosts.nas.tailscale;
+        cache = "http://${nas}:${toString cachePort}";
+        marker = "http://${nas}:${toString markerPort}${markerPath}";
+        cacheDir = "/root/.cache/nix";
+        refreshNarinfo = pkgs.writeShellApplication {
+          name = refresh;
+          runtimeInputs = [
+            pkgs.curl
+            pkgs.sqlite
+          ];
+          text = ''
+            if ! generation=$(curl --noproxy '*' --fail --silent --max-time 5 --max-filesize 64 '${marker}'); then
+              exit 0
+            fi
+            if [[ ! "$generation" =~ ^[0-9a-f]{32}$ ]]; then
+              echo "Invalid Harmonia GC generation" >&2
+              exit 1
+            fi
+            seen="$STATE_DIRECTORY/generation"
+            if [[ -f "$seen" && "$(<"$seen")" == "$generation" ]]; then
+              exit 0
+            fi
+
+            shopt -s nullglob
+            for db in ${cacheDir}/binary-cache-v*.sqlite; do
+              cleared=$(sqlite3 -bail -ifexists -cmd '.timeout 5000' "$db" "
+                DELETE FROM NARs WHERE present = 1 AND cache IN (
+                  SELECT id FROM BinaryCaches WHERE rtrim(url, '/') = '${cache}'
+                );
+                SELECT changes();
+              ")
+              printf 'Harmonia GC %s: cleared %s positive entries from %s\n' "$generation" "$cleared" "$db"
+            done
+
+            printf '%s\n' "$generation" > "$seen.new"
+            mv -f "$seen.new" "$seen"
+          '';
+        };
+      in
       {
         nix.settings = {
-          extra-substituters = lib.mkOrder 400 [ "http://${config.codyos.site.hosts.nas.tailscale}:5000" ];
+          extra-substituters = lib.mkOrder 400 [ cache ];
           extra-trusted-public-keys = lib.mkOrder 400 [
             "nas-cache-1:Uy5hdzmlVo4igOUVu0aZSZz6Y97QLF2ly2sJK21wLPg="
           ];
           connect-timeout = 5;
+        };
+
+        systemd.services.${refresh} = {
+          description = "Refresh Harmonia cache metadata after NAS garbage collection";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${refreshNarinfo}/bin/${refresh}";
+            StateDirectory = refresh;
+            StateDirectoryMode = "0700";
+            ProtectSystem = "strict";
+            ReadWritePaths = [ "-${cacheDir}" ];
+            NoNewPrivileges = true;
+          };
+        };
+
+        systemd.timers.${refresh} = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnBootSec = "30s";
+            OnUnitInactiveSec = "1min";
+            AccuracySec = "5s";
+          };
         };
       };
   };
