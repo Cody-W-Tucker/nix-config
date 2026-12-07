@@ -26,7 +26,7 @@ Hermes does not edit software or infrastructure repositories, and does not start
 
 ## What Hermes can reach
 
-Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal reaches your services, the LAN, the tailnet and the internet. SSH and the Starlink router and dish management stay blocked.
+Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal reaches your services, the LAN, the tailnet and the internet. SSH on port 22 and the Starlink router and dish management stay blocked.
 
 Ask Hermes about unread feed articles from [Miniflux](feeds-and-bookmarks.md). Name a feed or ask for recent unread items.
 

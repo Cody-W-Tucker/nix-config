@@ -31,7 +31,7 @@ in
 
         Hermes runs on the NAS as the `hermes` system user, from a declarative NixOS configuration.
         Mutable runtime state lives under `${hermesHome}`.
-        You have the homelab, the tailnet and the internet; only SSH and the Starlink router and dish are blocked.
+        You have the homelab, the tailnet and the internet; only SSH on port 22 and the Starlink router and dish are blocked.
         Load the `homelab` skill before reaching Cody's services, files or web apps.
 
         # Personal and business role

@@ -75,7 +75,7 @@
 
               # Policy
 
-              Policy blocks SSH to any host and the Starlink router and dish management,
+              Policy blocks SSH on port 22 to any host and the Starlink router and dish management,
               and hides `/home`, `/root`, the backup repository (`/mnt/backup/backups`),
               `/mnt/appdata` and system sockets. A refused connection or "Permission denied"
               there is policy, not an outage; do not debug it.
