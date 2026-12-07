@@ -5,9 +5,8 @@ stage="${XDG_STATE_HOME:-$HOME/.local/state}/agent-history"
 umask 077
 mkdir -p "$stage"
 
-# Copy a live SQLite database consistently; skip it when nothing changed since the last copy.
 snapshot() {
-  local src=$1 out="$stage/$2"
+  local src=$1 out="$stage/$2" strip=${3:-} table_count
   [ -f "$src" ] || return 0
   if [ -f "$out" ] && [ "$out" -nt "$src" ] && { [ ! -f "$src-wal" ] || [ "$out" -nt "$src-wal" ]; }; then
     return 0
@@ -15,6 +14,12 @@ snapshot() {
   mkdir -p "$(dirname "$out")"
   rm -f "$out.in-progress"
   sqlite3 "$src" ".backup '$out.in-progress'"
+  if [ "$strip" = "strip-cursor-auth" ]; then
+    table_count=$(sqlite3 "$out.in-progress" "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='ItemTable';")
+    if [ "$table_count" -gt 0 ]; then
+      sqlite3 "$out.in-progress" "DELETE FROM ItemTable WHERE key LIKE 'cursorAuth/%';"
+    fi
+  fi
   mv -f "$out.in-progress" "$out"
 }
 
@@ -22,11 +27,7 @@ snapshot "$HOME/.local/share/opencode/opencode.db" opencode/opencode.db
 snapshot "$HOME/.local/share/opencode/opencode-stable.db" opencode/opencode-stable.db
 
 cursor="$HOME/.config/Cursor/User"
-snapshot "$cursor/globalStorage/state.vscdb" cursor/globalStorage/state.vscdb
-if [ -f "$stage/cursor/globalStorage/state.vscdb" ]; then
-  # The copy keeps Cursor's chats, not its login.
-  sqlite3 "$stage/cursor/globalStorage/state.vscdb" "DELETE FROM ItemTable WHERE key LIKE 'cursorAuth/%';"
-fi
+snapshot "$cursor/globalStorage/state.vscdb" cursor/globalStorage/state.vscdb strip-cursor-auth
 rm -rf "$stage/cursor/workspaceStorage"
 for db in "$cursor"/workspaceStorage/*/state.vscdb; do
   [ -f "$db" ] || continue
@@ -47,5 +48,7 @@ for path in \
   [ -e "$path" ] && paths+=("$path")
 done
 
-rsync -aR --delete --exclude='*.lock' --exclude='session_search.sqlite*' "${paths[@]}" "$dest/home/"
+if ((${#paths[@]})); then
+  rsync -aR --delete --exclude='*.lock' --exclude='session_search.sqlite*' "${paths[@]}" "$dest/home/"
+fi
 rsync -a --delete "$stage/" "$dest/databases/"
