@@ -16,8 +16,9 @@
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` starter skill that teaches Hermes to use them.
 
-Tool procedures belong in a starter skill next to the tool, not in the SOUL.
-The SOUL carries role and identity, which every turn needs.
+Tool procedures and environment facts belong in a starter skill (the
+`homelab` skill for where things are), not in the SOUL. The SOUL carries
+only personality, role and identity.
 
 Do not reintroduce a Home Manager gateway or dashboard.
 

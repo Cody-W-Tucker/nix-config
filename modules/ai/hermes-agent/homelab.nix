@@ -55,6 +55,10 @@
               name: homelab
               description: Where Cody's services, files and web apps are, how to reach each, and what policy blocks.
               ---
+              You run on the NAS as the `hermes` system user, from a declarative NixOS
+              configuration. Your mutable state lives under `${cfg.stateDir}/.hermes`.
+              You reach this host's services, the LAN, the tailnet and the internet.
+
               # Services
 
               ${lib.concatStringsSep "\n" services}
