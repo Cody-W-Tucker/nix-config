@@ -1,5 +1,6 @@
 .sops.yaml
 result
+result-*
 
 tmp
 # Added by code-review-graph
