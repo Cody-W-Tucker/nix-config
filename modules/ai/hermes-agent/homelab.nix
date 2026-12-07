@@ -44,46 +44,44 @@
           }
         );
         default = { };
-        description = "Homelab services Hermes uses, listed in its `homelab` starter skill.";
+        description = "Homelab services Hermes uses, listed in its `homelab` skill.";
       };
 
-      config.environment.etc."hermes/starter-skills/homelab".source =
-        pkgs.linkFarm "hermes-homelab-starter-skills"
-          {
-            "tools/homelab" = pkgs.writeTextDir "SKILL.md" ''
-              ---
-              name: homelab
-              description: Where Cody's services, files and web apps are, how to reach each, and what policy blocks.
-              ---
-              You run on the NAS as the `hermes` system user, from a declarative NixOS
-              configuration. Your mutable state lives under `${cfg.stateDir}/.hermes`.
-              You reach this host's services, the LAN, the tailnet and the internet.
+      config.environment.etc."hermes/skills/homelab".source = pkgs.linkFarm "hermes-homelab-skills" {
+        "tools/homelab" = pkgs.writeTextDir "SKILL.md" ''
+          ---
+          name: homelab
+          description: Where Cody's services, files and web apps are, how to reach each, and what policy blocks.
+          ---
+          You run on the NAS as the `hermes` system user, from a declarative NixOS
+          configuration. Your mutable state lives under `${cfg.stateDir}/.hermes`.
+          You reach this host's services, the LAN, the tailnet and the internet.
 
-              # Services
+          # Services
 
-              ${lib.concatStringsSep "\n" services}
+          ${lib.concatStringsSep "\n" services}
 
-              # Files
+          # Files
 
-              - `/mnt/media`: Cody's media library.
-              - `/mnt/projects`: his projects.
-              - `/mnt/knowledge`: his notes, also searchable through QMD.
-              - `${cfg.workingDirectory}`: your workspace. Put files you send Cody here.
+          - `/mnt/media`: Cody's media library.
+          - `/mnt/projects`: his projects.
+          - `/mnt/knowledge`: his notes, also searchable through QMD.
+          - `${cfg.workingDirectory}`: your workspace. Put files you send Cody here.
 
-              # Web apps
+          # Web apps
 
-              `https://<name>.${domain}` for ${
-                lib.concatMapStringsSep ", " (lib.removeSuffix ".${domain}") webApps
-              }.
-              Apps behind Cody's sign-on answer with a login redirect; use the service above instead.
+          `https://<name>.${domain}` for ${
+            lib.concatMapStringsSep ", " (lib.removeSuffix ".${domain}") webApps
+          }.
+          Apps behind Cody's sign-on answer with a login redirect; use the service above instead.
 
-              # Policy
+          # Policy
 
-              Policy blocks SSH on port 22 to any host and the Starlink router and dish management,
-              and hides `/home`, `/root`, the backup repository (`/mnt/backup/backups`),
-              `/mnt/appdata` and system sockets. A refused connection or "Permission denied"
-              there is policy, not an outage; do not debug it.
-            '';
-          };
+          Policy blocks SSH on port 22 to any host and the Starlink router and dish management,
+          and hides `/home`, `/root`, the backup repository (`/mnt/backup/backups`),
+          `/mnt/appdata` and system sockets. A refused connection or "Permission denied"
+          there is policy, not an outage; do not debug it.
+        '';
+      };
     };
 }

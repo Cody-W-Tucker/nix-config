@@ -9,16 +9,16 @@
 - `plugins.nix`: every Hermes plugin and the Python packages it needs.
 - `egress.nix`: the `hermes` user's nftables egress policy and hidden paths.
 - `homelab.nix`: the `codyos.hermes-agent.services` option and the `homelab`
-  starter skill built from it.
+  skill built from it.
 - `context.nix`: the SOUL and documents, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
-  login, and the `reading` starter skill that teaches Hermes to use them.
+  login, and the `reading` skill that teaches Hermes to use them.
 
-Tool procedures and environment facts belong in a starter skill (the
-`homelab` skill for where things are), not in the SOUL. The SOUL carries
-only personality, role and identity.
+Tool procedures and environment facts belong in a skill (the `homelab`
+skill for where things are), not in the SOUL. The SOUL carries only
+personality, role and identity.
 
 Do not reintroduce a Home Manager gateway or dashboard.
 
@@ -31,9 +31,11 @@ Do not reintroduce a Home Manager gateway or dashboard.
   activation; put lasting settings in Nix, not in that file at runtime.
 - `context.nix` compiles the living SOUL before startup; do not also install
   `SOUL.md` via `hermesHomeFiles`.
-- Hermes owns installed skills and their enable/disable state. Tool features
-  can publish starter files under `/etc/hermes/starter-skills` for manual import;
-  do not seed or reconcile the active skill library on activation.
+- A tool's Hermes skill ships beside the tool as `/etc/hermes/skills/<pack>`;
+  every such pack is a read-only `skills.external_dirs` entry. Hermes owns
+  `~/.hermes/skills`, what it learns or installs there, and every skill's
+  enable/disable state: do not copy skills into that library or set
+  `skills.disabled` from Nix.
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
 - Hermes is a trusted personal assistant. Its terminal runs on the host
   backend inside the gateway's systemd unit; do not add a per-tool sandbox.

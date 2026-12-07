@@ -16,7 +16,7 @@ Clients of NAS services live with the service and join the harness from there: `
 
 - Manage agents, skills, tools and configuration here. Do not edit `~/.config/opencode` or `~/.claude` directly.
 - A tool brings its own skill, MCP entry, plugin and secrets in its own file. Set Home Manager options (`programs.opencode.*`, `programs.claude-code.*`, `programs.mcp.servers`) directly; the only harness options are `codyos.harness.skills` (one skill, two harness locations) and `codyos.harness.agentEnvFiles` (secret env for the agents). Claude Code plugins go straight into `programs.claude-code.plugins.<name>`.
-- `codyos.harness.skills` carries coding skills only. Skills for personal-assistant tools such as Google Workspace and the CRM ship to Hermes alone, as starter skills under `/etc/hermes/starter-skills`, even when the tool's CLI is also installed for Cody.
+- `codyos.harness.skills` carries coding skills only. Skills for personal-assistant tools such as Google Workspace and the CRM ship to Hermes alone, as skill packs under `/etc/hermes/skills`, even when the tool's CLI is also installed for Cody.
 - An agent-only secret goes in `codyos.harness.agentEnvFiles`, never a shell profile.
 - Define each MCP server once, in the file of the tool or service that owns it.
 - Keep long shell behavior and agent prose in script or Markdown files, not Nix strings.

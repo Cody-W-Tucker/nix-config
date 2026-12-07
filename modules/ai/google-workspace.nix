@@ -75,8 +75,8 @@ in
           use = "Cody's Gmail, Calendar, Drive, Docs and Sheets.";
           via = "the `gws` command and its `gws-*` skills";
         };
-        environment.etc."hermes/starter-skills/google-workspace".source =
-          pkgs.linkFarm "hermes-google-workspace-starter-skills"
+        environment.etc."hermes/skills/google-workspace".source =
+          pkgs.linkFarm "hermes-google-workspace-skills"
             (
               lib.mapAttrsToList (name: path: {
                 name = "tools/${name}";

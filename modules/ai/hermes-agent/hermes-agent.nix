@@ -68,6 +68,9 @@
           };
           workingDirectory = "${cfg.stateDir}/workspace";
           settings.gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
+          settings.skills.external_dirs = map (name: "/etc/${name}") (
+            lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
+          );
           extraDependencyGroups = [
             "edge-tts"
             "firecrawl"
@@ -122,7 +125,7 @@
           };
         };
 
-        environment.etc."hermes/starter-skills/cli".source = pkgs.linkFarm "hermes-cli-starter-skills" {
+        environment.etc."hermes/skills/cli".source = pkgs.linkFarm "hermes-cli-skills" {
           "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
         };
 
