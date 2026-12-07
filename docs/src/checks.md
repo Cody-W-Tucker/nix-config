@@ -1,17 +1,17 @@
 # Checks and standards
 
-The repo enforces its standards with flake checks. The no-mistakes pipeline runs them before merge; GitHub builds the book on pull requests.
+The repo enforces its standards with flake checks. The no-mistakes pipeline runs them before merge; GitHub deploys the book on push to `main`.
 
 ## What is checked
 
 | Check | Fails on | Runs in |
 | --- | --- | --- |
-| `formatting` | Nix not formatted with nixfmt. `nix fmt` corrects it. | no-mistakes, PRs |
-| `statix`, `deadnix` | Lint warnings, unused bindings | no-mistakes, PRs |
+| `formatting` | Nix not formatted with nixfmt. `nix fmt` corrects it. | no-mistakes |
+| `statix`, `deadnix` | Lint warnings, unused bindings | no-mistakes |
 | `lint` | Code that breaks a standard in `checks/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | no-mistakes |
-| `docs` | This book does not build, or links a repo file that does not exist | no-mistakes, PRs, and the docs deploy |
+| `docs` | This book does not build, or links a repo file that does not exist | no-mistakes and the docs deploy |
 
-No full `nix flake check` runs on pull requests.
+GitHub runs no Nix checks on pull requests.
 
 ## Running them
 
