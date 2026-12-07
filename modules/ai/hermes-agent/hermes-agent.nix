@@ -66,7 +66,6 @@
               }
             );
           };
-          backend.mode = "none";
           workingDirectory = "${cfg.stateDir}/workspace";
           extraDependencyGroups = [
             "edge-tts"
@@ -103,18 +102,10 @@
           ];
         };
 
-        codyos.hermes-agent = {
-          egress.loopbackPorts = [
-            8081
-            config.services.mealie.port
-          ];
-          sandbox.binds = [
-            {
-              src = crmDir;
-              readonly = false;
-            }
-          ];
-        };
+        codyos.hermes-agent.egress.loopbackPorts = [
+          8081
+          config.services.mealie.port
+        ];
 
         environment.etc."hermes/starter-skills/cli".source = pkgs.linkFarm "hermes-cli-starter-skills" {
           "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
@@ -145,7 +136,6 @@
             "karakeep-api-key"
             "paperless-ai-env"
             "mealie-api-key"
-            "opencode-password"
             "hass-token"
             "hermes-dashboard"
           ] (_: { });
@@ -166,7 +156,6 @@
             "hermes-env" = {
               content = ''
                 OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
-                OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}
                 KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
                 MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
                 HASS_TOKEN=${config.sops.placeholder."hass-token"}

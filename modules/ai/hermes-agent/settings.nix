@@ -41,7 +41,6 @@
     in
     {
       services.hermes-agent.settings = {
-        skills.external_dirs = [ ];
         model = {
           default = "gpt-6.2-sol";
           provider = "openai-codex";
@@ -79,7 +78,6 @@
           send = false;
           offer_version = 2;
         };
-        gateway.multiplex_profiles = true;
         webapp = {
           enabled = true;
           host = "0.0.0.0";
@@ -90,6 +88,10 @@
           default_trust = 0.5;
         };
         max_turns = 100;
+        terminal = {
+          backend = "local";
+          timeout = 600;
+        };
         web = {
           search_backend = "xai";
           extract_backend = "firecrawl";
@@ -149,12 +151,7 @@
             "delegate_task"
           ];
         };
-        discord = {
-          require_mention = true;
-          auto_thread = true;
-          reactions = true;
-          free_response_channels = [ ];
-        };
+        discord.free_response_channels = [ ];
         platforms = {
           discord.home_channel = {
             platform = "discord";
@@ -171,10 +168,7 @@
           DISCORD_HOME_CHANNEL = discordHome;
           TELEGRAM_HOME_CHANNEL = telegramHome;
         };
-        voice = {
-          auto_tts = false;
-          client_direct = false;
-        };
+        voice.client_direct = false;
         stt = {
           enabled = true;
           provider = "openai";
@@ -210,7 +204,6 @@
           user_profile_enabled = true;
         };
         compression = {
-          enabled = true;
           threshold = 0.70;
           micro_compact = false;
         };

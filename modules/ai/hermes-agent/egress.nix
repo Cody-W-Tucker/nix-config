@@ -3,70 +3,24 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
-      cfg = config.codyos.hermes-agent;
+      cfg = config.codyos.hermes-agent.egress;
       inherit (config.services.hermes-agent) user;
       owner = config.codyos.site.user.name;
       endpoint = import ./_endpoint.nix;
       ports = lib.concatMapStringsSep ", " toString;
-      hiddenSockets = [
-        "/run/tailscale"
-        "/run/nscd"
-        "/run/ssh-unix-local"
-        "/run/postgresql"
-        "/run/docker.sock"
-      ];
-      option =
-        type: description:
-        lib.mkOption {
-          inherit type description;
-          default = [ ];
-        };
     in
     {
-      options.codyos.hermes-agent = with lib.types; {
-        egress.loopbackPorts = option (listOf port) "TCP ports on IPv4 loopback that Hermes may connect to.";
-        sandbox.binds = option (listOf (attrsOf (either str bool))) "Entries for plugins.entries.bubblewrap.settings.binds.";
-        sandbox.homeAllow = option (listOf str) "Entries for plugins.entries.bubblewrap.settings.home_allow.";
+      options.codyos.hermes-agent.egress.loopbackPorts = lib.mkOption {
+        type = with lib.types; listOf port;
+        default = [ ];
+        description = "TCP ports on IPv4 loopback that Hermes may connect to.";
       };
 
       config = {
-        codyos.hermes-agent = {
-          egress.loopbackPorts = [ 53 ];
-          sandbox.binds = [
-            {
-              src = "/etc/nixos";
-              readonly = true;
-            }
-          ];
-        };
-
-        services.hermes-agent = {
-          extraPackages = with pkgs; [
-            bubblewrap
-            util-linux
-          ];
-          settings = {
-            terminal = {
-              backend = "bubblewrap";
-              cwd = config.services.hermes-agent.workingDirectory;
-              degraded_mode = "fail";
-              timeout = 600;
-            };
-            plugins.entries.bubblewrap.settings = {
-              profile = "network";
-              memory_mb = 2048;
-              cpu_seconds = 600;
-              home_default_deny = "all";
-              home_allow = cfg.sandbox.homeAllow;
-              hide = hiddenSockets;
-              inherit (cfg.sandbox) binds;
-            };
-          };
-        };
+        codyos.hermes-agent.egress.loopbackPorts = [ 53 ];
 
         networking.nftables.tables.hermes-egress = {
           family = "inet";
@@ -93,7 +47,7 @@
             chain hermes-output {
               # The gateway/dashboard may reply to clients that connected inbound.
               ct direction reply ct state established accept
-              ip daddr 127.0.0.1 tcp dport { ${ports (lib.unique cfg.egress.loopbackPorts)} } accept
+              ip daddr 127.0.0.1 tcp dport { ${ports (lib.unique cfg.loopbackPorts)} } accept
               ip daddr 127.0.0.1 udp dport 53 accept
 
               tcp dport 22 reject with tcp reset
@@ -117,8 +71,12 @@
             "/root"
             "-/mnt"
             "-/data"
-          ]
-          ++ map (path: "-${path}") hiddenSockets;
+            "-/run/tailscale"
+            "-/run/nscd"
+            "-/run/ssh-unix-local"
+            "-/run/postgresql"
+            "-/run/docker.sock"
+          ];
         };
       };
     };

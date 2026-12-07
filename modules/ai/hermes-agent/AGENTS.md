@@ -7,8 +7,8 @@
   firewall and backups.
 - `settings.nix`: models, toolsets per platform, channels and voice.
 - `plugins.nix`: every Hermes plugin and the Python packages it needs.
-- `sandbox.nix`: the `codyos.hermes-agent.{egress,sandbox}` options, the
-  bubblewrap terminal and the `hermes` user's nftables egress policy.
+- `egress.nix`: the `codyos.hermes-agent.egress.loopbackPorts` option and the
+  `hermes` user's nftables egress policy.
 - `context.nix`: the SOUL and documents, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
 
@@ -27,11 +27,23 @@ Do not reintroduce a Home Manager gateway or dashboard.
   can publish starter files under `/etc/hermes/starter-skills` for manual import;
   do not seed or reconcile the active skill library on activation.
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
-- Add terminal mounts through `codyos.hermes-agent.sandbox.binds` and loopback
-  ports through `codyos.hermes-agent.egress.loopbackPorts`; upstream replaces
-  rather than merges lists in `settings`. Check the system units as well as the
-  terminal when changing a trust boundary: MCP, gateway tools and cron are not
-  all terminal commands.
+- Hermes is a trusted personal assistant. Its terminal runs on the host
+  backend inside the gateway's systemd unit; do not add a per-tool sandbox.
+  The boundaries are the ones every Hermes process shares: the unit
+  (`ProtectSystem=strict`, `InaccessiblePaths`), the egress policy, and the
+  root-run Google token refresh that keeps the refresh token out of Hermes.
+  Hermes's own approvals, file safety and private-URL blocking cover the rest.
+- Hermes acts on GitHub (issues, triage) through `gh` with the root-owned
+  `hosts.yml` under `GH_CONFIG_DIR`. Do not move the token into `.env` as
+  `GH_TOKEN`/`GITHUB_TOKEN`: Hermes scrubs those from child processes and
+  `env_passthrough` cannot re-allow them.
+- Add loopback ports through `codyos.hermes-agent.egress.loopbackPorts`;
+  upstream replaces rather than merges lists in `settings`.
+- Do not set what upstream or Hermes already defaults, except
+  `workingDirectory`, which upstream requires when `documents` is set.
+  `plugins.enabled` is an allowlist: an installed plugin missing from it is
+  dead weight. Removing a key from `settings` does not remove it from the live
+  `config.yaml`; set the key to the value you want instead.
 
 Check Den routing and merged settings before debugging the live service.
 Gateway and Webapp diagnostics use system `journalctl`, not `--user`.
