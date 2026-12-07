@@ -95,9 +95,13 @@
           deny = [
             "*git *push*--force*"
             "*git *push* -f*"
+            "*git *push* +*"
+            "*git *push*--delete*"
+            "*git *push* :*"
             "*gh *pr merge*"
             "*gh *repo delete*"
             "*gh api*DELETE*"
+            "*gh api*merge*"
           ];
         };
         security.allow_private_urls = true;
