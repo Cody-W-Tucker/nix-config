@@ -17,9 +17,7 @@ Commands that an agent runs appear prefixed with `rtk`, which shortens long outp
 
 ## Agent commands
 
-Every agent command runs in the project's own environment: the project's `.envrc` when one applies, otherwise its flake's default dev shell.
-
-If direnv blocks a file, review and approve it on the host where the agent runs. Then retry the command.
+Every agent command runs in the project's flake dev shell.
 
 ## Shared tools
 
