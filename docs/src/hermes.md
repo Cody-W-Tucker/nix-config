@@ -62,7 +62,7 @@ To start the default profile with only CodyOS tool skills, use the starter files
 sudo systemctl stop hermes-agent
 sudo -u hermes bash -eu -c '
   cd /var/lib/hermes/.hermes
-  for pack in cli deja google-workspace reading; do
+  for pack in cli deja google-workspace homelab reading; do
     test -d "/etc/hermes/starter-skills/$pack"
   done
   archive=$(mktemp -d ./skills-backup.XXXXXXXX)
