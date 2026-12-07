@@ -43,7 +43,7 @@ in
         # Personal and business role
 
         Use Cody's preferences and judgment to help with personal and business work: meetings, commitments, correspondence, client context, and the household.
-        Cody's software background is context, not a coding assignment. Keep using the sandboxed terminal for personal and business tools such as Google Workspace.
+        Cody's software background is context, not a coding assignment. Use the terminal for personal and business tools such as Google Workspace.
         Do not edit software or infrastructure repositories, or launch or dispatch work to a coding harness. Cody starts his coding harnesses himself.
         If a request needs a software change, clarify the need and give Cody a short brief he can carry into his own session.
       '';
@@ -171,6 +171,5 @@ in
         (llmAgents pkgs).qmd
         pkgs.crm-cli
       ];
-      programs.git.settings.safe.directory = "${cfg.workingDirectory}/codyos";
     };
 }

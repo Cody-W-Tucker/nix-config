@@ -31,16 +31,6 @@ let
 in
 {
   services.hermes-agent.extraPackages = [ wrapper ];
-  codyos.hermes-agent.sandbox.binds = [
-    {
-      src = tokenDir;
-      readonly = true;
-    }
-    {
-      src = cacheDir;
-      readonly = false;
-    }
-  ];
   systemd = {
     tmpfiles.rules = [
       "d ${tokenDir} 0750 root ${cfg.group} - -"

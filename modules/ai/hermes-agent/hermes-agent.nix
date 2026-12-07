@@ -38,7 +38,6 @@
         endpoint = import ./_endpoint.nix;
         hermesHome = "${cfg.stateDir}/.hermes";
         crmDir = "${cfg.stateDir}/crm";
-        githubConfigDir = "/run/hermes-github";
         restartHermes = [ "hermes-agent.service" ];
       in
       {
@@ -66,7 +65,6 @@
               }
             );
           };
-          backend.mode = "none";
           workingDirectory = "${cfg.stateDir}/workspace";
           extraDependencyGroups = [
             "edge-tts"
@@ -80,7 +78,6 @@
             crm-cli
             curl
             ffmpeg
-            gh
             glibc.bin
             jq
             libopus
@@ -94,7 +91,6 @@
             AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
             VOICE_TOOLS_OPENAI_KEY = "local-only";
             MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
-            GH_CONFIG_DIR = githubConfigDir;
           };
           environmentFiles = map (name: config.sops.templates.${name}.path) [
             "hermes-env"
@@ -103,27 +99,16 @@
           ];
         };
 
-        codyos.hermes-agent = {
-          egress.loopbackPorts = [
-            8081
-            config.services.mealie.port
-          ];
-          sandbox.binds = [
-            {
-              src = crmDir;
-              readonly = false;
-            }
-          ];
-        };
+        codyos.hermes-agent.egress.loopbackPorts = [
+          8081
+          config.services.mealie.port
+        ];
 
         environment.etc."hermes/starter-skills/cli".source = pkgs.linkFarm "hermes-cli-starter-skills" {
           "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
         };
 
-        systemd.tmpfiles.rules = [
-          "d ${crmDir} 2770 ${cfg.user} ${cfg.group} - -"
-          "d ${githubConfigDir} 0755 root root -"
-        ];
+        systemd.tmpfiles.rules = [ "d ${crmDir} 2770 ${cfg.user} ${cfg.group} - -" ];
 
         systemd.services.hermes-agent = {
           environment = {
@@ -140,33 +125,18 @@
         sops = {
           secrets = lib.genAttrs [
             "hermes"
-            "hermes-github-token"
             "opencode-api-key"
             "karakeep-api-key"
             "paperless-ai-env"
             "mealie-api-key"
-            "opencode-password"
             "hass-token"
             "hermes-dashboard"
           ] (_: { });
 
           templates = {
-            "hermes-github-hosts" = {
-              path = "${githubConfigDir}/hosts.yml";
-              owner = "root";
-              inherit (cfg) group;
-              mode = "0440";
-              content = ''
-                github.com:
-                  user: Cody-W-Tucker
-                  oauth_token: "${config.sops.placeholder."hermes-github-token"}"
-              '';
-              restartUnits = restartHermes;
-            };
             "hermes-env" = {
               content = ''
                 OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
-                OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}
                 KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
                 MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
                 HASS_TOKEN=${config.sops.placeholder."hass-token"}

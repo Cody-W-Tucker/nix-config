@@ -36,14 +36,6 @@
           substituteInPlace "$out/plugin.yaml" \
             --replace-fail 'requires_hermes: ">=${requiresHermes}"' 'requires_hermes: ">=0.0.0"'
         '';
-      officialRev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
-      officialHash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
-      claudeSubscription = buildPlugin {
-        name = "claude-subscription-directsdk";
-        rev = officialRev;
-        hash = officialHash;
-        requiresHermes = "0.21.4";
-      };
       homeassistant = buildPlugin {
         name = "homeassistant";
         rev = "de573b2d884606d8e00895e3ce347a6e52e38959";
@@ -52,8 +44,8 @@
       };
       langfuse = buildPlugin {
         name = "langfuse";
-        rev = officialRev;
-        hash = officialHash;
+        rev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
+        hash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
         requiresHermes = "0.21.7";
       };
       advancedDelegation = buildPlugin {
@@ -61,12 +53,6 @@
         rev = "bedc9e74ef792864cd7198a8e43cedd5b585ace7";
         hash = "sha256-Dp9707nwpbsOe0N1hDuzvl7oHyP97G8puiNRQZz3bWs=";
         requiresHermes = "0.22.5";
-      };
-      bubblewrap = buildPlugin {
-        name = "bubblewrap";
-        rev = "ce149bc8d772e263e7c3ce2c196a22cb6ee70f5e";
-        hash = "sha256-NGdqJRAwNW6lRl+PZte+jmkURWSE+lw8AehuHLaMLPI=";
-        requiresHermes = "0.22.6";
       };
       googleMeet = buildPlugin {
         name = "google-meet";
@@ -128,9 +114,6 @@
         (pyPkgs.playwright.override { pyee = pyPkgs.pyee.overrideAttrs withoutTypingExtensions; })
         .overrideAttrs
           withoutTypingExtensions;
-      linkedPlugins = {
-        inherit hindsight homeassistant langfuse;
-      };
     in
     {
       playbook.workarounds = {
@@ -158,25 +141,17 @@
         8888
       ];
 
-      systemd.services.hermes-agent.preStart = lib.concatStrings (
-        lib.mapAttrsToList (name: plugin: ''
-          ln -sfn ${plugin} ${cfg.stateDir}/.hermes/plugins/${name}
-        '') linkedPlugins
-      );
+      systemd.services.hermes-agent.preStart = ''
+        ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight
+      '';
 
       services.hermes-agent = {
-        extraPlugins = lib.mkMerge [
-          (lib.mkOrder 900 [
-            homeassistant
-            claudeSubscription
-          ])
-          [
-            langfuse
-            agenda
-            googleMeet
-          ]
-          (lib.mkOrder 1100 [ advancedDelegation ])
-          (lib.mkOrder 1200 [ bubblewrap ])
+        extraPlugins = [
+          homeassistant
+          langfuse
+          agenda
+          googleMeet
+          advancedDelegation
         ];
         extraPythonPackages = [
           hindsightPython
@@ -184,7 +159,6 @@
           playwright
         ];
         environment = {
-          CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = "${llmAgents.claude-code}/bin/claude";
           HASS_URL = "http://127.0.0.1:8123";
           HERMES_LANGFUSE_BASE_URL = "http://127.0.0.1:3030";
         };
@@ -203,7 +177,6 @@
               "langfuse"
               "homeassistant"
               "advanced-delegation"
-              "bubblewrap"
               "agenda"
               "google-meet"
             ];
