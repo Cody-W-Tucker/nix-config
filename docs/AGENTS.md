@@ -64,4 +64,4 @@ ASD-STE100 writing rules for a technical reader:
 - **Diagrams:** ` ```mermaid ` blocks.
 - **Preview:** `nix shell nixpkgs#mdbook nixpkgs#jq --command mdbook serve docs --open`.
 - **Check:** `nix build .#checks.x86_64-linux.docs` (also part of `nix flake check`).
-- **Publish:** [`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) builds on pull requests and deploys on push to `main`.
+- **Publish:** [`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) deploys on push to `main`; pull requests rely on the local `checks.docs` build.
