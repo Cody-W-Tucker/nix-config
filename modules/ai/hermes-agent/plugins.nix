@@ -135,11 +135,20 @@
         };
       };
 
-      codyos.hermes-agent.egress.loopbackPorts = [
-        3030
-        8123
-        8888
-      ];
+      codyos.hermes-agent.services = {
+        home-assistant = {
+          use = "Cody's home: lights, climate, sensors and automations.";
+          via = "the `ha_*` tools";
+        };
+        hindsight = {
+          use = "Your long-term memory of Cody.";
+          via = "your memory tools";
+        };
+        langfuse = {
+          use = "Traces of your own runs.";
+          via = "the Langfuse plugin, which records them on its own";
+        };
+      };
 
       systemd.services.hermes-agent.preStart = ''
         ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight

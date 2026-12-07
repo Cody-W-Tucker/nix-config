@@ -95,6 +95,11 @@ in
             default = "192.168.1.1";
             description = "LAN default gateway (Starlink router).";
           };
+          dish = mkOption {
+            type = types.str;
+            default = "192.168.100.1";
+            description = "Starlink dish management address, reachable through the router.";
+          };
           broadcast = mkOption {
             type = types.str;
             default = "192.168.1.255";

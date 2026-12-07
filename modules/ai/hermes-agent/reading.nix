@@ -20,10 +20,10 @@
       importer = "http://127.0.0.1:${toString calibreImportPort}";
     in
     {
-      codyos.hermes-agent.egress.loopbackPorts = [
-        minifluxPort
-        calibreImportPort
-      ];
+      codyos.hermes-agent.services.reading = {
+        use = "Cody's Miniflux feeds, and importing EPUBs onto his Kobo-synced Reading shelf.";
+        via = "the `reading` skill, not Calibre or Calibre-Web directly";
+      };
 
       sops.templates."hermes-miniflux-header" = {
         owner = cfg.user;

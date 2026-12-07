@@ -71,6 +71,10 @@ in
       { pkgs, lib, ... }:
       {
         imports = [ ./_gws-token ];
+        codyos.hermes-agent.services.google-workspace = {
+          use = "Cody's Gmail, Calendar, Drive, Docs and Sheets.";
+          via = "the `gws` command and its `gws-*` skills";
+        };
         environment.etc."hermes/starter-skills/google-workspace".source =
           pkgs.linkFarm "hermes-google-workspace-starter-skills"
             (
