@@ -1,0 +1,53 @@
+beast=$1
+hermes=$2
+state=${STATE_DIRECTORY:?}
+
+import_pending() {
+  local batches=$1
+  local files
+  shopt -s nullglob
+  files=("$batches"/*.jsonl)
+  if ((${#files[@]})); then
+    deja sync import "$batches" >/dev/null
+    rm -- "${files[@]}"
+  fi
+}
+
+ingest() {
+  local source=$1 machine=$2 source_home=$3
+  shift 3
+  local batches="$state/$source/batches"
+  local -a isolated=(
+    "HOME=$source_home"
+    "XDG_CONFIG_HOME=$source_home/.config"
+    "XDG_CACHE_HOME=$state/cache"
+    "XDG_DATA_HOME=$state/data"
+    "DEJA_INDEX_DIR=$state/$source/index"
+    "DEJA_NOTES_FILE=$state/no-notes"
+    "DEJA_EMBED_OFF=1"
+    "DEJA_MACHINE=$machine"
+  )
+  mkdir -p -- "$batches"
+  import_pending "$batches"
+  env "${isolated[@]}" "$@" deja index
+  env "${isolated[@]}" "$@" deja sync export "$batches"
+  import_pending "$batches"
+}
+
+ingest hermes hermes "$state" DEJA_STORES=hermes "DEJA_HERMES_DB=$hermes"
+
+if [[ ! -d $beast/home ]]; then
+  printf 'No Beast session copy at %s/home yet\n' "$beast" >&2
+  exit 1
+fi
+
+ingest beast beast "$beast/home" \
+  DEJA_STORES=claude,codex,copilot-chat,cursor,grok,opencode,pi \
+  "DEJA_CURSOR_ROOT=$beast/databases/cursor" \
+  "DEJA_OPENCODE_DB=$beast/databases/opencode/opencode.db" \
+  "DEJA_OPENCODE_DIFFS=$beast/home/.local/share/opencode/storage/session_diff"
+
+stable="$beast/databases/opencode/opencode-stable.db"
+if [[ -f $stable ]]; then
+  ingest beast-stable beast "$state" DEJA_STORES=opencode "DEJA_OPENCODE_DB=$stable"
+fi

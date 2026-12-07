@@ -157,7 +157,14 @@ in
           path = [ pkgs.sqlite ];
           environment = {
             HOME = owner.home;
-            DEJA_HERMES_HOME = hermesHome;
+            DEJA_POLICY_FILE = pkgs.writeText "hermes-deja-policy.json" (
+              builtins.toJSON {
+                activations = {
+                  mcp.imported = false;
+                  search.imported = false;
+                };
+              }
+            );
           };
           serviceConfig = {
             User = owner.name;
@@ -186,13 +193,9 @@ in
   den.aspects.hermes-agent.provides.to-users.homeManager =
     {
       lib,
-      osConfig,
       pkgs,
       ...
     }:
-    let
-      cfg = osConfig.services.hermes-agent;
-    in
     {
       systemd.user.services.qmd-mcp = {
         Unit.Description = "QMD search over Cody's notes, for Hermes";
@@ -207,7 +210,6 @@ in
         };
         Install.WantedBy = [ "default.target" ];
       };
-      home.sessionVariables.DEJA_HERMES_HOME = "${cfg.stateDir}/.hermes";
       home.packages = [
         (llmAgents pkgs).qmd
         pkgs.crm-cli

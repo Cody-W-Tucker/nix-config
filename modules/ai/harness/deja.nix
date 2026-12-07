@@ -10,13 +10,9 @@
     }:
     let
       deja = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
-      embedding = {
-        DEJA_EMBED_URL = "http://${
-          if host.localAi then "127.0.0.1" else osConfig.codyos.site.hosts.nas.tailscale
-        }:8081/v1/embeddings";
-        DEJA_EMBED_MODEL = "qwen3-embedding-0.6b";
-        DEJA_EMBED_QUERY_PREFIX = "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery: ";
-      };
+      embedding = import ./_deja-embedding.nix (
+        if host.localAi then "127.0.0.1" else osConfig.codyos.site.hosts.nas.tailscale
+      );
       dejaMcp = pkgs.writeShellApplication {
         name = "deja-mcp";
         runtimeInputs = [ pkgs.sqlite ];
@@ -37,7 +33,7 @@
         ];
       };
 
-      xdg.configFile."deja/exclude".text = ''
+      xdg.configFile."deja/exclude".text = lib.mkIf (host.name != "nas") ''
         harness:pi
       '';
 
