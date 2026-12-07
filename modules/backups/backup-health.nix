@@ -85,10 +85,6 @@
         "--collector.textfile.directory=${textfileDir}"
       ];
 
-      system.activationScripts.cleanup-retired-restic-prom.text = ''
-        ${pkgs.coreutils}/bin/rm -f ${textfileDir}/nas_backup_restic-backups-nas-files.prom ${textfileDir}/nas_zfs_snapshots.prom
-      '';
-
       systemd.services = lib.genAttrs config.nas.backups.healthJobs (job: {
         serviceConfig = mkHealthHooks job;
       });
