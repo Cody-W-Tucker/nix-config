@@ -6,7 +6,6 @@ Web tools around the local models and Hermes, plus one CLI on both hosts.
 
 | URL | Use |
 | --- | --- |
-| [chat.homehub.tv](https://chat.homehub.tv) | Open WebUI: chat with the local models. Attached files (up to 256 MB) become searchable in the chat. |
 | [memory.homehub.tv](https://memory.homehub.tv) | Hindsight: browse, edit and delete memories behind [single sign-on](single-sign-on.md). Agents cannot delete memories; only this page can. |
 | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Langfuse: what each agent call sent and received. Shows errors for about a minute after a restart, then recovers. |
 | [opencode.homehub.tv](https://opencode.homehub.tv) | OpenCode in the browser. See [AI coding tools](harness.md). |
@@ -17,7 +16,7 @@ If Langfuse still shows errors after startup, check `journalctl -u docker-langfu
 
 ## Local models
 
-Open WebUI, dictation, Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). A model loads on request, so the first answer after a pause can take longer. Embeddings can stay loaded when you switch between 4B summarization and dictation. Inkling 2 Mini, OCR and diarization each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
+Dictation, Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). A model loads on request, so the first answer after a pause can take longer. Embeddings can stay loaded when you switch between 4B summarization and dictation. Inkling 2 Mini, OCR and diarization each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
 
 The 4B, 9B, embedding, OCR and dictation cleanup models need enough GPU memory for all their layers. If there is not enough room, they can fail to load instead of running partly on the CPU. Inkling 2 Mini can use both GPU and CPU memory.
 
@@ -45,7 +44,6 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 
 | To change | Edit |
 | --- | --- |
-| Open WebUI | [`open-webui.nix`](../../modules/ai/open-webui.nix) |
 | Local models: add, remove, tune | [`_models.nix`](../../modules/ai/llama-swap/_models.nix) |
 | Which models share the card | [`llama-swap.nix`](../../modules/ai/llama-swap/llama-swap.nix) |
 | Hindsight: models, banks | [`hindsight/server.nix`](../../modules/ai/hindsight/server.nix) |

@@ -11,9 +11,8 @@ Beast boots straight into Hyprland: greetd logs in `codyt` on VT1 with no greete
 | `SUPER + Tab`         | rofi app launcher (toggle). An already open app is focused, not started again.   |
 | `SUPER + Q`           | kitty                                                                            |
 | `SUPER + 0`           | Zen; focuses it if it is already open                                            |
-| `SUPER + A`           | Open WebUI ([chat.homehub.tv](https://chat.homehub.tv)) as a Chromium app window |
 | `SUPER + V`           | Clipboard history in rofi; the selection goes to the clipboard                   |
-| `SUPER + Shift + Tab` | rofi web search (NixOS options, GitHub)                                          |
+| `SUPER + Shift + Tab` | rofi web search (NixOS options)                                                   |
 | `SUPER + Backspace`   | rofi calculator; the result goes to the clipboard                                |
 
 ## Windows and workspaces

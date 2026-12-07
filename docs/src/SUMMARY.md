@@ -14,7 +14,7 @@
 
 - [Desktop Env](desktop.md)
 - [Desktop Apps](apps.md)
-- [Sound, printing, gaming and hardware](hardware.md)
+- [Sound, gaming and hardware](hardware.md)
 
 # AI
 
