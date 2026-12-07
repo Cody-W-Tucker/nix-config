@@ -71,7 +71,7 @@
         ) 8384;
         systemd.tmpfiles.rules = [
           "d /mnt 0755 root root - -"
-          "d /mnt/backup 0755 ${user.name} users - -"
+          "d /mnt/backup 0755 root root - -"
           "d ${share} 0755 ${user.name} users - -"
         ];
 
