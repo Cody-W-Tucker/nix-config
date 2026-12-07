@@ -30,7 +30,7 @@ Hermes uses QMD to search your indexed notes; your home directory is not mounted
 
 Ask Hermes about unread feed articles from [Miniflux](feeds-and-bookmarks.md). Name a feed or ask for recent unread items.
 
-Put an EPUB in its workspace and ask Hermes to add it to your [books](media.md). If the book is already in the library, Hermes reports it as a duplicate and adds nothing.
+Put an EPUB in its workspace and ask Hermes to add it to your [books](media.md). Hermes puts the book on the Reading shelf, so it syncs to your Kobo. If the book is already in the library, Hermes reports it as a duplicate and adds nothing.
 
 Ask Hermes about [Home Assistant](web-apps.md) by area and device. Name the room first, for example "kitchen motion sensor". Hermes searches for the matching entity and lists candidates before acting.
 
@@ -62,7 +62,7 @@ To start the default profile with only CodyOS tool skills, use the starter files
 sudo systemctl stop hermes-agent
 sudo -u hermes bash -eu -c '
   cd /var/lib/hermes/.hermes
-  for pack in cli deja google-workspace; do
+  for pack in cli deja google-workspace reading; do
     test -d "/etc/hermes/starter-skills/$pack"
   done
   archive=$(mktemp -d ./skills-backup.XXXXXXXX)
@@ -85,4 +85,5 @@ If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to c
 | Plugins | [`plugins.nix`](../../modules/ai/hermes-agent/plugins.nix) |
 | Egress policy and service confinement | [`egress.nix`](../../modules/ai/hermes-agent/egress.nix) |
 | Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
+| Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
