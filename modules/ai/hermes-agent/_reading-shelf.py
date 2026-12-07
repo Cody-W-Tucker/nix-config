@@ -14,7 +14,7 @@ CALIBRE_WEB = os.environ["CALIBRE_WEB_URL"].rstrip("/")
 USERNAME = os.environ["CALIBRE_WEB_USERNAME"]
 SHELF_NAME = os.environ["READING_SHELF_NAME"]
 LISTEN_PORT = int(os.environ["LISTEN_PORT"])
-PASSWORD = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password").read_text().strip()
+PASSWORD = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password").read_text().rstrip("\n")
 
 CSRF_INPUT = re.compile(r'name="csrf_token" value="([^"]+)"')
 SIDEBAR_SHELF = re.compile(

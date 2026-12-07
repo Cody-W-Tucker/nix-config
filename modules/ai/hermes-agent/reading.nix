@@ -31,7 +31,9 @@
         content = "X-Auth-Token: ${config.sops.placeholder."miniflux/API_KEY"}\n";
       };
 
-      sops.secrets."calibre-web" = { };
+      sops.secrets."calibre-web" = {
+        restartUnits = [ "hermes-reading-shelf.service" ];
+      };
 
       systemd.services.hermes-reading-shelf = {
         description = "Adds Hermes-imported books to Cody's Calibre-Web Reading shelf";
