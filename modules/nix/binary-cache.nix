@@ -20,6 +20,12 @@ in
           publishGeneration = pkgs.writeShellApplication {
             name = "harmonia-publish-gc-generation";
             text = ''
+              if [ "$SERVICE_RESULT" != "success" ]; then
+                exit 0
+              fi
+              if [ "$EXIT_STATUS" != "0" ]; then
+                exit 0
+              fi
               printf '%s\n' "$INVOCATION_ID" > "$STATE_DIRECTORY/generation.new"
               mv -f "$STATE_DIRECTORY/generation.new" "$STATE_DIRECTORY/generation"
             '';
