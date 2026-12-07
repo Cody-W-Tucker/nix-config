@@ -45,7 +45,7 @@ def request(path, data=None, headers=None):
     req = urllib.request.Request(CALIBRE_WEB + path, data=data, headers=headers or {})
     try:
         with calibre_web.open(req, timeout=30) as response:
-            return response.status, response.headers, response.read().decode()
+            return response.status, response.headers, response.read().decode(errors="replace")
     except urllib.error.HTTPError as error:
         return error.code, error.headers, error.read().decode(errors="replace")
     except OSError as error:
@@ -81,7 +81,11 @@ def log_in():
 def book_page(book_id, may_log_in=True):
     status, headers, page = request(f"/book/{book_id}")
     signed_in = status == 200 and 'id="logout"' in page
-    needs_login = (status == 200 and not signed_in) or "/login" in headers.get("Location", "")
+    needs_login = (
+        (status == 200 and not signed_in)
+        or status in (401, 403)
+        or "/login" in headers.get("Location", "")
+    )
     if signed_in:
         return page
     if needs_login and may_log_in:
@@ -89,7 +93,7 @@ def book_page(book_id, may_log_in=True):
         return book_page(book_id, may_log_in=False)
     if needs_login:
         raise ShelfError(502, "Calibre-Web did not accept the shelf owner's session")
-    if status == 302:
+    if status in (302, 404):
         raise ShelfError(404, f"Calibre has no book with ID {book_id}")
     raise ShelfError(502, f"Calibre-Web book page returned {status}")
 
@@ -150,7 +154,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError as error:
+                raise ShelfError(400, "Send a valid Content-Length") from error
             if length > 4096:
                 raise ShelfError(413, "Request body too large")
             self.reply(200, shelve(requested_book_id(self.rfile.read(length))))
