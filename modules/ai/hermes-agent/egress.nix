@@ -62,9 +62,6 @@
             "-/run/ssh-unix-local"
             "-/run/postgresql"
             "-/run/docker.sock"
-            "-/run/current-system/sw/bin/ssh"
-            "-/run/current-system/sw/bin/scp"
-            "-/run/current-system/sw/bin/sftp"
           ];
         };
       };

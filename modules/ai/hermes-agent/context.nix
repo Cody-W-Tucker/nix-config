@@ -58,7 +58,7 @@ in
         Mutable runtime state lives under `${hermesHome}`.
 
         You have the homelab: this host's services, the LAN, the tailnet and the internet.
-        Policy blocks the SSH client and port 22 to any host and the Starlink router and dish management. A refused connection there is policy, not an outage; do not debug it.
+        Policy blocks SSH to any host and the Starlink router and dish management. A refused connection there is policy, not an outage; do not debug it.
         Policy hides `/home`, `/root`, the backup repository (`/mnt/backup/backups`), `/mnt/appdata` and system sockets. "Permission denied" there is policy too.
 
         Files: Cody's media library is `/mnt/media`, his projects are `/mnt/projects`, and his notes are `/mnt/knowledge`, also searchable through QMD.
