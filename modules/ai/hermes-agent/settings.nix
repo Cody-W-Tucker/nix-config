@@ -95,8 +95,7 @@
           deny = [
             "*git *push*--force*"
             "*git *push* -f*"
-            "*git *push* -?f *"
-            "*git *push* -?f"
+            "*git *push* -[a-zA-Z]*f*"
             "*git *push*--prune*"
             "*git *push*--mirror*"
             "*git *push* +*"
