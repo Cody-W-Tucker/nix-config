@@ -13,5 +13,3 @@ The parent owns the plan, decisions, and final answer. Verify the evidence that 
 Unless otherwise stated, you are operating in a NixOS system.
 
 @environment@
-
-If direnv blocks the `.envrc` or reports that it failed to load, stop and report the problem. Do not run `direnv allow` yourself or silently use the default tools.

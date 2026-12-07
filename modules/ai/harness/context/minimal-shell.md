@@ -1,7 +1,6 @@
 This is a minimal environment. Do not assume system-wide installations of languages or external tools.
 
-If direnv finds a project `.envrc` in the working directory or a parent, run project commands there with `direnv exec . <command>`.
-If there is no `.envrc` and the project has a flake dev shell, use `nix develop --command <command>` unless the project documents a different entry point.
+If the project has a flake dev shell, run project commands with `nix develop --command <command>` unless the project documents a different entry point. Do not use or approve `.envrc`.
 
 If a command fails due to a missing tool, retry using `nix shell` with the appropriate package.
 Do NOT use `nix shell` for standard Unix utilities that are typically available (e.g., bash, coreutils, grep, sed, awk, git).
