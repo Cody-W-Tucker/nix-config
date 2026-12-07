@@ -692,16 +692,19 @@
     },
     "playbook": {
       "inputs": {
+        "llm-agents": [
+          "llm-agents"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796605764,
-        "narHash": "sha256-AqATW6o5o6ZgAmLFc2JmgNIEaBK50g9f2dfbjW37QDI=",
+        "lastModified": 1796619779,
+        "narHash": "sha256-HCz7bP3Bq0m121jUQY/Sz+XSlwyDRiAlzs9ijvUEZSc=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "4c1f1576d99acdbb011585a5d1c4a78aca952465",
+        "rev": "78324bdc3d1c102284d1b74867bd712b4dd3e004",
         "type": "github"
       },
       "original": {
