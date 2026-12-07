@@ -76,12 +76,9 @@ If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to c
 
 | To change | Edit |
 | --- | --- |
-| Service settings | [`_nixos/default.nix`](../../modules/ai/hermes-agent/_nixos/default.nix) |
-| Memory provider settings | [`plugins/hindsight/default.nix`](../../modules/ai/hermes-agent/_nixos/plugins/hindsight/default.nix) |
-| MCP tools | [`mcp/default.nix`](../../modules/ai/hermes-agent/_nixos/mcp/default.nix) |
-| Personal and business role instructions | [`documents/default.nix`](../../modules/ai/hermes-agent/_nixos/documents/default.nix) |
-| Terminal filesystem and network access | [`plugins/bubblewrap/default.nix`](../../modules/ai/hermes-agent/_nixos/plugins/bubblewrap/default.nix), [`egress/default.nix`](../../modules/ai/hermes-agent/_nixos/egress/default.nix) |
+| Service, secrets, firewall, backups | [`hermes-agent.nix`](../../modules/ai/hermes-agent/hermes-agent.nix) |
+| Models, per-platform tool access, channels, voice | [`settings.nix`](../../modules/ai/hermes-agent/settings.nix) |
+| Plugins | [`plugins.nix`](../../modules/ai/hermes-agent/plugins.nix) |
+| Terminal filesystem and network access | [`sandbox.nix`](../../modules/ai/hermes-agent/sandbox.nix) |
+| Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
-| Secrets | [`secrets/default.nix`](../../modules/ai/hermes-agent/_nixos/secrets/default.nix) |
-| Per-platform tool access | [`toolsets/`](../../modules/ai/hermes-agent/_nixos/toolsets) |
-| Personal plugin (Agenda) | [`plugins/personal.nix`](../../modules/ai/hermes-agent/_nixos/plugins/personal.nix) |
