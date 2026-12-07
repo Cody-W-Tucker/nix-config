@@ -83,7 +83,8 @@ If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to c
 | Service, secrets, firewall, backups | [`hermes-agent.nix`](../../modules/ai/hermes-agent/hermes-agent.nix) |
 | Models, per-platform tool access, channels, voice | [`settings.nix`](../../modules/ai/hermes-agent/settings.nix) |
 | Plugins | [`plugins.nix`](../../modules/ai/hermes-agent/plugins.nix) |
-| Egress policy and service confinement | [`egress.nix`](../../modules/ai/hermes-agent/egress.nix) |
+| Egress policy and hidden paths | [`egress.nix`](../../modules/ai/hermes-agent/egress.nix) |
+| Services, files and web apps Hermes knows | [`homelab.nix`](../../modules/ai/hermes-agent/homelab.nix) |
 | Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
 | Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
