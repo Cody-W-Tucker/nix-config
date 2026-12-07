@@ -31,7 +31,7 @@
         content = "X-Auth-Token: ${config.sops.placeholder."miniflux/API_KEY"}\n";
       };
 
-      sops.secrets."calibre-web/PASSWORD" = { };
+      sops.secrets."calibre-web" = { };
 
       systemd.services.hermes-reading-shelf = {
         description = "Adds Hermes-imported books to Cody's Calibre-Web Reading shelf";
@@ -46,7 +46,7 @@
         };
         serviceConfig = {
           ExecStart = "${lib.getExe pkgs.python3} ${./_reading-shelf.py}";
-          LoadCredential = "password:${config.sops.secrets."calibre-web/PASSWORD".path}";
+          LoadCredential = "password:${config.sops.secrets."calibre-web".path}";
           DynamicUser = true;
           Restart = "on-failure";
           RestartSec = 10;
