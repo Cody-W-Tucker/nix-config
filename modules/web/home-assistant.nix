@@ -8,6 +8,7 @@
   den.aspects.home-assistant.nixos =
     {
       config,
+      host,
       lib,
       mkNginxVhost,
       pkgs,
@@ -18,6 +19,8 @@
       inherit (config.codyos.site) domain;
     in
     {
+      networking.firewall.interfaces.${host.lanInterface}.allowedUDPPorts = [ 5353 ];
+
       codyos = {
         homepage.cards = {
           MusicAssistant = {
