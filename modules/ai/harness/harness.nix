@@ -60,12 +60,10 @@ in
         grok
         tuicr
         gnhf
-        no-mistakes
       ];
 
       codyos.harness.skills = {
         gnhf = "${llmPkgs.gnhf}/lib/node_modules/gnhf/skills/gnhf";
-        no-mistakes = "${llmPkgs.no-mistakes.src}/skills/no-mistakes";
       };
 
       xdg.configFile."tuicr/config.toml".source = ./tuicr.toml;
