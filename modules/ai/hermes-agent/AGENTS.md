@@ -33,6 +33,10 @@ Do not reintroduce a Home Manager gateway or dashboard.
   (`ProtectSystem=strict`, `InaccessiblePaths`), the egress policy, and the
   root-run Google token refresh that keeps the refresh token out of Hermes.
   Hermes's own approvals, file safety and private-URL blocking cover the rest.
+- Hermes acts on GitHub (issues, triage) through `gh` with the root-owned
+  `hosts.yml` under `GH_CONFIG_DIR`. Do not move the token into `.env` as
+  `GH_TOKEN`/`GITHUB_TOKEN`: Hermes scrubs those from child processes and
+  `env_passthrough` cannot re-allow them.
 - Add loopback ports through `codyos.hermes-agent.egress.loopbackPorts`;
   upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
