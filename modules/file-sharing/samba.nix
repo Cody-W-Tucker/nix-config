@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.samba.server ];
+  den.aspects = {
+    nas.includes = [ den.aspects.samba.server ];
+    samba.server.meta.need = "My files are reachable from other devices on the LAN.";
+  };
 
   den.aspects.samba.server.nixos =
     { config, ... }:

@@ -10,7 +10,10 @@ let
   ];
 in
 {
-  den.default.includes = [ den.aspects.homepage.cards ];
+  den = {
+    default.includes = [ den.aspects.homepage.cards ];
+    aspects.homepage.meta.need = "I open one page that links every app and shows the NAS's status.";
+  };
 
   den.aspects = {
     nas.includes = [ den.aspects.homepage ];

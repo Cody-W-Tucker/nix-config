@@ -1,5 +1,9 @@
 { den, ... }:
 {
+  den.aspects.paperless = {
+    meta.need = "I find and read my documents in Paperless.";
+    scanner.meta.need = "A document I scan lands in Paperless.";
+  };
   den.aspects = {
     nas.includes = [ den.aspects.paperless ];
     beast.includes = [ den.aspects.paperless.scanner ];

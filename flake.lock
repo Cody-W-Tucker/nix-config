@@ -697,11 +697,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796585700,
-        "narHash": "sha256-VY6RX06fQKpRY5mFH24f0ORvxS50a45DUq4Gp+g5hvs=",
+        "lastModified": 1796605764,
+        "narHash": "sha256-AqATW6o5o6ZgAmLFc2JmgNIEaBK50g9f2dfbjW37QDI=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "a58b10b7cdfdf8da8d154bb131a2a4c6709e470f",
+        "rev": "4c1f1576d99acdbb011585a5d1c4a78aca952465",
         "type": "github"
       },
       "original": {
@@ -785,7 +785,6 @@
         "stylix": "stylix",
         "vpn-confinement": "vpn-confinement",
         "whisper-diarization": "whisper-diarization",
-        "workflow": "workflow",
         "zen-browser": "zen-browser"
       }
     },
@@ -1077,26 +1076,6 @@
       "original": {
         "owner": "Cody-W-Tucker",
         "repo": "whisper-diarization",
-        "type": "github"
-      }
-    },
-    "workflow": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791820469,
-        "narHash": "sha256-nUf//cbHbO9ZWUclbujpegrAHKW8xOYqz/K2vXej9AY=",
-        "owner": "Cody-W-Tucker",
-        "repo": "runtime",
-        "rev": "b60da064d9124c78a03f9a309a8cbd11b0ff4c82",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "runtime",
         "type": "github"
       }
     },

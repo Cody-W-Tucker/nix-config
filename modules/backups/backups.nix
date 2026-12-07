@@ -1,5 +1,7 @@
 { den, ... }:
 {
+  den.aspects.backups.meta.need =
+    "If a disk or a database dies, I get my data back from last night's backup.";
   den.aspects = {
     nas.includes = [ den.aspects.backups ];
 

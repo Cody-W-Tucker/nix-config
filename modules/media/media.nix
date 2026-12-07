@@ -4,7 +4,10 @@
   ...
 }:
 {
-  den.aspects.nas.includes = [ den.aspects.media ];
+  den.aspects = {
+    nas.includes = [ den.aspects.media ];
+    media.meta.need = "My movies, shows, music and books sit in one library I reach from any device.";
+  };
 
   den.aspects.media = {
     includes = [

@@ -4,6 +4,7 @@ let
   inherit (den.lib.policy) pipe;
 in
 {
+  den.aspects.monitoring.meta.need = "I see both hosts' metrics, logs and traces in Grafana.";
   den = {
     quirks.prometheus-targets.description = "Scrape endpoints advertised by selected exporter aspects.";
     policies.collect-prometheus-targets = { host, ... }: [

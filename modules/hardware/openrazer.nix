@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.beast.includes = [ den.aspects.openrazer ];
+  den.aspects = {
+    beast.includes = [ den.aspects.openrazer ];
+    openrazer.meta.need = "I control my Razer lighting.";
+  };
 
   den.aspects.openrazer = {
     nixos =

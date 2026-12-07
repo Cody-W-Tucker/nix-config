@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.excalidraw ];
+  den.aspects = {
+    nas.includes = [ den.aspects.excalidraw ];
+    excalidraw.meta.need = "I sketch on a browser whiteboard.";
+  };
 
   den.aspects.excalidraw.nixos =
     {

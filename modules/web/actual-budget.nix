@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.actual-budget ];
+  den.aspects = {
+    nas.includes = [ den.aspects.actual-budget ];
+    actual-budget.meta.need = "I track my budget and spending in Actual.";
+  };
 
   den.aspects.actual-budget.nixos =
     {

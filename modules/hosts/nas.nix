@@ -41,7 +41,6 @@
         );
 
         services = {
-          udisks2.enable = true;
           tailscale = {
             useRoutingFeatures = "server";
             extraSetFlags = [

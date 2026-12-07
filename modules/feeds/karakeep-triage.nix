@@ -1,6 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.karakeep-triage ];
+  den.aspects = {
+    nas.includes = [ den.aspects.karakeep-triage ];
+    karakeep-triage.meta.need = {
+      experience = "Links I save are sorted into my lists for me.";
+      partOf = "karakeep";
+    };
+  };
 
   den.aspects.karakeep-triage.nixos =
     {

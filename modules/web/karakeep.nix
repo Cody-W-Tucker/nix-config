@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.karakeep ];
+  den.aspects = {
+    nas.includes = [ den.aspects.karakeep ];
+    karakeep.meta.need = "I save links and find them again.";
+  };
 
   den.aspects.karakeep.nixos =
     {

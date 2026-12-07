@@ -34,7 +34,7 @@ Without this step the build succeeds, but services that need secrets fail to sta
 
 ## 4. First build
 
-The flake fetches two private repos: `nixos-secrets` and `runtime` (the `workflow` input). The machine reads its GitHub token from sops only after its first activation, so pass a fine-grained, read-only token for both repos once:
+The flake fetches one private repo, `nixos-secrets`. The machine reads its GitHub token from sops only after its first activation, so pass a fine-grained, read-only token for it once:
 
 ```bash
 read -s GITHUB_TOKEN

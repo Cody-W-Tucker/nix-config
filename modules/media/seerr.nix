@@ -1,4 +1,5 @@
 {
+  den.aspects.seerr.meta.need = "I request a movie or show and it turns up in my library.";
   den.aspects.seerr.nixos =
     {
       mkNginxVhost,

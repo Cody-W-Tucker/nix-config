@@ -1,4 +1,5 @@
 {
+  den.aspects.shelfmark.meta.need = "I find books and audiobooks to add to the library.";
   den.aspects.shelfmark.nixos =
     {
       config,

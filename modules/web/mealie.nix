@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.mealie ];
+  den.aspects = {
+    nas.includes = [ den.aspects.mealie ];
+    mealie.meta.need = "I keep and find my recipes.";
+  };
 
   den.aspects.mealie.nixos =
     {

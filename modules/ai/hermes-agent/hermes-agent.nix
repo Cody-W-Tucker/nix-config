@@ -1,10 +1,22 @@
 {
   den,
-  inputs,
   ...
 }:
 {
-  den.aspects.nas.includes = [ den.aspects.hermes-agent ];
+  den.aspects = {
+    nas.includes = [ den.aspects.hermes-agent ];
+    hermes-agent.meta.need = {
+      experience = "Hermes works for me across my Google Workspace, notes and past sessions.";
+      partOf = "local-ai";
+      servedBy = [
+        "services.hermes-agent"
+        "systemd.services.hermes-deja-mcp"
+        "systemd.services.hermes-gws-token"
+        "systemd.timers.hermes-gws-token"
+        "home-manager.users.codyt.systemd.user.services.qmd-mcp"
+      ];
+    };
+  };
 
   den.aspects.hermes-agent = {
     includes = [ den.aspects.google-workspace.hermes ];
@@ -17,10 +29,8 @@
         hermesHome = "${config.services.hermes-agent.stateDir}/.hermes";
       in
       {
-        imports = [
-          inputs.workflow.nixosModules.default
-          ./_nixos
-        ];
+
+        imports = [ ./_nixos ];
 
         users.users.${site.user.name}.extraGroups = [ config.services.hermes-agent.group ];
 

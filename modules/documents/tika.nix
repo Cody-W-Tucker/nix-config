@@ -1,6 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.tika ];
+  den.aspects = {
+    nas.includes = [ den.aspects.tika ];
+    tika.meta.need = {
+      experience = "Paperless reads the text of the office files and email I drop in.";
+      partOf = "paperless";
+    };
+  };
 
   den.aspects.tika.nixos =
     { config, mkNginxVhost, ... }:

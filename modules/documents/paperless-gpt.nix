@@ -1,6 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.paperless-gpt ];
+  den.aspects = {
+    nas.includes = [ den.aspects.paperless-gpt ];
+    paperless-gpt.meta.need = {
+      experience = "My documents get titles and tags without me typing them.";
+      partOf = "paperless";
+    };
+  };
 
   den.aspects.paperless-gpt.nixos =
     {

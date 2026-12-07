@@ -1,4 +1,6 @@
 {
+  den.aspects.arr-stack.meta.need =
+    "Requested movies, shows, music and books are found, fetched and subtitled for me.";
   den.aspects.arr-stack.nixos =
     {
       config,

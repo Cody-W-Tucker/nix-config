@@ -1,4 +1,6 @@
 {
+  den.aspects.nightly-build.meta.need =
+    "Updates are already built when I run update, and the NAS follows main by itself.";
   den.aspects.nightly-build.nixos =
     {
       config,

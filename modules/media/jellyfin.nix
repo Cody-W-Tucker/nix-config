@@ -1,4 +1,5 @@
 {
+  den.aspects.jellyfin.meta.need = "I watch movies and TV.";
   den.aspects.jellyfin.nixos =
     {
       config,

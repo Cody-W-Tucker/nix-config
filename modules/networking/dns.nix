@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.dns ];
+  den.aspects = {
+    nas.includes = [ den.aspects.dns ];
+    dns.meta.need = "Ad and malware domains are blocked for every device at home.";
+  };
 
   den.aspects.dns.nixos =
     {

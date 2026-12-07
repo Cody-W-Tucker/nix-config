@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.default.includes = [ den.aspects.nginx ];
+  den = {
+    default.includes = [ den.aspects.nginx ];
+    aspects.nginx.server.meta.need = "My devices reach home apps by name, with valid certificates.";
+  };
 
   den.aspects = {
     nas.includes = [ den.aspects.nginx.server ];

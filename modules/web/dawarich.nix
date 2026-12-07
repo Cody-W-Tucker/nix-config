@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.dawarich ];
+  den.aspects = {
+    nas.includes = [ den.aspects.dawarich ];
+    dawarich.meta.need = "I can look back at where I have been.";
+  };
 
   den.aspects.dawarich.nixos =
     {

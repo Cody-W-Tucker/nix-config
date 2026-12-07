@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.photos ];
+  den.aspects = {
+    nas.includes = [ den.aspects.photos ];
+    photos.meta.need = "Photos and videos from my phone land in my library.";
+  };
 
   den.aspects.photos.nixos =
     {

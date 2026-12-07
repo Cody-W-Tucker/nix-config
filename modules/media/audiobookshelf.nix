@@ -1,4 +1,5 @@
 {
+  den.aspects.audiobookshelf.meta.need = "I listen to audiobooks and podcasts.";
   den.aspects.audiobookshelf.nixos =
     {
       config,

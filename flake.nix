@@ -61,10 +61,6 @@
         ai-data-extractor.inputs.nixpkgs.follows = "nixpkgs-unstable";
       };
     };
-    workflow = {
-      url = "github:Cody-W-Tucker/runtime";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     miniflux-curator = {
       url = "github:Cody-W-Tucker/miniflux-curator";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

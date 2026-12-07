@@ -1,5 +1,9 @@
 { den, ... }:
 {
+  den.aspects.egress-audit.meta.need = {
+    experience = "I see which programs on either host connect out, and to where.";
+    partOf = "monitoring";
+  };
   den.aspects = {
     beast.includes = [
       den.aspects.egress-audit

@@ -1,5 +1,6 @@
 { den, ... }:
 {
+  den.aspects.syncthing.meta.need = "My files stay in sync across my devices.";
   den.aspects = {
     beast.includes = [ den.aspects.syncthing ];
     nas.includes = [
