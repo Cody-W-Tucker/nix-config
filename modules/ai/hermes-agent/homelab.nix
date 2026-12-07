@@ -70,7 +70,14 @@
 
           # Web apps
 
-          ${if webApps == [ ] then "No public web apps are exposed." else "`https://<name>.${domain}` for ${lib.concatMapStringsSep ", " (lib.removeSuffix ".${domain}") webApps}."}
+          ${
+            if webApps == [ ] then
+              "No public web apps are exposed."
+            else
+              "`https://<name>.${domain}` for ${
+                lib.concatMapStringsSep ", " (lib.removeSuffix ".${domain}") webApps
+              }."
+          }
           Apps behind Cody's sign-on answer with a login redirect; use the service above instead.
 
           # Policy
