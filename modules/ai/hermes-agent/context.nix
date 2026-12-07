@@ -26,16 +26,16 @@ in
           lib.attrNames (
             lib.filterAttrs (
               name: vhost:
-                lib.hasSuffix ".${domain}" name
-                && (
-                  (vhost.listen or [ ]) == [ ]
-                  || lib.any (
-                    l:
-                    (l.addr or "0.0.0.0") != "127.0.0.1"
-                    && (l.addr or "0.0.0.0") != "::1"
-                    && (l.addr or "0.0.0.0") != "localhost"
-                  ) (vhost.listen or [ ])
-                )
+              lib.hasSuffix ".${domain}" name
+              && (
+                (vhost.listen or [ ]) == [ ]
+                || lib.any (
+                  l:
+                  (l.addr or "0.0.0.0") != "127.0.0.1"
+                  && (l.addr or "0.0.0.0") != "::1"
+                  && (l.addr or "0.0.0.0") != "localhost"
+                ) (vhost.listen or [ ])
+              )
             ) config.services.nginx.virtualHosts
           )
         )
