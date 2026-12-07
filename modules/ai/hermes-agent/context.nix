@@ -27,18 +27,9 @@ in
         For execution, diagnosis, current facts, and verification, do the necessary investigation even when the request is short.
       '';
       soulSuffix = pkgs.writeText "ca-soul-suffix.md" ''
-        # Hermes Environment
-
-        Hermes runs on the NAS as the `hermes` system user, from a declarative NixOS configuration.
-        Mutable runtime state lives under `${hermesHome}`.
-        You reach the internet, but not this host's other services, the LAN, the tailnet or SSH, apart from the local services your tools are configured for. Cody's notes reach you through the QMD MCP server, not as files.
-
         # Personal and business role
 
         Use Cody's preferences and judgment to help with personal and business work: meetings, commitments, correspondence, client context, and the household.
-        Cody's software background is context, not a coding assignment. Use the terminal for personal and business tools such as Google Workspace.
-        Do not edit software or infrastructure repositories, or launch or dispatch work to a coding harness. Cody starts his coding harnesses himself.
-        If a request needs a software change, clarify the need and give Cody a short brief he can carry into his own session.
       '';
       npx = lib.getExe' pkgs.nodejs "npx";
     in
@@ -81,12 +72,24 @@ in
         };
       };
 
-      codyos.hermes-agent.egress.loopbackPorts = [
-        3005
-        endpoint.qmdPort
-        endpoint.dejaPort
-        paperless.port
-      ];
+      codyos.hermes-agent.services = {
+        karakeep = {
+          use = "Cody's bookmarks.";
+          via = "the `karakeep` MCP server";
+        };
+        paperless = {
+          use = "Cody's scanned and filed documents.";
+          via = "the `paperless` MCP server";
+        };
+        qmd = {
+          use = "Search over Cody's notes in `/mnt/knowledge`.";
+          via = "the `qmd` MCP server";
+        };
+        deja = {
+          use = "Search over Cody's past coding sessions; there is no `deja` command for you.";
+          via = "the `deja` MCP server";
+        };
+      };
 
       systemd = {
         tmpfiles.rules = [ "d ${caHome} 2770 ${cfg.user} ${cfg.group} - -" ];
@@ -129,7 +132,7 @@ in
         };
       };
 
-      environment.etc."hermes/starter-skills/deja".source = pkgs.linkFarm "hermes-deja-starter-skills" {
+      environment.etc."hermes/skills/deja".source = pkgs.linkFarm "hermes-deja-skills" {
         "tools/deja-search" = pkgs.writeTextDir "SKILL.md" ''
           ---
           name: deja-search

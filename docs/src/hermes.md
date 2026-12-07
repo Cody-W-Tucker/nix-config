@@ -22,11 +22,9 @@ After rotating a Hermes secret and applying the new configuration, restart Herme
 
 Ask Hermes about personal and business work: meetings, commitments, correspondence, client context, and the household.
 
-Hermes does not edit software or infrastructure repositories, and does not start or dispatch coding work. When a request needs a software change, Hermes clarifies the need and gives a short brief to carry into a coding session.
-
 ## What Hermes can reach
 
-Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal has internet access, but ordinary SSH on port 22 and connections to private-network addresses are blocked except for the services configured for Hermes.
+Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal reaches your services, the LAN, the tailnet and the internet. SSH on port 22 and the Starlink router and dish management stay blocked.
 
 Ask Hermes about unread feed articles from [Miniflux](feeds-and-bookmarks.md). Name a feed or ask for recent unread items.
 
@@ -54,27 +52,16 @@ Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes 
 
 ## Manage skills
 
-Enter `/skills` in a chat. Install and enable skills in Hermes; a CodyOS update does not reinstall them.
+Nix publishes each tool pack to `/etc/hermes/skills/<pack>`, and every pack is a read-only `skills.external_dirs` entry. Hermes owns `~/.hermes/skills`, what it learns or installs there, and every skill's enable/disable state. Enter `/skills` in a chat to enable or disable skills; a CodyOS update does not change those toggles.
 
-To start the default profile with only CodyOS tool skills, use the starter files after the NAS update. Stop Hermes before moving its skill library. This keeps a copy of the old library and leaves chats, memory, and named profiles alone. Scheduled jobs that reference an archived skill need that skill restored before they can use it again.
+If this NAS previously imported starter skills into the skill library, remove those copies once. They shadow the Nix packs of the same name.
 
 ```bash
-sudo systemctl stop hermes-agent
 sudo -u hermes bash -eu -c '
-  cd /var/lib/hermes/.hermes
-  for pack in cli deja google-workspace reading; do
-    test -d "/etc/hermes/starter-skills/$pack"
-  done
-  archive=$(mktemp -d ./skills-backup.XXXXXXXX)
-  install -d -m 2770 "$archive/starter"
-  cp -rL --no-preserve=mode,ownership /etc/hermes/starter-skills/*/. "$archive/starter/"
-  if [ -d skills ]; then mv -- skills "$archive/"; fi
-  mv -- "$archive/starter" skills
-  touch .no-bundled-skills
+  cd /var/lib/hermes/.hermes/skills
+  rm -rf tools/crm-cli tools/deja-search tools/homelab media/reading tools/gws-shared tools/gws-calendar tools/gws-calendar-agenda tools/gws-calendar-insert tools/gws-gmail tools/gws-gmail-read tools/gws-gmail-reply tools/gws-gmail-send tools/gws-gmail-triage tools/gws-people tools/gws-tasks
 '
 ```
-
-If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to check the starter list. Hermes can also include its own essential skills.
 
 ## Changing it
 
@@ -83,7 +70,8 @@ If the copy succeeds, start `hermes-agent` again. Enter `/skills` in a chat to c
 | Service, secrets, firewall, backups | [`hermes-agent.nix`](../../modules/ai/hermes-agent/hermes-agent.nix) |
 | Models, per-platform tool access, channels, voice | [`settings.nix`](../../modules/ai/hermes-agent/settings.nix) |
 | Plugins | [`plugins.nix`](../../modules/ai/hermes-agent/plugins.nix) |
-| Egress policy and service confinement | [`egress.nix`](../../modules/ai/hermes-agent/egress.nix) |
+| Egress policy and hidden paths | [`egress.nix`](../../modules/ai/hermes-agent/egress.nix) |
+| Services, files and web apps Hermes knows | [`homelab.nix`](../../modules/ai/hermes-agent/homelab.nix) |
 | Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
 | Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |

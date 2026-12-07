@@ -67,6 +67,10 @@
             );
           };
           workingDirectory = "${cfg.stateDir}/workspace";
+          settings.gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
+          settings.skills.external_dirs = map (name: "/etc/${name}") (
+            lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
+          );
           extraDependencyGroups = [
             "edge-tts"
             "firecrawl"
@@ -102,12 +106,26 @@
           ];
         };
 
-        codyos.hermes-agent.egress.loopbackPorts = [
-          8081
-          config.services.mealie.port
-        ];
+        codyos.hermes-agent.services = {
+          local-models = {
+            use = "Cody's local language, speech and embedding models (OpenAI-compatible).";
+            via = "`http://127.0.0.1:8081/v1`";
+          };
+          mealie = {
+            use = "Cody's recipes and meal plans.";
+            via = "its API at `$MEALIE_BASE_URL` with `$MEALIE_API_KEY`";
+          };
+          github = {
+            use = "Cody's GitHub issues and pull requests; `/etc/nixos` is the read-only CodyOS checkout.";
+            via = "the `gh` command";
+          };
+          crm = {
+            use = "Cody's contacts and client relationships.";
+            via = "the `crm` command";
+          };
+        };
 
-        environment.etc."hermes/starter-skills/cli".source = pkgs.linkFarm "hermes-cli-starter-skills" {
+        environment.etc."hermes/skills/cli".source = pkgs.linkFarm "hermes-cli-skills" {
           "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
         };
 
@@ -119,6 +137,9 @@
         systemd.services.hermes-agent = {
           environment = {
             CRM_DB = "${crmDir}/crm.db";
+            GIT_CONFIG_COUNT = "1";
+            GIT_CONFIG_KEY_0 = "safe.directory";
+            GIT_CONFIG_VALUE_0 = "/etc/nixos";
             LD_LIBRARY_PATH = lib.concatStringsSep ":" [
               "/run/opengl-driver/lib"
               "/run/current-system/sw/lib"

@@ -7,16 +7,18 @@
   firewall and backups.
 - `settings.nix`: models, toolsets per platform, channels and voice.
 - `plugins.nix`: every Hermes plugin and the Python packages it needs.
-- `egress.nix`: the `codyos.hermes-agent.egress.loopbackPorts` option and the
-  `hermes` user's nftables egress policy.
+- `egress.nix`: the `hermes` user's nftables egress policy and hidden paths.
+- `homelab.nix`: the `codyos.hermes-agent.services` option and the `homelab`
+  skill built from it.
 - `context.nix`: the SOUL and documents, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
-  login, and the `reading` starter skill that teaches Hermes to use them.
+  login, and the `reading` skill that teaches Hermes to use them.
 
-Tool procedures belong in a starter skill next to the tool, not in the SOUL.
-The SOUL carries role and identity, which every turn needs.
+Tool procedures and environment facts belong in a skill (the `homelab`
+skill for where things are), not in the SOUL. The SOUL carries only
+personality, role and identity.
 
 Do not reintroduce a Home Manager gateway or dashboard.
 
@@ -29,22 +31,24 @@ Do not reintroduce a Home Manager gateway or dashboard.
   activation; put lasting settings in Nix, not in that file at runtime.
 - `context.nix` compiles the living SOUL before startup; do not also install
   `SOUL.md` via `hermesHomeFiles`.
-- Hermes owns installed skills and their enable/disable state. Tool features
-  can publish starter files under `/etc/hermes/starter-skills` for manual import;
-  do not seed or reconcile the active skill library on activation.
+- A tool's Hermes skill ships beside the tool as `/etc/hermes/skills/<pack>`;
+  every such pack is a read-only `skills.external_dirs` entry. Hermes owns
+  `~/.hermes/skills`, what it learns or installs there, and every skill's
+  enable/disable state: do not copy skills into that library or set
+  `skills.disabled` from Nix.
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
 - Hermes is a trusted personal assistant. Its terminal runs on the host
   backend inside the gateway's systemd unit; do not add a per-tool sandbox.
   The boundaries are the ones every Hermes process shares: the unit
   (`ProtectSystem=strict`, `InaccessiblePaths`), the egress policy, and the
   root-run Google token refresh that keeps the refresh token out of Hermes.
-  Hermes's own approvals, file safety and private-URL blocking cover the rest.
+  Hermes's own approvals and file safety cover the rest.
 - Hermes acts on GitHub (issues, triage) through `gh` with the root-owned
   `hosts.yml` under `GH_CONFIG_DIR`. Do not move the token into `.env` as
   `GH_TOKEN`/`GITHUB_TOKEN`: Hermes scrubs those from child processes and
   `env_passthrough` cannot re-allow them.
-- Add loopback ports through `codyos.hermes-agent.egress.loopbackPorts`;
-  upstream replaces rather than merges lists in `settings`.
+- Declare each service Hermes uses as `codyos.hermes-agent.services.<name>`
+  beside its wiring; upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
   `workingDirectory`, which upstream requires when `documents` is set.
   `plugins.enabled` is an allowlist: an installed plugin missing from it is
