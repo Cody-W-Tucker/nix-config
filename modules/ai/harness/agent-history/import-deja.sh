@@ -8,8 +8,12 @@ import_pending() {
   shopt -s nullglob
   files=("$batches"/*.jsonl)
   if ((${#files[@]})); then
-    deja sync import "$batches" >/dev/null
-    rm -- "${files[@]}"
+    local log="${batches%/batches}/import.log"
+    if ! deja sync import "$batches" >"$log" 2>&1; then
+      printf 'Déjà Vu import failed; see %s\n' "$log" >&2
+      return 1
+    fi
+    rm -- "${files[@]}" "$log"
   fi
 }
 
@@ -29,7 +33,7 @@ ingest() {
   )
   mkdir -p -- "$batches"
   import_pending "$batches"
-  env "${isolated[@]}" "$@" deja index
+  env "${isolated[@]}" "$@" deja index --rebuild
   env "${isolated[@]}" "$@" deja sync export "$batches"
   import_pending "$batches"
 }
