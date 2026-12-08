@@ -33,7 +33,6 @@
       }:
       let
         cfg = config.services.hermes-agent;
-        site = config.codyos.site;
         system = pkgs.stdenv.hostPlatform.system;
         endpoint = import ./_endpoint.nix;
         hermesHome = "${cfg.stateDir}/.hermes";
@@ -194,8 +193,6 @@
             };
           };
         };
-
-        users.users.${site.user.name}.extraGroups = [ cfg.group ];
 
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
           endpoint.port
