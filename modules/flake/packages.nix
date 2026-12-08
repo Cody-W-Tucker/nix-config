@@ -14,6 +14,7 @@ in
         turn-check = inputs.playbook.lib.turnCheck {
           inherit pkgs;
           steps = [ pkgs.den-routing ];
+          iets = inputs.iets.packages.x86_64-linux.default;
         };
       };
   };
