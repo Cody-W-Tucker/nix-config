@@ -33,7 +33,6 @@
       }:
       let
         cfg = config.services.hermes-agent;
-        site = config.codyos.site;
         system = pkgs.stdenv.hostPlatform.system;
         endpoint = import ./_endpoint.nix;
         hermesHome = "${cfg.stateDir}/.hermes";
@@ -53,14 +52,6 @@
           obsolete =
             lib.versionAtLeast inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${system}.patchelf.version
               "0.19.2";
-        };
-
-        playbook.workarounds.hermes-control-dir-mode = {
-          reason = "The hermes-agent NixOS module provisions stateDir and hermesHome as 2770 for shared-group access, but Hermes's gateway discovery rejects a group-writable control dir when the group has supplementary members, and codyt is in the hermes group. The 2750 tmpfiles and activation overrides run after the module's 2770 ones. Upstream PR #151998 is still open, so obsolete stays false.";
-          upstream = "https://github.com/NousResearch/hermes-agent/issues/149586";
-          reviewBy = "2027-01-15";
-          breaks = "After every rebuild switch or boot, Hermes routines and the hermes CLI fail to reach the gateway with GatewayUnavailableError: Gateway inaccessible: unsafe_control_permissions (/var/lib/hermes/.hermes has mode 2770, writable by another user; chmod go-w /var/lib/hermes/.hermes).";
-          undo = "In modules/ai/hermes-agent/hermes-agent.nix, delete the two 2750 tmpfiles entries for cfg.stateDir and hermesHome, delete the system.activationScripts.hermes-agent-home-modes block, and delete this workaround entry.";
         };
 
         services.hermes-agent = {
@@ -137,16 +128,10 @@
           "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
         };
 
-        systemd.tmpfiles.rules = lib.mkAfter [
+        systemd.tmpfiles.rules = [
           "d ${crmDir} 2770 ${cfg.user} ${cfg.group} - -"
           "d ${githubConfigDir} 0755 root root -"
-          "d ${cfg.stateDir} 2750 ${cfg.user} ${cfg.group} - -"
-          "d ${hermesHome} 2750 ${cfg.user} ${cfg.group} - -"
         ];
-
-        system.activationScripts.hermes-agent-home-modes = lib.stringAfter [ "hermes-agent-setup" ] ''
-          chmod 2750 ${cfg.stateDir} ${hermesHome}
-        '';
 
         systemd.services.hermes-agent = {
           environment = {
@@ -208,8 +193,6 @@
             };
           };
         };
-
-        users.users.${site.user.name}.extraGroups = [ cfg.group ];
 
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
           endpoint.port
