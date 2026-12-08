@@ -16,7 +16,7 @@
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` skill that teaches Hermes to use them.
 - `budget.nix`: the `actual` CLI against Actual on loopback, its password and
-  sync ID in `hermes-env`, and the `budget` skill. The CLI runs through `npx`
+  sync ID in `hermes-budget-env`, and the `budget` skill. The CLI runs through `npx`
   at the server's version.
 
 Tool procedures and environment facts belong in a skill (the `homelab`
