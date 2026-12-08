@@ -16,8 +16,8 @@
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` skill that teaches Hermes to use them.
 - `budget.nix`: the `actual` CLI against Actual on loopback, its password and
-  sync ID in `hermes-env`, and the `budget` skill. `packages/actual-cli` stays
-  at the server's version; a mismatch raises an evaluation warning.
+  sync ID in `hermes-env`, and the `budget` skill. The CLI runs through `npx`
+  at the server's version.
 
 Tool procedures and environment facts belong in a skill (the `homelab`
 skill for where things are), not in the SOUL. The SOUL carries only
@@ -50,6 +50,9 @@ Do not reintroduce a Home Manager gateway or dashboard.
   `hosts.yml` under `GH_CONFIG_DIR`. Do not move the token into `.env` as
   `GH_TOKEN`/`GITHUB_TOKEN`: Hermes scrubs those from child processes and
   `env_passthrough` cannot re-allow them.
+- Give Hermes an npm or Python tool through a version-pinned `npx`/`uvx`
+  wrapper in `extraPackages`, not a package under `packages/`. Package it only
+  when Cody asks for that.
 - Declare each service Hermes uses as `codyos.hermes-agent.services.<name>`
   beside its wiring; upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except

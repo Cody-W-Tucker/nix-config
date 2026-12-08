@@ -15,14 +15,15 @@
         via = "the `actual` command (see the `budget` skill)";
       };
 
-      warnings = lib.optional (pkgs.actual-cli.version != actual.package.version) ''
-        actual-cli ${pkgs.actual-cli.version} differs from the Actual server ${actual.package.version}.
-        Regenerate packages/actual-cli/package-lock.json for the server's version so Hermes
-        does not open the budget with a mismatched client.
-      '';
-
       services.hermes-agent = {
-        extraPackages = [ pkgs.actual-cli ];
+        extraPackages = [
+          (pkgs.writeShellApplication {
+            name = "actual";
+            runtimeInputs = [ pkgs.nodejs_22 ];
+            runtimeEnv.NPM_CONFIG_UPDATE_NOTIFIER = "false";
+            text = ''exec npx --yes --prefer-offline @actual-app/cli@${actual.package.version} "$@"'';
+          })
+        ];
         environment.ACTUAL_SERVER_URL = "http://${actual.settings.hostname}:${toString actual.settings.port}";
       };
 
