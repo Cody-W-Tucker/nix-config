@@ -208,6 +208,14 @@
                     if ($request_method != GET) { return 405; }
                   '';
                 };
+                "~ ^/v1/default/banks/codyos/(pages/(tree|search|kp-[a-zA-Z0-9-]+)|knowledge-base/(tree|search|pages/kp-[a-zA-Z0-9-]+))$" =
+                  {
+                    proxyPass = local;
+                    recommendedProxySettings = false;
+                    extraConfig = beastOnlyProxy + ''
+                      if ($request_method != GET) { return 405; }
+                    '';
+                  };
                 "/".return = "404";
               };
           };

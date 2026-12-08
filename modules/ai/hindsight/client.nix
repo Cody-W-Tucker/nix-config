@@ -60,6 +60,14 @@
           "/etc/nixos" = "codyos";
           "${config.home.homeDirectory}/Projects/Cognitive-Assistant" = "cognitive-assistant";
         };
+        banks = lib.optionalAttrs host.localAi {
+          codyos = {
+            manageBankConfig = true;
+            autoSeed = true;
+            codebaseSurvey = true;
+            gitIngest = "message";
+          };
+        };
         autoInject = "recall";
         autoInjectEveryTurns = 1;
         manageBankConfig = false;
