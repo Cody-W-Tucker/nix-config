@@ -32,6 +32,8 @@ Put an EPUB in its workspace and ask Hermes to add it to your [books](media.md).
 
 Ask Hermes about [Home Assistant](web-apps.md) by area and device. Name the room first, for example "kitchen motion sensor". Hermes searches for the matching entity and lists candidates before acting.
 
+Ask Hermes about your budget in [Actual Budget](web-apps.md): accounts, spending, transactions, categories and payees. Hermes states the change and waits for your go-ahead before it changes the budget.
+
 Once Google Workspace is authorized, ask Hermes to triage your inbox, reply to a message or add an event. Put attachments in its workspace. In the private secrets repo, open `sops edit secrets/hermes-gws.yaml`. Add the JSON from `gws auth export --unmasked` as a YAML block string under `oauth: |-`, indenting every JSON line by two spaces. Use a `gws` login with only the scopes you want Hermes to have, and keep the export out of terminal output and chat. Follow [the secret update steps](secrets.md#add-or-change-a-secret) to publish the encrypted file and update the NAS's lock. A login on your own account does not sign Hermes in.
 
 The long-lived credential stays outside Hermes. `gws` in the terminal uses a short-lived access token; any command in that terminal can read it while it is valid. If `gws` reports no access token and `systemctl status hermes-gws-token.timer` says the unit is missing, finish enrollment above. If the timer exists, check `journalctl -u hermes-gws-token` for refresh errors.
@@ -65,4 +67,5 @@ Nix publishes each tool pack to `/etc/hermes/skills/<pack>`, and every pack is a
 | Services, files and web apps Hermes knows | [`homelab.nix`](../../modules/ai/hermes-agent/homelab.nix) |
 | Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
 | Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
+| Budget CLI and skill | [`budget.nix`](../../modules/ai/hermes-agent/budget.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
