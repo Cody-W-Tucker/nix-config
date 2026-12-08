@@ -15,6 +15,9 @@
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` skill that teaches Hermes to use them.
+- `budget.nix`: the `actual` CLI against Actual on loopback, its password and
+  sync ID in `hermes-env`, and the `budget` skill. `packages/actual-cli` stays
+  at the server's version; a mismatch raises an evaluation warning.
 
 Tool procedures and environment facts belong in a skill (the `homelab`
 skill for where things are), not in the SOUL. The SOUL carries only
