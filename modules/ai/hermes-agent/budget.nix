@@ -27,15 +27,22 @@
         environment.ACTUAL_SERVER_URL = "http://${actual.settings.hostname}:${toString actual.settings.port}";
       };
 
+      services.hermes-agent.environmentFiles = [
+        config.sops.templates."hermes-budget-env".path
+      ];
+
       sops = {
         secrets = lib.genAttrs [
           "actual-budget-mcp-password"
           "actual-budget-mcp-sync-id"
         ] (_: { });
-        templates."hermes-env".content = ''
-          ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
-          ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
-        '';
+        templates."hermes-budget-env" = {
+          content = ''
+            ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
+            ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
+          '';
+          restartUnits = [ "hermes-agent.service" ];
+        };
       };
 
       environment.etc."hermes/skills/budget".source = pkgs.linkFarm "hermes-budget-skills" {
