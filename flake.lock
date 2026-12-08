@@ -161,6 +161,21 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "den": {
       "locked": {
         "lastModified": 1794889876,
@@ -478,6 +493,25 @@
         "type": "github"
       }
     },
+    "iets": {
+      "inputs": {
+        "crane": "crane",
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1796682722,
+        "narHash": "sha256-FI3c+i5BoDun5RAau5B2UBN7LSO9jfOPNPmHcq51Tio=",
+        "owner": "numtide",
+        "repo": "iets",
+        "rev": "be6a2f93510e8aed5506ede6c89391dafe15372b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "iets",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -620,6 +654,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixvim": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -692,6 +742,7 @@
     },
     "playbook": {
       "inputs": {
+        "iets": "iets",
         "llm-agents": [
           "llm-agents"
         ],
@@ -700,11 +751,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796662690,
-        "narHash": "sha256-iPvSWRMF1797cq97cMZZJpF6fOUGi4iyqYDQ7Pzfyj4=",
+        "lastModified": 1796699198,
+        "narHash": "sha256-7kMBlguKTbuXaOkDqDgWDjDgvIp3GZ6PsnNOAxdlSMY=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "a24eaeaf3cca7d02c26e2600617c98836ff7b797",
+        "rev": "dca4a80e853064f891b67f417d48e77b09f35fba",
         "type": "github"
       },
       "original": {
