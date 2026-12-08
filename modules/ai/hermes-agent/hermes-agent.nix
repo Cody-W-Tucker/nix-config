@@ -144,10 +144,9 @@
           "d ${hermesHome} 2750 ${cfg.user} ${cfg.group} - -"
         ];
 
-        system.activationScripts.hermes-agent-home-modes =
-          lib.stringAfter [ "hermes-agent-setup" ] ''
-            chmod 2750 ${cfg.stateDir} ${hermesHome}
-          '';
+        system.activationScripts.hermes-agent-home-modes = lib.stringAfter [ "hermes-agent-setup" ] ''
+          chmod 2750 ${cfg.stateDir} ${hermesHome}
+        '';
 
         systemd.services.hermes-agent = {
           environment = {
