@@ -8,6 +8,7 @@ in
     packages = [
       playbook.playbook-lint
       playbook.playbook-lsp
+      playbook.project
       pkgs.nix-diff
       pkgs.nvd
     ];
