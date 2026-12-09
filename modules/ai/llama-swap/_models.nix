@@ -78,7 +78,6 @@ in
     batchSize = 1024;
     ubatchSize = 512;
     ttl = 5;
-    flashAttention = false;
     gpuLayers = 999;
     extraArgs = args "--samplers top_k --top-k 1 --temp 0 --repeat-penalty 1.1 --repeat-last-n 256 --cache-type-k q8_0 --fit off";
   };
