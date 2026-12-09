@@ -15,8 +15,8 @@ Either way the user runs `update` afterwards. Do not run it, and never activate 
 
 - You do not prove the config is valid by hand.
 - While you edit, the ast-grep language server reports `checks/rules`; each message says why the usual pattern is wrong here, so follow it rather than working around it.
-- When your turn ends, the flake's `turn-check` (the playbook's check plus the `den-routing` step) reports `checks/rules` hits in every language, files git cannot see, and, when `.nix` files changed, any host that fails to evaluate or gains a warning and how Den routing changed; act on its report instead of evaluating hosts yourself.
-- Claude Code, OpenCode, Codex, Pi and Antigravity run it for you, and it also reports `checks/rules` hits for harnesses without the language server; in any other harness, run `nix run .#turn-check` yourself before you finish.
+- When your turn ends, the flake's `turn-check` (the playbook's check plus the `den-routing` step) reports `.nix` files git cannot see and, when `.nix` files changed, the flake or any host that no longer evaluates and how Den routing changed; act on its report instead of evaluating hosts yourself. `checks/rules` hits and evaluation warnings come from `nix flake check` in the pipeline's lint.
+- Claude Code, OpenCode, Codex, Pi and Antigravity run it for you; in any other harness, run `nix run .#turn-check` yourself before you finish.
 - The pipeline's `host-build` gate builds every host whose closure changed, so do not build host closures either.
 
 Check by hand only what those cannot see, with the smallest check that answers it:
