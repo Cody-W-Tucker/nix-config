@@ -217,11 +217,7 @@
               description = "ScanSnap button polling";
               wantedBy = [ "multi-user.target" ];
               path = tools;
-              environment = {
-                SANE_CONFIG_DIR = "/etc/sane-config";
-                LD_LIBRARY_PATH = "/etc/sane-libs";
-                HOME = "/var/lib/paperless-scanning";
-              };
+              environment.HOME = "/var/lib/paperless-scanning";
               serviceConfig = {
                 ExecStart = "${pkgs.scanbd}/bin/scanbd -c /etc/scanbd/scanbd.conf -f";
                 Restart = "on-failure";
