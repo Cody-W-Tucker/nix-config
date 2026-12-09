@@ -52,6 +52,7 @@
           OPENAI_API_KEY = "sk-llama-swap";
           LLM_MODEL = "qwen-3.5-9b";
           OCR_PROVIDER = "llm";
+          IMAGE_MAX_RENDER_DPI = "300";
           VISION_LLM_PROVIDER = "openai";
           VISION_LLM_MODEL = "glm-ocr-f16";
           VISION_LLM_MAX_TOKENS = "2048";
