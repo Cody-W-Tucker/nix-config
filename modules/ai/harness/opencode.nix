@@ -138,7 +138,7 @@ in
         in
         {
           home.packages = [
-            pkgs.opencode-desktop
+            inputs.opencode-rune.packages.${pkgs.stdenv.hostPlatform.system}.default
             browse
           ];
           programs.opencode.settings.mcp.servers.browse = {

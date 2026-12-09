@@ -45,6 +45,10 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    opencode-rune = {
+      url = "github:UltimatePlayer97/opencode-rune-nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     ai-usagebar = {
       url = "github:akitaonrails/ai-usagebar";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
