@@ -4,7 +4,7 @@ Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with one 
 
 ## Starting a client
 
-On beast, open **OpenCode** from the app launcher for the local desktop app.
+On beast, open **OpenCode (Rune)** from the app launcher for the local desktop app.
 
 | Command | Starts |
 | --- | --- |

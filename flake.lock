@@ -740,6 +740,26 @@
         "type": "github"
       }
     },
+    "opencode-rune": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796802785,
+        "narHash": "sha256-8tlkyQyYsha6TrUJH6Ue0PXSyMZXXAFLmcOldyzJ6hc=",
+        "owner": "UltimatePlayer97",
+        "repo": "opencode-rune-nix",
+        "rev": "dd65eec461bb711982d464dee9a08d2291864ab3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "UltimatePlayer97",
+        "repo": "opencode-rune-nix",
+        "type": "github"
+      }
+    },
     "playbook": {
       "inputs": {
         "iets": "iets",
@@ -833,6 +853,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
         "nixvim-stable": "nixvim-stable",
+        "opencode-rune": "opencode-rune",
         "playbook": "playbook",
         "sops-nix": "sops-nix",
         "stevenblack": "stevenblack",
