@@ -6,7 +6,7 @@ Grafana on the NAS shows metrics, logs and outbound connections of both hosts in
 
 | URL | Shows |
 | --- | --- |
-| [monitoring.homehub.tv](https://monitoring.homehub.tv) | Grafana: metrics (Prometheus), logs and egress records (Loki), traces (Tempo). Dashboards are edited in Grafana. |
+| [monitoring.homehub.tv](https://monitoring.homehub.tv) | Grafana: metrics (Prometheus), logs and egress records (Loki), traces (Tempo). Dashboards are edited in Grafana, or ask a [coding agent](harness.md) to build one. |
 | [uptime.homehub.tv](https://uptime.homehub.tv) | Uptime Kuma. Monitors are edited in its UI. |
 
 Backup panels stay empty while the NAS backup disk is unmounted.
@@ -39,6 +39,7 @@ All in [`modules/observability/`](../../modules/observability):
 | To change | Edit |
 | --- | --- |
 | Grafana, Prometheus, Loki, retention | [`monitoring.nix`](../../modules/observability/monitoring.nix) |
+| Coding agents' Grafana access | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix) |
 | Which hosts forward logs | [`logging.nix`](../../modules/observability/logging.nix) |
 | Egress recording | [`egress-audit.nix`](../../modules/observability/egress-audit.nix) |
 | Uptime Kuma | [`uptime-kuma.nix`](../../modules/observability/uptime-kuma.nix) |
