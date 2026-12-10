@@ -45,6 +45,13 @@ review:
     - path: "modules/**"
       instructions: |
         Follow modules/AGENTS.md and the nearest AGENTS.md. Nix has no comments.
+    - path: "**/*.nix"
+      instructions: &roots |
+        Run `nix develop --command playbook-roots added`. Raise every root and every need it
+        lists as its own ask-user finding: only Cody knows who relies on a root and why. Ask
+        whether to declare a need for it; never declare, rename or delete a need yourself.
+    - path: "flake.lock"
+      instructions: *roots
     - path: "docs/**"
       instructions: |
         Prose only. Judge it against docs/AGENTS.md: what the user sees and does, no code
