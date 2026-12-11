@@ -7,8 +7,8 @@ The everyday applications on beast. Open any of them from the launcher (`SUPER +
 | Browsing       | **Zen** (the default; links open here), Chromium as a second browser with casting |
 | Terminal       | **Kitty**; closes without a prompt, no bell                                       |
 | Notes          | **Obsidian**, with the `Personal` and `Base` vaults in `~/Knowledge`              |
-| Code           | Cursor and Neovim                                                                 |
-| AI             | Hermes Desktop                                                                |
+| Code           | Neovim                                                                            |
+| AI             | Hermes Desktop                                                                    |
 | Phone          | KDE Connect, in the tray                                                          |
 | Chat and music | Vesktop (Discord), Feishin (music player)                                         |
 | Remote help    | RustDesk                                                                          |
@@ -46,5 +46,5 @@ All in [`modules/apps/`](../../modules/apps):
 
 | To change                                         | Edit                                                                                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Apps, terminal, phone integration                | [`apps.nix`](../../modules/apps/apps.nix)                                                                           |
+| Apps, terminal, phone integration                | [`apps.nix`](../../modules/apps/apps.nix)                                                                            |
 | Obsidian settings, plugins, vaults                | [`_obsidian/default.nix`](../../modules/apps/_obsidian/default.nix) |
