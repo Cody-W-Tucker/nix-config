@@ -18,7 +18,7 @@ This skill only says where those pieces live here.
 | A fact about one file or service | Hindsight, bank `codyos`, tags `source-note`, `file:<path>` |
 | Behavior only a running system shows | The `lab-bench` skill, or evidence from the host |
 
-Rules here use `language: nix` and `severity: error`; `no-comments.yml` is the model for a message.
+Rules here use `language: nix` and `severity: error`; the upstream `no-comments-nix` rule is the model for a message.
 `nix build --no-link .#checks.x86_64-linux.lint` runs the rule tests, including snapshots, and scans the checkout.
 
 ## The end-of-turn check
