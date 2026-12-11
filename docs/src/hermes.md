@@ -26,6 +26,8 @@ Ask Hermes about personal and business work: meetings, commitments, corresponden
 
 Hermes uses QMD to search your indexed notes; your home directory is not mounted in its terminal. The terminal reaches your services, the LAN, the tailnet and the internet. SSH on port 22 and the Starlink router and dish management stay blocked.
 
+Ask Hermes to extract a public web page or crawl a site. Local extraction runs first, with cloud fallback when needed.
+
 Ask Hermes about unread feed articles from [Miniflux](feeds-and-bookmarks.md). Name a feed or ask for recent unread items.
 
 Put an EPUB in its workspace and ask Hermes to add it to your [books](media.md). Hermes puts the book on the Reading shelf, so it syncs to your Kobo. If the book is already in the library, Hermes reports it as a duplicate and adds nothing.
@@ -64,7 +66,7 @@ Nix publishes each tool pack to `/etc/hermes/skills/<pack>`, and every pack is a
 | Models, per-platform tool access, channels, voice | [`settings.nix`](../../modules/ai/hermes-agent/settings.nix) |
 | Plugins | [`plugins.nix`](../../modules/ai/hermes-agent/plugins.nix) |
 | Egress policy and hidden paths | [`egress.nix`](../../modules/ai/hermes-agent/egress.nix) |
-| Services, files and web apps Hermes knows | [`homelab.nix`](../../modules/ai/hermes-agent/homelab.nix) |
+| Services, files and web apps Hermes knows | [`homelab.nix`](../../modules/ai/hermes-agent/homelab.nix), web extraction [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
 | Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
 | Budget CLI and skill | [`budget.nix`](../../modules/ai/hermes-agent/budget.nix) |

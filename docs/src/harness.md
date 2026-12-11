@@ -21,7 +21,7 @@ Every agent command runs in the project's flake dev shell.
 
 ## Shared tools
 
-All clients share these MCP servers: `deja` (past sessions), `hindsight` (memory), `qmd` (your Markdown notes), `karakeep` (bookmarks), `hister` (browsing history), `exa` (web), `context7` (library docs), `gh_grep` (GitHub code), `nixos-option-search`, `grafana` (metrics, logs and traces; builds dashboards). On beast, `qmd` and `grafana` run on the NAS and fail when the NAS is unreachable; the others keep working.
+All clients share these MCP servers: `deja` (past sessions), `hindsight` (memory), `qmd` (your Markdown notes), `karakeep` (bookmarks), `hister` (browsing history), `exa` (web), `firecrawl` (web extraction and crawl), `context7` (library docs), `gh_grep` (GitHub code), `nixos-option-search`, `grafana` (metrics, logs and traces; builds dashboards). On beast, `qmd`, `grafana` and `firecrawl` run on the NAS and fail when the NAS is unreachable; the others keep working.
 
 For semantic search across past sessions, run `deja doctor` on each host, then run `deja embed` if the vector index is missing or stale. Embedding sends redacted session text to the NAS. Search by exact terms still works without embeddings.
 
@@ -51,7 +51,7 @@ To post a note yourself, run `inbox "<note>"`.
 
 | To change | Edit |
 | --- | --- |
-| MCP servers | [`mcp.nix`](../../modules/ai/harness/mcp.nix), Grafana [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix) |
+| MCP servers | [`mcp.nix`](../../modules/ai/harness/mcp.nix), Grafana [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), Firecrawl [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Shared third-party skills | [`skills.nix`](../../modules/ai/harness/skills.nix) |
 | Locally authored skills | A folder in [`skills/`](../../skills/) |
 | Inbox command and when agents use it | [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
