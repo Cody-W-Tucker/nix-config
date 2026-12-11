@@ -49,7 +49,7 @@ After this activation, `update` works without a token ([Building and updating](g
 
 1. Run `sudo tailscale up`. Put the Tailscale address in the host file.
 2. Run `gh auth login` and `deja embed`.
-3. To sync `Share`, add the machine's Syncthing device ID to `devices` in [`syncthing.nix`](../../modules/file-sharing/syncthing.nix).
+3. To sync `home/codyt`, add the machine's Syncthing device ID to `devices` in [`syncthing.nix`](../../modules/file-sharing/syncthing.nix).
 4. The nightly cache build and nixd's option completion know `beast` and `nas` by name. To include the new host, add it in [`nightly-build.nix`](../../modules/nix/nightly-build.nix) and [`_plugins/lsp.nix`](../../modules/editor/_plugins/lsp.nix).
 
 ## Changing it
