@@ -16,9 +16,12 @@ in
       owner = config.codyos.site.user;
       paperless = config.services.paperless;
       hermesHome = "${cfg.stateDir}/.hermes";
-      caHome = "${cfg.stateDir}/cognitive-assistant";
-      ca = inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.ca;
-      inherit (inputs.cognitive-assistant.lib.artifacts) operational existential;
+      inherit (inputs.cognitive-assistant.lib.artifacts)
+        alignment
+        operational
+        existential
+        skills
+        ;
       soulPrefix = pkgs.writeText "ca-soul-prefix.md" ''
         Be direct: match the length of your reply to the weight of the ask — a one-line question gets a one-line answer, and finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process.
         No filler ("Great question," "I'd be happy to"), no restating the request back, no re-summarizing what you already said, no narrating tool calls the user can see.
@@ -31,6 +34,18 @@ in
 
         Use Cody's preferences and judgment to help with personal and business work: meetings, commitments, correspondence, client context, and the household.
       '';
+      soul = pkgs.runCommandLocal "hermes-SOUL.md" { } ''
+        cat ${soulPrefix} > $out
+        printf '\n' >> $out
+        cat ${alignment.translationLayer} >> $out
+        printf '\n' >> $out
+        cat ${soulSuffix} >> $out
+      '';
+      skillCategories = lib.attrNames (
+        lib.filterAttrs (name: type: type == "directory" && name != "tools") (
+          builtins.readDir skills.categorized
+        )
+      );
       npx = lib.getExe' pkgs.nodejs "npx";
     in
     {
@@ -92,14 +107,9 @@ in
       };
 
       systemd = {
-        tmpfiles.rules = [ "d ${caHome} 2770 ${cfg.user} ${cfg.group} - -" ];
-        services.hermes-agent = {
-          environment.CA_HOME = caHome;
-          preStart = lib.mkAfter ''
-            ${ca}/bin/ca soul compile --prefix-file ${soulPrefix} --suffix-file ${soulSuffix} --reason activation
-            ${ca}/bin/ca soul link ${hermesHome}
-          '';
-        };
+        services.hermes-agent.preStart = lib.mkAfter ''
+          ln -sfn ${soul} ${hermesHome}/SOUL.md
+        '';
 
         services.hermes-deja-mcp = {
           description = "Read-only search over Cody's agent sessions, for Hermes";
@@ -131,6 +141,15 @@ in
           };
         };
       };
+
+      environment.etc."hermes/skills/cognitive-assistant".source =
+        pkgs.linkFarm "hermes-cognitive-assistant-skills"
+          (
+            map (name: {
+              inherit name;
+              path = skills.categorized + "/${name}";
+            }) skillCategories
+          );
 
       environment.etc."hermes/skills/deja".source = pkgs.linkFarm "hermes-deja-skills" {
         "tools/deja-search" = pkgs.writeTextDir "SKILL.md" ''
