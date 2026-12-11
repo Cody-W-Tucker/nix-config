@@ -32,8 +32,11 @@ Do not reintroduce a Home Manager gateway or dashboard.
 - `services.hermes-agent.stateDir` belongs to the `hermes` system user.
   Upstream installs `config.yaml` and `.env` into `${stateDir}/.hermes` at
   activation; put lasting settings in Nix, not in that file at runtime.
-- `context.nix` compiles the living SOUL before startup; do not also install
-  `SOUL.md` via `hermesHomeFiles`.
+- `context.nix` builds the SOUL from Cognitive-Assistant's
+  `alignment.translationLayer` between a Hermes prefix and suffix, and links it
+  into `${hermesHome}/SOUL.md` before startup; do not also install `SOUL.md`
+  via `hermesHomeFiles`. It also ships Cognitive-Assistant's skill store as the
+  `cognitive-assistant` pack, minus `tools/`, which arrives as documents.
 - A tool's Hermes skill ships beside the tool as `/etc/hermes/skills/<pack>`;
   every such pack is a read-only `skills.external_dirs` entry. Hermes owns
   `~/.hermes/skills`, what it learns or installs there, and every skill's

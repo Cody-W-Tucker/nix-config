@@ -61,8 +61,7 @@
       url = "github:Cody-W-Tucker/Cognitive-Assistant";
       inputs = {
         nixpkgs.follows = "nixpkgs-unstable";
-        llm-agents.follows = "llm-agents";
-        ai-data-extractor.inputs.nixpkgs.follows = "nixpkgs-unstable";
+        playbook.follows = "playbook";
       };
     };
     miniflux-curator = {

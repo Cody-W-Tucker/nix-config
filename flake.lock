@@ -1,25 +1,5 @@
 {
   "nodes": {
-    "ai-data-extractor": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1777424952,
-        "narHash": "sha256-bwFQjHHIUZAODL17jy/jd5cEzYCfaViCWN9d2xgFCgs=",
-        "owner": "Cody-W-Tucker",
-        "repo": "ai-data-extraction",
-        "rev": "14556766d235c46562e406fdd6eff3dd359a2f35",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "ai-data-extraction",
-        "type": "github"
-      }
-    },
     "ai-usagebar": {
       "inputs": {
         "nixpkgs": [
@@ -139,20 +119,19 @@
     },
     "cognitive-assistant": {
       "inputs": {
-        "ai-data-extractor": "ai-data-extractor",
-        "llm-agents": [
-          "llm-agents"
-        ],
         "nixpkgs": [
           "nixpkgs-unstable"
+        ],
+        "playbook": [
+          "playbook"
         ]
       },
       "locked": {
-        "lastModified": 1794868812,
-        "narHash": "sha256-lo9uJgPEWTMaDnwaf0ivPXt+cymKtlGc+Ge+g+mIZNM=",
+        "lastModified": 1796951074,
+        "narHash": "sha256-LP8tMS2G/tgSPxzBTLZMpT3qk31n0MleF7mpVrLzq3k=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "60dc9dd47cd5555422f363df54de30c2f103fb91",
+        "rev": "4eeac234f5c26ceacd67082ab95265db74858bac",
         "type": "github"
       },
       "original": {
