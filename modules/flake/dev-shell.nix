@@ -15,6 +15,7 @@ in
     ];
     shellHook = ''
       ${playbook.playbook-skills}/bin/playbook-skills
+      ${playbook.playbook-agents}/bin/playbook-agents init
       ${playbook.playbook-rules}/bin/playbook-rules init nix bash javascript python lua
     '';
   };

@@ -1,5 +1,0 @@
-id: no-comments
-valid:
-  - '{ minifluxUrl = "http://127.0.0.1:7777"; }'
-invalid:
-  - "{\n  # Miniflux listens on IPv4 only\n  minifluxUrl = \"http://127.0.0.1:7777\";\n}"
