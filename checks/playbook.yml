@@ -1,0 +1,45 @@
+languages:
+  - bash
+  - javascript
+  - nix
+  - python
+off:
+  no-checker-suppression-bash:
+    reason: "not carried when this project moved off copies of the playbook's rules"
+    playbook: 7f929db2dac31224
+  no-checker-suppression-javascript:
+    reason: "not carried when this project moved off copies of the playbook's rules"
+    playbook: 14249771a9466e95
+  no-checker-suppression-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: 131608e210d039e7
+  no-dead-function-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: d84ef889734fdedd
+  no-default-on-error-javascript:
+    reason: "not carried when this project moved off copies of the playbook's rules"
+    playbook: 3f8f55c4eaf34a40
+  no-import-time-side-effects-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: 354d405d24a5756c
+  no-noop-function-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: 4bce23d20cbd3d53
+  no-stub-function-javascript:
+    reason: "not carried when this project moved off copies of the playbook's rules"
+    playbook: e11faee7fb0905b5
+  no-swallowed-errors-javascript:
+    reason: "not carried when this project moved off copies of the playbook's rules"
+    playbook: 232ee4930f61b5a3
+  no-swallowed-errors-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: 572fa9bde8e9741c
+  no-voided-symbol-javascript:
+    reason: "not carried when this project moved off copies of the playbook's rules"
+    playbook: 03845c2c3b66efa7
+  require-timeouts-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: 94e809f5f05bf95a
+  tests-must-assert-python:
+    reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
+    playbook: fc96c009ec7a2e44

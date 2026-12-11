@@ -2,7 +2,7 @@
 
 NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server), composed by feature with [Den](modules/AGENTS.md). Each feature is a `den.aspects.<feature>` file under `modules/`; start from the nearest existing one.
 
-## Making Changes
+## Making changes
 
 Pick the route before writing any repository file. Write the commit messages yourself. No explicit direct-to-main authorization means the PR route; create its worktree before the first repository write.
 

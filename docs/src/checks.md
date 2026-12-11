@@ -8,7 +8,7 @@ The repo enforces its standards with flake checks. The no-mistakes pipeline runs
 | --- | --- | --- |
 | `formatting` | Nix not formatted with nixfmt. `nix fmt` corrects it. | no-mistakes |
 | `statix`, `deadnix` | Lint warnings, unused bindings | no-mistakes |
-| `lint` | Code that breaks a standard in `checks/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | no-mistakes |
+| `lint` | Code that breaks a shared rule selected in `checks/playbook.yml` or a CodyOS-specific standard in `checks/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | no-mistakes |
 | `docs` | This book does not build, or links a repo file that does not exist | no-mistakes and the docs deploy |
 
 GitHub runs no Nix checks on pull requests.
@@ -28,7 +28,7 @@ New files must be `git add`ed before Nix sees them.
 | To change | Edit |
 | --- | --- |
 | The checks | [`modules/flake/checks.nix`](../../modules/flake/checks.nix) |
+| Shared rule selections | [`checks/playbook.yml`](../../checks/playbook.yml) |
 | Lint rules | [`checks/rules`](../../checks/rules) |
-| The comment rule and its message | [`checks/rules/no-comments.yml`](../../checks/rules/no-comments.yml) |
 | The comment rule in the agents | [`modules/ai/harness/playbook.nix`](../../modules/ai/harness/playbook.nix) |
 | PR checks | [`.github/workflows/`](../../.github/workflows) |
