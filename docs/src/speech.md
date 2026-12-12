@@ -20,7 +20,7 @@ Only short swaps teach anything, such as "Nix OS" becoming "NixOS", while a rewr
 | `llama-dictate suggestions` | Ordinary-word swaps noted but not applied |
 | `llama-dictate forget "Nix OS"` | Stops applying a learned rule |
 
-Learned rules live on the NAS. To carry them into a rebuilt NAS, the vocabulary output becomes the declared vocabulary file in the repository before the commit. A rule in that file returns after `forget`, so removal happens in the file instead.
+Learned rules live on the NAS. When you ask, an agent writes them into the repository so a rebuilt NAS starts with them. A declared rule comes back after `forget` until it is removed from that file.
 
 ## Talking to Hermes
 

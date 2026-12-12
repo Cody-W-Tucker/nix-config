@@ -8,7 +8,7 @@ The NAS build stops with `the key 'vaultwarden-admin-token' cannot be found` unt
 
 On the Bitwarden login screen the app offers _self-hosted_ as the place to log in. You enter `https://vault.homehub.tv` as the server URL and sign in there. Away from home without Tailscale the apps cannot sync, and they still show the vault from their last sync. Changes from another device reach a phone at its next sync rather than at once. A pull down in the vault list syncs now.
 
-An import from the Bitwarden cloud leaves attachments behind, since the export file holds no attachments. You download them from the cloud vault and attach them again. The export file itself should disappear once the import lands.
+An import from the Bitwarden cloud leaves attachments behind, since the export file holds no attachments. You download them from the cloud vault and attach them again. The export file holds every password in plain text, so you delete it after the import lands.
 
 Wrong guesses carry a visible cost. Five failed logins, admin tokens, or two-step codes from one address within 10 minutes block that address from the NAS web apps for 24 hours. Repeat blocks last longer. Addresses on the home LAN never face a block, while addresses over Tailscale do.
 
