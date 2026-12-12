@@ -750,11 +750,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797111630,
-        "narHash": "sha256-zf9VDm9qWYnsTjo6+Hsp1IjIy7OaI18DRRrZXHAQgGQ=",
+        "lastModified": 1797116362,
+        "narHash": "sha256-tmCvIEKXCd5ZeSIs72rJmMvrX1ItuRjSe2C3V/JfquE=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "fe593d0ea819fb23e8103e03c55b1d810177ff86",
+        "rev": "fa75b729e26d089af7e6e826fc33475e41aa96bd",
         "type": "github"
       },
       "original": {
