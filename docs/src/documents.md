@@ -1,17 +1,14 @@
 # Documents (Paperless)
 
-Paper and PDFs go into Paperless on the NAS, at [paperless.homehub.tv](https://paperless.homehub.tv). There are two ways in: the scanner button on beast, or a file copied into the consume directory over NFS.
+Paper and PDFs go into Paperless on the NAS, at [paperless.homehub.tv](https://paperless.homehub.tv). Two ways lead in: the scanner button on beast, or a file copied into the consume directory over NFS.
 
 ## Scan
 
-1. Put the pages in the iX500 on beast.
-2. Press the scanner's button.
-
-Both sides of every page are scanned, cropped to the paper with a small margin, and joined into one PDF. It appears in Paperless about a minute later. If the NAS is unreachable, scans wait on beast and arrive once it is back.
+You place the pages in the iX500 on beast and press the scanner button. Both sides of every page scan, crop to the paper with a small margin, and join into one PDF. It appears in Paperless about a minute later. When the NAS stays unreachable, scans wait on beast and arrive once it returns.
 
 ## Drop a file
 
-Mount `nas:/var/lib/paperless/consume` over NFS from any LAN machine and copy a PDF or Office file into it. No password. Paperless picks it up within seconds. Folders become tags: a file in `Taxes/2025/` gets the tags `Taxes` and `2025`.
+You copy a PDF or Office file into `nas:/var/lib/paperless/consume` over NFS from any LAN machine, with no password. Paperless picks it up within seconds. Folders become tags, so a file under `Taxes/2025/` carries the tags `Taxes` and `2025`.
 
 ```mermaid
 flowchart LR
@@ -23,18 +20,16 @@ flowchart LR
 
 ## Find and edit
 
-Open [paperless.homehub.tv](https://paperless.homehub.tv) behind [single sign-on](single-sign-on.md) to search, read and edit. Upload limit 100 MB.
+You open [paperless.homehub.tv](https://paperless.homehub.tv) behind [single sign-on](single-sign-on.md) to search, read, and edit. The upload limit is 100 MB.
 
 ## AI help (Paperless-GPT)
 
-Open [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) and pick documents. It changes no other document.
+You open [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) and pick documents. It changes no other document. You review each suggestion before it writes back to Paperless. It generates no tags or document types.
 
 | Action | Done by (on the NAS) |
 | --- | --- |
 | Read text out of a poor scan again (AI OCR) | `glm-ocr-f16` |
 | Suggest a title | `qwen-3.5-9b` |
-
-You review each suggestion before it is written back to Paperless. Paperless-GPT does not generate tags or document types.
 
 ## Changing it
 
