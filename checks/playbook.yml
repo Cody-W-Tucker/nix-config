@@ -1,6 +1,7 @@
 languages:
   - bash
   - javascript
+  - lua
   - nix
   - python
 off:
