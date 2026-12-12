@@ -1,14 +1,14 @@
 # Documents (Paperless)
 
-Paper and PDFs go into Paperless on the NAS, at [paperless.homehub.tv](https://paperless.homehub.tv). Two ways lead in: the scanner button on beast, or a file copied into the consume directory over NFS.
+Paper and PDFs go into Paperless on the NAS, at [paperless.homehub.tv](https://paperless.homehub.tv). There are two ways in: the scanner button on beast, or a file copied into the consume directory over NFS.
 
 ## Scan
 
-You place the pages in the iX500 on beast and press the scanner button. Both sides of every page scan, crop to the paper with a small margin, and join into one PDF. It appears in Paperless about a minute later. When the NAS stays unreachable, scans wait on beast and arrive once it returns.
+Put the pages in the iX500 on beast and press its button. Both sides of every page are scanned, cropped to the paper with a small margin, and joined into one PDF. It appears in Paperless about a minute later. If the NAS is unreachable, scans wait on beast and arrive once it is back.
 
 ## Drop a file
 
-You copy a PDF or Office file into `nas:/var/lib/paperless/consume` over NFS from any LAN machine, with no password. Paperless picks it up within seconds. Folders become tags, so a file under `Taxes/2025/` carries the tags `Taxes` and `2025`.
+Copy a PDF or Office file into `nas:/var/lib/paperless/consume` over NFS from any LAN machine. No password. Paperless picks it up within seconds. Folders become tags, so a file in `Taxes/2025/` gets the tags `Taxes` and `2025`.
 
 ```mermaid
 flowchart LR
@@ -24,7 +24,7 @@ You open [paperless.homehub.tv](https://paperless.homehub.tv) behind [single sig
 
 ## AI help (Paperless-GPT)
 
-You open [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) and pick documents. It changes no other document. You review each suggestion before it writes back to Paperless. It generates no tags or document types.
+You open [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) and pick documents. It changes no other document. You review each suggestion before it is written back to Paperless. Paperless-GPT does not generate tags or document types.
 
 | Action | Done by (on the NAS) |
 | --- | --- |
