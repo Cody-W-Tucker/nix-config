@@ -1,14 +1,10 @@
 # Single sign-on
 
-One sign-in covers the admin web apps. Open a protected app, sign in once, and the others open without asking again.
+One sign-in covers the admin web apps. Sign in once at any protected app, and the others open without asking again.
 
 ## Sign in
 
-1. Open a protected app from the list below.
-2. At [auth.homehub.tv](https://auth.homehub.tv), enter user `codyt` with the system password.
-3. The app opens.
-
-The other protected apps then open without asking again. Homepage asks for nothing. Vaultwarden, Home Assistant, Jellyfin and the other apps keep their own sign-in.
+A protected app from the list below sends you to [auth.homehub.tv](https://auth.homehub.tv). Sign in as `codyt` with the system password, and the app opens. The other protected apps then open without asking again. Homepage asks for nothing. Vaultwarden, Home Assistant, Jellyfin, and the other apps keep their own sign-in.
 
 ## Protected apps
 
@@ -22,7 +18,7 @@ The other protected apps then open without asking again. Homepage asks for nothi
 | Paperless, Paperless-GPT | [paperless.homehub.tv](https://paperless.homehub.tv), [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) |
 | Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) |
 
-After signing in once, Sonarr, Radarr, Readarr, Lidarr, Prowlarr, Bazarr, Paperless and Grafana open straight away with no second login. Uptime Kuma still shows its own login screen.
+After a single sign-in, Sonarr, Radarr, Readarr, Lidarr, Prowlarr, Bazarr, Paperless, and Grafana open straight away with no second login. Uptime Kuma still shows its own login screen.
 
 ## Changing it
 

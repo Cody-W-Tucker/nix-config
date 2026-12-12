@@ -15,4 +15,5 @@ Local model serving on the NAS, the only host that runs models, plus beast's dic
 - Select models explicitly; no hidden mutable defaults.
 - Chat clients, editors and Hermes integrate from their own aspects, unless they exist only as clients of this endpoint, like dictation.
 - A multimodal model must set `mmprojFile` to its matching projector, or llama-server rejects image input.
+- Learned dictation rules live on the NAS until declared. When the user asks to keep them, run `llama-dictate vocabulary > modules/ai/llama-swap/_speech-vocabulary.json` and commit it. A declared rule returns after `forget`; remove it from that file instead.
 - Tuning benchmarks are in Hindsight (bank `codyos`, tag `llama-swap`).

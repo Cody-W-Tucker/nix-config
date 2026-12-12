@@ -4,14 +4,11 @@ Secret values live encrypted in the private `nixos-secrets` repository, a locked
 
 ## Add or change a secret
 
-1. In your `nixos-secrets` checkout, edit the file with `sops`. Commit and push it yourself. Agents do not do this step.
-2. Tell an agent the secret is pushed. It runs `nix flake update nixos-secrets` in `/etc/nixos` and commits the lock. Until then, the pushed value does not reach any host.
-3. For a new secret, the agent also declares it in the file of the service that uses it, with a quoted name: `sops.secrets."paperless-password" = { owner = "paperless"; };`. Files that mix secrets and settings use `sops.templates`.
-4. Run `update`.
+You edit the file with `sops` in your `nixos-secrets` checkout, then commit and push it yourself. Agents never touch that step. You tell an agent once the secret is pushed, and it updates the `nixos-secrets` lock and commits it. Until then the pushed value reaches no host. The locked value changes nothing live until you run [update](getting-started.md). For a new secret the agent also declares it in the file of the service that uses it under a quoted name. Files that mix secrets and settings use `sops.templates`.
 
 ## Add a host
 
-A new host decrypts only after its SSH host key is a recipient. Its first build also needs a GitHub token passed by hand, because the token that fetches the private inputs (`github-nix-secrets-read`) is itself a secret. See [Installing a new machine](new-machine.md#3-give-it-access-to-secrets). GitHub Actions uses the `NIX_SECRETS_READ` repository secret for the same access.
+A new host decrypts only after its SSH host key becomes a recipient. Its first build also needs a GitHub token passed by hand, because the token that fetches the private inputs is itself a secret. See [Installing a new machine](new-machine.md#3-give-it-access-to-secrets). GitHub Actions uses the `NIX_SECRETS_READ` repository secret for the same access.
 
 ## Changing it
 

@@ -2,50 +2,17 @@
 
 Vaultwarden on the NAS, at [vault.homehub.tv](https://vault.homehub.tv), is a password server for the official Bitwarden apps and browser extensions. It is reachable at home or over Tailscale.
 
-## Set it up once
+Sign-ups stay closed, so every account starts as an invitation. You invite an address from the admin console, and no email ever arrives. The invited address then creates its account directly at [vault.homehub.tv](https://vault.homehub.tv).
 
-1. On any host, run `nix shell nixpkgs#vaultwarden --command vaultwarden hash`.
-2. Type a long admin token twice. Save the token in a safe place.
-3. Copy the `$argon2id$...` line that it prints.
-4. In your `nixos-secrets` checkout, run `sops edit secrets/secrets.yaml`.
-5. Add `vaultwarden-admin-token: '<the $argon2id$ line>'`. Use single quotes.
-6. Commit and push `nixos-secrets`, then follow [Secrets](secrets.md#add-or-change-a-secret) from step 2.
+The NAS build stops with `the key 'vaultwarden-admin-token' cannot be found` until that secret exists. The vault stays unavailable until the key is pushed and the lock is updated. Admin work belongs to an agent with the vaultwarden skill, including the token, invitations, imports, and blocks.
 
-Add the key before the first `update` that includes Vaultwarden. Without it, the NAS build stops with `the key 'vaultwarden-admin-token' cannot be found`.
+In the Bitwarden apps, log in on _self-hosted_ with `https://vault.homehub.tv` as the server URL. Away from home without Tailscale, the apps cannot sync. They still show the vault from their last sync. Changes from another device appear on a phone after its next sync, not at once. Pull down in the vault list to sync now.
 
-## Make an account
+An import from the Bitwarden cloud leaves attachments behind, since the export file holds no attachments. You download them from the cloud vault and attach them again. The export file holds every password in plain text, so you delete it after the import lands.
 
-Sign-ups are closed. Nothing sends email.
+Five failed logins, admin tokens, or two-step codes from one address within 10 minutes block that address from the NAS web apps for 24 hours. Repeat blocks last longer. Addresses on the home LAN are never blocked. Over Tailscale they are.
 
-1. Open [vault.homehub.tv/admin](https://vault.homehub.tv/admin) and enter the admin token.
-2. Under _Users_, invite your email address. No email arrives.
-3. Open [vault.homehub.tv](https://vault.homehub.tv) and create an account with that address.
-
-## Connect the apps
-
-On the Bitwarden login screen, set _Logging in on_ to _self-hosted_. Enter `https://vault.homehub.tv` as the server URL.
-
-Away from home without Tailscale, the apps cannot sync. They still show the vault from their last sync.
-
-Changes from another device appear on a phone after the next sync, not at once. Pull down in the vault list to sync now.
-
-## Move from Bitwarden cloud
-
-1. In the Bitwarden web vault, use _Tools_ → _Export vault_ as `.json`.
-2. In [vault.homehub.tv](https://vault.homehub.tv), use _Tools_ → _Import data_ with that file.
-3. Delete the export file.
-
-The export does not contain attachments. Download them from the cloud vault and attach them again.
-
-## Wrong passwords
-
-Five failed logins, admin tokens or two-step codes from one address within 10 minutes block that address from the NAS's web apps for 24 hours. Repeat blocks last longer. Addresses on the home LAN are never blocked. Over Tailscale they are.
-
-To lift a block, run `sudo fail2ban-client set vaultwarden unbanip <address>` on the NAS.
-
-## Backups
-
-The vault database, keys, attachments and Sends are in the nightly Restic backup. To restore the database, follow [Bring back an app database](backups.md#bring-back-an-app-database) with the app name `vaultwarden` and the owner `vaultwarden:vaultwarden`.
+The vault database, keys, attachments, and Sends are in the nightly Restic backup. To restore the database, follow [Bring back an app database](backups.md#bring-back-an-app-database) with the app name `vaultwarden` and the owner `vaultwarden:vaultwarden`.
 
 ## Changing it
 

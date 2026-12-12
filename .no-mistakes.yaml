@@ -24,15 +24,10 @@ test:
 
 document:
   instructions: |
-    docs/src/ is the user manual for CodyOS. Write it by the rules in docs/AGENTS.md.
-    Take what to write from the intent: the user's own request describes what they will
-    see and do. Use the diff only to confirm names, keys, commands and addresses.
-    A page records what the user presses, opens or runs, and what then happens. Never
-    restate the code, option values, config tables or the reasons for a choice. Never
-    invent a behavior or a number.
-    Commands are listed only on docs/src/getting-started.md; other pages link there.
-    A new feature that the user can see gets its own page, listed in docs/src/SUMMARY.md.
-    A change the user cannot see needs no docs change.
+    Run `nix run --inputs-from . playbook#playbook-docs -- rules` from the project root.
+    Apply the full output (shared standard and CodyOS instructions) to docs/src/ using the user's intent.
+    If the command fails, report the failure instead of writing without the rules.
+    Update the manual for visible changes and explicit documentation requests only.
 
 review:
   path_instructions:
@@ -52,7 +47,8 @@ review:
         whether to declare a need for it; never declare, rename or delete a need yourself.
     - path: "flake.lock"
       instructions: *roots
-    - path: "docs/**"
+    - path: "docs/src/**"
       instructions: |
-        Prose only. Judge it against docs/AGENTS.md: what the user sees and does, no code
-        recap, no invented behavior. Do not request test coverage.
+        Run `nix run --inputs-from . playbook#playbook-docs -- rules` from the project root.
+        Judge prose against the full output. Report a failure to load it.
+        Leave writing to the document step. Do not request test coverage for prose.
