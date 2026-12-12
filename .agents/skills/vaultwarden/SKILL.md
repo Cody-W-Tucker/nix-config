@@ -32,4 +32,4 @@ The NAS build stops with `the key 'vaultwarden-admin-token' cannot be found` unt
 
 ## Lift a block
 
-fail2ban blocks an address after five failed logins, admin tokens or two-step codes within 10 minutes. On the NAS, run `sudo fail2ban-client set vaultwarden unbanip <address>`.
+Five failed logins, admin tokens or two-step codes from one address within 10 minutes block that address from the NAS's web apps for 24 hours. Repeat blocks last longer. Addresses on the home LAN are never blocked. Over Tailscale they are. On the NAS, run `sudo fail2ban-client set vaultwarden unbanip <address>`.
