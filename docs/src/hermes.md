@@ -1,6 +1,6 @@
 # Hermes
 
-Hermes starts when the NAS boots and runs as its own system user. On beast, use [the Waybar voice button](speech.md#talking-to-hermes) for a spoken conversation.
+Hermes starts when the NAS boots and runs as its own system user. On beast, talk with Hermes through [Grok Live](speech.md#talking-to-hermes).
 
 ## Open the Webapp
 

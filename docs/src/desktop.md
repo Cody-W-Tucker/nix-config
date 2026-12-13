@@ -1,6 +1,6 @@
 # The desktop (Hyprland)
 
-Beast boots straight into Hyprland: greetd logs in `codyt` on VT1 with no greeter. The first unlock of hyprlock also unlocks the GNOME keyring (secrets and SSH agent). For colors and fonts. For dictation and the voice button, see [Speech](speech.md).
+Beast boots straight into Hyprland: greetd logs in `codyt` on VT1 with no greeter. The first unlock of hyprlock also unlocks the GNOME keyring (secrets and SSH agent). For colors and fonts. For dictation and talking to Hermes, see [Speech](speech.md).
 
 ## Launch
 
@@ -51,7 +51,7 @@ Media, volume and brightness keys work. The full bind list is in [`hyprland-sett
 
 - **Left:** workspaces with window icons, the next Google Calendar meeting (click: join link), AI usage.
 - **Center:** notification bell, clock, weather. Click the bell for the notification center and Do Not Disturb.
-- **Right:** privacy indicators, Hermes voice button, current media, volume, temperature, CPU, memory, disk.
+- **Right:** privacy indicators, current media, volume, temperature, CPU, memory, disk.
 
 Notifications close after 10 s (low priority: 5 s). Critical ones stay until dismissed. Voice-input notifications stay hidden while you dictate.
 
