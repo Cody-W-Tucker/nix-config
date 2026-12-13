@@ -19,15 +19,12 @@ in
         let
           publishGeneration = pkgs.writeShellApplication {
             name = "harmonia-publish-gc-generation";
+            runtimeInputs = [ pkgs.coreutils ];
             text = ''
-              if [ "$SERVICE_RESULT" != "success" ]; then
-                exit 0
-              fi
-              if [ "$EXIT_STATUS" != "0" ]; then
-                exit 0
-              fi
-              printf '%s\n' "$INVOCATION_ID" > "$STATE_DIRECTORY/generation.new"
-              mv -f "$STATE_DIRECTORY/generation.new" "$STATE_DIRECTORY/generation"
+              stateDir="''${STATE_DIRECTORY:-/var/lib/${gcState}}"
+              generation=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+              printf '%s\n' "$generation" > "$stateDir/generation.new"
+              mv -f "$stateDir/generation.new" "$stateDir/generation"
             '';
           };
         in
@@ -97,11 +94,30 @@ in
         refreshNarinfo = pkgs.writeShellApplication {
           name = refresh;
           runtimeInputs = [
+            pkgs.coreutils
             pkgs.curl
             pkgs.sqlite
           ];
           text = ''
+            clearNarinfo() {
+              shopt -s nullglob
+              for db in ${cacheDir}/binary-cache-v*.sqlite; do
+                cleared=$(sqlite3 -bail -ifexists -cmd '.timeout 5000' "$db" "
+                  DELETE FROM NARs WHERE present = $1 AND cache IN (
+                    SELECT id FROM BinaryCaches WHERE rtrim(url, '/') = '${cache}'
+                  );
+                  SELECT changes();
+                ")
+                if [[ "$2" == "log" ]]; then
+                  printf 'Harmonia GC %s: cleared %s positive entries from %s\n' "$3" "$cleared" "$db"
+                fi
+              done
+            }
+
+            clearNarinfo 0 silent
+
             if ! generation=$(curl --noproxy '*' --fail --silent --max-time 5 --max-filesize 64 '${marker}'); then
+              clearNarinfo 1 log unknown
               exit 0
             fi
             if [[ ! "$generation" =~ ^[0-9a-f]{32}$ ]]; then
@@ -113,16 +129,7 @@ in
               exit 0
             fi
 
-            shopt -s nullglob
-            for db in ${cacheDir}/binary-cache-v*.sqlite; do
-              cleared=$(sqlite3 -bail -ifexists -cmd '.timeout 5000' "$db" "
-                DELETE FROM NARs WHERE present = 1 AND cache IN (
-                  SELECT id FROM BinaryCaches WHERE rtrim(url, '/') = '${cache}'
-                );
-                SELECT changes();
-              ")
-              printf 'Harmonia GC %s: cleared %s positive entries from %s\n' "$generation" "$cleared" "$db"
-            done
+            clearNarinfo 1 log "$generation"
 
             printf '%s\n' "$generation" > "$seen.new"
             mv -f "$seen.new" "$seen"

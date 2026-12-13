@@ -34,6 +34,7 @@
                 "nix-command"
                 "flakes"
               ];
+              narinfo-cache-negative-ttl = 604800;
               extra-substituters = lib.mkBefore [
                 "https://cache.numtide.com"
                 "https://nix-community.cachix.org"
