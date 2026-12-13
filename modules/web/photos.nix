@@ -21,11 +21,12 @@
         machine-learning.dependencies or [ ]
       );
       upstreamOpenexr = lib.findFirst (dep: lib.getName dep == "openexr") null (
-        pillowJxl.nativeBuildInputs or [ ]
+        if pillowJxl == null then [ ] else pillowJxl.nativeBuildInputs or [ ]
       );
-      python = upstreamOpenexr.pythonModule;
+      python = if upstreamOpenexr == null then null else upstreamOpenexr.pythonModule;
       needsOpenexrBuildTools =
         upstreamOpenexr != null
+        && python != null
         && (
           lib.versionOlder python.pkgs.build.version "1.6.1"
           || lib.versionOlder python.pkgs.scikit-build-core.version "1.1.1"
