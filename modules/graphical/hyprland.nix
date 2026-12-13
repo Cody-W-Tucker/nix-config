@@ -1,8 +1,6 @@
 { den, ... }:
 {
   den.aspects.graphical = {
-    includes = [ den.aspects.hermes-voice-client ];
-
     nixos =
       { config, lib, ... }:
       let

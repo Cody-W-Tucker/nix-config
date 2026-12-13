@@ -174,7 +174,13 @@
           DISCORD_HOME_CHANNEL = discordHome;
           TELEGRAM_HOME_CHANNEL = telegramHome;
         };
-        voice.client_direct = false;
+        voice = {
+          client_direct = false;
+          voice_chat_mode = "grok-live";
+          grok_live = {
+            auth = "subscription";
+          };
+        };
         stt = {
           enabled = true;
           provider = "openai";

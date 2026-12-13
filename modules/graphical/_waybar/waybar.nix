@@ -13,8 +13,6 @@ let
     buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
   });
   aiUsagebarCmd = lib.getExe aiUsagebar;
-  hermesVoice = import ../../ai/hermes-agent/_voice/client.nix { inherit config lib pkgs; };
-  hermesVoiceCmd = lib.getExe hermesVoice;
   badge = icon: "${icon}<span foreground='#${config.lib.stylix.colors.base0A}'><sup></sup></span>";
   favorite_apps = {
     "zen-beta" = "🞋";
@@ -71,7 +69,6 @@ in
         ];
         modules-right = [
           "privacy"
-          "custom/hermes-voice"
           "mpris"
           "pulseaudio"
           "group/hardware"
@@ -139,17 +136,6 @@ in
                 "screenshare"
                 "audio-in"
               ];
-        };
-        "custom/hermes-voice" = {
-          exec = "${hermesVoiceCmd} status";
-          on-click = "${hermesVoiceCmd} click";
-          on-click-right = "${hermesVoiceCmd} pause";
-          on-click-middle = "${hermesVoiceCmd} reset";
-          format = "{}";
-          return-type = "json";
-          interval = 2;
-          tooltip = true;
-          escape = true;
         };
         tray = {
           icon-size = 21;

@@ -1,12 +1,12 @@
 # Hermes
 
-Hermes starts when the NAS boots and runs as its own system user. On beast, use [the Waybar voice button](speech.md#talking-to-hermes) for a spoken conversation.
+Hermes starts when the NAS boots and runs as its own system user. On beast, talk with Hermes through [Grok Live](speech.md#talking-to-hermes).
 
 ## Open the Webapp
 
 Join Tailscale and open [the Hermes Webapp](http://nas:9119). Hermes saves and recalls memories in the `cody` bank. Open [Hindsight](ai-tools.md) to browse them.
 
-When Hermes Desktop is connected to the NAS, the microphone button sends audio to Hermes on the NAS for transcription. The desktop does not have to connect to the speech service separately.
+When Hermes Desktop is connected to the NAS, spoken conversation follows [Talking to Hermes](speech.md#talking-to-hermes).
 
 Cron results and cross-platform messages go to the `#hermes-home` Discord channel and your Telegram DM. These home channels are set in Nix; `/sethome` does not last past the next activation.
 

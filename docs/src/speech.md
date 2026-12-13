@@ -1,16 +1,16 @@
 # Speech to text and text to speech
 
-On beast you dictate into any window and hold a spoken conversation with Hermes. The NAS handles recognition and synthesis, and any machine at home reaches the same models over HTTP.
+On beast you dictate into any window and talk with Hermes aloud. Dictation, messaging voice notes, and fallback synthesis use recognition and synthesis on the NAS, and any machine at home reaches the same models over HTTP.
 
 ## Dictation
 
 Press `SUPER + Escape`, speak, and press it again. The text is typed at the cursor, cleaned of fillers such as "um" and "uh" and some repeated words. The language is detected automatically, from 25 European languages.
 
-Speech models load at the first dictation or reply. They leave the NAS graphics card after 30 seconds without a request. The first request can take longer while they load or wait for another model. If nothing is typed, no speech was recognized. `SUPER + Shift + Escape` resets a stuck dictation.
+Speech models load at the first dictation or voice note. They leave the NAS graphics card after 30 seconds without a request. The first request can take longer while they load or wait for another model. If nothing is typed, no speech was recognized. `SUPER + Shift + Escape` resets a stuck dictation.
 
 ### Teaching it words
 
-When a word comes out wrong, you press `SUPER + Ctrl + Escape`. The last dictation opens in a box for fixes, and Enter confirms them. A notification shows what the service learned, and the fix applies from the next transcription to everything recognized on the NAS, Hermes voice included.
+When a word comes out wrong, you press `SUPER + Ctrl + Escape`. The last dictation opens in a box for fixes, and Enter confirms them. A notification shows what the service learned, and the fix applies from the next transcription to everything recognized on the NAS.
 
 Only short swaps teach anything, such as "Nix OS" becoming "NixOS", while a rewritten sentence teaches nothing. A swap between two ordinary words, such as "their" becoming "there", is only noted, never applied, because it would be wrong elsewhere.
 
@@ -24,7 +24,7 @@ Learned rules live on the NAS. When you ask, an agent writes them into the repos
 
 ## Talking to Hermes
 
-Click the voice button on Waybar and speak. When you stop, Hermes answers aloud in a sentence or two, and it does not hear itself while it speaks. A left-click during a reply interrupts it. A right-click pauses and keeps the conversation. A middle-click starts a new one.
+Talk with Hermes through Grok Live on beast, signed in with the SuperGrok subscription. Dictation, messaging voice notes, and fallback synthesis still use the NAS models below.
 
 ## Over HTTP
 
@@ -54,5 +54,4 @@ curl -s http://nas:8081/v1/audio/transcriptions -F file=@meeting.wav \
 | Dictation behavior | [`dictation.nix`](../../modules/ai/llama-swap/dictation.nix), [`dictation.sh`](../../modules/ai/llama-swap/dictation.sh) |
 | Declared vocabulary | [`_speech-vocabulary.json`](../../modules/ai/llama-swap/_speech-vocabulary.json) |
 | How fixes are learned and applied | [`speech-history.py`](../../modules/ai/llama-swap/speech-history.py) |
-| Voice button: model, voice, endpoint | [`_voice/client.nix`](../../modules/ai/hermes-agent/_voice/client.nix) |
 | The speech models | [`_audio.nix`](../../modules/ai/llama-swap/_audio.nix) |
