@@ -116,15 +116,21 @@ in
 
             clearNarinfo 0 silent
 
-            if ! generation=$(curl --noproxy '*' --fail --silent --max-time 5 --max-filesize 64 '${marker}'); then
+            response=$(curl --noproxy '*' --silent --max-time 5 --max-filesize 64 --write-out '\n%{http_code}' '${marker}' || true)
+            code="''${response##*$'\n'}"
+            if [[ "$code" == "404" ]]; then
               clearNarinfo 1 log unknown
               exit 0
             fi
+            if [[ "$code" != "200" ]]; then
+              exit 0
+            fi
+            generation="''${response%$'\n'*}"
             if [[ ! "$generation" =~ ^[0-9a-f]{32}$ ]]; then
               echo "Invalid Harmonia GC generation" >&2
               exit 1
             fi
-            seen="$STATE_DIRECTORY/generation"
+            seen="''${STATE_DIRECTORY:-/var/lib/${refresh}}/generation"
             if [[ -f "$seen" && "$(<"$seen")" == "$generation" ]]; then
               exit 0
             fi
