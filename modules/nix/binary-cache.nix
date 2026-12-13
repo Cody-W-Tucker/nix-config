@@ -126,6 +126,8 @@ in
               exit 0
             fi
             generation="''${response%$'\n'*}"
+            generation="''${generation//$'\n'/}"
+            generation="''${generation//$'\r'/}"
             if [[ ! "$generation" =~ ^[0-9a-f]{32}$ ]]; then
               echo "Invalid Harmonia GC generation" >&2
               exit 1
