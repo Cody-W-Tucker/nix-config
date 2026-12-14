@@ -19,9 +19,25 @@
     }:
     let
       inherit (config.codyos.site) domain;
+      inherit (pkgs.stdenv.hostPlatform) system;
       endpoints = import ./_endpoints.nix;
       local = "http://127.0.0.1:${toString endpoints.port}";
-      packages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      packages = inputs.llm-agents.packages.${system};
+      agentNixpkgs = inputs.llm-agents.inputs.nixpkgs;
+      cudaPkgs = import agentNixpkgs {
+        inherit system;
+        config = {
+          allowUnfree = true;
+          cudaSupport = true;
+        };
+      };
+      hindsight = (packages.hindsight.override {
+        python3 = agentNixpkgs.legacyPackages.${system}.python3.override {
+          packageOverrides = _: _: { inherit (cudaPkgs.python3.pkgs) torch; };
+        };
+      }).overridePythonAttrs (previous: {
+        dependencies = previous.dependencies ++ previous.optional-dependencies.local-ml;
+      });
       bankInstructions = {
         cody = "This bank holds Cody's cross-project preferences and personal context. Hermes auto-retains conversation turns here.";
         codyos = "This bank holds CodyOS: the NAS and NixOS infrastructure in /etc/nixos. Claude Code and OpenCode auto-retain coding turns from that repository here.";
@@ -101,6 +117,7 @@
           ];
           environment = {
             HOME = "/var/lib/hindsight";
+            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
             HINDSIGHT_API_DATABASE_URL = "postgresql://hindsight@/hindsight?host=/run/postgresql";
             HINDSIGHT_API_LLM_PROVIDER = "opencode-go";
             HINDSIGHT_API_LLM_MODEL = "deepseek-v4.1-flash";
@@ -111,7 +128,11 @@
             HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY = "local-only";
             HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "qwen3-embedding-0.6b";
             HINDSIGHT_API_EMBEDDINGS_QUERY_PREFIX = "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery: ";
-            HINDSIGHT_API_RERANKER_PROVIDER = "rrf";
+            HINDSIGHT_API_RERANKER_PROVIDER = "local";
+            HINDSIGHT_API_RERANKER_LOCAL_MODEL = "hindsight-ai/hs-rerank-1";
+            HINDSIGHT_API_RERANKER_LOCAL_FP16 = "true";
+            HINDSIGHT_API_RERANKER_LOCAL_MAX_CONCURRENT = "1";
+            HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "40";
             HINDSIGHT_API_REFLECT_LLM_TIMEOUT = "180";
             HINDSIGHT_API_REFLECT_WALL_TIMEOUT = "900";
             HINDSIGHT_API_REFLECT_MAX_COMPLETION_TOKENS = "16384";
@@ -122,7 +143,7 @@
           serviceConfig = hardened // {
             EnvironmentFile = config.sops.templates."hindsight-env".path;
             StateDirectory = "hindsight";
-            ExecStart = "${lib.getExe packages.hindsight} --host 127.0.0.1 --port ${toString endpoints.port}";
+            ExecStart = "${lib.getExe hindsight} --host 127.0.0.1 --port ${toString endpoints.port}";
           };
         };
 
