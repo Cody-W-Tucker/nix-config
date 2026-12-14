@@ -31,13 +31,15 @@
           cudaSupport = true;
         };
       };
-      hindsight = (packages.hindsight.override {
-        python3 = agentNixpkgs.legacyPackages.${system}.python3.override {
-          packageOverrides = _: _: { inherit (cudaPkgs.python3.pkgs) torch; };
-        };
-      }).overridePythonAttrs (previous: {
-        dependencies = previous.dependencies ++ previous.optional-dependencies.local-ml;
-      });
+      hindsight =
+        (packages.hindsight.override {
+          python3 = agentNixpkgs.legacyPackages.${system}.python3.override {
+            packageOverrides = _: _: { inherit (cudaPkgs.python3.pkgs) torch triton; };
+          };
+        }).overridePythonAttrs
+          (previous: {
+            dependencies = previous.dependencies ++ previous.optional-dependencies.local-ml;
+          });
       bankInstructions = {
         cody = "This bank holds Cody's cross-project preferences and personal context. Hermes auto-retains conversation turns here.";
         codyos = "This bank holds CodyOS: the NAS and NixOS infrastructure in /etc/nixos. Claude Code and OpenCode auto-retain coding turns from that repository here.";
