@@ -24,7 +24,9 @@
 
       programs = {
         opencode.settings.plugins = [
-          "${inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.langfuse-opencode}/lib/langfuse-opencode"
+          "${
+            inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.langfuse-opencode
+          }/lib/langfuse-opencode"
         ];
         pi-coding-agent = {
           settings.packages = [ "npm:@langfuse/pi-observability-plugin@0.1.2" ];
