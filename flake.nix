@@ -84,7 +84,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     playbook = {
-      url = "github:Cody-W-Tucker/dev-templates";
+      url = "github:Cody-W-Tucker/Cognitive-Assistant?dir=playbook";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         llm-agents.follows = "llm-agents";
