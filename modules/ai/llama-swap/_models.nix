@@ -24,7 +24,7 @@ in
     contextSize = 32768;
     gpuLayers = 999;
     extraArgs =
-      args "--fit off --parallel 4 --kv-unified --reasoning off --cache-type-k q8_0 --cache-type-v q8_0"
+      args "--fit off --parallel 4 --kv-unified --reasoning off --cache-type-k q8_0 --cache-type-v q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-ubatch 128"
       ++ qwenNonThinkingSampling;
   };
   "qwen-3.5-9b" = {
@@ -62,10 +62,10 @@ in
     contextSize = 8192;
     batchSize = 512;
     ubatchSize = 512;
-    flashAttention = false;
+    flashAttention = true;
     ttl = 300;
     gpuLayers = 999;
-    extraArgs = args "--fit off --embeddings --pooling last --parallel 8 --kv-unified";
+    extraArgs = args "--fit off --embeddings --pooling last --parallel 8 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
   };
   "glm-ocr-f16" = {
     file =
