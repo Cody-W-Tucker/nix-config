@@ -13,13 +13,13 @@ in
 {
   "qwen-3.5-4b" = {
     file =
-      hf "FreedomAISVR/Qwen3.5-4B-NVFP4-GGUF" "fb9f8b9ec432e38872ec9d9707183642cf885ad6"
-        "qwen3.5-4b-nvfp4.gguf"
-        "317ef79785a9380ac72d23ab33af9376afd926b4c0781fae246f033daf91a05f";
+      hf "prithivMLmods/Qwen3.5-4B-NVFP4-GGUF" "061283e5bc6d2f8644c0bdcdeafc8a17ee7a972c"
+        "Qwen3.5-4B-NVFP4.gguf"
+        "09f3cf81f6940fc900cbbe3bb122eda9509a3f8101dd3177cb06f8c6d9ca991b";
     mmprojFile =
-      hf "FreedomAISVR/Qwen3.5-4B-NVFP4-GGUF" "fb9f8b9ec432e38872ec9d9707183642cf885ad6"
-        "mmproj-qwen3.5-4b-nvfp4-f16.gguf"
-        "659b59dd44b73b1cd34af6cc424669484b06dc80f4340adf8ea84ad776eef813";
+      hf "prithivMLmods/Qwen3.5-4B-NVFP4-GGUF" "061283e5bc6d2f8644c0bdcdeafc8a17ee7a972c"
+        "Qwen3.5-4B.mmproj.gguf"
+        "d207dec2942396890eceb7d3ef8d29a6fd3a361a414fc7d1ca63eeb9ceae963d";
     ttl = 300;
     contextSize = 32768;
     gpuLayers = 999;
@@ -29,9 +29,9 @@ in
   };
   "qwen-3.5-9b" = {
     file =
-      hf "FreedomAISVR/Qwen3.5-9B-NVFP4-GGUF" "3db49b5e08fb84a2ead8d6407f38f6638c79d08a"
-        "qwen3.5-9b-nvfp4.gguf"
-        "0db703913b6a1b057d423e9815095e9dc16499596a986446918314a48c4d9bad";
+      hf "Freenixi/AxionML-Qwen3.5-9B-NVFP4-GGUF" "cdee5403df67340395261ca79293a33c77e0ace1"
+        "AxionML-Qwen3.5-9B-NVFP4.gguf"
+        "02fb0dfdb0497e7ac8f3d3691f6cae164ee2c712fae3cfd4f20e7a1dbf39928d";
     ttl = 300;
     contextSize = 32768;
     gpuLayers = 999;
