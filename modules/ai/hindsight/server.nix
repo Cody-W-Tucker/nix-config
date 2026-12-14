@@ -19,27 +19,11 @@
     }:
     let
       inherit (config.codyos.site) domain;
-      inherit (pkgs.stdenv.hostPlatform) system;
       endpoints = import ./_endpoints.nix;
+      llamaSwap = import ../llama-swap/_endpoint.nix;
       local = "http://127.0.0.1:${toString endpoints.port}";
-      packages = inputs.llm-agents.packages.${system};
-      agentNixpkgs = inputs.llm-agents.inputs.nixpkgs;
-      cudaPkgs = import agentNixpkgs {
-        inherit system;
-        config = {
-          allowUnfree = true;
-          cudaSupport = true;
-        };
-      };
-      hindsight =
-        (packages.hindsight.override {
-          python3 = agentNixpkgs.legacyPackages.${system}.python3.override {
-            packageOverrides = _: _: { inherit (cudaPkgs.python3.pkgs) torch triton; };
-          };
-        }).overridePythonAttrs
-          (previous: {
-            dependencies = previous.dependencies ++ previous.optional-dependencies.local-ml;
-          });
+      inference = "http://127.0.0.1:${toString llamaSwap.port}/v1";
+      packages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       bankInstructions = {
         cody = "This bank holds Cody's cross-project preferences and personal context. Hermes auto-retains conversation turns here.";
         codyos = "This bank holds CodyOS: the NAS and NixOS infrastructure in /etc/nixos. Claude Code and OpenCode auto-retain coding turns from that repository here.";
@@ -119,21 +103,21 @@
           ];
           environment = {
             HOME = "/var/lib/hindsight";
-            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
             HINDSIGHT_API_DATABASE_URL = "postgresql://hindsight@/hindsight?host=/run/postgresql";
             HINDSIGHT_API_LLM_PROVIDER = "opencode-go";
             HINDSIGHT_API_LLM_MODEL = "deepseek-v4.1-flash";
             HINDSIGHT_API_LLM_MAX_CONCURRENT = "4";
             HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS = "16000";
             HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai";
-            HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = "http://127.0.0.1:8081/v1";
+            HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = inference;
             HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY = "local-only";
             HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "qwen3-embedding-0.6b";
             HINDSIGHT_API_EMBEDDINGS_QUERY_PREFIX = "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery: ";
-            HINDSIGHT_API_RERANKER_PROVIDER = "local";
-            HINDSIGHT_API_RERANKER_LOCAL_MODEL = "hindsight-ai/hs-rerank-1";
-            HINDSIGHT_API_RERANKER_LOCAL_FP16 = "true";
-            HINDSIGHT_API_RERANKER_LOCAL_MAX_CONCURRENT = "1";
+            HINDSIGHT_API_RERANKER_PROVIDER = "cohere";
+            HINDSIGHT_API_RERANKER_COHERE_BASE_URL = "${inference}/rerank";
+            HINDSIGHT_API_RERANKER_COHERE_API_KEY = "local-only";
+            HINDSIGHT_API_RERANKER_COHERE_MODEL = "hs-rerank-1";
+            HINDSIGHT_API_RERANKER_COHERE_MAX_CONCURRENT = "1";
             HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "40";
             HINDSIGHT_API_REFLECT_LLM_TIMEOUT = "180";
             HINDSIGHT_API_REFLECT_WALL_TIMEOUT = "900";
@@ -145,7 +129,7 @@
           serviceConfig = hardened // {
             EnvironmentFile = config.sops.templates."hindsight-env".path;
             StateDirectory = "hindsight";
-            ExecStart = "${lib.getExe hindsight} --host 127.0.0.1 --port ${toString endpoints.port}";
+            ExecStart = "${lib.getExe packages.hindsight} --host 127.0.0.1 --port ${toString endpoints.port}";
           };
         };
 

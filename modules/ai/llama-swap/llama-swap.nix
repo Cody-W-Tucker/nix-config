@@ -83,6 +83,7 @@
         summary = "qwen-3.5-4b";
         text = "qwen-3.5-9b";
         embed = "qwen3-embedding-0.6b";
+        rerank = "hs-rerank-1";
         stt = "fluid-speech-pro-clean";
         cleanup = "s1-mini";
         tts = "kokoro-82m";
@@ -104,10 +105,17 @@
         settings = {
           healthCheckTimeout = 60;
           logToStdout = "both";
-          models = lib.mapAttrs (name: model: {
-            cmd = llamaServerCommand name model;
-            ttl = model.ttl or 600;
-          }) (import ./_models.nix { inherit pkgs; });
+          models =
+            lib.mapAttrs (name: model: {
+              cmd = llamaServerCommand name model;
+              ttl = model.ttl or 600;
+            }) (import ./_models.nix { inherit pkgs; })
+            // {
+              ${matrixModels.rerank} = {
+                cmd = "${lib.getExe pkgs.hs-rerank} --port \${PORT}";
+                ttl = 30;
+              };
+            };
           routing.router = {
             use = "matrix";
             settings.matrix = {
@@ -117,6 +125,7 @@
                 chat = "text";
                 audio = "stt & cleanup & tts & embed";
                 classify = "vega & embed";
+                reranking = "rerank & (+audio | +classify)";
               };
             };
           };
