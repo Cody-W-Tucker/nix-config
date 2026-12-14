@@ -35,7 +35,7 @@ Browse uses the sites you're already signed in to. It works in tabs it opens or 
 
 ## Memory
 
-Claude Code and OpenCode add relevant memories before each prompt and save each turn. Each repository has its own bank (`/etc/nixos` → `codyos`); the `cody` bank stays with Hermes. Calls are traced to [Langfuse](ai-tools.md).
+Claude Code and OpenCode save each turn to memory. Ask them to recall relevant memories when you need them. Each repository has its own bank (`/etc/nixos` → `codyos`); the `cody` bank stays with Hermes. Calls are traced to [Langfuse](ai-tools.md).
 
 Do not paste credentials into chat: automatic memory can include prompt and response text. Pi, Codex and Antigravity CLI can use Hindsight through MCP but do not run the automatic memory hooks.
 

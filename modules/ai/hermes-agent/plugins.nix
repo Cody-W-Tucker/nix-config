@@ -178,6 +178,7 @@
           auto_retain = true;
           auto_recall = true;
           memory_mode = "hybrid";
+          recall_min_scores.reranker = 0.05;
         };
         settings = {
           browser.executable_path = lib.getExe pkgs.chromium;

@@ -38,7 +38,7 @@
         ".claude-plugin/plugin.json" = pkgs.writers.writeJSON "plugin.json" {
           name = "hindsight";
           inherit (lib.importJSON "${codingAgents}/package.json") version;
-          description = "Hindsight auto-recall and auto-retain through @vectorize-io/hindsight-coding-agents.";
+          description = "Hindsight auto-retain through @vectorize-io/hindsight-coding-agents.";
           author.name = "codyos";
         };
         "hooks/hooks.json" = pkgs.writers.writeJSON "hooks.json" {
@@ -68,8 +68,7 @@
             gitIngest = "message";
           };
         };
-        autoInject = "recall";
-        autoInjectEveryTurns = 1;
+        autoInject = "none";
         manageBankConfig = false;
         autoSeed = false;
         codebaseSurvey = false;

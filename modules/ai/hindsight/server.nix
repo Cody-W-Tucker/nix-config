@@ -20,7 +20,9 @@
     let
       inherit (config.codyos.site) domain;
       endpoints = import ./_endpoints.nix;
+      llamaSwap = import ../llama-swap/_endpoint.nix;
       local = "http://127.0.0.1:${toString endpoints.port}";
+      inference = "http://127.0.0.1:${toString llamaSwap.port}/v1";
       packages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       bankInstructions = {
         cody = "This bank holds Cody's cross-project preferences and personal context. Hermes auto-retains conversation turns here.";
@@ -107,11 +109,16 @@
             HINDSIGHT_API_LLM_MAX_CONCURRENT = "4";
             HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS = "16000";
             HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai";
-            HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = "http://127.0.0.1:8081/v1";
+            HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = inference;
             HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY = "local-only";
             HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "qwen3-embedding-0.6b";
             HINDSIGHT_API_EMBEDDINGS_QUERY_PREFIX = "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery: ";
-            HINDSIGHT_API_RERANKER_PROVIDER = "rrf";
+            HINDSIGHT_API_RERANKER_PROVIDER = "cohere";
+            HINDSIGHT_API_RERANKER_COHERE_BASE_URL = "${inference}/rerank";
+            HINDSIGHT_API_RERANKER_COHERE_API_KEY = "local-only";
+            HINDSIGHT_API_RERANKER_COHERE_MODEL = "hs-rerank-1";
+            HINDSIGHT_API_RERANKER_COHERE_MAX_CONCURRENT = "1";
+            HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "40";
             HINDSIGHT_API_REFLECT_LLM_TIMEOUT = "180";
             HINDSIGHT_API_REFLECT_WALL_TIMEOUT = "900";
             HINDSIGHT_API_REFLECT_MAX_COMPLETION_TOKENS = "16384";
