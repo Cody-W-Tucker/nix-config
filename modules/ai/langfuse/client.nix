@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects.harness.includes = [ den.aspects.langfuse.client ];
 
@@ -23,7 +23,9 @@
       };
 
       programs = {
-        opencode.settings.plugins = [ "@langfuse/opencode-observability-plugin@0.7.0" ];
+        opencode.settings.plugins = [
+          "${inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.langfuse-opencode}/lib/langfuse-opencode"
+        ];
         pi-coding-agent = {
           settings.packages = [ "npm:@langfuse/pi-observability-plugin@0.1.2" ];
           extraPackages = [ pkgs.nodejs ];
