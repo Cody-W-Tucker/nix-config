@@ -145,11 +145,11 @@
           )
           {
             langfuse-web = app // {
-              image = "docker.langfuse.com/langfuse/langfuse:4.68.0";
+              image = "docker.langfuse.com/langfuse/langfuse:4.98.0";
               ports = [ "127.0.0.1:3030:3000" ];
             };
             langfuse-worker = app // {
-              image = "docker.langfuse.com/langfuse/langfuse-worker:4.68.0";
+              image = "docker.langfuse.com/langfuse/langfuse-worker:4.98.0";
             };
             postgres = {
               image = "docker.io/postgres:17";
