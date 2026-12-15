@@ -89,7 +89,36 @@ in
         partOf = "agents-anywhere";
       };
 
-      desktop.provides.to-users.homeManager = inputs.cognitive-assistant.lib.harness.desktop;
+      desktop = {
+        nixos =
+          { pkgs, ... }:
+          {
+            programs.nix-ld = {
+              enable = true;
+              libraries = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.desktop.passthru.nixLdLibraries;
+            };
+          };
+
+        provides.to-users.homeManager =
+          { lib, pkgs, ... }:
+          let
+            inherit (pkgs.stdenv.hostPlatform) system;
+            browse = inputs.llm-agents.packages.${system}.opencode-browse;
+          in
+          {
+            home.packages = [
+              inputs.opencode.packages.${system}.desktop
+              browse
+            ];
+            programs.opencode.settings.mcp.servers.browse = {
+              type = "local";
+              command = [
+                (lib.getExe browse)
+                "mcp"
+              ];
+            };
+          };
+      };
     };
   };
 }
