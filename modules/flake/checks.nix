@@ -26,5 +26,6 @@ in
     docs = lint "docs" [
       inputs.playbook.packages.x86_64-linux.playbook-docs
     ] "playbook-docs check";
-  };
+  }
+  // inputs.playbook.lib.workaroundProbes self.nixosConfigurations;
 }
