@@ -30,5 +30,5 @@ New files must be `git add`ed before Nix sees them.
 | The checks | [`modules/flake/checks.nix`](../../modules/flake/checks.nix) |
 | Shared rule selections | [`checks/playbook.yml`](../../checks/playbook.yml) |
 | Lint rules | [`checks/rules`](../../checks/rules) |
-| The comment rule in the agents | [`modules/ai/harness/playbook.nix`](../../modules/ai/harness/playbook.nix) |
+| The comment rule in the agents | [`modules/ai/harness/harness.nix`](../../modules/ai/harness/harness.nix) |
 | PR checks | [`.github/workflows/`](../../.github/workflows) |
