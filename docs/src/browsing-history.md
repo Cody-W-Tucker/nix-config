@@ -17,4 +17,4 @@ Only the history database is backed up. The search index rebuilds with `hister r
 | To change | Edit |
 | --- | --- |
 | Hister, its vhost and its card | [`hister.nix`](../../modules/web/hister.nix) |
-| Agent access | [`mcp.nix`](../../modules/ai/harness/mcp.nix) |
+| Agent access | [`harness.nix`](../../modules/ai/harness/harness.nix) |

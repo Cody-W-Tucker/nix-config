@@ -53,9 +53,9 @@ This repository keeps what depends on the machine:
 
 | To change | Edit |
 | --- | --- |
-| Secrets for MCP servers and Inbox | [`mcp.nix`](../../modules/ai/harness/mcp.nix), [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
+| Secrets for MCP servers and Inbox | [`harness.nix`](../../modules/ai/harness/harness.nix) |
 | Grafana and Firecrawl MCP servers | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Memory server address and which host manages banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
-| Session search embedding endpoint, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
+| Session search embedding endpoint, history backups | [`harness.nix`](../../modules/ai/harness/harness.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
 | NAS OpenCode server, `op-`, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |
