@@ -11,6 +11,13 @@
       ...
     }:
     {
+      imports = [
+        (inputs.cognitive-assistant.lib.harness.langfuse (
+          pkgs.callPackage ./_claude-package.nix {
+            inherit (pkgs.unstable) python3;
+          }
+        ))
+      ];
       sops = {
         secrets."opencode-langfuse-env".mode = "0400";
         templates."opencode-langfuse-env" = {
@@ -19,24 +26,6 @@
             ${config.sops.placeholder."opencode-langfuse-env"}
             LANGFUSE_BASE_URL=https://langfuse.${osConfig.codyos.site.domain}
           '';
-        };
-      };
-
-      programs = {
-        opencode.settings.plugins = [
-          "${
-            inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.langfuse-opencode
-          }/lib/langfuse-opencode"
-        ];
-        pi-coding-agent = {
-          settings.packages = [ "npm:@langfuse/pi-observability-plugin@0.1.2" ];
-          extraPackages = [ pkgs.nodejs ];
-        };
-        claude-code = {
-          settings.env.CC_LANGFUSE_CAPTURE_IMAGES = "false";
-          plugins.langfuse-observability = pkgs.callPackage ./_claude-package.nix {
-            inherit (pkgs.unstable) python3;
-          };
         };
       };
 

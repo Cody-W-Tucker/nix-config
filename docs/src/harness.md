@@ -47,16 +47,15 @@ To post a note yourself, run `inbox "<note>"`.
 
 ## Changing it
 
-`update` overwrites `~/.config/opencode` and the skill folders, so edit these files instead:
+`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, context, skills, MCP servers, memory and Inbox behavior) lives in [Cognitive-Assistant's `harness/`](https://github.com/Cody-W-Tucker/Cognitive-Assistant/tree/main/harness), where each change is versioned in Langfuse. Change it there, merge, then run `nix flake update cognitive-assistant` here before `update`.
+
+This repository keeps what depends on the machine:
 
 | To change | Edit |
 | --- | --- |
-| MCP servers | [`mcp.nix`](../../modules/ai/harness/mcp.nix), Grafana [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), Firecrawl [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
-| Shared third-party skills | [`skills.nix`](../../modules/ai/harness/skills.nix) |
-| Locally authored skills | A folder in [`skills/`](../../skills/) |
-| Inbox command and when agents use it | [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
-| Memory behavior, banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
-| Claude Code, Codex, Antigravity CLI, how agents delegate and enter project environments | [`harness.nix`](../../modules/ai/harness/harness.nix) |
-| Antigravity CLI package, MCP, skills | [`antigravity.nix`](../../modules/ai/harness/antigravity.nix) |
-| OpenCode, Desktop app, NAS server, `op-` | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
+| Secrets for MCP servers and Inbox | [`mcp.nix`](../../modules/ai/harness/mcp.nix), [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
+| Grafana and Firecrawl MCP servers | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
+| Memory server address and which host manages banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
+| Session search embedding endpoint, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
+| NAS OpenCode server, `op-`, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |
