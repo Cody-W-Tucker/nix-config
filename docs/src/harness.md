@@ -47,7 +47,7 @@ To post a note yourself, run `inbox "<note>"`.
 
 ## Changing it
 
-`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, context, skills, MCP servers, memory and Inbox behavior) lives in [Cognitive-Assistant's `harness/`](https://github.com/Cody-W-Tucker/Cognitive-Assistant/tree/main/harness), where each change is versioned in Langfuse. Change it there, merge, then run `nix flake update cognitive-assistant` here before `update`.
+`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, context, skills, MCP servers, memory and Inbox behavior) lives in [Cognitive-Assistant's `harness/`](https://github.com/Cody-W-Tucker/Cognitive-Assistant/tree/main/harness), where each change is versioned in Langfuse. Change it there, merge, then run `nix flake update playbook` here before `update`.
 
 This repository keeps what depends on the machine:
 
