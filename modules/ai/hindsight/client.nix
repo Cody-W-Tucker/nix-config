@@ -18,6 +18,11 @@
 
     in
     {
-      imports = [ (inputs.cognitive-assistant.lib.harness.hindsight apiUrl) ];
+      imports = [
+        (inputs.cognitive-assistant.lib.harness.hindsight {
+          inherit apiUrl;
+          inherit (host) localAi;
+        })
+      ];
     };
 }
