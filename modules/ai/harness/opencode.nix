@@ -95,7 +95,8 @@ in
           {
             programs.nix-ld = {
               enable = true;
-              libraries = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.desktop.passthru.nixLdLibraries;
+              libraries =
+                inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.desktop.passthru.nixLdLibraries;
             };
           };
 
