@@ -117,29 +117,6 @@
         "type": "github"
       }
     },
-    "cognitive-assistant": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ],
-        "playbook": [
-          "playbook"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797363590,
-        "narHash": "sha256-ImY0kjrIGg6z8tVQUVSSivaDJqTaBNvGJ9g/EsFjgN8=",
-        "owner": "Cody-W-Tucker",
-        "repo": "Cognitive-Assistant",
-        "rev": "3dc6ad2a8c85ae52387a7024c943c3b99c3997d0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "Cognitive-Assistant",
-        "type": "github"
-      }
-    },
     "crane": {
       "locked": {
         "lastModified": 1796168165,
@@ -725,16 +702,14 @@
         ]
       },
       "locked": {
-        "dir": "playbook",
-        "lastModified": 1797360198,
-        "narHash": "sha256-XezYyIsBKtMLMqWGNAlWbVaQbvg8z5cuLQ4iBTDINbw=",
+        "lastModified": 1797369859,
+        "narHash": "sha256-n73p0VNnMteYrzCMqbPfDz5CRQwrWSTPUu8WBu6j3a4=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "ca8c7419ef9be7ba3153b640c0cdc8adbae9a47a",
+        "rev": "18938dcad7ce1125f62bbbc15778b60f38fd82ea",
         "type": "github"
       },
       "original": {
-        "dir": "playbook",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
         "type": "github"
@@ -793,7 +768,9 @@
     "root": {
       "inputs": {
         "ai-usagebar": "ai-usagebar",
-        "cognitive-assistant": "cognitive-assistant",
+        "cognitive-assistant": [
+          "playbook"
+        ],
         "den": "den",
         "googleworkspace-cli": "googleworkspace-cli",
         "hermes-agent": "hermes-agent",

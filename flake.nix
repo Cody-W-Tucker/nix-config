@@ -53,13 +53,7 @@
       url = "github:googleworkspace/cli";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    cognitive-assistant = {
-      url = "github:Cody-W-Tucker/Cognitive-Assistant";
-      inputs = {
-        nixpkgs.follows = "nixpkgs-unstable";
-        playbook.follows = "playbook";
-      };
-    };
+    cognitive-assistant.follows = "playbook";
     miniflux-curator = {
       url = "github:Cody-W-Tucker/miniflux-curator";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -80,7 +74,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     playbook = {
-      url = "github:Cody-W-Tucker/Cognitive-Assistant?dir=playbook";
+      url = "github:Cody-W-Tucker/Cognitive-Assistant";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         llm-agents.follows = "llm-agents";
