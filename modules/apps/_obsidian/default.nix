@@ -49,16 +49,6 @@ let
     };
   };
 
-  obsidianAutoDailyNotePlugin = mkReleasePlugin {
-    owner = "litegral";
-    repo = "auto-daily-note";
-    version = "1.0.0";
-    files = {
-      "main.js" = "sha256-GhXQ8oQGWrgyHJb+uVBlQW3XP3IohBwAedSuVuKQkZ0=";
-      "manifest.json" = "sha256-eZwUnAItdSKr/LBy3xkWiRhw5QGJJRh/brGlzWP/iy4=";
-    };
-  };
-
   obsidianRolloverDailyTodosPlugin = mkReleasePlugin {
     owner = "lumoe";
     repo = "obsidian-rollover-daily-todos";
@@ -150,9 +140,6 @@ in
             {
               pkg = obsidianTrayPlugin;
               settings = builtins.fromJSON (builtins.readFile ./plugin-data/tray-data.json);
-            }
-            {
-              pkg = obsidianAutoDailyNotePlugin;
             }
             {
               pkg = obsidianRolloverDailyTodosPlugin;

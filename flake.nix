@@ -1,19 +1,15 @@
 {
   description = "CodyOS";
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-secrets.url = "github:Cody-W-Tucker/nixos-secrets";
-    flake-programs-sqlite = {
-      url = "github:wamserma/flake-programs-sqlite";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
 
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     home-manager = {
       url = "github:nix-community/home-manager";
