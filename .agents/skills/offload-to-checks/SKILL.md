@@ -1,6 +1,6 @@
 ---
 name: offload-to-checks
-description: Where CodyOS keeps the pieces playbook-extract builds: its lint rules and tests, its end-of-turn check, and its per-file notes. Use only alongside playbook-extract, when a person runs it on this repository.
+description: "Where CodyOS keeps the pieces playbook-extract builds: its lint rules and tests, its end-of-turn check, and its per-file notes. Use only alongside playbook-extract, when a person runs it on this repository."
 disable-model-invocation: true
 ---
 
