@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 let
   webPort = 4096;
 in
@@ -10,44 +10,7 @@ in
     ];
     nas.includes = [ den.aspects.opencode.web ];
 
-    harness.homeManager =
-      { lib, pkgs, ... }:
-      {
-        programs = {
-          zsh.shellAliases.op = "opencode";
-          opencode = {
-            enable = true;
-            enableMcpIntegration = true;
-            mutableSettings = true;
-            tui = lib.mkForce { };
-            cli.theme = {
-              name = "stylix";
-              mode = "system";
-            };
-            settings = {
-              autoupdate = false;
-              small_model = "opencode-go/deepseek-v4.1-flash";
-              agents = {
-                explore.model = "openai/gpt-6-luna";
-                general.model = "openai/gpt-6.1-terra";
-              };
-              formatter = true;
-              default_agent = "build";
-              permission.external_directory = {
-                "/nix/store" = "allow";
-                "/nix/store/**" = "allow";
-              };
-              lsp.nix = {
-                command = [
-                  "${lib.getExe pkgs.nixd}"
-                  "--config=${builtins.toJSON { formatting.command = [ (lib.getExe pkgs.nixfmt) ]; }}"
-                ];
-                extensions = [ ".nix" ];
-              };
-            };
-          };
-        };
-      };
+    harness.homeManager.imports = [ inputs.cognitive-assistant.lib.harness.opencode ];
 
     opencode = {
       web = {
@@ -126,29 +89,7 @@ in
         partOf = "agents-anywhere";
       };
 
-      desktop.provides.to-users.homeManager =
-        {
-          inputs,
-          lib,
-          pkgs,
-          ...
-        }:
-        let
-          browse = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode-browse;
-        in
-        {
-          home.packages = [
-            inputs.opencode-rune.packages.${pkgs.stdenv.hostPlatform.system}.default
-            browse
-          ];
-          programs.opencode.settings.mcp.servers.browse = {
-            type = "local";
-            command = [
-              (lib.getExe browse)
-              "mcp"
-            ];
-          };
-        };
+      desktop.provides.to-users.homeManager = inputs.cognitive-assistant.lib.harness.desktop;
     };
   };
 }
