@@ -24,8 +24,6 @@ in
     ];
     nas.includes = [ den.aspects.opencode.web ];
 
-    harness.homeManager.imports = [ inputs.cognitive-assistant.lib.harness.opencode ];
-
     opencode = {
       web = {
         nixos =
