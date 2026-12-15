@@ -16,7 +16,7 @@ in
       owner = config.codyos.site.user;
       paperless = config.services.paperless;
       hermesHome = "${cfg.stateDir}/.hermes";
-      inherit (inputs.cognitive-assistant.lib.artifacts)
+      inherit (inputs.prompts.lib.artifacts)
         alignment
         operational
         existential

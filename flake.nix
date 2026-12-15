@@ -54,6 +54,10 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     cognitive-assistant.follows = "playbook";
+    prompts = {
+      url = "github:Cody-W-Tucker/prompts";
+      inputs.library.follows = "playbook";
+    };
     miniflux-curator = {
       url = "github:Cody-W-Tucker/miniflux-curator";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
