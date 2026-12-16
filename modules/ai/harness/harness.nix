@@ -18,9 +18,10 @@
         {
           imports = [
             inputs.playbook.homeManagerModules.default
-            shared.agents
+            (shared.agents inputs.prompts.lib.context)
             shared.antigravity
             (shared.deja embedding)
+            (shared.experiment "${osConfig.codyos.site.user.home}/Projects/prompts")
             shared.inbox
             (shared.mcp host.localAi)
             shared.opencode
@@ -69,6 +70,7 @@
                 "home.packages.deja-vu"
                 "home.packages.sqlite"
                 "home.packages.inbox"
+                "home.packages.experiment"
               ];
             };
           };
