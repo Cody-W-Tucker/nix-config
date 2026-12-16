@@ -24,6 +24,9 @@
 
     let
       inherit (config.codyos.site) domain;
+      endpoint = import ../llama-swap/_endpoint.nix;
+      network = "langfuse";
+      bridge = "br-langfuse";
       memoryObserve =
         inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.memory-observe;
     in
@@ -76,6 +79,7 @@
             (_: {
               after = [ "docker-network-langfuse.service" ];
               requires = [ "docker-network-langfuse.service" ];
+              partOf = [ "docker-network-langfuse.service" ];
             })
           )
           // {
@@ -86,13 +90,26 @@
                 "docker.socket"
               ];
               requires = [ "docker.service" ];
+              stopIfChanged = false;
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStop = "docker network rm -f langfuse";
+                ExecStop = "docker network rm -f ${network}";
               };
               script = ''
-                docker network inspect langfuse >/dev/null 2>&1 || docker network create langfuse
+                set -eu
+                if docker network inspect ${network} >/dev/null 2>&1; then
+                  current_bridge="$(docker network inspect ${network} --format '{{ index .Options "com.docker.network.bridge.name" }}')"
+                  if [ "$current_bridge" != "${bridge}" ]; then
+                    docker network rm -f ${network}
+                  fi
+                fi
+                if ! docker network inspect ${network} >/dev/null 2>&1; then
+                  docker network create \
+                    --driver bridge \
+                    --opt "com.docker.network.bridge.name=${bridge}" \
+                    ${network} >/dev/null
+                fi
               '';
               wantedBy = [ "multi-user.target" ];
             };
@@ -122,6 +139,8 @@
           };
         };
       };
+
+      networking.firewall.interfaces.${bridge}.allowedTCPPorts = [ endpoint.port ];
 
       virtualisation.oci-containers.containers =
         let
