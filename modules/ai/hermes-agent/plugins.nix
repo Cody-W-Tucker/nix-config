@@ -12,6 +12,8 @@
       python = cfg.package.python;
       pyPkgs = python.pkgs;
       llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      publishedLangfuseManifest = "${config.codyos.site.user.home}/.cache/cognitive-assistant/langfuse-versions.json";
+      langfuseManifest = "/run/hermes-langfuse-versions/langfuse-versions.json";
       buildPlugin =
         {
           name,
@@ -21,6 +23,7 @@
           owner ? "NousResearch",
           repo ? "hermes-official-plugins",
           subdir ? name,
+          patch ? "",
         }:
         pkgs.runCommand name { } ''
           cp -R ${
@@ -33,8 +36,10 @@
                 ;
             }
           }/${subdir} "$out"
+          chmod -R u+w "$out"
           substituteInPlace "$out/plugin.yaml" \
             --replace-fail 'requires_hermes: ">=${requiresHermes}"' 'requires_hermes: ">=0.0.0"'
+          ${patch}
         '';
       homeassistant = buildPlugin {
         name = "homeassistant";
@@ -47,6 +52,9 @@
         rev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
         hash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
         requiresHermes = "0.21.7";
+        patch = ''
+          ${pkgs.python3}/bin/python ${inputs.cognitive-assistant}/langfuse/patch-hermes.py "$out"
+        '';
       };
       advancedDelegation = buildPlugin {
         name = "advanced-delegation";
@@ -150,9 +158,38 @@
         };
       };
 
-      systemd.services.hermes-agent.preStart = ''
-        ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight
-      '';
+      systemd = {
+        services.hermes-agent.preStart = ''
+          ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight
+        '';
+        services.hermes-langfuse-versions = {
+          description = "Share published Langfuse versions with Hermes";
+          before = [ "hermes-agent.service" ];
+          wantedBy = [ "multi-user.target" ];
+          path = [ pkgs.coreutils ];
+          serviceConfig = {
+            Type = "oneshot";
+            User = config.codyos.site.user.name;
+            Group = cfg.group;
+            RuntimeDirectory = "hermes-langfuse-versions";
+            RuntimeDirectoryMode = "0750";
+            RuntimeDirectoryPreserve = "yes";
+          };
+          script = ''
+            if [ -r "${publishedLangfuseManifest}" ]; then
+              install -m 0440 "${publishedLangfuseManifest}" "${langfuseManifest}.new"
+              mv -f "${langfuseManifest}.new" "${langfuseManifest}"
+            else
+              rm -f "${langfuseManifest}"
+            fi
+          '';
+        };
+        paths.hermes-langfuse-versions = {
+          description = "Watch the published Langfuse version manifest";
+          wantedBy = [ "multi-user.target" ];
+          pathConfig.PathChanged = publishedLangfuseManifest;
+        };
+      };
 
       services.hermes-agent = {
         extraPlugins = [
@@ -169,7 +206,8 @@
         ];
         environment = {
           HASS_URL = "http://127.0.0.1:8123";
-          HERMES_LANGFUSE_BASE_URL = "http://127.0.0.1:3030";
+          HERMES_LANGFUSE_BASE_URL = "https://langfuse.${config.codyos.site.domain}";
+          HERMES_LANGFUSE_VERSIONS_FILE = langfuseManifest;
         };
         hermesHomeFiles."hindsight/config.json" = builtins.toJSON {
           mode = "local_external";
