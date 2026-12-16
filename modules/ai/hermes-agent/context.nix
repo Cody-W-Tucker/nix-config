@@ -36,18 +36,10 @@ in
         printf '\n' >> $out
         cat ${soulSuffix} >> $out
       '';
-      toolSkills = [
-        "memory"
-        "tasks"
-      ];
       npx = lib.getExe' pkgs.nodejs "npx";
     in
     {
       services.hermes-agent = {
-        documents = {
-          "MEMORY-SPEC.md" = skills.files.memory;
-          "TASK-SPEC.md" = skills.files.tasks;
-        };
         mcpServers = {
           karakeep = {
             command = npx;
@@ -138,7 +130,7 @@ in
             map (name: {
               inherit name;
               path = skills.directory + "/${name}";
-            }) (lib.subtractLists toolSkills skills.names)
+            }) skills.names
           );
 
       environment.etc."hermes/skills/deja".source = pkgs.linkFarm "hermes-deja-skills" {
