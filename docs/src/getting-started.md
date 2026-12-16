@@ -1,6 +1,6 @@
 # Building and updating
 
-Ask an agent to make the change. It works on a branch, opens a pull request, and merges it when you say so. Then run `update`. For a small change, ask for it on main instead. The agent commits without pushing, and `update` pushes it.
+Ask an agent to make the change. It works on a branch, opens a pull request, and merges it once every check passes, unless the review raises a question for you. Then run `update`. For a small change, ask for it on main instead. The agent commits without pushing, and `update` pushes it.
 
 ## Deploy
 
