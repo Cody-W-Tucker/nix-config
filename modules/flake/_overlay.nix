@@ -5,6 +5,7 @@ prev.lib.packagesFromDirectoryRecursive {
   directory = ../../packages;
 }
 // {
+  laya-nix-src = inputs.laya-nix.outPath;
   unstable =
     if toString prev.path == inputs.nixpkgs-unstable.outPath then
       final

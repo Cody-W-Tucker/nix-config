@@ -11,7 +11,7 @@ let
   policies = "/var/cache/laya/policies";
   hub = "/var/cache/laya/hub";
   registry = pkgs.writeText "laya-classifiers.json" (builtins.toJSON cfg.classifiers);
-  run = python: "${python}/bin/python3 ${./laya-service.py} --classifiers ${registry}";
+  run = python: "${python}/bin/python3 -m laya_nix --classifiers ${registry}";
   command = run pkgs.laya-vega;
   gpu = run (pkgs.laya-vega.override { cudaSupport = true; });
   resumeMarker = "/run/laya-train/resume-llama-swap";
@@ -130,12 +130,12 @@ in
 
   config = {
     playbook.workarounds.laya-mkldnn-mdwe = {
-      reason = "llama-swap's sandbox denies executable writable memory (MemoryDenyWriteExecute), and oneDNN's convolution JIT then fails with \"could not create a primitive\", so laya-service.py sets torch.backends.mkldnn.enabled = false in the CPU worker. The upstream issue is open and has no fix, so obsolete stays false.";
+      reason = "llama-swap's sandbox denies executable writable memory (MemoryDenyWriteExecute), and oneDNN's convolution JIT then fails with \"could not create a primitive\", so laya-nix sets torch.backends.mkldnn.enabled = false in the CPU worker. The upstream issue is open and has no fix, so obsolete stays false.";
       upstream = "https://github.com/pytorch/pytorch/issues/143651";
       reviewBy = "2027-03-06";
       breaks = "Laya's CPU worker fails with \"could not create a primitive\" on convolutions because the sandbox forbids the executable memory oneDNN's JIT needs.";
-      undo = "In modules/ai/llama-swap/laya-service.py, delete the `if args.device == \"cpu\":` block in the worker command that imports torch and sets `torch.backends.mkldnn.enabled = False`.";
-      files = [ ./laya-service.py ];
+      undo = "Remove the CPU worker's torch.backends.mkldnn.enabled = False block in laya-nix's laya_nix/engine.py, then update the laya-nix input.";
+      files = [ ./_laya.nix ];
     };
 
     users = {

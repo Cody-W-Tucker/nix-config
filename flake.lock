@@ -486,6 +486,22 @@
         "type": "github"
       }
     },
+    "laya-nix": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797448363,
+        "narHash": "sha256-jiNK9g+XpUNgIIeVgim+e4H22vBZbdOeqD0tCK5nSlE=",
+        "owner": "Cody-W-Tucker",
+        "repo": "laya-nix",
+        "rev": "f9f4b3cafe55c7b802710f4f401cd1718bfae01b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cody-W-Tucker",
+        "repo": "laya-nix",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -818,6 +834,7 @@
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
         "import-tree": "import-tree",
+        "laya-nix": "laya-nix",
         "llm-agents": "llm-agents",
         "miniflux-curator": "miniflux-curator",
         "nextmeeting": "nextmeeting",
