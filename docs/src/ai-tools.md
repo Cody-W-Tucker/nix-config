@@ -14,6 +14,8 @@ Hindsight banks: `cody` (you, across everything; Hermes writes here), `codyos` (
 
 If Langfuse still shows errors after startup, check `journalctl -u docker-langfuse-web -u docker-langfuse-worker` on the NAS.
 
+Every hour, the NAS adds deterministic scores to recent Cognitive-Assistant memory observations in Langfuse, so you can see them alongside the traces.
+
 ## Local models
 
 Dictation, Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). A model loads on request, so the first answer after a pause can take longer. Embeddings can stay loaded when you switch between 4B summarization and dictation. Inkling 2 Mini, OCR and diarization each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
