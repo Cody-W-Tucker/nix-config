@@ -1,6 +1,10 @@
 {
   description = "CodyOS";
   inputs = {
+    laya-nix = {
+      url = "github:Cody-W-Tucker/laya-nix";
+      flake = false;
+    };
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     sops-nix = {
       url = "github:Mic92/sops-nix";
