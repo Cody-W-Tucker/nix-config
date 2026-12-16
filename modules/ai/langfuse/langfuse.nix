@@ -42,80 +42,84 @@
         ./_backups.nix
       ];
 
-      sops.secrets."langfuse-env" = { };
-      sops.secrets."opencode-langfuse-env" = { };
-      sops.templates."langfuse-memory-env" = {
-        content = ''
-          ${config.sops.placeholder."opencode-langfuse-env"}
-          LANGFUSE_BASE_URL=https://langfuse.${domain}
-        '';
+      sops = {
+        secrets."langfuse-env" = { };
+        secrets."opencode-langfuse-env" = { };
+        templates."langfuse-memory-env" = {
+          content = ''
+            ${config.sops.placeholder."opencode-langfuse-env"}
+            LANGFUSE_BASE_URL=https://langfuse.${domain}
+          '';
+        };
       };
 
-      systemd.tmpfiles.rules = [
-        "d /mnt/appdata/langfuse 0755 root root -"
-        "d /mnt/appdata/langfuse/postgres 0700 999 999 -"
-        "d /mnt/appdata/langfuse/clickhouse 0700 101 101 -"
-        "d /mnt/appdata/langfuse/clickhouse-logs 0700 101 101 -"
-        "d /mnt/appdata/langfuse/redis 0700 999 999 -"
-        "d /mnt/appdata/langfuse/minio 0777 root root -"
-      ];
+      systemd = {
+        tmpfiles.rules = [
+          "d /mnt/appdata/langfuse 0755 root root -"
+          "d /mnt/appdata/langfuse/postgres 0700 999 999 -"
+          "d /mnt/appdata/langfuse/clickhouse 0700 101 101 -"
+          "d /mnt/appdata/langfuse/clickhouse-logs 0700 101 101 -"
+          "d /mnt/appdata/langfuse/redis 0700 999 999 -"
+          "d /mnt/appdata/langfuse/minio 0777 root root -"
+        ];
 
-      systemd.services =
-        (lib.genAttrs
-          (map (n: "docker-${n}") [
-            "langfuse-web"
-            "langfuse-worker"
-            "postgres"
-            "clickhouse"
-            "minio"
-            "redis"
-          ])
-          (_: {
-            after = [ "docker-network-langfuse.service" ];
-            requires = [ "docker-network-langfuse.service" ];
-          })
-        )
-        // {
-          docker-network-langfuse = {
-            path = [ pkgs.docker ];
-            after = [
-              "docker.service"
-              "docker.socket"
-            ];
-            requires = [ "docker.service" ];
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecStop = "docker network rm -f langfuse";
+        services =
+          (lib.genAttrs
+            (map (n: "docker-${n}") [
+              "langfuse-web"
+              "langfuse-worker"
+              "postgres"
+              "clickhouse"
+              "minio"
+              "redis"
+            ])
+            (_: {
+              after = [ "docker-network-langfuse.service" ];
+              requires = [ "docker-network-langfuse.service" ];
+            })
+          )
+          // {
+            docker-network-langfuse = {
+              path = [ pkgs.docker ];
+              after = [
+                "docker.service"
+                "docker.socket"
+              ];
+              requires = [ "docker.service" ];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                ExecStop = "docker network rm -f langfuse";
+              };
+              script = ''
+                docker network inspect langfuse >/dev/null 2>&1 || docker network create langfuse
+              '';
+              wantedBy = [ "multi-user.target" ];
             };
-            script = ''
-              docker network inspect langfuse >/dev/null 2>&1 || docker network create langfuse
-            '';
-            wantedBy = [ "multi-user.target" ];
-          };
-          langfuse-memory-scores = {
-            description = "Create deterministic Langfuse scores for recent memory observations";
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = "${memoryObserve}/bin/memory-observe --hours 3 --apply";
-              TimeoutStartSec = "15min";
-              EnvironmentFile = config.sops.templates."langfuse-memory-env".path;
-              DynamicUser = true;
-              UMask = "0077";
-              NoNewPrivileges = true;
-              PrivateDevices = true;
-              PrivateTmp = true;
-              ProtectHome = true;
-              ProtectSystem = "strict";
+            langfuse-memory-scores = {
+              description = "Create deterministic Langfuse scores for recent memory observations";
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart = "${memoryObserve}/bin/memory-observe --hours 3 --apply";
+                TimeoutStartSec = "15min";
+                EnvironmentFile = config.sops.templates."langfuse-memory-env".path;
+                DynamicUser = true;
+                UMask = "0077";
+                NoNewPrivileges = true;
+                PrivateDevices = true;
+                PrivateTmp = true;
+                ProtectHome = true;
+                ProtectSystem = "strict";
+              };
             };
           };
-        };
 
-      systemd.timers.langfuse-memory-scores = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "hourly";
-          Persistent = true;
+        timers.langfuse-memory-scores = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "hourly";
+            Persistent = true;
+          };
         };
       };
 
