@@ -47,15 +47,13 @@ To post a note yourself, run `inbox "<note>"`.
 
 ## Changing it
 
-`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, skills, MCP servers, memory and Inbox behavior) lives in [Cognitive-Assistant's `harness/`](https://github.com/Cody-W-Tucker/Cognitive-Assistant/tree/main/harness), where each change is versioned in Langfuse. The context each agent receives lives in the `prompts` repository. Change each source where it lives, merge, then run `nix flake update playbook prompts` here before `update`.
-
-This repository keeps what depends on the machine:
+`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, skills, MCP servers, memory and Inbox behavior) lives in [`modules/ai/harness/`](../../modules/ai/harness/harness.nix), with each tool owning its file. The context each agent receives lives in the `prompts` repository. Change the `prompts` source where it lives, merge, then run `nix flake update prompts` here before `update`.
 
 | To change | Edit |
 | --- | --- |
-| Secrets for MCP servers and Inbox | [`harness.nix`](../../modules/ai/harness/harness.nix) |
+| Secrets for MCP servers and Inbox | [`mcp.nix`](../../modules/ai/harness/mcp.nix), [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
 | Grafana and Firecrawl MCP servers | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Memory server address and which host manages banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
-| Session search embedding endpoint, history backups | [`harness.nix`](../../modules/ai/harness/harness.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
+| Session search embedding endpoint, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
 | NAS OpenCode server, `op-`, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |
