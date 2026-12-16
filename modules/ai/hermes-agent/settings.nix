@@ -37,12 +37,11 @@
         "google_meet"
       ];
       discordHome = "1502095470334578779";
-      telegramHome = "8369015005";
     in
     {
       services.hermes-agent.settings = {
         model = {
-          default = "gpt-6.2-sol";
+          default = "gpt-6.1-terra";
           provider = "openai-codex";
         };
         fallback_model = {
@@ -105,7 +104,6 @@
         };
         platform_toolsets = {
           api_server = primaryToolsets;
-          telegram = primaryToolsets;
           cli = primaryToolsets;
           discord = primaryToolsets;
           acp = primaryToolsets;
@@ -164,15 +162,10 @@
             chat_id = discordHome;
             name = "hermes-home";
           };
-          telegram.home_channel = {
-            platform = "telegram";
-            chat_id = telegramHome;
-            name = "Cody Tucker";
-          };
+          telegram.enabled = false;
         };
         environment = {
           DISCORD_HOME_CHANNEL = discordHome;
-          TELEGRAM_HOME_CHANNEL = telegramHome;
         };
         voice = {
           client_direct = false;
