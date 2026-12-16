@@ -16,12 +16,7 @@ in
       owner = config.codyos.site.user;
       paperless = config.services.paperless;
       hermesHome = "${cfg.stateDir}/.hermes";
-      inherit (inputs.prompts.lib.artifacts)
-        alignment
-        operational
-        existential
-        skills
-        ;
+      inherit (inputs.prompts.lib.artifacts) skills;
       soulPrefix = pkgs.writeText "ca-soul-prefix.md" ''
         Be direct: match the length of your reply to the weight of the ask — a one-line question gets a one-line answer, and finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process.
         No filler ("Great question," "I'd be happy to"), no restating the request back, no re-summarizing what you already said, no narrating tool calls the user can see.
@@ -37,26 +32,21 @@ in
       soul = pkgs.runCommandLocal "hermes-SOUL.md" { } ''
         cat ${soulPrefix} > $out
         printf '\n' >> $out
-        cat ${alignment.translationLayer} >> $out
+        cat ${inputs.prompts.lib.artifacts.soul} >> $out
         printf '\n' >> $out
         cat ${soulSuffix} >> $out
       '';
-      skillCategories = lib.attrNames (
-        lib.filterAttrs (name: type: type == "directory" && name != "tools") (
-          builtins.readDir skills.categorized
-        )
-      );
+      toolSkills = [
+        "memory"
+        "tasks"
+      ];
       npx = lib.getExe' pkgs.nodejs "npx";
     in
     {
       services.hermes-agent = {
         documents = {
-          "MEMORY-SPEC.md" = builtins.readFile operational.toolSpecs.memory;
-          "TASK-SPEC.md" = builtins.readFile operational.toolSpecs.tasks;
-          "human-profiles/EXISTENTIAL-HUMAN-PROFILE.md" =
-            pkgs.writeText "hermes-existential-human-profile.md" (builtins.readFile existential.humanProfile);
-          "human-profiles/OPERATIONAL-HUMAN-PROFILE.md" =
-            pkgs.writeText "hermes-operational-human-profile.md" (builtins.readFile operational.humanProfile);
+          "MEMORY-SPEC.md" = skills.files.memory;
+          "TASK-SPEC.md" = skills.files.tasks;
         };
         mcpServers = {
           karakeep = {
@@ -147,8 +137,8 @@ in
           (
             map (name: {
               inherit name;
-              path = skills.categorized + "/${name}";
-            }) skillCategories
+              path = skills.directory + "/${name}";
+            }) (lib.subtractLists toolSkills skills.names)
           );
 
       environment.etc."hermes/skills/deja".source = pkgs.linkFarm "hermes-deja-skills" {

@@ -1,6 +1,6 @@
 # Agent Harness
 
-`den.aspects.harness` is the user-session AI harness every host gets. Shared Home Manager settings, context and skills live in Cognitive-Assistant's `harness/` and are imported here; CodyOS owns Den routing, host roles, secrets and service integration. `harness.nix` adds it to `den.default.includes` once.
+`den.aspects.harness` is the user-session AI harness every host gets. Shared Home Manager settings and skills live in Cognitive-Assistant's `harness/` and are imported here; the context each agent receives is composed in the `prompts` repository; CodyOS owns Den routing, host roles, secrets and service integration. `harness.nix` adds it to `den.default.includes` once.
 
 - `harness.nix`: imports the shared harness, declares its local secrets and playbook needs, and routes the Beast deja client. The playbook runs agent commands in the project's flake dev shell and wires its turn check and language server.
 - `opencode.nix`: NAS web server (`opencode.web`), Beast's remote alias (`opencode.remote`) and desktop role (`opencode.desktop`).
