@@ -15,6 +15,7 @@
   den.aspects.langfuse.nixos =
     {
       config,
+      inputs,
       pkgs,
       lib,
       mkNginxVhost,
@@ -23,6 +24,8 @@
 
     let
       inherit (config.codyos.site) domain;
+      memoryObserve =
+        inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.memory-observe;
     in
     {
       codyos.homepage.cards.Langfuse = {
@@ -40,6 +43,13 @@
       ];
 
       sops.secrets."langfuse-env" = { };
+      sops.secrets."opencode-langfuse-env" = { };
+      sops.templates."langfuse-memory-env" = {
+        content = ''
+          ${config.sops.placeholder."opencode-langfuse-env"}
+          LANGFUSE_BASE_URL=https://langfuse.${domain}
+        '';
+      };
 
       systemd.tmpfiles.rules = [
         "d /mnt/appdata/langfuse 0755 root root -"
@@ -83,7 +93,31 @@
             '';
             wantedBy = [ "multi-user.target" ];
           };
+          langfuse-memory-scores = {
+            description = "Create deterministic Langfuse scores for recent memory observations";
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = "${memoryObserve}/bin/memory-observe --hours 3 --apply";
+              TimeoutStartSec = "15min";
+              EnvironmentFile = config.sops.templates."langfuse-memory-env".path;
+              DynamicUser = true;
+              UMask = "0077";
+              NoNewPrivileges = true;
+              PrivateDevices = true;
+              PrivateTmp = true;
+              ProtectHome = true;
+              ProtectSystem = "strict";
+            };
+          };
         };
+
+      systemd.timers.langfuse-memory-scores = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "hourly";
+          Persistent = true;
+        };
+      };
 
       virtualisation.oci-containers.containers =
         let
