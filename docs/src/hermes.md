@@ -58,6 +58,8 @@ Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes 
 
 Nix publishes each tool pack to `/etc/hermes/skills/<pack>`, and every pack is a read-only `skills.external_dirs` entry. Hermes owns `~/.hermes/skills`, what it learns or installs there, and every skill's enable/disable state. Enter `/skills` in a chat to enable or disable skills; a CodyOS update does not change those toggles.
 
+In [Langfuse](ai-tools.md), a Hermes skill load appears as a `skill` observation with the skill's published version. Hermes adds that version only when the files it loaded still match the published version. If they differ, or no published version is available, Hermes leaves the version out and the trace still records the call.
+
 ## Changing it
 
 | To change | Edit |
