@@ -26,10 +26,11 @@ Coding harnesses carry coding skills only; personal-assistant skills ship to Her
 
 ### The human is the gate
 
-Agents propose changes; Cody accepts them, and his `update` is the only path from `main` to a machine.
+Cody's `update` is the gate: it is the only path from `main` to a machine.
+Agents merge their own pull requests once every check passes, and stop for Cody when the review raises a question.
 An agent works on a branch in its own worktree, writes the commit message, and opens a pull request through the no-mistakes pipeline.
 A mechanical input update that passes both host builds may merge on its own, because `update` still decides when it reaches a machine.
-Agents run without root, so no agent switches, tests or boots a configuration on a host, and none pushes to `main` on its own.
+Agents run without root, so no agent switches, tests or boots a configuration on a host, and none pushes to `main` outside a checked pull request.
 A throwaway lab VM that an agent boots as Cody's user is not a host; it is where a change is tried before it becomes a pull request.
 Every change stays reversible through NixOS generations and nightly backups.
 
@@ -75,4 +76,4 @@ It is not a store for personal knowledge; that stays in the vault, Hindsight and
 Generalizing for other people's hosts is welcome when Cody's hosts keep the same experience.
 
 A change aligns when it carries a request or recorded evidence as intent, lives in the aspect that owns the feature, is checked by evidence that fits it, and leaves the system declared, reversible and easier to change next time.
-A change should be resisted when it acts on a host without Cody's merge and `update`, puts stateful personal workflows into Nix, adds a capability outside Nix, claims an improvement it cannot show, patches a symptom where the cause is known, or hides a hard decision in a comment instead of memory.
+A change should be resisted when it acts on a host without Cody running `update`, puts stateful personal workflows into Nix, adds a capability outside Nix, claims an improvement it cannot show, patches a symptom where the cause is known, or hides a hard decision in a comment instead of memory.
