@@ -8,7 +8,7 @@ Join Tailscale and open [the Hermes Webapp](http://nas:9119). Hermes saves and r
 
 When Hermes Desktop is connected to the NAS, spoken conversation follows [Talking to Hermes](speech.md#talking-to-hermes).
 
-Cron results and cross-platform messages go to the `#hermes-home` Discord channel and your Telegram DM. These home channels are set in Nix; `/sethome` does not last past the next activation.
+Cron results and cross-platform messages go to the `#hermes-home` Discord channel. This home channel is set in Nix; `/sethome` does not last past the next activation.
 
 ## Apply a configuration change
 
