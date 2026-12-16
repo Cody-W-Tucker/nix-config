@@ -47,6 +47,8 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | To change | Edit |
 | --- | --- |
 | Local models: add, remove, tune | [`_models.nix`](../../modules/ai/llama-swap/_models.nix) |
+| Local classifiers: gateway, worker, training | [`_laya.nix`](../../modules/ai/llama-swap/_laya.nix) |
+| Local classifiers: engine version | the `laya-nix` pin in [`flake.nix`](../../flake.nix) |
 | Which models share the card | [`llama-swap.nix`](../../modules/ai/llama-swap/llama-swap.nix) |
 | Hindsight: models, banks | [`hindsight/server.nix`](../../modules/ai/hindsight/server.nix) |
 | Langfuse | [`langfuse/langfuse.nix`](../../modules/ai/langfuse/langfuse.nix) |
