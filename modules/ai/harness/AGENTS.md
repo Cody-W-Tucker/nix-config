@@ -6,7 +6,7 @@ The context each agent receives is composed in the `prompts` repository. Cogniti
 
 - `harness.nix`: extra agent CLIs, Claude Code, Codex, Antigravity CLI context, Grok, the playbook needs, and the `experiment` evaluation glue.
 - `runtime.nix`: rtk command rewriting and the OpenCode, Claude Code and Pi packages, which source `codyos.harness.agentEnvFiles` so agent-only secrets reach those three and nothing else.
-- `opencode.nix`: everything OpenCode. Shared settings on `harness`, the NAS web server (`opencode.web`), Beast's remote alias (`opencode.remote`) and desktop app plus browse MCP (`opencode.desktop`).
+- `opencode.nix`: everything OpenCode. Shared settings on `harness`, the NAS web server (`opencode.web`), Beast's remote alias (`opencode.remote`), the desktop app (`opencode.desktop`) and the browser MCP on both hosts (`opencode.browse`), with the NAS relay opened by `opencode.browse.server`.
 - `playbook.nix`: the playbook Home Manager module (`inputs.playbook.homeManagerModules.default`). The playbook runs agent commands in the project's flake dev shell, wires the project's turn check and language server, and adds its project tools.
 - `pi.nix`, `antigravity.nix`, `deja.nix`, `inbox.nix`: one tool each, with its skill and MCP entry.
 - `mcp.nix`: MCP servers that belong to no single tool here.
