@@ -702,16 +702,36 @@
         ]
       },
       "locked": {
-        "lastModified": 1797371895,
-        "narHash": "sha256-/fN8NKB5jMIIIKVU8WoulNSLMkY3fFN9sgD8ukQHBHY=",
+        "lastModified": 1797378966,
+        "narHash": "sha256-6FvnwwH1pKCCNTn6oPApeL8XAWdNs4fd9lUXPp3XCFg=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "9b553f6edb74fa9d5841223f3ab5686d5338305d",
+        "rev": "2636b7c429cb7422fa9c596c4b2fc1eb40dca065",
         "type": "github"
       },
       "original": {
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
+        "type": "github"
+      }
+    },
+    "prompts": {
+      "inputs": {
+        "library": [
+          "playbook"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797378976,
+        "narHash": "sha256-JXCvrNLt8dlH0/W9dwK4qI4wkW6sJ9iR/CJ6bDfjzLM=",
+        "owner": "Cody-W-Tucker",
+        "repo": "prompts",
+        "rev": "8d5956dac3ea345114f00e5c33fef0da71aeeedd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cody-W-Tucker",
+        "repo": "prompts",
         "type": "github"
       }
     },
@@ -787,6 +807,7 @@
         "nixvim-stable": "nixvim-stable",
         "opencode": "opencode",
         "playbook": "playbook",
+        "prompts": "prompts",
         "sops-nix": "sops-nix",
         "stevenblack": "stevenblack",
         "stylix": "stylix",
