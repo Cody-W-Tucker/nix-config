@@ -10,7 +10,7 @@
 - `egress.nix`: the `hermes` user's nftables egress policy and hidden paths.
 - `homelab.nix`: the `codyos.hermes-agent.services` option and the `homelab`
   skill built from it.
-- `context.nix`: the SOUL and documents, MCP servers, and the bridge that runs
+- `context.nix`: the SOUL, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
@@ -59,7 +59,7 @@ Do not reintroduce a Home Manager gateway or dashboard.
 - Declare each service Hermes uses as `codyos.hermes-agent.services.<name>`
   beside its wiring; upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
-  `workingDirectory`, which upstream requires when `documents` is set.
+  `workingDirectory`, which pins media delivery, backups, and the workspace path taught to skills.
   `plugins.enabled` is an allowlist: an installed plugin missing from it is
   dead weight. Removing a key from `settings` does not remove it from the live
   `config.yaml`; set the key to the value you want instead.
