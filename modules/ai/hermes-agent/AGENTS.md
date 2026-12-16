@@ -36,7 +36,7 @@ Do not reintroduce a Home Manager gateway or dashboard.
   `soul` between a Hermes prefix and suffix, and links it
   into `${hermesHome}/SOUL.md` before startup; do not also install `SOUL.md`
   via `hermesHomeFiles`. It also ships that input's persona skills as the
-  `cognitive-assistant` pack, minus `memory` and `tasks`, which arrive as documents.
+  `cognitive-assistant` pack.
 - A tool's Hermes skill ships beside the tool as `/etc/hermes/skills/<pack>`;
   every such pack is a read-only `skills.external_dirs` entry. Hermes owns
   `~/.hermes/skills`, what it learns or installs there, and every skill's
