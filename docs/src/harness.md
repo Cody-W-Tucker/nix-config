@@ -27,9 +27,9 @@ For semantic search across past sessions, run `deja doctor` on each host, then r
 
 Ask an agent to write or refine a project vision to use the shared `vision` skill. It drafts from repository history and opens a review board for your decisions. The board runs through `npx`, which downloads `lavish-axi` when needed.
 
-## Browse on beast
+## Browse
 
-`op` on beast can use your Chromium profile through Browse. `op-` runs on the NAS and doesn't have access to it. After `update`, add [Browse from the Chrome Web Store](https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg) in the profile you want to use. Run `browse pair`, then enter the code under **Browse → Options → Pair with a code**. Run `browse status` to check the connection.
+OpenCode on beast and on the NAS can use your Chromium profile through Browse. After `update`, add [Browse from the Chrome Web Store](https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg) in the profile you want to use. Run `browse pair`, then enter the code under **Browse → Options → Pair with a code**. Run `browse status` to check the connection.
 
 Browse uses the sites you're already signed in to. It works in tabs it opens or tabs you lend it from the toolbar.
 
@@ -55,5 +55,5 @@ To post a note yourself, run `inbox "<note>"`.
 | Grafana and Firecrawl MCP servers | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Memory server address and which host manages banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
 | Session search embedding endpoint, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
-| NAS OpenCode server, `op-`, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
+| NAS OpenCode server, `op-`, Browse, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |

@@ -21,8 +21,13 @@ in
     beast.includes = [
       den.aspects.opencode.desktop
       den.aspects.opencode.remote
+      den.aspects.opencode.browse
     ];
-    nas.includes = [ den.aspects.opencode.web ];
+    nas.includes = [
+      den.aspects.opencode.web
+      den.aspects.opencode.browse
+      den.aspects.opencode.browse.server
+    ];
 
     harness.homeManager =
       { lib, pkgs, ... }:
@@ -135,12 +140,12 @@ in
           '';
         };
 
-      desktop.meta.need = {
-        experience = "I drive OpenCode in a desktop window, and its agents can use a browser.";
-        partOf = "agents-anywhere";
-      };
-
       desktop = {
+        meta.need = {
+          experience = "I drive OpenCode in a desktop window.";
+          partOf = "agents-anywhere";
+        };
+
         nixos =
           { pkgs, ... }:
           let
@@ -182,16 +187,29 @@ in
           };
 
         provides.to-users.homeManager =
+          { pkgs, ... }:
+          let
+            inherit (pkgs.stdenv.hostPlatform) system;
+          in
+          {
+            home.packages = [ (desktop system) ];
+          };
+      };
+
+      browse = {
+        meta.need = {
+          experience = "Agents can use my Chromium browser, on beast or on the NAS.";
+          partOf = "agents-anywhere";
+        };
+
+        provides.to-users.homeManager =
           { lib, pkgs, ... }:
           let
             inherit (pkgs.stdenv.hostPlatform) system;
             browse = inputs.llm-agents.packages.${system}.opencode-browse;
           in
           {
-            home.packages = [
-              (desktop system)
-              browse
-            ];
+            home.packages = [ browse ];
             programs.opencode.settings.mcp.servers.browse = {
               type = "local";
               command = [
@@ -200,6 +218,28 @@ in
               ];
             };
           };
+
+        server = {
+          nixos = {
+            networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
+              19988
+              19990
+              19991
+              19992
+              19993
+              19994
+              19995
+              19996
+              19997
+            ];
+          };
+
+          provides.to-users.homeManager = {
+            xdg.configFile."browse/config.json".text = builtins.toJSON {
+              hostname = "0.0.0.0";
+            };
+          };
+        };
       };
     };
   };
