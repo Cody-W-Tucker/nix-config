@@ -75,4 +75,4 @@ It is not a store for personal knowledge; that stays in the vault, Hindsight and
 Generalizing for other people's hosts is welcome when Cody's hosts keep the same experience.
 
 A change aligns when it carries a request or recorded evidence as intent, lives in the aspect that owns the feature, is checked by evidence that fits it, and leaves the system declared, reversible and easier to change next time.
-A change should be resisted when it acts on a host without Cody's merge and `update`, puts stateful personal workflows into Nix, adds a capability outside Nix, claims an improvement it cannot show, patches a symptom where the cause is known, or hides a hard decision in a comment instead of memory.
+A change should be resisted when it acts on a host without Cody running `update`, puts stateful personal workflows into Nix, adds a capability outside Nix, claims an improvement it cannot show, patches a symptom where the cause is known, or hides a hard decision in a comment instead of memory.
