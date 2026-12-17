@@ -25,11 +25,10 @@ Media keys on Bluetooth headphones control whatever is playing.
 
 ## Obsidian
 
-Vim mode is on. Closing the window leaves Obsidian running in the tray.
+Vim mode is on. Opening Obsidian from the launcher opens the `Personal` vault. Closing the window closes Obsidian.
 
 | Keys                         | What happens                    |
 | ---------------------------- | ------------------------------- |
-| `Ctrl + Shift + Q`           | New quick note                  |
 | `Ctrl + M`                   | Move the current note           |
 | `Alt + Tab` / `Alt + Escape` | Toggle the left / right sidebar |
 
