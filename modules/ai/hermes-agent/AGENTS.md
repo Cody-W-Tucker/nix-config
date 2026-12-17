@@ -14,7 +14,9 @@
   QMD and deja as Cody. Neither mounts his home into Hermes.
 - `bots.nix`: specialist profiles under `codyos.hermes-agent.bots.<name>`, served
   by the same gateway. `_bot-config.py` fails the build when a bot resolves to a
-  tool its `tools` list does not name.
+  tool its `tools` list does not name. `_seed-bot.sh` seeds writable SOUL and
+  skills copies into each profile, keeping the last installed seed of each item
+  under `<profile>/.seeds` as the baseline.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` skill that teaches Hermes to use them.
@@ -26,10 +28,14 @@ Tool procedures and environment facts belong in a skill (the `homelab`
 skill for where things are), not in the SOUL. The SOUL carries only
 personality, role and identity.
 
-A bot's SOUL and skills live in the `prompts` repository under `bots/<name>/`;
-`bots.nix` links them read-only and owns its whole `config.yaml`. Hermes owns the
-bot's memory and sessions. Never copy skills into a profile, and keep names and
-target lists out of both public repositories: they belong in the bot's memory.
+A bot's SOUL and skills seed from the `prompts` repository under `bots/<name>/`.
+`bots.nix` installs writable copies as the bot's own `SOUL.md` and
+`skills/<slug>/`; the bot may change them, and `<profile>/.seeds` holds the last
+installed seed of each item so later seed improvements reach only copies the bot
+has not changed. Nix owns the bot's whole `config.yaml` and its limits, because
+the SOUL and skills are the bot's to change. Hermes owns the bot's memory and
+sessions. Keep names and target lists out of both public repositories: they
+belong in the bot's memory.
 
 - A profile is not a sandbox: every bot runs as the `hermes` user. What a bot
   cannot do rests on the tools it lacks. Before giving one a terminal, files,

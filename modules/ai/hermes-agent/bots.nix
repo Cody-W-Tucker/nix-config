@@ -106,10 +106,6 @@
           ] (_: [ ]);
           plugins.enabled = [ "langfuse" ];
           security.allow_private_urls = false;
-          skills = {
-            external_dirs = [ "${inputs.prompts.lib.bots.${name}.skills.directory}" ];
-            write_approval = true;
-          };
         } bot.settings;
       configFor =
         name: bot:
@@ -127,10 +123,21 @@
             ${cfg.package.hermesVenv}/bin/python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); s["plugins"]["enabled"]=sorted(set(s["plugins"].get("enabled",[]))|set(json.loads(sys.argv[2]))); json.dump(s,open(sys.argv[3],"w"))' "$settingsPath" '${builtins.toJSON (map lib.getName cfg.extraPlugins)}' $TMPDIR/config.yaml
             HOME=$TMPDIR HERMES_HOME=$TMPDIR ${cfg.package.hermesVenv}/bin/python3 ${./_bot-config.py} "$settingsPath" "$tools" > $out
           '';
+      seedScript = pkgs.writeShellApplication {
+        name = "hermes-bot-seed";
+        text = builtins.readFile ./_seed-bot.sh;
+      };
       install =
         name: bot:
         let
           home = "${profiles}/${name}";
+          botPrompts = inputs.prompts.lib.bots.${name};
+          seeds = [
+            "SOUL.md=${botPrompts.soul}"
+          ]
+          ++ lib.mapAttrsToList (
+            slug: _: "skills/${slug}=${botPrompts.skills.directory}/${slug}"
+          ) botPrompts.skills.files;
           metadata = (pkgs.formats.yaml { }).generate "hermes-bot-${name}-profile.yaml" {
             inherit (bot) description;
             description_auto = false;
@@ -141,7 +148,7 @@
           mkdir -p ${lib.concatMapStringsSep " " (dir: "${home}/${dir}") stateSubdirs}
           touch ${home}/.no-bundled-skills
           ln -sfn ${configFor name bot} ${home}/config.yaml
-          ln -sfn ${inputs.prompts.lib.bots.${name}.soul} ${home}/SOUL.md
+          ${seedScript}/bin/hermes-bot-seed ${home} ${lib.concatStringsSep " " seeds}
           ln -sfn ${config.sops.templates."hermes-bot-env".path} ${home}/.env
           ln -sfn ${cfg.stateDir}/.hermes/plugins/nix-managed-langfuse ${home}/plugins/nix-managed-langfuse
           cmp -s ${metadata} ${home}/profile.yaml || install -m 0640 ${metadata} ${home}/profile.yaml
@@ -150,7 +157,7 @@
     {
       options.codyos.hermes-agent.bots = lib.mkOption {
         default = { };
-        description = "Specialist Hermes profiles, each with a SOUL and skills in the prompts input under bots/<name>.";
+        description = "Specialist Hermes profiles. SOUL and skills seed each profile's writable copies from the prompts input under bots/<name>; the bot owns its copies and may change them, and <profile>/.seeds holds the installed baseline.";
         type = lib.types.attrsOf (
           lib.types.submodule {
             options = {
