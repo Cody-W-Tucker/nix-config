@@ -12,11 +12,6 @@
   skill built from it.
 - `context.nix`: the SOUL, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
-- `bots.nix`: specialist profiles under `codyos.hermes-agent.bots.<name>`, served
-  by the same gateway. `_bot-config.py` fails the build when a bot resolves to a
-  tool its `tools` list does not name. `_seed-bot.sh` seeds writable SOUL and
-  skills copies into each profile, keeping the last installed seed of each item
-  under `<profile>/.seeds` as the baseline.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` skill that teaches Hermes to use them.
@@ -28,22 +23,12 @@ Tool procedures and environment facts belong in a skill (the `homelab`
 skill for where things are), not in the SOUL. The SOUL carries only
 personality, role and identity.
 
-A bot's SOUL and skills seed from the `prompts` repository under `bots/<name>/`.
-`bots.nix` installs writable copies as the bot's own `SOUL.md` and
-`skills/<slug>/`; the bot may change them, and `<profile>/.seeds` holds the last
-installed seed of each item so later seed improvements reach only copies the bot
-has not changed. Nix owns the bot's whole `config.yaml` and its limits, because
-the SOUL and skills are the bot's to change. Hermes owns the bot's memory and
-sessions. Keep names and target lists out of both public repositories: they
-belong in the bot's memory.
-
-- A profile is not a sandbox: every bot runs as the `hermes` user. What a bot
-  cannot do rests on the tools it lacks. Before giving one a terminal, files,
-  a browser or a schedule, move it to its own system user.
-- Give a bot only the credentials it needs in `hermes-bot-env`, never the
-  `hermes` secret: it holds the main agent's platform tokens.
-- Plugin toolsets are on by default even beside an explicit list, so a toolset
-  that upstream or a new plugin adds must join `withheld`.
+Specialist bots are not declared here. Each is a Hermes profile distribution in
+the `prompts` repository under `bots/<name>/`, which Hermes installs once and then
+owns, including its SOUL and skills. Use Nix for a bot only when it needs its own
+system user: it runs unattended, has a terminal, files or a browser, or belongs to
+another person. Profiles share the `hermes` user, so they do not separate people
+or secrets.
 
 Do not reintroduce a Home Manager gateway or dashboard.
 
