@@ -12,6 +12,9 @@
   skill built from it.
 - `context.nix`: the SOUL, MCP servers, and the bridge that runs
   QMD and deja as Cody. Neither mounts his home into Hermes.
+- `bots.nix`: specialist profiles under `codyos.hermes-agent.bots.<name>`, served
+  by the same gateway. `_bot-config.py` fails the build when a bot resolves to a
+  tool its `tools` list does not name.
 - `reading.nix`: Miniflux access, the loopback-only Calibre importer
   (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
   login, and the `reading` skill that teaches Hermes to use them.
@@ -22,6 +25,19 @@
 Tool procedures and environment facts belong in a skill (the `homelab`
 skill for where things are), not in the SOUL. The SOUL carries only
 personality, role and identity.
+
+A bot's SOUL and skills live in the `prompts` repository under `bots/<name>/`;
+`bots.nix` links them read-only and owns its whole `config.yaml`. Hermes owns the
+bot's memory and sessions. Never copy skills into a profile, and keep names and
+target lists out of both public repositories: they belong in the bot's memory.
+
+- A profile is not a sandbox: every bot runs as the `hermes` user. What a bot
+  cannot do rests on the tools it lacks. Before giving one a terminal, files,
+  a browser or a schedule, move it to its own system user.
+- Give a bot only the credentials it needs in `hermes-bot-env`, never the
+  `hermes` secret: it holds the main agent's platform tokens.
+- Plugin toolsets are on by default even beside an explicit list, so a toolset
+  that upstream or a new plugin adds must join `withheld`.
 
 Do not reintroduce a Home Manager gateway or dashboard.
 
