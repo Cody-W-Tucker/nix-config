@@ -36,6 +36,8 @@ Ask Hermes about [Home Assistant](web-apps.md) by area and device. Name the room
 
 Ask Hermes about your budget in [Actual Budget](web-apps.md): accounts, spending, transactions, categories and payees. Hermes states the change and waits for your go-ahead before it changes the budget.
 
+Ask Hermes to dispatch coding work to the OpenCode server on the NAS, through [AI coding tools](harness.md).
+
 Once Google Workspace is authorized, ask Hermes to triage your inbox, reply to a message or add an event. Put attachments in its workspace. In the private secrets repo, open `sops edit secrets/hermes-gws.yaml`. Add the JSON from `gws auth export --unmasked` as a YAML block string under `oauth: |-`, indenting every JSON line by two spaces. Use a `gws` login with only the scopes you want Hermes to have, and keep the export out of terminal output and chat. Follow [the secret update steps](secrets.md#add-or-change-a-secret) to publish the encrypted file and update the NAS's lock. A login on your own account does not sign Hermes in.
 
 The long-lived credential stays outside Hermes. `gws` in the terminal uses a short-lived access token; any command in that terminal can read it while it is valid. If `gws` reports no access token and `systemctl status hermes-gws-token.timer` says the unit is missing, finish enrollment above. If the timer exists, check `journalctl -u hermes-gws-token` for refresh errors.
