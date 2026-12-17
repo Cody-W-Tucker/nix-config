@@ -26,9 +26,12 @@
         "code_execution"
         "computer_use"
         "connections"
+        "context_engine"
         "cronjob"
         "delegation"
         "desktop_ui"
+        "discord"
+        "discord_admin"
         "file"
         "google_meet"
         "homeassistant"
@@ -36,10 +39,14 @@
         "kanban"
         "project"
         "session_search"
+        "stt"
         "terminal"
         "todo"
         "tts"
+        "video"
+        "video_gen"
         "vision"
+        "x_search"
       ];
       settingsFor =
         name: bot:
@@ -69,7 +76,34 @@
           platform_toolsets = {
             cli = bot.toolsets ++ [ "no_mcp" ];
           }
-          // lib.genAttrs [ "acp" "api_server" "cron" "discord" "webhook" ] (_: [ ]);
+          // lib.genAttrs [
+            "a2a"
+            "acp"
+            "api_server"
+            "bluebubbles"
+            "buzz"
+            "cron"
+            "discord"
+            "email"
+            "google_chat"
+            "homeassistant"
+            "irc"
+            "line"
+            "mattermost"
+            "matrix"
+            "ntfy"
+            "photon"
+            "raft"
+            "signal"
+            "simplex"
+            "slack"
+            "sms"
+            "teams"
+            "telegram"
+            "webhook"
+            "whatsapp"
+            "whatsapp_cloud"
+          ] (_: [ ]);
           plugins.enabled = [ "langfuse" ];
           security.allow_private_urls = false;
           skills = {
@@ -86,6 +120,11 @@
             passAsFile = [ "settings" ];
           }
           ''
+            mkdir -p $TMPDIR/plugins
+            ${lib.concatMapStringsSep "\n" (
+              plugin: "ln -sfn ${plugin} $TMPDIR/plugins/nix-managed-${lib.getName plugin}"
+            ) cfg.extraPlugins}
+            ${cfg.package.hermesVenv}/bin/python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); s["plugins"]["enabled"]=sorted(set(s["plugins"].get("enabled",[]))|set(json.loads(sys.argv[2]))); json.dump(s,open(sys.argv[3],"w"))' "$settingsPath" '${builtins.toJSON (map lib.getName cfg.extraPlugins)}' $TMPDIR/config.yaml
             HOME=$TMPDIR HERMES_HOME=$TMPDIR ${cfg.package.hermesVenv}/bin/python3 ${./_bot-config.py} "$settingsPath" "$tools" > $out
           '';
       install =
@@ -105,7 +144,7 @@
           ln -sfn ${inputs.prompts.lib.bots.${name}.soul} ${home}/SOUL.md
           ln -sfn ${config.sops.templates."hermes-bot-env".path} ${home}/.env
           ln -sfn ${cfg.stateDir}/.hermes/plugins/nix-managed-langfuse ${home}/plugins/nix-managed-langfuse
-          [ -e ${home}/profile.yaml ] || install -m 0640 ${metadata} ${home}/profile.yaml
+          cmp -s ${metadata} ${home}/profile.yaml || install -m 0640 ${metadata} ${home}/profile.yaml
         '';
     in
     {
