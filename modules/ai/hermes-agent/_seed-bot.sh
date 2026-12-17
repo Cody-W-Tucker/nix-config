@@ -22,6 +22,26 @@ same() {
   fi
 }
 
+recover() {
+  dest=$1
+  parent=$(dirname "$dest")
+  if [ -d "$parent" ]; then
+    for stale in "$parent"/.seed-tmp.*; do
+      if [ -e "$stale" ]; then
+        rm -rf "$stale"
+      fi
+    done
+  fi
+  trash=$dest.seed-trash
+  if [ -e "$trash" ]; then
+    if [ -e "$dest" ]; then
+      rm -rf "$trash"
+    else
+      mv "$trash" "$dest"
+    fi
+  fi
+}
+
 install_copy() {
   src=$1
   dest=$2
@@ -31,15 +51,21 @@ install_copy() {
   if [ -d "$src" ]; then
     cp -R "$src/." "$tmp/"
     chmod -R u+w "$tmp"
-    rm -rf "$dest"
+    trash=$dest.seed-trash
+    rm -rf "$trash"
+    if [ -e "$dest" ]; then
+      mv "$dest" "$trash"
+    fi
     mv "$tmp" "$dest"
+    tmp=""
+    rm -rf "$trash"
   else
     cp "$src" "$tmp/item"
     chmod u+w "$tmp/item"
     mv "$tmp/item" "$dest"
     rm -rf "$tmp"
+    tmp=""
   fi
-  tmp=""
 }
 
 record() {
@@ -56,12 +82,16 @@ for item in "$@"; do
   src=${item#*=}
   live=$home/$dest_rel
   recorded=$home/.seeds/$dest_rel
-  if [ ! -e "$recorded" ]; then
+  recover "$live"
+  recover "$recorded"
+  if [ -e "$live" ] && same "$live" "$src"; then
+    record "$src" "$recorded"
+  elif [ ! -e "$recorded" ]; then
     if [ ! -e "$live" ]; then
       install_copy "$src" "$live"
       record "$src" "$recorded"
     fi
-  elif [ -e "$live" ] && same "$live" "$recorded" && ! same "$live" "$src"; then
+  elif [ -e "$live" ] && same "$live" "$recorded"; then
     install_copy "$src" "$live"
     record "$src" "$recorded"
   fi
