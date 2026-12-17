@@ -39,16 +39,6 @@ let
       '') (builtins.attrNames files)
     );
 
-  obsidianTrayPlugin = mkReleasePlugin {
-    owner = "dragonwocky";
-    repo = "obsidian-tray";
-    version = "0.3.5";
-    files = {
-      "main.js" = "sha256-BHGlkLij4wgpP10upwgFN3rBVmBTcoVl1j6ktVCUrUI=";
-      "manifest.json" = "sha256-gOjuAtf7mcgrlH162TrC37BmP0hQthSMfeOAN+/kSjQ=";
-    };
-  };
-
   obsidianRolloverDailyTodosPlugin = mkReleasePlugin {
     owner = "lumoe";
     repo = "obsidian-rollover-daily-todos";
@@ -138,10 +128,6 @@ in
         settings = withSharedSnippets {
           communityPlugins = sharedCommunityPlugins ++ [
             {
-              pkg = obsidianTrayPlugin;
-              settings = builtins.fromJSON (builtins.readFile ./plugin-data/tray-data.json);
-            }
-            {
               pkg = obsidianRolloverDailyTodosPlugin;
               settings = builtins.fromJSON (builtins.readFile ./plugin-data/rollover-daily-todos-data.json);
             }
@@ -170,5 +156,15 @@ in
         settings = withSharedSnippets { };
       };
     };
+  };
+
+  xdg.desktopEntries."md.obsidian.Obsidian" = {
+    name = "Obsidian";
+    comment = "Knowledge base";
+    exec = ''obsidian "obsidian://open?vault=Personal" %u'';
+    icon = "obsidian";
+    categories = [ "Office" ];
+    mimeType = [ "x-scheme-handler/obsidian" ];
+    settings.StartupWMClass = "md.obsidian.Obsidian";
   };
 }
