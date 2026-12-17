@@ -54,6 +54,14 @@ Caption text comes from Google Meet, and Hermes handles it as part of that chat.
 
 Ask Hermes to remember a commitment, then ask what you owe and when. Ask Hermes to keep notes on a client or project, then ask for its current state. Hermes does not remind you on its own; ask for the list. These lists live only in Hermes; the coding tools cannot see them.
 
+## Talk to a specialist bot
+
+The Webapp lists TMV Sales beside the main profile, in the same gateway. Ask TMV Sales to research one named account and draft a first message. It can search and extract web pages, and it keeps names and targets in its own memory.
+
+TMV Sales never sends mail or writes to the CRM. It has no terminal, files, interactive browser, MCP servers, or schedule, so research and drafting are all it can do with that account.
+
+Nix seeds TMV Sales's SOUL and skills from the prompts repository. The bot owns its copies and can save corrections to them. An update refreshes a copy only when the bot has not changed it.
+
 ## Manage skills
 
 Nix publishes each tool pack to `/etc/hermes/skills/<pack>`, and every pack is a read-only `skills.external_dirs` entry. Hermes owns `~/.hermes/skills`, what it learns or installs there, and every skill's enable/disable state. Enter `/skills` in a chat to enable or disable skills; a CodyOS update does not change those toggles.
@@ -73,3 +81,4 @@ In [Langfuse](ai-tools.md), a Hermes skill load appears as a `skill` observation
 | Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
 | Budget CLI and skill | [`budget.nix`](../../modules/ai/hermes-agent/budget.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
+| Specialist bot profiles, their tools and limits | [`bots.nix`](../../modules/ai/hermes-agent/bots.nix) |
