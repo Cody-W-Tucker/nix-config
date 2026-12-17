@@ -87,6 +87,7 @@
             jq
             libopus
             nix
+            unstable.opencode
             python3Minimal
           ];
           environment = {
@@ -121,6 +122,10 @@
           crm = {
             use = "Cody's contacts and client relationships.";
             via = "the `crm` command";
+          };
+          opencode = {
+            use = "Dispatch coding work to Cody's OpenCode server.";
+            via = "`opencode --server http://127.0.0.1:4096 run` with `$OPENCODE_PASSWORD`";
           };
         };
 
@@ -176,6 +181,8 @@
             "hermes-env" = {
               content = ''
                 OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
+                OPENCODE_PASSWORD=${config.sops.placeholder."opencode-password"}
+                OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}
                 KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
                 MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
                 HASS_TOKEN=${config.sops.placeholder."hass-token"}
