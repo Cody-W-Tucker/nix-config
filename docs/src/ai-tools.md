@@ -41,7 +41,7 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | CLI | Use |
 | --- | --- |
 | `gws` | Gmail, Calendar, Tasks, Contacts. Example: `gws gmail +triage --query 'in:inbox'` |
-| `baku` | Headless Blender for agents, on the NAS only. It runs directly, without `steam-run`, and Cycles renders with OptiX |
+| `ba` | Baku, a headless Blender for agents, on the NAS only. It comes from Baku's own installer into `~/.local/share/baku`, runs directly without `steam-run`, and Cycles renders with OptiX |
 
 ## Changing it
 
