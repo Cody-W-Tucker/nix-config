@@ -30,7 +30,7 @@ WORD = re.compile(r"[\w'’-]+")
 
 
 def phrase(text: str) -> str:
-    return " ".join(text.split()).lstrip('“"( ').rstrip('.,!?;:…”") ')
+    return " ".join(text.split()).lstrip('“"(.,!?;:…”) ').rstrip('.,!?;:…”") ')
 
 
 def source_key(text: str) -> str:
