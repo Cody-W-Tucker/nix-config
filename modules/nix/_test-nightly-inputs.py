@@ -10,7 +10,6 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 nightly = runpy.run_path(str(Path(__file__).with_name("_nightly-inputs.py")))
-escalate_module = runpy.run_path(str(Path(__file__).with_name("_nightly-escalate.py")))
 SHA = "a" * 40
 URL = "https://github.com/Cody-W-Tucker/nix-config/pull/201"
 GREEN = f"""run:
@@ -167,30 +166,66 @@ class NightlyTest(unittest.TestCase):
         finally:
             os.chdir(cwd)
 
-    def test_failed_inbox_leaves_no_marker_for_retry(self):
-        escalate = escalate_module["escalate"]
+    def test_main_marks_handed_off_only_after_helper_succeeds(self):
+        pr = {
+            "state": "open",
+            "draft": False,
+            "user": {"login": "github-actions[bot]"},
+            "number": 201,
+            "head": {
+                "repo": {"full_name": nightly["REPO"]},
+                "ref": nightly["BRANCH"],
+                "sha": SHA,
+            },
+            "base": {"ref": "main"},
+        }
 
-        def fake_post(path, payload, auth):
-            return {"id": "ses_1"}
+        def fail_validate(number, sha, tree):
+            raise RuntimeError("validation failed")
+
+        helper_dirs = []
+        state = {"fail": True}
+        real_run = subprocess.run
+
+        def fake_helper(args, **kwargs):
+            if not isinstance(args, list):
+                return real_run(args, **kwargs)
+            helper_dirs.append(Path(args[2]))
+            if state["fail"]:
+                raise subprocess.CalledProcessError(1, args)
+            return subprocess.CompletedProcess(args, 0)
+
+        def call_main():
+            saved = (os.dup(1), os.dup(2))
+            try:
+                nightly["main"](SHA, "helper.py", "https://example")
+            finally:
+                os.dup2(saved[0], 1)
+                os.dup2(saved[1], 2)
+                os.close(saved[0])
+                os.close(saved[1])
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            marker = root / "handed-off"
-
-            def failing_inbox(*args, **kwargs):
-                raise escalate_module["subprocess"].CalledProcessError(1, args)
-
+            marker = root / ".local/state/nightly-inputs/201" / SHA / "handed-off"
+            scratch = root / ".local/state/nightly-inputs/201" / SHA / "scratch"
             with patch.dict(
-                os.environ, OPENCODE_SERVER_PASSWORD="pw"
+                os.environ, HOME=str(root), OPENCODE_SERVER_PASSWORD="pw"
             ), patch.dict(
-                escalate.__globals__, post=fake_post
-            ), patch.object(
-                escalate_module["subprocess"], "run", failing_inbox
-            ), self.assertRaises(
-                escalate_module["subprocess"].CalledProcessError
-            ):
-                escalate(str(root), "201", SHA, str(root / "log"), "https://example")
-            self.assertFalse(marker.exists())
+                nightly["main"].__globals__,
+                api=lambda path: [pr],
+                validate=fail_validate,
+                run=Mock(return_value=""),
+            ), patch.object(subprocess, "run", fake_helper):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    call_main()
+                self.assertFalse(marker.exists())
+                state["fail"] = False
+                with patch.dict(os.environ, OPENCODE_SERVER_PASSWORD="pw"):
+                    call_main()
+                self.assertTrue(marker.exists())
+            self.assertEqual(helper_dirs, [scratch, scratch])
+            self.assertTrue(scratch.is_dir())
 
     def test_usable_requires_pinned_clone_on_branch(self):
         usable = nightly["usable"]
@@ -208,7 +243,12 @@ class NightlyTest(unittest.TestCase):
             git("config", "user.name", "t")
             git("add", "file")
             git("commit", "-m", "x")
+            first = git("rev-parse", "HEAD").stdout.decode().strip()
+            (repo / "file").write_text("y")
+            git("add", "file")
+            git("commit", "-m", "y")
             head = git("rev-parse", "HEAD").stdout.decode().strip()
+            self.assertTrue(usable(repo, first))
             self.assertTrue(usable(repo, head))
             self.assertFalse(usable(repo, SHA))
             plain = root / "plain"

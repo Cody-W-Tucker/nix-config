@@ -94,10 +94,10 @@ def usable(tree, sha):
     if not (tree / ".git").exists():
         return False
     try:
-        return (
-            run("git", "-C", str(tree), "branch", "--show-current") == BRANCH
-            and run("git", "-C", str(tree), "rev-parse", "HEAD") == sha
-        )
+        if run("git", "-C", str(tree), "branch", "--show-current") != BRANCH:
+            return False
+        run("git", "-C", str(tree), "merge-base", "--is-ancestor", sha, "HEAD")
+        return True
     except subprocess.SubprocessError:
         return False
 
