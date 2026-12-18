@@ -17,6 +17,7 @@
           pkgs.curl
           pkgs.git
           pkgs.jq
+          pkgs.systemd
           pkgs.util-linux
         ];
         text = ''
@@ -38,8 +39,12 @@
           open_pr_ref() {
             local json rev
             json=$(curl -fsSL "$pulls_url") || return 1
-            rev=$(jq -er '.[0].head.sha // empty' <<<"$json") || return 1
-            echo "$repo?rev=$rev"
+            rev=$(jq -er 'if length == 0 then "none" else
+              .[0] | select(.user.login == "github-actions[bot]" and
+              .head.repo.full_name == "Cody-W-Tucker/nix-config" and
+              .base.ref == "main" and .draft == false) |
+              .head.sha | select(test("^[0-9a-f]{40}$")) end' <<<"$json") || return 1
+            echo "$rev"
           }
 
           build() {
@@ -69,6 +74,24 @@
           as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
           checkout=/etc/nixos
 
+          # Pending flake-update PR (opened weekly by CI); build only, never switch.
+          if ! sha=$(open_pr_ref); then
+            echo "Cannot verify update PR; retaining cached builds" >&2
+            status=1
+          elif [ "$sha" != none ]; then
+            pr="$repo?rev=$sha"
+            build pr-beast "$pr" beast || status=1
+            build pr-nas "$pr" nas || status=1
+            systemd-run --user --machine=${config.codyos.site.user.name}@.host \
+              --unit=nightly-inputs --collect --wait \
+              --property=EnvironmentFile=${config.sops.templates."opencode-env".path} \
+              --property=RuntimeMaxSec=6h --property=UMask=0077 \
+              ${pkgs.python3}/bin/python ${./_nightly-inputs.py} "$sha" \
+              ${./_nightly-escalate.py} https://opencode.${config.codyos.site.domain} || status=1
+          else
+            rm -f "$roots"/pr-*
+          fi
+
           main=$(locked_ref "$repo")
           build beast "$main" beast || status=1
           if build nas "$main" nas; then
@@ -77,14 +100,6 @@
             fi
           else
             status=1
-          fi
-
-          # Pending flake-update PR (opened weekly by CI); build only, never switch.
-          if pr=$(open_pr_ref); then
-            build pr-beast "$pr" beast || status=1
-            build pr-nas "$pr" nas || status=1
-          else
-            rm -f "$roots"/pr-*
           fi
 
           exit "$status"
