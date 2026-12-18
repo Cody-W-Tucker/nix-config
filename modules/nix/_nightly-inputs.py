@@ -82,6 +82,24 @@ def drive():
     return report
 
 
+def remove_tree(tree):
+    try:
+        os.chdir(tree.parent)
+        shutil.rmtree(tree)
+    except OSError as error:
+        print(f"Could not remove {tree}: {error}", flush=True)
+
+
+def prune_trees(trees_dir, state_root, keep):
+    for candidate in sorted(trees_dir.glob("inputs-*")):
+        match = re.fullmatch(r"inputs-(\d+)-([0-9a-f]{40})", candidate.name)
+        if not match or candidate == keep or not candidate.is_dir():
+            continue
+        if (state_root / match[1] / match[2] / "handed-off").exists():
+            continue
+        remove_tree(candidate)
+
+
 def validate(number, sha, tree):
     pr = api(f"/{number}")
     verify(pr, sha)
@@ -123,8 +141,7 @@ def validate(number, sha, tree):
     )
     if not merged["merged"]:
         raise RuntimeError("GitHub declined merge")
-    os.chdir(tree.parent)
-    shutil.rmtree(tree)
+    remove_tree(tree)
 
 
 def main(sha, helper, web):
@@ -134,10 +151,12 @@ def main(sha, helper, web):
         return
     verify(pulls[0], sha)
     number = str(pulls[0]["number"])
-    state = Path.home() / ".local/state/nightly-inputs" / number / sha
+    state_root = Path.home() / ".local/state/nightly-inputs"
+    state = state_root / number / sha
     state.mkdir(parents=True, exist_ok=True)
     tree = Path.home() / "worktrees/codyos" / f"inputs-{number}-{sha}"
     tree.parent.mkdir(parents=True, exist_ok=True)
+    prune_trees(tree.parent, state_root, tree)
     log = state / "pipeline.log"
     if (state / "handed-off").exists():
         return

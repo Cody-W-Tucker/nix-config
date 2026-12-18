@@ -2,6 +2,7 @@
 
 import os
 import runpy
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -115,6 +116,79 @@ class NightlyTest(unittest.TestCase):
                 self.assertEqual(len(checks), 1)
                 self.assertIn("--watch", checks[0])
                 self.assertEqual(tree.exists(), kept)
+
+    def test_cleanup_failure_after_merge_does_not_fail_validate(self):
+        pr = {
+            "state": "open",
+            "draft": False,
+            "user": {"login": "github-actions[bot]"},
+            "head": {
+                "repo": {"full_name": nightly["REPO"]},
+                "ref": nightly["BRANCH"],
+                "sha": SHA,
+            },
+            "base": {"ref": "main", "sha": "c" * 40},
+            "changed_files": 1,
+            "html_url": URL,
+        }
+
+        def fake_run(*args):
+            if args[:2] == ("git", "branch"):
+                return nightly["BRANCH"]
+            if args[:2] == ("git", "rev-parse"):
+                return SHA
+            return ""
+
+        def fake_api(path, *args):
+            if path.endswith("/files"):
+                return [{"filename": "flake.lock"}]
+            if args:
+                return {"merged": True}
+            return pr
+
+        cwd = os.getcwd()
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                tree = Path(td) / f"inputs-201-{SHA}"
+                tree.mkdir()
+                with patch.dict(
+                    nightly["validate"].__globals__,
+                    api=fake_api,
+                    run=fake_run,
+                    drive=lambda: GREEN,
+                ), patch.object(
+                    shutil, "rmtree", side_effect=OSError("busy")
+                ) as rmtree:
+                    nightly["validate"]("201", SHA, tree)
+                rmtree.assert_called_once_with(tree)
+                self.assertTrue(tree.exists())
+        finally:
+            os.chdir(cwd)
+
+    def test_prune_removes_only_unreferenced_trees(self):
+        cwd = os.getcwd()
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                root = Path(td)
+                trees = root / "trees"
+                state_root = root / "state"
+                trees.mkdir()
+                keep = trees / f"inputs-201-{SHA}"
+                stale = trees / f"inputs-201-{'b' * 40}"
+                handed = trees / f"inputs-200-{'c' * 40}"
+                unrelated = trees / "inputs-notes"
+                for tree in (keep, stale, handed, unrelated):
+                    tree.mkdir()
+                marker = state_root / "200" / ("c" * 40) / "handed-off"
+                marker.parent.mkdir(parents=True)
+                marker.touch()
+                nightly["prune_trees"](trees, state_root, keep)
+                self.assertTrue(keep.exists())
+                self.assertFalse(stale.exists())
+                self.assertTrue(handed.exists())
+                self.assertTrue(unrelated.exists())
+        finally:
+            os.chdir(cwd)
 
 
 if __name__ == "__main__":
