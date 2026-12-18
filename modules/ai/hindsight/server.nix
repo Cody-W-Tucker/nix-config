@@ -47,7 +47,7 @@
         order = 10;
         card = {
           href = "https://memory.${domain}";
-          icon = "https://memory.${domain}/favicon.ico";
+          icon = "hindsight";
           description = "Agent Memory";
         };
       };
