@@ -22,6 +22,14 @@ Ask an agent to make the change. It works on a branch, opens a pull request, and
 
 | When         | What happens                                                                                                                                                                                                                  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~03:00 daily | The NAS builds both hosts from `main` and switches itself to `main`. The next `update` on beast downloads instead of compiling. Uncommitted edits on the NAS are not included. Log: `journalctl -u nightly-build` on the NAS. |
-| Friday       | A GitHub pull request `update/flake-lock` updates the flake inputs                                                                                                                                                            |
-| Weekly       | Generations older than 7 days are deleted                                                                                                                                                                                     |
+| ~03:00 daily | When the update pull request is open, the NAS builds both hosts from it and validates it with No Mistakes. It merges only the exact validated head. It then builds both hosts from `main` and switches itself to `main`, including a pull request merged that night. A merged pull request posts a note to Discord [Inbox](harness.md#inbox). A failure needing attention posts a note with a link to an OpenCode session on the NAS, and that night leaves the pull request unmerged. The next `update` on beast downloads instead of compiling. Uncommitted edits on the NAS are not included. Log: `journalctl -u nightly-build` on the NAS. |
+| Friday       | CI opens a GitHub pull request, `update/flake-lock`, with updated flake inputs. The nightly run above validates and merges it. |
+| Weekly       | Generations older than 7 days are deleted |
+
+## Changing it
+
+| To change | Edit |
+| --- | --- |
+| The nightly build, switch and update pull request handling | [`modules/nix/nightly-build.nix`](../../modules/nix/nightly-build.nix) |
+| Validating and merging the update pull request | [`modules/nix/_nightly-inputs.py`](../../modules/nix/_nightly-inputs.py) |
+| The OpenCode escalation session | [`modules/nix/_nightly-escalate.py`](../../modules/nix/_nightly-escalate.py) |
