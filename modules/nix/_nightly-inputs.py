@@ -182,11 +182,11 @@ def main(sha, helper, web):
                     sha,
                     log,
                     web,
+                    state / "handed-off",
                 ],
                 env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
                 check=True,
             )
-            (state / "handed-off").touch()
             return
     run(
         "inbox",

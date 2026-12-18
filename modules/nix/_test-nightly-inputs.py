@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 nightly = runpy.run_path(str(Path(__file__).with_name("_nightly-inputs.py")))
+escalate_module = runpy.run_path(str(Path(__file__).with_name("_nightly-escalate.py")))
 SHA = "a" * 40
 URL = "https://github.com/Cody-W-Tucker/nix-config/pull/201"
 GREEN = f"""run:
@@ -189,6 +190,34 @@ class NightlyTest(unittest.TestCase):
                 self.assertTrue(unrelated.exists())
         finally:
             os.chdir(cwd)
+
+    def test_marker_exists_before_inbox_and_survives_inbox_failure(self):
+        escalate = escalate_module["escalate"]
+        seen_at_inbox = []
+
+        def fake_post(path, payload, auth):
+            return {"id": "ses_1"}
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            marker = root / "handed-off"
+
+            def failing_inbox(*args, **kwargs):
+                seen_at_inbox.append(marker.exists())
+                raise escalate_module["subprocess"].CalledProcessError(1, args)
+
+            with patch.dict(
+                os.environ, OPENCODE_SERVER_PASSWORD="pw"
+            ), patch.dict(
+                escalate.__globals__, post=fake_post
+            ), patch.object(
+                escalate_module["subprocess"], "run", failing_inbox
+            ), self.assertRaises(
+                escalate_module["subprocess"].CalledProcessError
+            ):
+                escalate(str(root), "201", SHA, str(root / "log"), "https://example", marker)
+            self.assertEqual(seen_at_inbox, [True])
+            self.assertTrue(marker.exists())
 
 
 if __name__ == "__main__":
