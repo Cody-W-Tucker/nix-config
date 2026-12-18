@@ -1,6 +1,8 @@
 [
-  { "from": "Nix OS", "to": "NixOS" },
-  { "from": "Hypoland", "to": "Hyprland" },
-  { "from": "Lamaswap", "to": "llama-swap" },
-  { "from": "LlamaSwap", "to": "llama-swap" }
+  { "from": ["Nix OS"], "to": "NixOS" },
+  { "from": ["Hypoland"], "to": "Hyprland" },
+  { "from": ["Lamaswap", "LlamaSwap"], "to": "llama-swap" },
+  { "from": ["next store"], "to": "nix-store" },
+  { "from": ["next shell"], "to": "nix shell" },
+  { "from": ["Nick's flake", "Nick’s flake"], "to": "nix flake" }
 ]
