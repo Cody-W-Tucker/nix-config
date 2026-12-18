@@ -90,14 +90,16 @@ def remove_tree(tree):
         print(f"Could not remove {tree}: {error}", flush=True)
 
 
-def prune_trees(trees_dir, state_root, keep):
-    for candidate in sorted(trees_dir.glob("inputs-*")):
-        match = re.fullmatch(r"inputs-(\d+)-([0-9a-f]{40})", candidate.name)
-        if not match or candidate == keep or not candidate.is_dir():
-            continue
-        if (state_root / match[1] / match[2] / "handed-off").exists():
-            continue
-        remove_tree(candidate)
+def usable(tree, sha):
+    if not (tree / ".git").exists():
+        return False
+    try:
+        return (
+            run("git", "-C", str(tree), "branch", "--show-current") == BRANCH
+            and run("git", "-C", str(tree), "rev-parse", "HEAD") == sha
+        )
+    except subprocess.SubprocessError:
+        return False
 
 
 def validate(number, sha, tree):
@@ -151,12 +153,10 @@ def main(sha, helper, web):
         return
     verify(pulls[0], sha)
     number = str(pulls[0]["number"])
-    state_root = Path.home() / ".local/state/nightly-inputs"
-    state = state_root / number / sha
+    state = Path.home() / ".local/state/nightly-inputs" / number / sha
     state.mkdir(parents=True, exist_ok=True)
     tree = Path.home() / "worktrees/codyos" / f"inputs-{number}-{sha}"
     tree.parent.mkdir(parents=True, exist_ok=True)
-    prune_trees(tree.parent, state_root, tree)
     log = state / "pipeline.log"
     if (state / "handed-off").exists():
         return
@@ -173,20 +173,22 @@ def main(sha, helper, web):
             subprocess.SubprocessError,
         ):
             traceback.print_exc()
+            scratch = state / "scratch"
+            scratch.mkdir(parents=True, exist_ok=True)
             subprocess.run(
                 [
                     sys.executable,
                     helper,
-                    tree if (tree / ".git").exists() else "/etc/nixos",
+                    tree if usable(tree, sha) else scratch,
                     number,
                     sha,
                     log,
                     web,
-                    state / "handed-off",
                 ],
                 env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
                 check=True,
             )
+            (state / "handed-off").touch()
             return
     run(
         "inbox",

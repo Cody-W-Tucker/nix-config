@@ -3,6 +3,7 @@
 import os
 import runpy
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -166,34 +167,8 @@ class NightlyTest(unittest.TestCase):
         finally:
             os.chdir(cwd)
 
-    def test_prune_removes_only_unreferenced_trees(self):
-        cwd = os.getcwd()
-        try:
-            with tempfile.TemporaryDirectory() as td:
-                root = Path(td)
-                trees = root / "trees"
-                state_root = root / "state"
-                trees.mkdir()
-                keep = trees / f"inputs-201-{SHA}"
-                stale = trees / f"inputs-201-{'b' * 40}"
-                handed = trees / f"inputs-200-{'c' * 40}"
-                unrelated = trees / "inputs-notes"
-                for tree in (keep, stale, handed, unrelated):
-                    tree.mkdir()
-                marker = state_root / "200" / ("c" * 40) / "handed-off"
-                marker.parent.mkdir(parents=True)
-                marker.touch()
-                nightly["prune_trees"](trees, state_root, keep)
-                self.assertTrue(keep.exists())
-                self.assertFalse(stale.exists())
-                self.assertTrue(handed.exists())
-                self.assertTrue(unrelated.exists())
-        finally:
-            os.chdir(cwd)
-
-    def test_marker_exists_before_inbox_and_survives_inbox_failure(self):
+    def test_failed_inbox_leaves_no_marker_for_retry(self):
         escalate = escalate_module["escalate"]
-        seen_at_inbox = []
 
         def fake_post(path, payload, auth):
             return {"id": "ses_1"}
@@ -203,7 +178,6 @@ class NightlyTest(unittest.TestCase):
             marker = root / "handed-off"
 
             def failing_inbox(*args, **kwargs):
-                seen_at_inbox.append(marker.exists())
                 raise escalate_module["subprocess"].CalledProcessError(1, args)
 
             with patch.dict(
@@ -215,9 +189,34 @@ class NightlyTest(unittest.TestCase):
             ), self.assertRaises(
                 escalate_module["subprocess"].CalledProcessError
             ):
-                escalate(str(root), "201", SHA, str(root / "log"), "https://example", marker)
-            self.assertEqual(seen_at_inbox, [True])
-            self.assertTrue(marker.exists())
+                escalate(str(root), "201", SHA, str(root / "log"), "https://example")
+            self.assertFalse(marker.exists())
+
+    def test_usable_requires_pinned_clone_on_branch(self):
+        usable = nightly["usable"]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = root / "clone"
+            repo.mkdir()
+            (repo / "file").write_text("x")
+            def git(*args):
+                return subprocess.run(
+                    ("git", "-C", str(repo), *args), check=True, capture_output=True
+                )
+            git("init", "-b", nightly["BRANCH"])
+            git("config", "user.email", "t@t")
+            git("config", "user.name", "t")
+            git("add", "file")
+            git("commit", "-m", "x")
+            head = git("rev-parse", "HEAD").stdout.decode().strip()
+            self.assertTrue(usable(repo, head))
+            self.assertFalse(usable(repo, SHA))
+            plain = root / "plain"
+            plain.mkdir()
+            self.assertFalse(usable(plain, head))
+            partial = root / "partial"
+            (partial / ".git").mkdir(parents=True)
+            self.assertFalse(usable(partial, head))
 
 
 if __name__ == "__main__":

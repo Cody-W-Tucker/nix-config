@@ -6,7 +6,6 @@ import os
 import subprocess
 import sys
 import urllib.request
-from pathlib import Path
 
 
 def post(path, payload, auth):
@@ -19,7 +18,7 @@ def post(path, payload, auth):
         return json.load(response)["data"]
 
 
-def escalate(tree, number, sha, log, web, marker):
+def escalate(tree, number, sha, log, web):
     password = os.environ.pop("OPENCODE_SERVER_PASSWORD")
     auth = base64.b64encode(f"opencode:{password}".encode()).decode()
     # The V2 API returns the original session and prompt on repeated IDs.
@@ -43,7 +42,6 @@ Only merge the same bot update PR at its exact validated head after inspecting
 the repairs, a successful host-build and checks-passed. Never activate or run update.
 Report the outcome in this session."""
     post(f"/{session}/prompt", {"id": f"msg_{key}", "text": text, "resume": True}, auth)
-    Path(marker).touch()
     server = base64.urlsafe_b64encode(web.encode()).decode().rstrip("=")
     link = f"{web}/server/{server}/session/{session}"
     subprocess.run(
