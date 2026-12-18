@@ -41,7 +41,7 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | CLI | Use |
 | --- | --- |
 | `gws` | Gmail, Calendar, Tasks, Contacts. Example: `gws gmail +triage --query 'in:inbox'` |
-| `ba` | Baku, a headless Blender for agents, on the NAS only. It comes from Baku's own installer into `~/.local/share/baku`, runs directly without `steam-run`, and Cycles renders with OptiX |
+| `ba` | Baku, a headless Blender for agents, on the NAS only. It comes from Baku's own installer into `~/.local/share/baku`, runs directly without `steam-run`, and Cycles renders with OptiX while EEVEE and Workbench render on Vulkan |
 
 ## Changing it
 
@@ -54,4 +54,4 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | Hindsight: models, banks | [`hindsight/server.nix`](../../modules/ai/hindsight/server.nix) |
 | Langfuse | [`langfuse/langfuse.nix`](../../modules/ai/langfuse/langfuse.nix) |
 | `gws` skills | [`google-workspace.nix`](../../modules/ai/google-workspace.nix) |
-| Baku's libraries on the NAS | [`baku.nix`](../../modules/development/baku.nix) |
+| Baku's libraries and Vulkan driver on the NAS | [`baku.nix`](../../modules/development/baku.nix) |
