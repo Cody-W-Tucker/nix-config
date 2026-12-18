@@ -1,6 +1,6 @@
 # AI tools
 
-Web tools around the local models and Hermes, plus one CLI on both hosts.
+Web tools around the local models and Hermes, plus CLIs on the hosts.
 
 ## Web tools
 
@@ -41,6 +41,7 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | CLI | Use |
 | --- | --- |
 | `gws` | Gmail, Calendar, Tasks, Contacts. Example: `gws gmail +triage --query 'in:inbox'` |
+| `baku` | Headless Blender for agents, on the NAS only. It runs directly, without `steam-run`, and Cycles renders with OptiX |
 
 ## Changing it
 
@@ -53,3 +54,4 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | Hindsight: models, banks | [`hindsight/server.nix`](../../modules/ai/hindsight/server.nix) |
 | Langfuse | [`langfuse/langfuse.nix`](../../modules/ai/langfuse/langfuse.nix) |
 | `gws` skills | [`google-workspace.nix`](../../modules/ai/google-workspace.nix) |
+| Baku's libraries on the NAS | [`baku.nix`](../../modules/development/baku.nix) |
