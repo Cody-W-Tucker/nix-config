@@ -59,14 +59,13 @@ def validated_head(report, url):
 def drive():
     axi = ("no-mistakes", "axi")
     report = run(*axi, "run", "--wait", "3h", "--intent", INTENT)
-    # --yes can accept a second failure. Authorize one repair, never approval.
-    finding = re.search(
+    host_build_finding = re.search(
         r"^  findings\[1\]\{id,severity,file,action,description\}:\n"
         r'    "?(gate\.lint\.host-build-\d+)"?,error,.*?,ask-user,.*failed with exit code ',
         report,
         re.MULTILINE,
     )
-    if finding and "gate:\n  step: gate.lint.host-build\n" in report:
+    if host_build_finding and "gate:\n  step: gate.lint.host-build\n" in report:
         report = run(
             *axi,
             "respond",
@@ -75,7 +74,7 @@ def drive():
             "--action",
             "fix",
             "--findings",
-            finding[1],
+            host_build_finding[1],
             "--wait",
             "2h",
         )
