@@ -20,5 +20,17 @@
           ];
         };
       };
+
+    baku.provides.to-users.homeManager =
+      { osConfig, ... }:
+      let
+        vulkanDriver = {
+          VK_DRIVER_FILES = "${osConfig.hardware.nvidia.package}/share/vulkan/icd.d/nvidia_icd.json";
+        };
+      in
+      {
+        home.sessionVariables = vulkanDriver;
+        systemd.user.sessionVariables = vulkanDriver;
+      };
   };
 }
