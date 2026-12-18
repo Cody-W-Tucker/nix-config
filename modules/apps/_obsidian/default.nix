@@ -113,7 +113,7 @@ in
         promptDelete = false;
         trashOption = "none";
         showInlineTitle = false;
-        vimMode = true;
+        vimMode = false;
       };
 
       corePlugins = sharedCorePlugins;
