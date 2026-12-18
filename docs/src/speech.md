@@ -14,9 +14,11 @@ When a word comes out wrong, you press `SUPER + Ctrl + Escape`. The last dictati
 
 Only short swaps teach anything, such as "Nix OS" becoming "NixOS", while a rewritten sentence teaches nothing. A swap between two ordinary words, such as "their" becoming "there", is only noted, never applied, because it would be wrong elsewhere.
 
+Punctuation around a correction stays punctuation and never becomes part of the learned swap. A declared phrase matches only as a whole phrase, so its first word alone stays unchanged.
+
 | Command | Shows or does |
 | --- | --- |
-| `llama-dictate vocabulary` | Every rule in effect, in the format of the vocabulary file |
+| `llama-dictate vocabulary` | Every rule in effect, grouped by correction, in the format of the vocabulary file |
 | `llama-dictate suggestions` | Ordinary-word swaps noted but not applied |
 | `llama-dictate forget "Nix OS"` | Stops applying a learned rule |
 

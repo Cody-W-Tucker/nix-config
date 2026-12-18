@@ -28,6 +28,15 @@ MAX_RULE_WORDS = 4
 TOKEN = re.compile(r"[\w'’-]+|[^\w\s]")
 WORD = re.compile(r"[\w'’-]+")
 
+
+def phrase(text: str) -> str:
+    return " ".join(text.split()).lstrip('“"(.,!?;:…”) ').rstrip('.,!?;:…”") ')
+
+
+def source_key(text: str) -> str:
+    return phrase(text).lower()
+
+
 SCHEMA = """
 create table if not exists transcriptions (
   id text primary key,
@@ -62,6 +71,7 @@ class Store:
         }
         self.lock = threading.Lock()
         self.db = sqlite3.connect(state_dir / "history.sqlite", check_same_thread=False)
+        self.db.create_function("source_key", 1, source_key)
         self.db.execute("pragma journal_mode=wal")
         self.db.executescript(SCHEMA)
 
@@ -76,17 +86,27 @@ class Store:
         ).fetchall()
         return [{"from": s, "to": t} for s, t in rows]
 
-    def rules(self) -> list[dict]:
-        merged: dict[str, dict] = {}
+    def replacements(self) -> dict[str, str]:
+        merged = {}
         for rule in self.declared_rules() + self.learned_rules():
-            merged[" ".join(rule["from"].split()).lower()] = {"from": rule["from"], "to": rule["to"]}
-        return list(merged.values())
+            sources = rule["from"]
+            target = phrase(rule["to"])
+            for source in [sources] if isinstance(sources, str) else sources:
+                key = source_key(source)
+                if key and target:
+                    merged[key] = target
+        return merged
+
+    def rules(self) -> list[dict]:
+        variants = {}
+        for source, target in self.replacements().items():
+            variants.setdefault(target, []).append(source)
+        return [{"from": sources, "to": target} for target, sources in variants.items()]
 
     def apply(self, text: str) -> str:
-        rules = self.rules()
-        if not rules or not text:
+        by_source = self.replacements()
+        if not by_source or not text:
             return text
-        by_source = {" ".join(r["from"].split()).lower(): r["to"] for r in rules}
         sources = sorted(by_source, key=len, reverse=True)
         pattern = re.compile(
             "|".join(
@@ -95,7 +115,7 @@ class Store:
             ),
             re.IGNORECASE,
         )
-        return pattern.sub(lambda m: by_source[" ".join(m.group(0).split()).lower()], text)
+        return pattern.sub(lambda m: by_source[source_key(m.group())], text)
 
     def learn(self, before: str, after: str) -> dict:
         """Record word-level corrections between two versions of a text."""
@@ -107,12 +127,10 @@ class Store:
         for op, i1, i2, j1, j2 in matcher.get_opcodes():
             if op != "replace":
                 continue
-            while i1 < i2 and j1 < j2 and not WORD.fullmatch(a[i1][0]) and a[i1][0] == b[j1][0]:
-                i1, j1 = i1 + 1, j1 + 1
-            while i1 < i2 and j1 < j2 and not WORD.fullmatch(a[i2 - 1][0]) and a[i2 - 1][0] == b[j2 - 1][0]:
-                i2, j2 = i2 - 1, j2 - 1
-            source = " ".join(before[a[i1][1] : a[i2 - 1][2]].split())
-            target = " ".join(after[b[j1][1] : b[j2 - 1][2]].split())
+            source = phrase(before[a[i1][1] : a[i2 - 1][2]])
+            target = phrase(after[b[j1][1] : b[j2 - 1][2]])
+            if source == target:
+                continue
             source_words = WORD.findall(source)
             target_words = WORD.findall(target)
             if (
@@ -139,7 +157,7 @@ class Store:
                         (now, source, target),
                     )
                     self.db.execute(
-                        "update candidates set learned = null where lower(source) = lower(?) and target != ?",
+                        "update candidates set learned = null where source_key(source) = source_key(?) and target != ?",
                         (source, target),
                     )
                     learned.append({"from": source, "to": target})
@@ -157,7 +175,7 @@ class Store:
     def forget(self, source: str) -> int:
         with self.lock, self.db:
             cur = self.db.execute(
-                "update candidates set learned = null, seen = 0 where lower(source) = lower(?)", (source,)
+                "update candidates set learned = null, seen = 0 where source_key(source) = source_key(?)", (source,)
             )
         return cur.rowcount
 
