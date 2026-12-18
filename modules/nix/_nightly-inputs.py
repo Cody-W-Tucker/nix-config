@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import traceback
@@ -110,7 +111,7 @@ def validate(number, sha, tree):
     verify(current, head)
     run("git", "fetch", "origin", "main", BRANCH)
     run("git", "merge-base", "--is-ancestor", current["base"]["sha"], head)
-    run("gh", "pr", "checks", str(number), "--required", "--repo", REPO)
+    run("gh", "pr", "checks", str(number), "--required", "--watch", "--repo", REPO)
     merged = api(
         f"/{number}/merge",
         "--method",
@@ -122,6 +123,8 @@ def validate(number, sha, tree):
     )
     if not merged["merged"]:
         raise RuntimeError("GitHub declined merge")
+    os.chdir(tree.parent)
+    shutil.rmtree(tree)
 
 
 def main(sha, helper, web):

@@ -1,6 +1,8 @@
 """Exercise the overnight merge boundary without a daemon or GitHub credentials."""
 
+import os
 import runpy
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -58,6 +60,61 @@ class NightlyTest(unittest.TestCase):
         }
         with self.assertRaises(RuntimeError):
             nightly["verify"](pr, nightly["validated_head"](GREEN, URL))
+
+    def test_merge_watches_checks_and_removes_tree_only_on_merge(self):
+        base_pr = {
+            "state": "open",
+            "draft": False,
+            "user": {"login": "github-actions[bot]"},
+            "head": {
+                "repo": {"full_name": nightly["REPO"]},
+                "ref": nightly["BRANCH"],
+                "sha": SHA,
+            },
+            "base": {"ref": "main", "sha": "c" * 40},
+            "changed_files": 1,
+            "html_url": URL,
+        }
+        for merged, kept in ((True, False), (False, True)):
+            with self.subTest(merged=merged), tempfile.TemporaryDirectory() as td:
+                tree = Path(td) / f"inputs-201-{SHA}"
+                tree.mkdir()
+                calls = []
+
+                def fake_run(*args):
+                    calls.append(args)
+                    if args[:2] == ("git", "branch"):
+                        return nightly["BRANCH"]
+                    if args[:2] == ("git", "rev-parse"):
+                        return SHA
+                    return ""
+
+                def fake_api(path, *args):
+                    if path.endswith("/files"):
+                        return [{"filename": "flake.lock"}]
+                    if args:
+                        return {"merged": merged}
+                    return base_pr
+
+                cwd = os.getcwd()
+                try:
+                    with patch.dict(
+                        nightly["validate"].__globals__,
+                        api=fake_api,
+                        run=fake_run,
+                        drive=lambda: GREEN,
+                    ):
+                        if merged:
+                            nightly["validate"]("201", SHA, tree)
+                        else:
+                            with self.assertRaises(RuntimeError):
+                                nightly["validate"]("201", SHA, tree)
+                finally:
+                    os.chdir(cwd)
+                checks = [c for c in calls if c[:3] == ("gh", "pr", "checks")]
+                self.assertEqual(len(checks), 1)
+                self.assertIn("--watch", checks[0])
+                self.assertEqual(tree.exists(), kept)
 
 
 if __name__ == "__main__":
