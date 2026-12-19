@@ -67,6 +67,10 @@
         rev = "6620f7ca295d86cc622e9dc4d5817fd5a695297f";
         hash = "sha256-YxZ5+TSOeLy4JCdPPpwNwBQBLB2+WevKd8fXcjsXc7E=";
         requiresHermes = "0.23.3";
+        patch = ''
+          substituteInPlace "$out/pyproject.toml" \
+            --replace-fail 'playwright==1.64.0' 'playwright==${playwright.version}'
+        '';
       };
       agenda = buildPlugin {
         name = "agenda";
@@ -122,6 +126,14 @@
     in
     {
       playbook.workarounds = {
+        hermes-google-meet-playwright = {
+          reason = "The pinned google-meet plugin requires Playwright 1.64.0 while Hermes's Python environment provides ${playwright.version}, so its buildPlugin patch follows the environment's Playwright version. obsolete stays false because no reliable eval-time signal exists: the upstream requirement lives in the fetched plugin source, which cannot be read during evaluation. The patch's --replace-fail breaks the build once a newer pinned plugin drops or changes the playwright==1.64.0 text and accepts Hermes's Playwright.";
+          upstream = "https://github.com/NousResearch/hermes-official-plugins/blob/6620f7ca295d86cc622e9dc4d5817fd5a695297f/google-meet/pyproject.toml";
+          reviewBy = "2027-01-15";
+          breaks = "Building the google-meet Hermes plugin fails because its exact Playwright requirement does not match the Playwright package in Hermes's Python environment.";
+          undo = "In modules/ai/hermes-agent/plugins.nix, delete the `patch` from googleMeet and this workaround entry once the pinned google-meet plugin accepts the Playwright version Hermes provides.";
+          obsolete = false;
+        };
         hermes-langfuse-uv-build = {
           reason = "Langfuse 4.15.2 caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
           upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
