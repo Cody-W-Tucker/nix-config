@@ -1,7 +1,7 @@
 # AI coding tools
 
 Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with one shared set of MCP servers, skills and memory. The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
-The NAS proxy keeps long OpenCode session waits open for up to one hour.
+The NAS proxy keeps long OpenCode session waits open for up to ten minutes.
 
 ## Starting a client
 
