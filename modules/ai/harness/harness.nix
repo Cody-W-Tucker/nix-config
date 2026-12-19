@@ -44,6 +44,7 @@
             "home.packages.playbook-harness"
             "home.packages.no-mistakes"
             "home.packages.project"
+            "home.packages.ratchet"
           ];
         };
         agents-learn = {
