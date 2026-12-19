@@ -8,16 +8,38 @@ checks:
     level: enforce
     match:
       program: [nixos-rebuild]
-      subcommand: [switch, test, boot]
+      pattern: "\\b(switch|test|boot)\\b"
     message: "Do not activate NixOS configurations directly; the user runs `update` after merge."
     tests:
       match:
         - "nixos-rebuild switch --flake .#beast"
         - "sudo nixos-rebuild test --flake /etc/nixos#beast"
         - "nixos-rebuild boot"
+        - "nixos-rebuild --flake .#beast switch"
+        - "nixos-rebuild --flake .#beast test"
       no_match:
         - "nixos-rebuild build --flake .#beast"
         - "nixos-rebuild dry-build"
+        - "nixos-rebuild --flake .#beast build"
+
+  - id: no-update
+    kind: action
+    from:
+      source: AGENTS.md
+      quote: "Either way the user runs `update` afterwards. Do not run it"
+    level: enforce
+    match:
+      program: [update]
+    message: "Do not run `update` yourself; it activates the merged config, so the user runs it after merge."
+    tests:
+      match:
+        - "update"
+        - "update --nas"
+        - "sudo update --nas"
+      no_match:
+        - "nix flake update"
+        - "nix flake update nixos-secrets"
+        - "git pull --rebase"
 
   - id: no-git-push
     kind: action
