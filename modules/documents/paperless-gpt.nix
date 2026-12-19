@@ -28,7 +28,7 @@
         order = 50;
         card = {
           href = "https://paperless-gpt.${domain}";
-          icon = "https://paperless-gpt.${domain}/favicon.ico";
+          icon = "paperless-gpt";
           description = "AI Document Assistant";
         };
       };

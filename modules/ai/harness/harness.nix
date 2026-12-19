@@ -59,7 +59,6 @@
       };
 
       home.packages = with llmPkgs; [
-        grok
         tuicr
         gnhf
       ];

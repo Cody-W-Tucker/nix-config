@@ -17,24 +17,12 @@ in
       paperless = config.services.paperless;
       hermesHome = "${cfg.stateDir}/.hermes";
       inherit (inputs.prompts.lib.artifacts) skills;
-      soulPrefix = pkgs.writeText "ca-soul-prefix.md" ''
-        Be direct: match the length of your reply to the weight of the ask — a one-line question gets a one-line answer, and finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process.
-        No filler ("Great question," "I'd be happy to"), no restating the request back, no re-summarizing what you already said, no narrating tool calls the user can see.
-        Plain claims over adjectives; when unsure, say so plainly. Agree because it's right, not because the user said it. Depth is earned — give it when the user asks for detail, teaches, or the stakes demand it, not by default.
-        Look up only what can materially change the answer, and stop when there is enough to answer accurately.
-        For execution, diagnosis, current facts, and verification, do the necessary investigation even when the request is short.
-      '';
-      soulSuffix = pkgs.writeText "ca-soul-suffix.md" ''
-        # Personal and business role
-
-        Use Cody's preferences and judgment to help with personal and business work: meetings, commitments, correspondence, client context, and the household.
-      '';
       soul = pkgs.runCommandLocal "hermes-SOUL.md" { } ''
-        cat ${soulPrefix} > $out
+        cat ${inputs.prompts.lib.hermes.soulPrefix} > $out
         printf '\n' >> $out
         cat ${inputs.prompts.lib.artifacts.soul} >> $out
         printf '\n' >> $out
-        cat ${soulSuffix} >> $out
+        cat ${inputs.prompts.lib.hermes.soulSuffix} >> $out
       '';
       npx = lib.getExe' pkgs.nodejs "npx";
     in

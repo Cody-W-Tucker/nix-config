@@ -39,11 +39,14 @@
       options.codyos.harness.agentEnvFiles = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        description = "Environment files sourced by OpenCode, Claude Code and Pi, and by nothing else.";
+        description = "Environment files sourced by OpenCode, Claude Code, Codex, Pi, Antigravity CLI and Grok, and by nothing else.";
       };
 
       config = {
-        home.packages = [ rtk ];
+        home.packages = [
+          rtk
+          (withAgentEnv llmPkgs.grok)
+        ];
         xdg.configFile."opencode/plugins/rtk.ts".source = "${rtk}/libexec/rtk/hooks/opencode/rtk.ts";
 
         programs = {
@@ -63,6 +66,8 @@
             ];
           };
           pi-coding-agent.package = withAgentEnv llmPkgs.pi;
+          codex.package = withAgentEnv pkgs.codex;
+          antigravity-cli.package = withAgentEnv llmPkgs.antigravity-cli;
         };
       };
     };
