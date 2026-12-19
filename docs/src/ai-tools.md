@@ -16,7 +16,7 @@ If Langfuse still shows errors after startup, check `journalctl -u docker-langfu
 
 Every hour, the NAS adds deterministic scores to recent Cognitive-Assistant memory observations in Langfuse, so you can see them alongside the traces.
 
-Agent traces arrive with normalized tool names, using the same names as the historical Langfuse traces. A tool keeps one name in Langfuse, so `read_file` appears as `read`. Only requests from the NAS itself, the home network and Tailscale can submit traces to Langfuse.
+Agent traces arrive with normalized tool names, using the same names as the historical Langfuse traces. A tool keeps one name in Langfuse, so `read_file` appears as `read`. Project pipeline waits appear as `no_mistakes`, not as shell, so pipeline time stays separate from ordinary shell time. Only requests from the NAS itself, the home network and Tailscale can submit traces to Langfuse.
 
 ## Local models
 
