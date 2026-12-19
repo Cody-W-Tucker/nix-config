@@ -13,6 +13,11 @@ The repo enforces its standards with flake checks. The no-mistakes pipeline runs
 
 GitHub runs no Nix checks on pull requests.
 
+## Agent command checks
+
+Before an agent runs a command in this repo, ratchet blocks host activation, a direct `git push`, and `git commit --no-verify`.
+You run `update` after merge; see [Building and updating](getting-started.md).
+
 ## Running them
 
 | Command | Use |
@@ -31,4 +36,5 @@ New files must be `git add`ed before Nix sees them.
 | Shared rule selections | [`checks/playbook.yml`](../../checks/playbook.yml) |
 | Lint rules | [`checks/rules`](../../checks/rules) |
 | The comment rule in the agents | [`modules/ai/harness/harness.nix`](../../modules/ai/harness/harness.nix) |
+| Agent command checks | [`.ratchet/checks.yaml`](../../.ratchet/checks.yaml) |
 | PR checks | [`.github/workflows/`](../../.github/workflows) |
