@@ -23,7 +23,7 @@
     }:
 
     let
-      inherit (config.codyos.site) domain;
+      inherit (config.codyos.site) domain lan;
       endpoint = import ../llama-swap/_endpoint.nix;
       network = "langfuse";
       bridge = "br-langfuse";
@@ -43,11 +43,19 @@
 
       imports = [
         ./_backups.nix
+        (inputs.cognitive-assistant.lib.harness.otel {
+          endpoint = "http://127.0.0.1:3030";
+        })
       ];
 
       sops = {
         secrets."langfuse-env" = { };
-        secrets."opencode-langfuse-env" = { };
+        secrets."opencode-langfuse-env" = {
+          restartUnits = [
+            "opentelemetry-collector-langfuse-auth.service"
+            "opentelemetry-collector.service"
+          ];
+        };
         templates."langfuse-memory-env" = {
           content = ''
             ${config.sops.placeholder."opencode-langfuse-env"}
@@ -128,6 +136,33 @@
                 ProtectHome = true;
                 ProtectSystem = "strict";
               };
+            };
+            opentelemetry-collector-langfuse-auth = {
+              description = "Render Langfuse Basic Auth header for OpenTelemetry Collector";
+              before = [ "opentelemetry-collector.service" ];
+              requiredBy = [ "opentelemetry-collector.service" ];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                UMask = "0077";
+                RuntimeDirectory = "opentelemetry-collector-langfuse-auth";
+                RuntimeDirectoryMode = "0700";
+                EnvironmentFile = config.sops.secrets."opencode-langfuse-env".path;
+              };
+              script = ''
+                set -eu
+                auth="$(printf '%s:%s' "$LANGFUSE_PUBLIC_KEY" "$LANGFUSE_SECRET_KEY" | ${pkgs.coreutils}/bin/base64 -w0)"
+                printf 'LANGFUSE_OTEL_AUTH=%s\n' "$auth" > /run/opentelemetry-collector-langfuse-auth/auth.env
+                chmod 0400 /run/opentelemetry-collector-langfuse-auth/auth.env
+              '';
+            };
+            opentelemetry-collector = {
+              after = [
+                "opentelemetry-collector-langfuse-auth.service"
+                "docker-langfuse-web.service"
+              ];
+              requires = [ "opentelemetry-collector-langfuse-auth.service" ];
+              serviceConfig.EnvironmentFile = "/run/opentelemetry-collector-langfuse-auth/auth.env";
             };
           };
 
@@ -256,14 +291,29 @@
             };
           };
 
-      services.nginx.virtualHosts = mkNginxVhost {
-        host = "langfuse.${domain}";
-        port = 3030;
-        proxyWebsockets = true;
-        locationExtraConfig = ''
-          client_max_body_size 256m;
-          proxy_buffering off;
-        '';
-      };
+      services.nginx.virtualHosts = lib.mkMerge [
+        (mkNginxVhost {
+          host = "langfuse.${domain}";
+          port = 3030;
+          proxyWebsockets = true;
+          locationExtraConfig = ''
+            client_max_body_size 256m;
+            proxy_buffering off;
+          '';
+        })
+        {
+          "langfuse.${domain}".locations."= /api/public/otel/v1/traces" = {
+            proxyPass = "http://127.0.0.1:4318/api/public/otel/v1/traces";
+            extraConfig = ''
+              allow 127.0.0.1;
+              allow ${lan.subnet};
+              allow 100.64.0.0/10;
+              deny all;
+              client_max_body_size 256m;
+              proxy_buffering off;
+            '';
+          };
+        }
+      ];
     };
 }
