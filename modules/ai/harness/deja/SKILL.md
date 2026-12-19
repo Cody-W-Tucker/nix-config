@@ -1,6 +1,6 @@
 ---
 name: deja-search
-description: Search the user's past AI coding sessions across tools on this machine with deja (MCP tool or CLI). Use selectively when the user references earlier sessions or decisions ("didn't we fix this", "what did we decide", "I already have X"), before claiming something on this machine does not exist or installing a local tool that may already be configured, or when hitting an unfamiliar error or non-obvious existing file. OpenCode injects deja context automatically, so skip routine manual calls on ordinary turns and edits.
+description: Search the user's past AI coding sessions across tools on this machine with deja (MCP tool or CLI). Use before the first edit in a task, before any plan or blank-slate task, before claiming something on this machine does not exist or installing a local tool that may already be configured, when concrete names (repo, service, file, error, flag) surface, when hitting an unfamiliar error, and before calling a change done. In OpenCode, auto-recall injects deja context automatically, so skip routine manual calls on ordinary turns and edits; in every other harness no injection arrives, so make the manual calls in this skill.
 ---
 
 # Deja Search
@@ -9,9 +9,9 @@ description: Search the user's past AI coding sessions across tools on this mach
 
 ## When to call `deja`
 
-In OpenCode, `opencode-deja` auto-recall is enabled: recent project context, per-prompt recall, and post-tool error/file hints arrive automatically. Do not make routine manual `deja` calls on every read, edit, plan, or sign-off, and do not re-query for context that was already injected.
+In OpenCode, `opencode-deja` auto-recall is enabled: recent project context, per-prompt recall, and post-tool error/file hints arrive automatically. Do not make routine manual `deja` calls on every read, edit, plan, or sign-off, and do not re-query for context that was already injected. Call `deja` manually in OpenCode only when there is a concrete reason:
 
-Call `deja` manually only when there is a concrete reason:
+In every other harness (Claude Code, Pi, Codex, Antigravity) there is no automatic injection, so do not skip routine recall waiting for context that will not arrive. There, call `deja` manually before the first edit in a task, before any plan, review, or blank-slate task, when concrete names surface (batching recall with your reads), before re-debugging a known-seeming error, and before calling a change done or ready to merge — as well as for the concrete reasons below:
 
 - **Explicit history reference:** The user says something already exists or was settled earlier ("I already have X", "didn't we fix this", "what did we decide about Y").
 - **Before denying or installing:** Before telling the user a command, file, setting, or decision does not exist on this machine, or before installing/configuring a local workflow tool or browser that may already be set up here.
