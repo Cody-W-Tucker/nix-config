@@ -7,8 +7,8 @@ checks:
       quote: "never activate (nixos-rebuild switch/test/boot) without the user's authorization."
     level: enforce
     match:
-      program: [nixos-rebuild]
-      pattern: "\\b(switch|test|boot)\\b"
+      program: [nixos-rebuild, switch-to-configuration]
+      pattern: "\\s(switch|test|boot)\\b"
     message: "Do not activate NixOS configurations directly; the user runs `update` after merge."
     tests:
       match:
@@ -17,10 +17,13 @@ checks:
         - "nixos-rebuild boot"
         - "nixos-rebuild --flake .#beast switch"
         - "nixos-rebuild --flake .#beast test"
+        - "sudo /run/current-system/bin/switch-to-configuration boot /nix/store/example-toplevel"
+        - "switch-to-configuration test /nix/store/example-toplevel"
       no_match:
         - "nixos-rebuild build --flake .#beast"
         - "nixos-rebuild dry-build"
         - "nixos-rebuild --flake .#beast build"
+        - "switch-to-configuration list-boots"
 
   - id: no-update
     kind: action
@@ -29,13 +32,15 @@ checks:
       quote: "Either way the user runs `update` afterwards. Do not run it"
     level: enforce
     match:
-      program: [update]
-    message: "Do not run `update` yourself; it activates the merged config, so the user runs it after merge."
+      program: [update, upgrade, gcCleanup]
+    message: "Do not run `update`, `upgrade` or `gcCleanup` yourself; each switches the system, so the user runs activation after merge."
     tests:
       match:
         - "update"
         - "update --nas"
         - "sudo update --nas"
+        - "upgrade"
+        - "gcCleanup"
       no_match:
         - "nix flake update"
         - "nix flake update nixos-secrets"
