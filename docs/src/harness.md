@@ -25,6 +25,8 @@ All clients share these MCP servers: `deja` (past sessions), `hindsight` (memory
 
 For semantic search across past sessions, run `deja doctor` on each host, then run `deja embed` if the vector index is missing or stale. Embedding sends redacted session text to the NAS. Search by exact terms still works without embeddings.
 
+OpenCode receives deja context from past sessions automatically. Other clients get no automatic injection, so their agents search manually when the task calls for it.
+
 Ask an agent to write or refine a project vision to use the shared `vision` skill. It drafts from repository history and opens a review board for your decisions. The board runs through `npx`, which downloads `lavish-axi` when needed.
 
 ## Browse
@@ -54,6 +56,6 @@ To post a note yourself, run `inbox "<note>"`.
 | Secrets for MCP servers and Inbox | [`mcp.nix`](../../modules/ai/harness/mcp.nix), [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
 | Grafana and Firecrawl MCP servers | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Memory server address and which host manages banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
-| Session search embedding endpoint, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
+| Session search embedding endpoint, OpenCode auto-recall, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
 | NAS OpenCode server, `op-`, Browse, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |
