@@ -164,9 +164,9 @@ in
               breaks = "The OpenCode desktop package fails to build with a hash mismatch in the fixed-output derivations for the locked Rune and Psychoscript revisions, so Beast cannot install the OpenCode desktop window.";
               undo = "In modules/ai/harness/opencode.nix, delete missingCargoGitHashes, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamCargoGitIds, missingIds and this entry.";
               keeps = "opencode/desktop";
-              obsolete =
-                builtins.all (id: upstreamDesktopHashes.cargoGit ? ${id}) missingIds
-                || builtins.all (id: !(builtins.elem id upstreamCargoGitIds)) missingIds;
+              obsolete = builtins.any (
+                id: upstreamDesktopHashes.cargoGit ? ${id} || !(builtins.elem id upstreamCargoGitIds)
+              ) missingIds;
               probe = pkgs.writeShellApplication {
                 name = "opencode-desktop-rune-hash-probe";
                 runtimeInputs = [

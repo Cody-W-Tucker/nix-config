@@ -125,6 +125,7 @@ def validate(number, sha, tree):
         "credential.https://github.com.helper",
         "!gh auth git-credential",
     )
+    run("no-mistakes", "init", "--skip-user-skill")
     head = validated_head(drive(), pr["html_url"])
     current = api(f"/{number}")
     verify(current, head)

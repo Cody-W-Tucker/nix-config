@@ -74,14 +74,11 @@
           as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
           checkout=/etc/nixos
 
-          # Pending flake-update PR (opened weekly by CI); build only, never switch.
+          # Pending flake-update PR (opened weekly by CI); validate and merge via nightly-inputs first.
           if ! sha=$(open_pr_ref); then
             echo "Cannot verify update PR; retaining cached builds" >&2
             status=1
           elif [ "$sha" != none ]; then
-            pr="$repo?rev=$sha"
-            build pr-beast "$pr" beast || status=1
-            build pr-nas "$pr" nas || status=1
             systemd-run --user --machine=${config.codyos.site.user.name}@.host \
               --unit=nightly-inputs --collect --wait \
               --property=EnvironmentFile=${config.sops.templates."opencode-env".path} \
