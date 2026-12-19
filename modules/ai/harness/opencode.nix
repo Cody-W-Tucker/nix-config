@@ -104,6 +104,7 @@ in
               host = "opencode.${domain}";
               port = webPort;
               proxyWebsockets = true;
+              locationExtraConfig = "proxy_read_timeout 600s;";
             };
           };
 
