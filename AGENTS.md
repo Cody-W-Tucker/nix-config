@@ -2,14 +2,13 @@
 
 NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server), composed by feature with [Den](modules/AGENTS.md). Each feature is a `den.aspects.<feature>` file under `modules/`; start from the nearest existing one.
 
-## Making changes
+## Delivery
 
-Pick the route before writing any repository file. Write the commit messages yourself. No explicit direct-to-main authorization means the PR route; create its worktree before the first repository write.
-
-- **Pull request (default):** use `project start <branch> "$HOME/worktrees/codyos/<branch>"`. Never edit in `/etc/nixos` or under `~/Projects` (synced between hosts). Commit in the worktree and run `project ship` with the user's request as the intent; an expired wait is not a failure, so reattach with `project ship` and no arguments. Bring every `ask-user` finding to the user and share the PR link at `checks-passed`. `project status` prints the PR's head, the commits the pipeline added, and the finish command for that head. Merge it yourself at `checks-passed`, without asking: the user has authorized that for this repository. First read every commit the pipeline added, and wait while an `ask-user` finding is open or the user asked to review. `project finish <PR-number> <full-reviewed-head-SHA>` merges that exact head and fast-forwards `/etc/nixos`, which activates nothing; then remove the PR's worktree and branch as it says, once they hold nothing the PR lacks. Tell the user what merged and whether to run `update` or `update --nas`.
+- Write the commit messages yourself.
+- **Pull request worktree:** create it with `project start <branch> "$HOME/worktrees/codyos/<branch>"`. Never edit in `/etc/nixos` or under `~/Projects` (synced between hosts).
+- **Merge:** at `checks-passed`, merge it yourself without asking; the user has authorized that for this repository. First read every commit the pipeline added, and wait while an `ask-user` finding is open or the user asked to review. `project finish <PR-number> <full-reviewed-head-SHA>` merges that exact head and fast-forwards `/etc/nixos`, which activates nothing; then remove the PR's worktree and branch as it says, once they hold nothing the PR lacks. Tell the user what merged and whether to run `update` or `update --nas`.
 - **Direct to main:** only when the user says so. In `/etc/nixos`, run the `lint` command from `.no-mistakes.yaml` before committing. Do not push.
-
-Either way the user runs `update` afterwards. Do not run it, and never activate (`nixos-rebuild switch`/`test`/`boot`) without the user's authorization.
+- Either way the user runs `update` afterwards. Do not run it, and never activate (`nixos-rebuild switch`/`test`/`boot`) without the user's authorization.
 
 ## Change Validation
 
@@ -27,16 +26,20 @@ Check by hand only what those cannot see, with the smallest check that answers i
 - **A package, script or generated file:** build it, e.g. `nix build --no-link .#<name>`, and run it.
 - **Behavior:** claims about hardware, services, secrets or networking need evidence from the affected host. A change whose failure only shows when it runs or is used goes through the `lab-bench` skill.
 
-A prose-only change needs only a diff review; when the test step parks a "no live-validatable surface" finding, approve it without asking the user. Report a check as passed only from its exit status and output; do not hide the status behind `| head` or `| tail`, and a pending check has not passed.
+A prose-only change needs only a diff review; when the test step parks a "no live-validatable surface" finding, approve it without asking the user.
 
 ## Rules
 
-- **Before completing a report,** verify every requested acceptance criterion with direct evidence from sources you opened in the current session.
 - **Vision:** if you are unsure whether a change fits the system, read the Vision section of `STRATEGY.md`. It is guidance, not a gate.
-- **Docs:** the no-mistakes document step writes `docs/src/`. For a docs request, pass the intent through `project ship`; edit pages yourself only when the user explicitly tells you to, by the rules `playbook-docs rules` prints. To learn what normal looks like for a feature, read its page.
 - **Before changing a file,** recall its Hindsight notes (bank `codyos`, tags `source-note`, `file:<path>`): constraints live there because Nix has no comments. Temporary workarounds use the `playbook-workarounds` skill.
 - **Nice-to-haves take the upstream default.** Configure a small convenience as its docs say, themed only through settings the tool already has (Stylix colours, not literals). Do not write a wrapper, patch or package to close a cosmetic gap; report the gap.
 - **Files:** lowercase kebab-case names; match upstream package names. Put durable editing rules in the nearest `AGENTS.md`, not a README.
 - **Secrets:** SOPS only, declared next to the consuming service. The user adds secrets with `sops edit` and pushes `nixos-secrets`; when they say it is pushed, run `nix flake update nixos-secrets` and commit the lock.
 - **One-time cleanup is a command, not code.** When a change leaves files, state or settings behind on a host, tell the user the exact commands to run once, directly in your reply, not in docs or a README. Do not add activation scripts, `preStart` steps, tmpfiles rules or `home.activation` entries that delete or migrate leftovers.
-- **Before a summary or commit,** read `git status` and name the changed files.
+
+## Playbook
+
+Before your first edit in a session, run `nix run --inputs-from . playbook#playbook-agents -- show` and follow its output as part of this file.
+It says how a change is delivered, what the checks expect, where decisions go and how work is reported.
+Do not copy its text here: it comes from the playbook version this project runs, so an update brings the new text with it.
+Where this file says something different about this project, this file wins.
