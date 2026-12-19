@@ -1,0 +1,59 @@
+ratchet: 1
+checks:
+  - id: no-nixos-rebuild-activate
+    kind: action
+    from:
+      source: AGENTS.md
+      quote: "never activate (nixos-rebuild switch/test/boot) without the user's authorization."
+    level: enforce
+    match:
+      program: [nixos-rebuild]
+      subcommand: [switch, test, boot]
+    message: "Do not activate NixOS configurations directly; the user runs `update` after merge."
+    tests:
+      match:
+        - "nixos-rebuild switch --flake .#beast"
+        - "sudo nixos-rebuild test --flake /etc/nixos#beast"
+        - "nixos-rebuild boot"
+      no_match:
+        - "nixos-rebuild build --flake .#beast"
+        - "nixos-rebuild dry-build"
+
+  - id: no-git-push
+    kind: action
+    from:
+      source: AGENTS.md
+      quote: "Commit in the worktree and run project ship with the user's request as the intent"
+    level: enforce
+    match:
+      program: [git]
+      subcommand: [push]
+    message: "Do not run `git push` directly; use `project ship` to push and open a PR."
+    tests:
+      match:
+        - "git push"
+        - "git push origin main"
+        - "git push -u origin feat/my-branch"
+      no_match:
+        - "git status"
+        - "git commit -m 'feat: update'"
+        - "project ship 'Update config'"
+
+  - id: no-git-commit-no-verify
+    kind: action
+    from:
+      source: AGENTS.md
+      quote: "Commit in the worktree and run project ship"
+    level: enforce
+    match:
+      program: [git]
+      subcommand: [commit]
+      flags: [--no-verify, -n]
+    message: "Do not bypass git hooks with `--no-verify` or `-n`."
+    tests:
+      match:
+        - "git commit --no-verify -m 'wip'"
+        - "git commit -n -m 'wip'"
+      no_match:
+        - "git commit -m 'feat: add check'"
+        - "git commit --amend --no-edit"
