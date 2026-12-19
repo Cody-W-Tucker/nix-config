@@ -23,7 +23,7 @@
     }:
 
     let
-      inherit (config.codyos.site) domain;
+      inherit (config.codyos.site) domain lan;
       endpoint = import ../llama-swap/_endpoint.nix;
       network = "langfuse";
       bridge = "br-langfuse";
@@ -305,6 +305,10 @@
           "langfuse.${domain}".locations."= /api/public/otel/v1/traces" = {
             proxyPass = "http://127.0.0.1:4318/api/public/otel/v1/traces";
             extraConfig = ''
+              allow 127.0.0.1;
+              allow ${lan.subnet};
+              allow 100.64.0.0/10;
+              deny all;
               client_max_body_size 256m;
               proxy_buffering off;
             '';
