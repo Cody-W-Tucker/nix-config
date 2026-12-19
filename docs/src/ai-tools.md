@@ -16,7 +16,7 @@ If Langfuse still shows errors after startup, check `journalctl -u docker-langfu
 
 Every hour, the NAS adds deterministic scores to recent Cognitive-Assistant memory observations in Langfuse, so you can see them alongside the traces.
 
-Agent traces arrive with normalized tool names. Only the home network and Tailscale can submit traces to Langfuse.
+Agent traces arrive with normalized tool names. Only requests from the NAS itself, the home network and Tailscale can submit traces to Langfuse.
 
 ## Local models
 
