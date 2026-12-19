@@ -32,8 +32,8 @@ checks:
       quote: "Either way the user runs `update` afterwards. Do not run it"
     level: enforce
     match:
-      program: [update, upgrade, gcCleanup]
-    message: "Do not run `update`, `upgrade` or `gcCleanup` yourself; each switches the system, so the user runs activation after merge."
+      program: [update, upgrade, gcCleanup, nightly-build]
+    message: "Do not run `update`, `upgrade`, `gcCleanup` or `nightly-build` yourself; each switches the system, so the user runs activation after merge."
     tests:
       match:
         - "update"
@@ -41,10 +41,32 @@ checks:
         - "sudo update --nas"
         - "upgrade"
         - "gcCleanup"
+        - "nightly-build"
       no_match:
         - "nix flake update"
         - "nix flake update nixos-secrets"
         - "git pull --rebase"
+
+  - id: no-systemctl-nightly-build
+    kind: action
+    from:
+      source: AGENTS.md
+      quote: "never activate (nixos-rebuild switch/test/boot) without the user's authorization."
+    level: enforce
+    match:
+      program: [systemctl]
+      pattern: "\\s(start|restart)\\b[^\\n]*\\bnightly-build\\b"
+    message: "Do not start `nightly-build`; its script switches the NAS, so activation stays with the user."
+    tests:
+      match:
+        - "systemctl start nightly-build"
+        - "sudo systemctl start nightly-build"
+        - "systemctl restart nightly-build.service"
+        - "systemctl --no-pager start nightly-build"
+      no_match:
+        - "systemctl status nightly-build"
+        - "systemctl start harmonia"
+        - "systemctl stop nightly-build"
 
   - id: no-git-push
     kind: action
@@ -61,7 +83,9 @@ checks:
         - "git push"
         - "git push origin main"
         - "git push -u origin feat/my-branch"
+        - "git -C /etc/nixos push origin main"
       no_match:
+        - "git -C . status"
         - "git status"
         - "git commit -m 'feat: update'"
         - "project ship 'Update config'"
@@ -81,6 +105,8 @@ checks:
       match:
         - "git commit --no-verify -m 'wip'"
         - "git commit -n -m 'wip'"
+        - "git -C . commit --no-verify -m wip"
       no_match:
+        - "git -C . commit -m 'feat: push support'"
         - "git commit -m 'feat: add check'"
         - "git commit --amend --no-edit"
