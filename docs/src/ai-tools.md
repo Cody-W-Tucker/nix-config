@@ -16,7 +16,7 @@ If Langfuse still shows errors after startup, check `journalctl -u docker-langfu
 
 Every hour, the NAS adds deterministic scores to recent Cognitive-Assistant memory observations in Langfuse, so you can see them alongside the traces.
 
-Agent traces arrive with normalized tool names, using the same names as the historical Langfuse traces. A tool keeps one name in Langfuse, so `read_file` appears as `read`. Project pipeline waits appear as `no_mistakes`, not as shell, so pipeline time stays separate from ordinary shell time. Only requests from the NAS itself, the home network and Tailscale can submit traces to Langfuse.
+Agent traces arrive with normalized tool names, using the same names as the historical Langfuse traces. A tool keeps one name in Langfuse, so `read_file` appears as `read`. `bash` and `terminal` appear as `shell`. Project pipeline waits appear as `no_mistakes`, not as shell, so pipeline time stays separate from ordinary shell time. Only requests from the NAS itself, the home network and Tailscale can submit traces to Langfuse.
 
 ## Local models
 
@@ -55,5 +55,6 @@ At 1 a.m. NAS time, Laya refits on the GPU. When there is enough new feedback to
 | Which models share the card | [`llama-swap.nix`](../../modules/ai/llama-swap/llama-swap.nix) |
 | Hindsight: models, banks | [`hindsight/server.nix`](../../modules/ai/hindsight/server.nix) |
 | Langfuse | [`langfuse/langfuse.nix`](../../modules/ai/langfuse/langfuse.nix) |
+| Langfuse collector tool-name normalization | the `cognitive-assistant` pin in [`flake.nix`](../../flake.nix) |
 | `gws` skills | [`google-workspace.nix`](../../modules/ai/google-workspace.nix) |
 | Baku's libraries and Vulkan driver on the NAS | [`baku.nix`](../../modules/development/baku.nix) |
