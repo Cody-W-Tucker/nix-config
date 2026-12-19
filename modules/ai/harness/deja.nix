@@ -43,7 +43,7 @@
           ];
         };
 
-        codyos.harness.skills.deja-search = "${deja.src}/skills/deja-search";
+        codyos.harness.skills.deja-search = ./deja/SKILL.md;
 
         programs.mcp.servers.deja.command = lib.getExe dejaMcp;
 
@@ -51,7 +51,7 @@
           {
             package = "${deja.src}/extensions/opencode";
             options = {
-              autoRecall = false;
+              autoRecall = true;
               tools = false;
             };
           }
