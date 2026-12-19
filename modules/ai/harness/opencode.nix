@@ -165,8 +165,9 @@ in
               undo = "In modules/ai/harness/opencode.nix, delete missingCargoGitHashes, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamCargoGitIds, missingIds and this entry.";
               keeps = "opencode/desktop";
               obsolete =
-                builtins.all (id: upstreamDesktopHashes.cargoGit ? ${id}) missingIds
-                || builtins.all (id: !(builtins.elem id upstreamCargoGitIds)) missingIds;
+                builtins.any (
+                  id: upstreamDesktopHashes.cargoGit ? ${id} || !(builtins.elem id upstreamCargoGitIds)
+                ) missingIds;
               probe = pkgs.writeShellApplication {
                 name = "opencode-desktop-rune-hash-probe";
                 runtimeInputs = [
