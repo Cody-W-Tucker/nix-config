@@ -127,7 +127,7 @@
     {
       playbook.workarounds = {
         hermes-google-meet-playwright = {
-          reason = "The pinned google-meet plugin requires Playwright 1.64.0 while Hermes's Python environment provides ${playwright.version}, so its buildPlugin patch follows the environment's Playwright version.";
+          reason = "The pinned google-meet plugin requires Playwright 1.64.0 while Hermes's Python environment provides ${playwright.version}, so its buildPlugin patch follows the environment's Playwright version. obsolete stays false because no reliable eval-time signal exists: the upstream requirement lives in the fetched plugin source, which cannot be read during evaluation. The patch's --replace-fail breaks the build once a newer pinned plugin drops or changes the playwright==1.64.0 text and accepts Hermes's Playwright.";
           upstream = "https://github.com/NousResearch/hermes-official-plugins/blob/6620f7ca295d86cc622e9dc4d5817fd5a695297f/google-meet/pyproject.toml";
           reviewBy = "2027-01-15";
           breaks = "Building the google-meet Hermes plugin fails because its exact Playwright requirement does not match the Playwright package in Hermes's Python environment.";
