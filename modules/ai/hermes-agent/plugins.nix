@@ -118,10 +118,7 @@
           requiredPythonModules = notTypingExtensions (old.passthru.requiredPythonModules or [ ]);
         };
       };
-      playwright =
-        (pyPkgs.playwright.override { pyee = pyPkgs.pyee.overrideAttrs withoutTypingExtensions; })
-        .overrideAttrs
-          withoutTypingExtensions;
+      playwright = pyPkgs.playwright.overrideAttrs withoutTypingExtensions;
     in
     {
       playbook.workarounds = {

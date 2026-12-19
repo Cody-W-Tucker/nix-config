@@ -2,7 +2,12 @@
 let
   webPort = 4096;
 
-  runeId = "https://github.com/anomalyco/rune#b96620364dcf91b9fa2b8835f2973c3e5469569a";
+  missingCargoGitHashes = {
+    "https://github.com/anomalyco/rune#270b48787271918a6585bd5179a16da100c845a4" =
+      "sha256-0rKkskE63z27uKbWP/BocmXZ+QGpLaLtsL2j4C5yogs=";
+    "https://github.com/anomalyco/psychoscript#8e22e3f360341c831c7483b6fa3589da310fd180" =
+      "sha256-uTNGxrulqKNyjryYfWK0Aqg3l8W+ufcFyt++iOaTYrM=";
+  };
   upstreamDesktopHashes =
     (builtins.fromJSON (builtins.readFile "${inputs.opencode}/nix/hashes.json")).desktop;
   upstreamDesktop = system: inputs.opencode.packages.${system}.desktop;
@@ -10,9 +15,7 @@ let
     system:
     (upstreamDesktop system).override {
       desktopHashes = upstreamDesktopHashes // {
-        cargoGit = upstreamDesktopHashes.cargoGit // {
-          ${runeId} = "sha256-uAh45H3qMSEcORoVNiW7wN7U4QOCsXPIPBi51A+J5bc=";
-        };
+        cargoGit = upstreamDesktopHashes.cargoGit // missingCargoGitHashes;
       };
     };
 in
@@ -150,17 +153,20 @@ in
           { pkgs, ... }:
           let
             inherit (pkgs.stdenv.hostPlatform) system;
-            upstreamRuneIds = map (spec: spec.id) (upstreamDesktop system).passthru.updaters.cargoGitMeta;
+            upstreamCargoGitIds = map (spec: spec.id) (upstreamDesktop system).passthru.updaters.cargoGitMeta;
+            missingIds = builtins.attrNames missingCargoGitHashes;
           in
           {
             playbook.workarounds.opencode-desktop-rune-hash = {
-              reason = "anomalyco/opencode's nix/hashes.json has no desktop.cargoGit hash for the Rune revision packages/desktop/Cargo.lock locks, so desktop.nix falls back to lib.fakeHash; the opencode harness module overrides the desktop package's desktopHashes argument to add it.";
+              reason = "anomalyco/opencode's nix/hashes.json has no desktop.cargoGit hashes for the Rune and Psychoscript revisions packages/desktop/Cargo.lock locks (missingCargoGitHashes), so desktop.nix falls back to lib.fakeHash; the opencode harness module overrides the desktop package's desktopHashes argument to add them.";
               upstream = "https://github.com/anomalyco/opencode/blob/dev/nix/hashes.json";
               reviewBy = "2027-01-15";
-              breaks = "The OpenCode desktop package fails to build with a hash mismatch in the fixed-output derivation rune-b966203, so Beast cannot install the OpenCode desktop window.";
-              undo = "In modules/ai/harness/opencode.nix, delete runeId, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamRuneIds and this entry.";
+              breaks = "The OpenCode desktop package fails to build with a hash mismatch in the fixed-output derivations for the locked Rune and Psychoscript revisions, so Beast cannot install the OpenCode desktop window.";
+              undo = "In modules/ai/harness/opencode.nix, delete missingCargoGitHashes, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamCargoGitIds, missingIds and this entry.";
               keeps = "opencode/desktop";
-              obsolete = upstreamDesktopHashes.cargoGit ? ${runeId} || !(builtins.elem runeId upstreamRuneIds);
+              obsolete =
+                builtins.all (id: upstreamDesktopHashes.cargoGit ? ${id}) missingIds
+                || builtins.all (id: !(builtins.elem id upstreamCargoGitIds)) missingIds;
               probe = pkgs.writeShellApplication {
                 name = "opencode-desktop-rune-hash-probe";
                 runtimeInputs = [
@@ -168,10 +174,12 @@ in
                   pkgs.jq
                 ];
                 text = ''
-                  revs=$(grep -o 'anomalyco/rune?rev=[0-9a-f]*' ${inputs.opencode}/packages/desktop/Cargo.lock | sort -u | cut -d= -f2 || true)
-                  for rev in $revs; do
-                    if ! jq -e --arg id "https://github.com/anomalyco/rune#$rev" '.desktop.cargoGit[$id]' ${inputs.opencode}/nix/hashes.json >/dev/null; then
-                      echo "nix/hashes.json has no hash for Rune $rev"
+                  specs=$(grep -o 'anomalyco/\(rune\|psychoscript\)?rev=[0-9a-f]*' ${inputs.opencode}/packages/desktop/Cargo.lock | sort -u || true)
+                  for spec in $specs; do
+                    repo=$(printf '%s' "$spec" | cut -d/ -f2 | cut -d? -f1)
+                    rev=$(printf '%s' "$spec" | cut -d= -f2)
+                    if ! jq -e --arg id "https://github.com/anomalyco/$repo#$rev" '.desktop.cargoGit[$id]' ${inputs.opencode}/nix/hashes.json >/dev/null; then
+                      echo "nix/hashes.json has no hash for $repo $rev"
                       exit 0
                     fi
                   done
