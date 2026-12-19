@@ -50,7 +50,12 @@
 
       sops = {
         secrets."langfuse-env" = { };
-        secrets."opencode-langfuse-env" = { };
+        secrets."opencode-langfuse-env" = {
+          restartUnits = [
+            "opentelemetry-collector-langfuse-auth.service"
+            "opentelemetry-collector.service"
+          ];
+        };
         templates."langfuse-memory-env" = {
           content = ''
             ${config.sops.placeholder."opencode-langfuse-env"}
