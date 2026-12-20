@@ -83,7 +83,7 @@ class NightlyTest(unittest.TestCase):
                 tree.mkdir()
                 calls = []
 
-                def fake_run(*args):
+                def fake_run(*args, calls=calls):
                     calls.append(args)
                     if args[:2] == ("git", "branch"):
                         return nightly["BRANCH"]
@@ -91,7 +91,7 @@ class NightlyTest(unittest.TestCase):
                         return SHA
                     return ""
 
-                def fake_api(path, *args):
+                def fake_api(path, *args, merged=merged):
                     if path.endswith("/files"):
                         return [{"filename": "flake.lock"}]
                     if args:
@@ -152,14 +152,17 @@ class NightlyTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as td:
                 tree = Path(td) / f"inputs-201-{SHA}"
                 tree.mkdir()
-                with patch.dict(
-                    nightly["validate"].__globals__,
-                    api=fake_api,
-                    run=fake_run,
-                    drive=lambda: GREEN,
-                ), patch.object(
-                    shutil, "rmtree", side_effect=OSError("busy")
-                ) as rmtree:
+                with (
+                    patch.dict(
+                        nightly["validate"].__globals__,
+                        api=fake_api,
+                        run=fake_run,
+                        drive=lambda: GREEN,
+                    ),
+                    patch.object(
+                        shutil, "rmtree", side_effect=OSError("busy")
+                    ) as rmtree,
+                ):
                     nightly["validate"]("201", SHA, tree)
                 rmtree.assert_called_once_with(tree)
                 self.assertTrue(tree.exists())
@@ -209,14 +212,16 @@ class NightlyTest(unittest.TestCase):
             root = Path(td)
             marker = root / ".local/state/nightly-inputs/201" / SHA / "handed-off"
             scratch = root / ".local/state/nightly-inputs/201" / SHA / "scratch"
-            with patch.dict(
-                os.environ, HOME=str(root), OPENCODE_SERVER_PASSWORD="pw"
-            ), patch.dict(
-                nightly["main"].__globals__,
-                api=lambda path: [pr],
-                validate=fail_validate,
-                run=Mock(return_value=""),
-            ), patch.object(subprocess, "run", fake_helper):
+            with (
+                patch.dict(os.environ, HOME=str(root), OPENCODE_SERVER_PASSWORD="pw"),
+                patch.dict(
+                    nightly["main"].__globals__,
+                    api=lambda path: [pr],
+                    validate=fail_validate,
+                    run=Mock(return_value=""),
+                ),
+                patch.object(subprocess, "run", fake_helper),
+            ):
                 with self.assertRaises(subprocess.CalledProcessError):
                     call_main()
                 self.assertFalse(marker.exists())
@@ -234,10 +239,12 @@ class NightlyTest(unittest.TestCase):
             repo = root / "clone"
             repo.mkdir()
             (repo / "file").write_text("x")
+
             def git(*args):
                 return subprocess.run(
                     ("git", "-C", str(repo), *args), check=True, capture_output=True
                 )
+
             git("init", "-b", nightly["BRANCH"])
             git("config", "user.email", "t@t")
             git("config", "user.name", "t")

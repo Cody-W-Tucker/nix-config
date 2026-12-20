@@ -14,7 +14,9 @@ CALIBRE_WEB = os.environ["CALIBRE_WEB_URL"].rstrip("/")
 USERNAME = os.environ["CALIBRE_WEB_USERNAME"]
 SHELF_NAME = os.environ["READING_SHELF_NAME"]
 LISTEN_PORT = int(os.environ["LISTEN_PORT"])
-PASSWORD = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password").read_text().rstrip("\n")
+PASSWORD = (
+    (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password").read_text().rstrip("\n")
+)
 
 CSRF_INPUT = re.compile(r'name="csrf_token" value="([^"]+)"')
 SIDEBAR_SHELF = re.compile(
@@ -45,7 +47,11 @@ def request(path, data=None, headers=None):
     req = urllib.request.Request(CALIBRE_WEB + path, data=data, headers=headers or {})
     try:
         with calibre_web.open(req, timeout=30) as response:
-            return response.status, response.headers, response.read().decode(errors="replace")
+            return (
+                response.status,
+                response.headers,
+                response.read().decode(errors="replace"),
+            )
     except urllib.error.HTTPError as error:
         return error.code, error.headers, error.read().decode(errors="replace")
     except OSError as error:
@@ -73,7 +79,9 @@ def log_in():
             "csrf_token": csrf_token(page),
         }
     ).encode()
-    status, _, _ = request("/login", form, {"Content-Type": "application/x-www-form-urlencoded"})
+    status, _, _ = request(
+        "/login", form, {"Content-Type": "application/x-www-form-urlencoded"}
+    )
     if status != 302:
         raise ShelfError(502, f"Calibre-Web login as the shelf owner failed ({status})")
 
@@ -105,7 +113,10 @@ def reading_shelf_id(page):
         if html.unescape(name) == SHELF_NAME
     }
     if len(matches) != 1:
-        raise ShelfError(502, f"Expected one private shelf named {SHELF_NAME!r}, found {len(matches)}")
+        raise ShelfError(
+            502,
+            f"Expected one private shelf named {SHELF_NAME!r}, found {len(matches)}",
+        )
     return matches.pop()
 
 
@@ -123,10 +134,14 @@ def shelve(book_id):
             {"X-Requested-With": "XMLHttpRequest", "X-CSRFToken": csrf_token(page)},
         )
         if status != 204 and "already part of the shelf" not in body:
-            raise ShelfError(502, f"Calibre-Web refused to shelve the book ({status}): {body[:200]}")
+            raise ShelfError(
+                502, f"Calibre-Web refused to shelve the book ({status}): {body[:200]}"
+            )
         page = book_page(book_id)
     if not on_shelf(page, shelf_id, book_id):
-        raise ShelfError(502, "Calibre-Web did not show the book on the shelf afterwards")
+        raise ShelfError(
+            502, "Calibre-Web did not show the book on the shelf afterwards"
+        )
     return {"book_id": book_id, "shelf": SHELF_NAME, "on_shelf": True}
 
 
@@ -134,9 +149,9 @@ def requested_book_id(body):
     try:
         request_body = json.loads(body)
     except ValueError as error:
-        raise ShelfError(400, "Send JSON like {\"book_id\": 123}") from error
+        raise ShelfError(400, 'Send JSON like {"book_id": 123}') from error
     if not isinstance(request_body, dict) or set(request_body) != {"book_id"}:
-        raise ShelfError(400, "Send only {\"book_id\": 123}")
+        raise ShelfError(400, 'Send only {"book_id": 123}')
     book_id = request_body["book_id"]
     if not isinstance(book_id, int) or isinstance(book_id, bool) or book_id < 1:
         raise ShelfError(400, "book_id must be a positive integer")

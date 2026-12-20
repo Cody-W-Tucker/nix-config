@@ -2,6 +2,7 @@
 let
   inherit (inputs) self;
   pkgs = import ./_pkgs.nix { inherit inputs; };
+  treefmt = import ./_treefmt.nix { inherit pkgs; };
   lint =
     name: tools: command:
     pkgs.runCommand "check-${name}" { nativeBuildInputs = tools; } ''
@@ -12,9 +13,8 @@ let
 in
 {
   flake.checks.x86_64-linux = {
-    formatting = lint "formatting" [ pkgs.nixfmt pkgs.findutils ] ''
-      find . -name '*.nix' -type f -print0 | xargs -0 nixfmt --check
-    '';
+    formatting = treefmt.check self;
+    ruff = lint "ruff" [ pkgs.ruff ] "ruff check --no-cache .";
     statix = lint "statix" [ pkgs.statix ] "statix check --config statix.toml .";
     deadnix = lint "deadnix" [
       pkgs.deadnix

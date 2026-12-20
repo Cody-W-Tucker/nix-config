@@ -3,9 +3,9 @@
 import grp
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -18,14 +18,23 @@ class NoRedirect(HTTPRedirectHandler):
 
 def refresh(credentials, destination, group):
     data = json.loads(credentials.read_text())
-    payload = {key: data[key] for key in ("client_id", "client_secret", "refresh_token")}
+    payload = {
+        key: data[key] for key in ("client_id", "client_secret", "refresh_token")
+    }
     if not all(isinstance(value, str) and value for value in payload.values()):
         raise ValueError("incomplete OAuth credential")
     payload["grant_type"] = "refresh_token"
-    request = Request("https://oauth2.googleapis.com/token", urlencode(payload).encode())
+    request = Request(
+        "https://oauth2.googleapis.com/token", urlencode(payload).encode()
+    )
     with build_opener(NoRedirect()).open(request, timeout=20) as response:
         token = json.load(response)["access_token"]
-    if not isinstance(token, str) or not token or not token.isascii() or not token.isprintable():
+    if (
+        not isinstance(token, str)
+        or not token
+        or not token.isascii()
+        or not token.isprintable()
+    ):
         raise ValueError("invalid access token")
 
     with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as temporary:
@@ -46,4 +55,6 @@ if __name__ == "__main__":
     except HTTPError as error:
         sys.exit(f"Google token refresh failed (HTTP {error.code})")
     except (KeyError, OSError, TypeError, URLError, ValueError):
-        sys.exit("Google token refresh failed; check the network and the OAuth credential file")
+        sys.exit(
+            "Google token refresh failed; check the network and the OAuth credential file"
+        )
