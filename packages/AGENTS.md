@@ -4,3 +4,27 @@
 - Use `pkgs.<name>` in consumers, and name other packages as function arguments.
 - From the worktree root, build with `nix build --no-link .#<name>`. For a NAS consumer also build `nix build --no-link .#nixosConfigurations.nas.pkgs.<name>` here.
 - Use the [packaging skill](../.agents/skills/nix-packaging/SKILL.md) for ecosystem-specific recipes.
+
+## Adding external software
+
+Take the first row that fits. Each one keeps itself up to date, so adding a dependency never means editing an updater.
+
+| It is | Do this | Updated by |
+| --- | --- | --- |
+| In nixpkgs | Use `pkgs.<name>` | The weekly `flake.lock` pull request |
+| A Git repository used as it is | Flake input with `flake = false`, read as `inputs.<name>` | The weekly `flake.lock` pull request |
+| A release download, or anything that needs building | `packages/<name>/package.nix` with `passthru.updateScript = nix-update-script { };` | `nix run .#update-external-packages`, overnight in the same pull request |
+| A container image | `image = "<name>:<tag>"` in the service's module, with a literal tag | A Renovate pull request for Cody to review |
+
+- Copy `obsidian-linter` for a single download. For hashes beyond `src`, expose each fetch as an attribute and pass `--custom-dep=<attribute>` in `extraArgs`, as `obsidian-git` and `crm-cli` do.
+- Keep the version and hash in `package.nix`, not in a JSON file beside it.
+- AI model files stay pinned to an exact revision: a new model is a choice, not an update.
+
+## When the standard route does not work
+
+A pin, patch or override is a temporary workaround, not another way to add software.
+
+- Declare it with the `playbook-workarounds` skill in the same change, changing as little of the standard route as possible.
+- Write `undo` as the edit that returns the software to its row in the table above.
+- Give it an `obsolete` predicate or a `probe` whenever a reliable signal exists, so a build says when it is no longer needed.
+- When a build warns that it is obsolete, remove it and go back to the standard route in that change. Do not move the review date of a workaround that is no longer needed.

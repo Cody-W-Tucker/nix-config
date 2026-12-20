@@ -6,7 +6,7 @@
 }:
 
 writeShellApplication {
-  name = "update-packages";
+  name = "update-external-packages";
   runtimeInputs = [
     jq
     nix
