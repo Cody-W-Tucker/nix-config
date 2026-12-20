@@ -95,7 +95,7 @@
               langfuse-worker = null;
               postgres = "pg_isready --host 127.0.0.1 --username postgres";
               clickhouse = "clickhouse-client --query 'SELECT 1'";
-              minio = "mc ls local/langfuse";
+              minio = "sh -c 'mc alias set local http://127.0.0.1:9000 \"$MINIO_ROOT_USER\" \"$MINIO_ROOT_PASSWORD\" && mc ls local/langfuse'";
               redis = "redis-cli ping";
             }
           )
