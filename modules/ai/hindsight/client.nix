@@ -12,10 +12,7 @@
       ...
     }:
     let
-      release = builtins.fromJSON (builtins.readFile ./release.json);
-      codingAgents = pkgs.fetchzip {
-        inherit (release) url hash;
-      };
+      codingAgents = pkgs.hindsight-coding-agents.src;
 
       endpoints = import ./_endpoints.nix;
       apiUrl =

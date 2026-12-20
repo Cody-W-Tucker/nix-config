@@ -13,41 +13,9 @@ let
     ./snippets/print.css
   ];
 
-  releases = builtins.fromJSON (builtins.readFile ./releases.json);
-
-  obsidianLinterPlugin = pkgs.fetchzip {
-    url = "https://github.com/${releases.linter.owner}/${releases.linter.repo}/releases/download/${releases.linter.version}/${releases.linter.asset}";
-    hash = releases.linter.hash;
-  };
-
-  mkReleasePlugin =
-    {
-      owner,
-      repo,
-      version,
-      files,
-    }:
-    pkgs.runCommand "${repo}-${version}" { } (
-      ''
-        mkdir -p $out
-      ''
-      + lib.concatMapStrings (file: ''
-        cp ${
-          pkgs.fetchurl {
-            url = "https://github.com/${owner}/${repo}/releases/download/${version}/${file}";
-            hash = files.${file};
-          }
-        } $out/${file}
-      '') (builtins.attrNames files)
-    );
-
-  obsidianRolloverDailyTodosPlugin = mkReleasePlugin releases.rollover;
-
-  obsidianGitPlugin = mkReleasePlugin releases.git;
-
   sharedCommunityPlugins = [
     {
-      pkg = obsidianLinterPlugin;
+      pkg = pkgs.obsidian-linter;
       settings = builtins.fromJSON (builtins.readFile ./plugin-data/obsidian-linter-data.json);
     }
   ];
@@ -112,11 +80,11 @@ in
         settings = withSharedSnippets {
           communityPlugins = sharedCommunityPlugins ++ [
             {
-              pkg = obsidianRolloverDailyTodosPlugin;
+              pkg = pkgs.obsidian-rollover-daily-todos;
               settings = builtins.fromJSON (builtins.readFile ./plugin-data/rollover-daily-todos-data.json);
             }
             {
-              pkg = obsidianGitPlugin;
+              pkg = pkgs.obsidian-git;
               settings = builtins.fromJSON (builtins.readFile ./plugin-data/obsidian-git-data.json);
             }
           ];

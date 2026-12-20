@@ -5,14 +5,14 @@
   bun,
   makeWrapper,
   cacert,
+  nix-update-script,
 }:
 
 let
-  release = builtins.fromJSON (builtins.readFile ./release.json);
-  inherit (release) version;
+  version = "0.3.10";
   src = fetchzip {
     url = "https://github.com/dzhng/crm.cli/archive/refs/tags/v${version}.tar.gz";
-    hash = release.srcHash;
+    hash = "sha256-JPFCA9Mz0zu3fg4+Y+8zr3wuUPeapOiHtv5MpyUJcW0=";
   };
 
   bunDeps = stdenv.mkDerivation {
@@ -40,12 +40,16 @@ let
     '';
     outputHashMode = "nar";
     outputHashAlgo = "sha256";
-    outputHash = release.bunDepsHash;
+    outputHash = "sha256-t6uTlnBHfPHUuurnGKuwyLvIZSkQ70T/jjWmSJV8/F0=";
   };
 in
 stdenv.mkDerivation {
   pname = "crm-cli";
   inherit version src;
+  passthru = {
+    inherit bunDeps;
+    updateScript = nix-update-script { extraArgs = [ "--custom-dep=bunDeps" ]; };
+  };
 
   nativeBuildInputs = [ makeWrapper ];
 
