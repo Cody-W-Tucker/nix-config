@@ -5,6 +5,7 @@
   bun,
   makeWrapper,
   cacert,
+  nix-update-script,
 }:
 
 let
@@ -45,6 +46,10 @@ in
 stdenv.mkDerivation {
   pname = "crm-cli";
   inherit version src;
+  passthru = {
+    inherit bunDeps;
+    updateScript = nix-update-script { extraArgs = [ "--custom-dep=bunDeps" ]; };
+  };
 
   nativeBuildInputs = [ makeWrapper ];
 

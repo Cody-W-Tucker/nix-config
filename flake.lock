@@ -232,7 +232,7 @@
       },
       "original": {
         "owner": "denful",
-        "ref": "v0.20.0",
+        "ref": "latest",
         "repo": "den",
         "type": "github"
       }
@@ -473,6 +473,22 @@
         "type": "github"
       }
     },
+    "hermes-agenda": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794468199,
+        "narHash": "sha256-JhwXcWQx3+qNeAc/0+I+t+D/tz6JVwOLqh0wI2uMWY4=",
+        "owner": "zzzubair",
+        "repo": "hermes-agenda",
+        "rev": "28d6eceea3622a24a4b910dcd02a183ff504a140",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zzzubair",
+        "repo": "hermes-agenda",
+        "type": "github"
+      }
+    },
     "hermes-agent": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -669,6 +685,22 @@
       "original": {
         "owner": "Cody-W-Tucker",
         "repo": "miniflux-curator",
+        "type": "github"
+      }
+    },
+    "neovim-99": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781229584,
+        "narHash": "sha256-iilpiG81kHIv7Y0qvPzZOanNA0lsPotlB18cvtmTy0o=",
+        "owner": "ThePrimeagen",
+        "repo": "99",
+        "rev": "c17422457027c913c76c75a921fca1e623d2678e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ThePrimeagen",
+        "repo": "99",
         "type": "github"
       }
     },
@@ -1017,6 +1049,7 @@
         "cognitive-assistant": "cognitive-assistant",
         "den": "den",
         "googleworkspace-cli": "googleworkspace-cli",
+        "hermes-agenda": "hermes-agenda",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
@@ -1024,6 +1057,7 @@
         "laya-nix": "laya-nix",
         "llm-agents": "llm-agents",
         "miniflux-curator": "miniflux-curator",
+        "neovim-99": "neovim-99",
         "nextmeeting": "nextmeeting",
         "nixos-secrets": "nixos-secrets",
         "nixpkgs": "nixpkgs_2",

@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = "Cody-W-Tucker/nix-config"
 BRANCH = "update/flake-lock"
 INTENT = (
-    "Update the flake inputs. Resolve compatibility failures for beast and nas, "
+    "Update the flake inputs and external packages. Resolve compatibility failures for beast and nas, "
     "preserving the intended upgrades and both host builds. Never activate."
 )
 
@@ -119,6 +119,9 @@ def validate(number, sha, tree):
         or run("git", "status", "--porcelain")
     ):
         raise RuntimeError("Preserving unexpected local changes")
+    run("nix", "run", ".#update-external-packages")
+    if run("git", "status", "--porcelain"):
+        run("git", "commit", "--message", "Update external packages", "--", "packages")
     run(
         "git",
         "config",

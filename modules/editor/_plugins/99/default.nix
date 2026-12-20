@@ -1,6 +1,11 @@
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
-  plugin99 = pkgs.callPackage ./package.nix { };
+  plugin99 = pkgs.callPackage ./package.nix { src = inputs.neovim-99; };
 in
 {
   programs.nixvim = {

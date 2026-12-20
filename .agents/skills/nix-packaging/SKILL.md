@@ -10,7 +10,7 @@ Create new Nix packages or update existing ones, with language-specific examples
 ## Workflow: Creating a New Package
 
 1. Define success: identify the CLI operation, API call, or harness behavior the package must support, and a focused check that demonstrates it.
-2. Identify the software source (internal or external), version, language(s), build system, and dependencies.
+2. Identify the software source (internal or external), version, language(s), build system, and dependencies. For external software, first pick its route from "Adding external software" in `packages/AGENTS.md`; a package needs `passthru.updateScript`.
 3. Explore before integrating when behavior or dependencies are uncertain: use a temporary Nix environment and a scratch directory under `/tmp/opencode` to exercise the relevant package/version. Prefer the repository's locked inputs so the experiment matches the intended package set. Prototype the required behavior, inspect failures, and iterate before adding maintained files.
 4. Capture the working implementation and dependencies in `packages/<package-name>/`, following the language-specific guidance below. Preserve the successful check so it can be repeated against the packaged output.
 5. Make the package visible to the flake: `git add` the new directory. The shared overlay exposes it as `pkgs.<package-name>` and as the flake output `.#<package-name>` automatically.

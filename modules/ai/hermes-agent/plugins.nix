@@ -11,31 +11,28 @@
       cfg = config.services.hermes-agent;
       python = cfg.package.python;
       pyPkgs = python.pkgs;
+      sdk = import ../langfuse/_sdk.nix;
       llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       publishedLangfuseManifest = "${config.codyos.site.user.home}/.cache/cognitive-assistant/langfuse-versions.json";
       langfuseManifest = "/run/hermes-langfuse-versions/langfuse-versions.json";
+      officialPlugin =
+        name: rev: hash:
+        "${
+          pkgs.fetchFromGitHub {
+            owner = "NousResearch";
+            repo = "hermes-official-plugins";
+            inherit rev hash;
+          }
+        }/${name}";
       buildPlugin =
         {
           name,
-          rev,
-          hash,
+          src,
           requiresHermes,
-          owner ? "NousResearch",
-          repo ? "hermes-official-plugins",
-          subdir ? name,
           patch ? "",
         }:
         pkgs.runCommand name { } ''
-          cp -R ${
-            pkgs.fetchFromGitHub {
-              inherit
-                owner
-                repo
-                rev
-                hash
-                ;
-            }
-          }/${subdir} "$out"
+          cp -R ${src} "$out"
           chmod -R u+w "$out"
           substituteInPlace "$out/plugin.yaml" \
             --replace-fail 'requires_hermes: ">=${requiresHermes}"' 'requires_hermes: ">=0.0.0"'
@@ -43,14 +40,16 @@
         '';
       homeassistant = buildPlugin {
         name = "homeassistant";
-        rev = "de573b2d884606d8e00895e3ce347a6e52e38959";
-        hash = "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
+        src =
+          officialPlugin "homeassistant" "de573b2d884606d8e00895e3ce347a6e52e38959"
+            "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
         requiresHermes = "0.21.5";
       };
       langfuse = buildPlugin {
         name = "langfuse";
-        rev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
-        hash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
+        src =
+          officialPlugin "langfuse" "a4e311e433f1470b1fec15434deea6a05e8644eb"
+            "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
         requiresHermes = "0.21.7";
         patch = ''
           ${pkgs.python3}/bin/python ${inputs.cognitive-assistant}/langfuse/patch-hermes.py "$out"
@@ -58,14 +57,16 @@
       };
       advancedDelegation = buildPlugin {
         name = "advanced-delegation";
-        rev = "bedc9e74ef792864cd7198a8e43cedd5b585ace7";
-        hash = "sha256-Dp9707nwpbsOe0N1hDuzvl7oHyP97G8puiNRQZz3bWs=";
+        src =
+          officialPlugin "advanced-delegation" "bedc9e74ef792864cd7198a8e43cedd5b585ace7"
+            "sha256-Dp9707nwpbsOe0N1hDuzvl7oHyP97G8puiNRQZz3bWs=";
         requiresHermes = "0.22.5";
       };
       googleMeet = buildPlugin {
         name = "google-meet";
-        rev = "6620f7ca295d86cc622e9dc4d5817fd5a695297f";
-        hash = "sha256-YxZ5+TSOeLy4JCdPPpwNwBQBLB2+WevKd8fXcjsXc7E=";
+        src =
+          officialPlugin "google-meet" "6620f7ca295d86cc622e9dc4d5817fd5a695297f"
+            "sha256-YxZ5+TSOeLy4JCdPPpwNwBQBLB2+WevKd8fXcjsXc7E=";
         requiresHermes = "0.23.3";
         patch = ''
           substituteInPlace "$out/pyproject.toml" \
@@ -74,11 +75,7 @@
       };
       agenda = buildPlugin {
         name = "agenda";
-        owner = "zzzubair";
-        repo = "hermes-agenda";
-        subdir = ".";
-        rev = "28d6eceea3622a24a4b910dcd02a183ff504a140";
-        hash = "sha256-JhwXcWQx3+qNeAc/0+I+t+D/tz6JVwOLqh0wI2uMWY4=";
+        src = inputs.hermes-agenda;
         requiresHermes = "0.23.0";
       };
       hindsight = pkgs.runCommand "hermes-plugin-hindsight" { } ''
@@ -96,14 +93,10 @@
             cp -R "${hindsightClient}/${python.sitePackages}/." "$out/${python.sitePackages}/"
           ''
       );
-      langfuse415 = pyPkgs.buildPythonPackage rec {
-        pname = "langfuse";
-        version = "4.15.2";
+      langfuse415 = pyPkgs.buildPythonPackage {
+        inherit (sdk) pname version;
         format = "pyproject";
-        src = pkgs.fetchPypi {
-          inherit pname version;
-          hash = "sha256-f4GPOMwi2rqI/c7GLSrdzuThjRr0Upl4ttB1AehraUY=";
-        };
+        src = sdk.src pkgs.fetchPypi;
         build-system = [ pyPkgs.uv-build ];
         postPatch = ''
           substituteInPlace pyproject.toml \
@@ -135,12 +128,12 @@
           obsolete = false;
         };
         hermes-langfuse-uv-build = {
-          reason = "Langfuse 4.15.2 caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
+          reason = "Langfuse ${sdk.version} caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
           upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
           reviewBy = "2027-01-15";
           breaks = "The Hermes Langfuse plugin package fails to build because its uv_build requirement is capped below the 0.12 that Hermes's Python set ships.";
           undo = "In modules/ai/hermes-agent/plugins.nix, delete the `postPatch` that runs substituteInPlace on pyproject.toml from langfuse415; delete langfuse415 entirely and put pyPkgs.langfuse in extraPythonPackages only once both hermes-langfuse-uv-build and hermes-langfuse-venv-deps read obsolete.";
-          obsolete = lib.versionOlder "4.15.2" pyPkgs.langfuse.version;
+          obsolete = lib.versionOlder sdk.version pyPkgs.langfuse.version;
         };
         hermes-langfuse-venv-deps = {
           reason = "extraPythonPackages join Hermes's sealed venv, and nixpkgs' pydantic brings annotated-types 0.7.0, which collides with the lock's 0.8.0. langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv.";

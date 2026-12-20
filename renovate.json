@@ -1,0 +1,66 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "draftPR": true,
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "labels": [
+    "dependencies",
+    "automated"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images declared in Nix modules",
+      "managerFilePatterns": [
+        "/^modules/.+\\.nix$/"
+      ],
+      "matchStrings": [
+        "image = \"(?<depName>[^\"@\\s:$]+):(?<currentValue>[^\"@\\s:$]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\";"
+      ],
+      "datasourceTemplate": "docker",
+      "autoReplaceStringTemplate": "image = \"{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\";"
+    },
+    {
+      "customType": "regex",
+      "description": "npm packages run by version from Nix modules",
+      "managerFilePatterns": [
+        "/^modules/.+\\.nix$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>@[\\w.-]+/[\\w.-]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": true
+    },
+    {
+      "matchPackageNames": [
+        "docker.langfuse.com/langfuse/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "langfuse"
+    },
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "container images"
+    }
+  ]
+}

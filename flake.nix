@@ -85,6 +85,14 @@
       url = "github:langfuse/claude-observability-plugin";
       flake = false;
     };
+    hermes-agenda = {
+      url = "github:zzzubair/hermes-agenda";
+      flake = false;
+    };
+    neovim-99 = {
+      url = "github:ThePrimeagen/99";
+      flake = false;
+    };
     whatchanged-yazi = {
       url = "github:WhoSowSee/whatchanged.yazi";
       flake = false;
@@ -93,7 +101,7 @@
       url = "github:ShikherVerma/yazi-plugins";
       flake = false;
     };
-    den.url = "github:denful/den/v0.20.0";
+    den.url = "github:denful/den/latest";
     import-tree.url = "github:vic/import-tree";
     stevenblack = {
       url = "github:StevenBlack/hosts";

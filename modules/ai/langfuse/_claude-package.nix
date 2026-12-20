@@ -9,16 +9,13 @@
 
 let
   inherit (lib.importJSON "${src}/.claude-plugin/plugin.json") version;
+  sdk = import ./_sdk.nix;
   python = python3.override {
     self = python;
     packageOverrides = _: prev: {
-      langfuse = prev.langfuse.overridePythonAttrs (old: rec {
-        version = "4.15.2";
-        src = fetchPypi {
-          pname = "langfuse";
-          inherit version;
-          hash = "sha256-f4GPOMwi2rqI/c7GLSrdzuThjRr0Upl4ttB1AehraUY=";
-        };
+      langfuse = prev.langfuse.overridePythonAttrs (old: {
+        inherit (sdk) pname version;
+        src = sdk.src fetchPypi;
         build-system = [ prev.uv-build ];
         postPatch = (old.postPatch or "") + ''
           substituteInPlace pyproject.toml \

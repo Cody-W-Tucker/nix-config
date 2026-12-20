@@ -266,7 +266,7 @@
               ];
             };
             minio = {
-              image = "cgr.dev/chainguard/minio";
+              image = "cgr.dev/chainguard/minio:latest";
               entrypoint = "sh";
               cmd = [
                 "-c"

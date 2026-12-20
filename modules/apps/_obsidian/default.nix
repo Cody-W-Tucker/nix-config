@@ -13,57 +13,9 @@ let
     ./snippets/print.css
   ];
 
-  obsidianLinterPlugin = pkgs.fetchzip {
-    url = "https://github.com/platers/obsidian-linter/releases/download/1.30.0/obsidian-linter.zip";
-    hash = "sha256-GlfRvFoH33W8T1I3hiZmZHzy99DazJRMgu13ufIOoyg=";
-  };
-
-  mkReleasePlugin =
-    {
-      owner,
-      repo,
-      version,
-      files,
-    }:
-    pkgs.runCommand "${repo}-${version}" { } (
-      ''
-        mkdir -p $out
-      ''
-      + lib.concatMapStrings (file: ''
-        cp ${
-          pkgs.fetchurl {
-            url = "https://github.com/${owner}/${repo}/releases/download/${version}/${file}";
-            hash = files.${file};
-          }
-        } $out/${file}
-      '') (builtins.attrNames files)
-    );
-
-  obsidianRolloverDailyTodosPlugin = mkReleasePlugin {
-    owner = "lumoe";
-    repo = "obsidian-rollover-daily-todos";
-    version = "1.2.0";
-    files = {
-      "main.js" = "sha256-TwgpNjyVgHnqAioVScLq59iB4axgpB3x/I7J/9m8Ock=";
-      "manifest.json" = "sha256-m1JvPjwSFF3kKAlils5gFbztfGK6kQpbC3kDQMUQH8E=";
-      "versions.json" = "sha256-8oIWEqT4PYeeIyhVzLqSUNpp4SSK19GlAuo52RRD8gs=";
-    };
-  };
-
-  obsidianGitPlugin = mkReleasePlugin {
-    owner = "Vinzent03";
-    repo = "obsidian-git";
-    version = "2.41.1";
-    files = {
-      "main.js" = "sha256-KKGK/KsdLxUqDTyJr/OOKpetC+GuqvmWMGEyM7vsbBs=";
-      "manifest.json" = "sha256-XU0PQRUYY2wdKkgxQlqONIe5JbW9QTvgyiLm3jilk/c=";
-      "styles.css" = "sha256-v6j71F/kn/NA/bGWuEut1jGu3l1vlnQPM26nec1EEAU=";
-    };
-  };
-
   sharedCommunityPlugins = [
     {
-      pkg = obsidianLinterPlugin;
+      pkg = pkgs.obsidian-linter;
       settings = builtins.fromJSON (builtins.readFile ./plugin-data/obsidian-linter-data.json);
     }
   ];
@@ -128,11 +80,11 @@ in
         settings = withSharedSnippets {
           communityPlugins = sharedCommunityPlugins ++ [
             {
-              pkg = obsidianRolloverDailyTodosPlugin;
+              pkg = pkgs.obsidian-rollover-daily-todos;
               settings = builtins.fromJSON (builtins.readFile ./plugin-data/rollover-daily-todos-data.json);
             }
             {
-              pkg = obsidianGitPlugin;
+              pkg = pkgs.obsidian-git;
               settings = builtins.fromJSON (builtins.readFile ./plugin-data/obsidian-git-data.json);
             }
           ];

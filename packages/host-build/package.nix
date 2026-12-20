@@ -21,14 +21,24 @@ writeShellApplication {
       echo "nixosConfigurations.$1.config.system.build.toplevel"
     }
 
-    hosts_json="$(nix eval --json .#nixosConfigurations --apply builtins.attrNames)"
-    mapfile -t hosts < <(printf '%s' "$hosts_json" | tr -d '[]"' | tr ',' '\n')
-    if [ "''${#hosts[@]}" -eq 0 ]; then
+    hosts_raw="$(nix eval --raw .#nixosConfigurations --apply 'hosts: builtins.concatStringsSep "\n" (builtins.attrNames hosts)')"
+    if [ -z "$hosts_raw" ]; then
       echo "Failed to enumerate hosts: empty host list" >&2
       exit 1
     fi
+    mapfile -t hosts <<< "$hosts_raw"
 
-    targets=(.#checks.x86_64-linux.{formatting,statix,deadnix,lint})
+    checks_raw="$(nix eval --raw .#checks.x86_64-linux --apply 'checks: builtins.concatStringsSep "\n" (builtins.attrNames checks)')"
+    if [ -z "$checks_raw" ]; then
+      echo "Failed to enumerate checks: empty check list" >&2
+      exit 1
+    fi
+    mapfile -t checks <<< "$checks_raw"
+
+    targets=()
+    for check in "''${checks[@]}"; do
+      targets+=(".#checks.x86_64-linux.$check")
+    done
     for host in "''${hosts[@]}"; do
       targets+=(".#$(toplevel "$host")")
     done
