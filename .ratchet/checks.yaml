@@ -110,3 +110,33 @@ checks:
         - "git -C . commit -m 'feat: push support'"
         - "git commit -m 'feat: add check'"
         - "git commit --amend --no-edit"
+
+  - id: no-pipeline-checks
+    kind: action
+    from:
+      source: AGENTS.md
+      quote: "Before `project ship`, run nothing the pipeline runs"
+    level: ask
+    match:
+      program: [nix, nixos-rebuild, treefmt, ruff, statix, deadnix, shfmt, nixfmt, rtk, project]
+      pattern: "(^|\\s)(project\\s+check\\s+--flake|nix\\s+(fmt|flake\\s+check|run\\s+\\S*#host-build|build\\b.*(toplevel|nixosConfigurations))|nixos-rebuild\\s.*\\b(build|dry-build)\\b|(treefmt|ruff|statix|deadnix|shfmt|nixfmt)(\\s|$))"
+    message: "The No Mistakes pipeline formats, lints and builds the shipped head once. Check by hand only what it cannot see; ask Cody before running this yourself."
+    tests:
+      match:
+        - "nix fmt"
+        - "nix flake check"
+        - "nix run .#host-build"
+        - "nix build --no-link .#nixosConfigurations.nas.config.system.build.toplevel"
+        - "nixos-rebuild build --flake .#beast"
+        - "ruff check ."
+        - "statix check ."
+        - "rtk nix fmt"
+        - "project check -- nix flake check"
+        - "project check --flake formatting"
+      no_match:
+        - "nix build --no-link .#den-routing"
+        - "nix eval --json .#nixosConfigurations.nas.config.services.foo.enable"
+        - "nix flake update nixos-secrets"
+        - "nix run .#turn-check"
+        - "project ship"
+        - "rtk git status"

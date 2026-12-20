@@ -13,6 +13,7 @@ NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server), comp
 ## Change Validation
 
 - You do not prove the config is valid by hand.
+- Before `project ship`, run nothing the pipeline runs: no `nix fmt`, `nix flake check`, linters, test suites or host builds. Ratchet asks Cody before any of them runs. For a pull request, the pipeline's run is the evidence you report from.
 - While you edit, the ast-grep language server reports `checks/rules`; each message says why the usual pattern is wrong here, so follow it rather than working around it.
 - When your turn ends, the flake's `turn-check` (the playbook's check plus the `den-routing` step) reports `.nix` files git cannot see and, when `.nix` files changed, the flake or any host that no longer evaluates and how Den routing changed; act on its report instead of evaluating hosts yourself. No Mistakes runs `nix flake check` for lint, evaluation warnings, documentation and workaround probes.
 - Claude Code, OpenCode, Codex, Pi and Antigravity run it for you; in any other harness, run `nix run .#turn-check` yourself before you finish.
