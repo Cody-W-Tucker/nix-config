@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797717161,
-        "narHash": "sha256-qrXoDC1XQkznpeYlbRn9Q4+KsXs3mSErzZKUxUp3JhA=",
+        "lastModified": 1797725649,
+        "narHash": "sha256-A+EsEqFo7y5eHaEoYzSUmk4hGUOnpHOhf/WUv9TDxmM=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "4ac1a598091f1cdf2463b802fde67b57d35b7e23",
+        "rev": "f2952d01cf9d68b19b821e80ec393ebfaba59030",
         "type": "github"
       },
       "original": {
@@ -931,11 +931,11 @@
         "playbook": "playbook_2"
       },
       "locked": {
-        "lastModified": 1797717404,
-        "narHash": "sha256-Lu92pFJgPqcgwWEu3l+JZq5ccYBK19dc6noEbszBB/Q=",
+        "lastModified": 1797726481,
+        "narHash": "sha256-S63HJarwb33YJH1sHPptNmHyk/NvZ/MT8SNn871EwqQ=",
         "owner": "Cody-W-Tucker",
         "repo": "prompts",
-        "rev": "1d4b8b4fba526816ea8afb40c43796875b761a68",
+        "rev": "ef517a3664bdee8b4bda80db82fb5a8bb35082bd",
         "type": "github"
       },
       "original": {
