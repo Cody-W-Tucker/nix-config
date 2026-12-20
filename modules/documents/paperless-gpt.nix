@@ -43,7 +43,7 @@
       ++ map (dir: "d ${dir} 0755 10001 10001 -") dataDirs;
 
       virtualisation.oci-containers.containers.paperless-gpt = {
-        image = "icereed/paperless-gpt:latest";
+        image = "icereed/paperless-gpt:latest@sha256:d668941a829552cc0eddbc7c22506b3480dfbf61bd0d6eae881ad9fcfe2de70c";
         environment = {
           PAPERLESS_BASE_URL = "http://127.0.0.1:28981";
           LISTEN_INTERFACE = ":28983";
