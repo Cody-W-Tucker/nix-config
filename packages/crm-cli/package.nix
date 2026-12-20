@@ -8,10 +8,11 @@
 }:
 
 let
-  version = "0.3.10";
+  release = builtins.fromJSON (builtins.readFile ./release.json);
+  inherit (release) version;
   src = fetchzip {
     url = "https://github.com/dzhng/crm.cli/archive/refs/tags/v${version}.tar.gz";
-    hash = "sha256-JPFCA9Mz0zu3fg4+Y+8zr3wuUPeapOiHtv5MpyUJcW0=";
+    hash = release.srcHash;
   };
 
   bunDeps = stdenv.mkDerivation {
@@ -39,7 +40,7 @@ let
     '';
     outputHashMode = "nar";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-t6uTlnBHfPHUuurnGKuwyLvIZSkQ70T/jjWmSJV8/F0=";
+    outputHash = release.bunDepsHash;
   };
 in
 stdenv.mkDerivation {

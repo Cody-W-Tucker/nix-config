@@ -12,9 +12,9 @@
       ...
     }:
     let
+      release = builtins.fromJSON (builtins.readFile ./release.json);
       codingAgents = pkgs.fetchzip {
-        url = "https://registry.npmjs.org/@vectorize-io/hindsight-coding-agents/-/hindsight-coding-agents-0.9.1.tgz";
-        hash = "sha256-jW5XsWAiIcUckEw0PVrs1ESEDOENQjjLCklM9L5PyRE=";
+        inherit (release) url hash;
       };
 
       endpoints = import ./_endpoints.nix;

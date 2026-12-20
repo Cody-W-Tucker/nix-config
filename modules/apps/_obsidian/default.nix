@@ -13,9 +13,11 @@ let
     ./snippets/print.css
   ];
 
+  releases = builtins.fromJSON (builtins.readFile ./releases.json);
+
   obsidianLinterPlugin = pkgs.fetchzip {
-    url = "https://github.com/platers/obsidian-linter/releases/download/1.30.0/obsidian-linter.zip";
-    hash = "sha256-GlfRvFoH33W8T1I3hiZmZHzy99DazJRMgu13ufIOoyg=";
+    url = "https://github.com/${releases.linter.owner}/${releases.linter.repo}/releases/download/${releases.linter.version}/${releases.linter.asset}";
+    hash = releases.linter.hash;
   };
 
   mkReleasePlugin =
@@ -39,27 +41,9 @@ let
       '') (builtins.attrNames files)
     );
 
-  obsidianRolloverDailyTodosPlugin = mkReleasePlugin {
-    owner = "lumoe";
-    repo = "obsidian-rollover-daily-todos";
-    version = "1.2.0";
-    files = {
-      "main.js" = "sha256-TwgpNjyVgHnqAioVScLq59iB4axgpB3x/I7J/9m8Ock=";
-      "manifest.json" = "sha256-m1JvPjwSFF3kKAlils5gFbztfGK6kQpbC3kDQMUQH8E=";
-      "versions.json" = "sha256-8oIWEqT4PYeeIyhVzLqSUNpp4SSK19GlAuo52RRD8gs=";
-    };
-  };
+  obsidianRolloverDailyTodosPlugin = mkReleasePlugin releases.rollover;
 
-  obsidianGitPlugin = mkReleasePlugin {
-    owner = "Vinzent03";
-    repo = "obsidian-git";
-    version = "2.41.1";
-    files = {
-      "main.js" = "sha256-KKGK/KsdLxUqDTyJr/OOKpetC+GuqvmWMGEyM7vsbBs=";
-      "manifest.json" = "sha256-XU0PQRUYY2wdKkgxQlqONIe5JbW9QTvgyiLm3jilk/c=";
-      "styles.css" = "sha256-v6j71F/kn/NA/bGWuEut1jGu3l1vlnQPM26nec1EEAU=";
-    };
-  };
+  obsidianGitPlugin = mkReleasePlugin releases.git;
 
   sharedCommunityPlugins = [
     {
