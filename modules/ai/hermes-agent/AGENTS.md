@@ -1,39 +1,15 @@
 # Hermes on the NAS
 
-`den.aspects.hermes-agent` is one aspect spread over this directory, like
-`graphical/`. Each file owns one concern:
+Keep `den.aspects.hermes-agent` together. `hermes-agent.nix` owns the pinned module, package, unit, secrets, firewall and backups. Use `settings.nix` for models, platform tools, channels and voice; `plugins.nix` for plugins and Python dependencies; `egress.nix` for nftables and hidden paths.
 
-- `hermes-agent.nix`: the pinned upstream module, package, unit, secrets,
-  firewall and backups.
-- `settings.nix`: models, toolsets per platform, channels and voice.
-- `plugins.nix`: every Hermes plugin and the Python packages it needs.
-- `egress.nix`: the `hermes` user's nftables egress policy and hidden paths.
-- `homelab.nix`: the `codyos.hermes-agent.services` option and the `homelab`
-  skill built from it.
-- `context.nix`: the SOUL, MCP servers, and the bridge that runs
-  QMD and deja as Cody. Neither mounts his home into Hermes.
-- `reading.nix`: Miniflux access, the loopback-only Calibre importer
-  (`/epub`, `/reading`), the Reading-shelf helper that holds the Calibre-Web
-  login, and the `reading` skill that teaches Hermes to use them.
-- `budget.nix`: the `actual` CLI against Actual on loopback, its password and
-  sync ID in `hermes-budget-env`, and the `budget` skill. The CLI runs through `npx`
-  at the server's version.
-
-Tool procedures and environment facts belong in a skill (the `homelab`
-skill for where things are), not in the SOUL. The SOUL carries only
-personality, role and identity.
-
-Specialist bots are not declared here. Each is a Hermes profile distribution in
-the `prompts` repository under `bots/<name>/`, which Hermes installs once and then
-owns, including its SOUL and skills. Use Nix for a bot only when it needs its own
-system user: it runs unattended, has a terminal, files or a browser, or belongs to
-another person. Profiles share the `hermes` user, so they do not separate people
-or secrets.
-
-Do not reintroduce a Home Manager gateway or dashboard.
+- Keep procedures and environment facts in skills (`homelab.nix` generates the service directory). Reserve SOUL for personality, role and identity.
+- `context.nix` owns MCP and bridges QMD and deja as Cody without mounting his home into Hermes.
+- `reading.nix` owns Miniflux and the loopback Calibre importer (`/epub`, `/reading`). Keep the Calibre-Web login in the Reading-shelf helper.
+- `budget.nix` runs `actual` via `npx` at the loopback server's version. Keep its password and sync ID in `hermes-budget-env`.
+- Hermes installs and owns specialist profiles from `prompts/bots/<name>/`, including SOUL and skills. Profiles share the `hermes` user and cannot isolate people or secrets. Use Nix for a separate system user when a bot runs unattended, has terminal, file or browser access, or belongs to another person.
 
 - The gateway (`hermes-agent`) is the only Hermes process. It serves the Webapp
-  on 9119 for Desktop and browsers. Do not bring back `backend.mode` or a
+  on 9119 for Desktop and browsers. Do not bring back a Home Manager gateway, `backend.mode` or a
   `hermes dashboard` unit: each is a second copy of Hermes that runs its own
   chats and needs every unit-level fix applied twice.
 - `services.hermes-agent.stateDir` belongs to the `hermes` system user.
