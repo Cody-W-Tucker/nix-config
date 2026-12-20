@@ -62,6 +62,19 @@
         "pinDigest"
       ],
       "groupName": "container images"
+    },
+    {
+      "description": "Langfuse's databases move when Langfuse's own setup does; only rebuilds of the current release are proposed",
+      "matchPackageNames": [
+        "docker.io/postgres",
+        "docker.io/redis",
+        "docker.io/clickhouse/clickhouse-server"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
     }
   ]
 }
