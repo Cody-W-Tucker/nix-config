@@ -34,15 +34,15 @@ The host-build gate submits every host and every check together, discovered from
 
 New files must be `git add`ed before Nix sees them.
 
-## Weekly updates
+## Scheduled updates
 
 The overnight run merges the Friday flake-lock pull request (`update/flake-lock`) described in [Building and updating](getting-started.md). It first enforces that the bot's pull request changes only `flake.lock`, then runs [`nix run .#update-external-packages`](../../packages/update-external-packages/package.nix) on the same branch, commits any `packages/` changes there, and sends everything through No Mistakes together. If a package update script fails, that night's merge stops and the job hands over to the escalation session. Den follows its upstream `latest` release tag in `flake.nix`, so it updates with `flake.lock` like every other input. Container images and npm versions stay outside the overnight merge on Renovate draft pull requests; Dependabot pull requests are not drafts. Installed versions do not change until a proposed pull request is merged.
 
 | Automation | Proposes | Review |
 | --- | --- | --- |
 | [`nix run .#update-external-packages`](../../packages/update-external-packages/package.nix) (overnight, on the flake-lock branch; also by hand) | Runs each ordinary package's `passthru.updateScript` (`nix-update-script`), discovered from `.#packages.x86_64-linux`, so a new package joins by declaring `updateScript`. Any `packages/` changes are committed to the same `update/flake-lock` branch. | Merges overnight through No Mistakes with the flake-lock update; a failing update script stops the merge and escalates. |
-| Renovate workflow (`.github/workflows/renovate.yml`, with `renovate.json`, Fridays) | Draft pull requests from the locked Renovate, using general patterns in `renovate.json`: container image tags and digests declared in Nix modules, and npm package versions run from Nix modules. Langfuse web and worker keep literal tags and are grouped into one pull request; major versions arrive as separate pull requests. | Review and merge through the usual pipeline; a Langfuse major upgrade is its own pull request to review deliberately. |
-| Dependabot (`.github/dependabot.yml`, Fridays) | Pull requests bumping GitHub Actions versions in `.github/workflows/`, grouped into one pull request. These are not drafts. | Review and merge through the usual pipeline. |
+| Renovate workflow (`.github/workflows/renovate.yml`, with `renovate.json`, monthly on the first of the month) | Draft pull requests from the locked Renovate, using general patterns in `renovate.json`: container image tags and digests declared in Nix modules, and npm package versions run from Nix modules. Langfuse web and worker keep literal tags and are grouped into one pull request; major versions arrive as separate pull requests. | Review and merge through the usual pipeline; a Langfuse major upgrade is its own pull request to review deliberately. |
+| Dependabot (`.github/dependabot.yml`, monthly on the first of the month) | Pull requests bumping GitHub Actions versions in `.github/workflows/`, grouped into one pull request. These are not drafts. | Review and merge through the usual pipeline. |
 
 The four official Hermes plugins (homeassistant, langfuse, advanced-delegation, and google-meet) and the Langfuse Python SDK stay manually reviewed; no automation proposes them. The Neovim 99 plugin and the Hermes agenda plugin are flake inputs, so the weekly `flake.lock` pull request updates them.
 
@@ -59,5 +59,5 @@ The four official Hermes plugins (homeassistant, langfuse, advanced-delegation, 
 | Agent command checks | [`.ratchet/checks.yaml`](../../.ratchet/checks.yaml) |
 | PR checks | [`.github/workflows/`](../../.github/workflows) |
 | The weekly local package updates | [`packages/update-external-packages/package.nix`](../../packages/update-external-packages/package.nix), [`modules/nix/_nightly-inputs.py`](../../modules/nix/_nightly-inputs.py) |
-| The weekly Renovate pull requests | [`.github/workflows/renovate.yml`](../../.github/workflows/renovate.yml), [`renovate.json`](../../renovate.json) |
+| The monthly Renovate pull requests | [`.github/workflows/renovate.yml`](../../.github/workflows/renovate.yml), [`renovate.json`](../../renovate.json) |
 | Dependabot workflow updates | [`.github/dependabot.yml`](../../.github/dependabot.yml) |
