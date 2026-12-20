@@ -6,7 +6,7 @@ The repo enforces its standards before merge. The no-mistakes lint step runs `ni
 
 | Check | Fails on | Runs in |
 | --- | --- | --- |
-| `formatting` | Nix, Python, or shell not formatted by treefmt (nixfmt, `ruff format`, shfmt with two-space indent). `nix fmt` corrects it. The same treefmt definition is both `nix fmt` and this check | `nix flake check` in the no-mistakes lint step |
+| `formatting` | Nix, Python, or shell not formatted by treefmt (nixfmt, `ruff format`, shfmt with two-space, indented case). `nix fmt` corrects it. The same treefmt definition is both `nix fmt` and this check | `nix flake check` in the no-mistakes lint step |
 | `ruff` | Python findings under ruff's default rules. `ruff.toml` only declares `machine`, which the NixOS test driver injects into the lab-bench scenarios | `nix flake check` in the no-mistakes lint step |
 | `statix`, `deadnix` | Lint warnings, unused bindings | `nix flake check` in the no-mistakes lint step |
 | `lint` | Code that breaks a shared rule selected in `checks/playbook.yml` or a CodyOS-specific standard in `checks/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | `nix flake check` in the no-mistakes lint step |
