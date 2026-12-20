@@ -11,7 +11,7 @@ let
     '';
 in
 {
-  flake.checks.x86_64-linux = {
+  _module.args.codyosLint = pkgs.linkFarm "lint" {
     formatting = lint "formatting" [ pkgs.nixfmt pkgs.findutils ] ''
       find . -name '*.nix' -type f -print0 | xargs -0 nixfmt --check
     '';
@@ -23,6 +23,8 @@ in
       ast-grep test --config checks/sgconfig.yml
       playbook-lint
     '';
+  };
+  flake.checks.x86_64-linux = {
     docs = lint "docs" [
       inputs.playbook.packages.x86_64-linux.playbook-docs
     ] "playbook-docs check";
