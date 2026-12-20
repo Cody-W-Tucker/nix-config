@@ -15,28 +15,24 @@
       llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       publishedLangfuseManifest = "${config.codyos.site.user.home}/.cache/cognitive-assistant/langfuse-versions.json";
       langfuseManifest = "/run/hermes-langfuse-versions/langfuse-versions.json";
+      officialPlugin =
+        name: rev: hash:
+        "${
+          pkgs.fetchFromGitHub {
+            owner = "NousResearch";
+            repo = "hermes-official-plugins";
+            inherit rev hash;
+          }
+        }/${name}";
       buildPlugin =
         {
           name,
-          rev,
-          hash,
+          src,
           requiresHermes,
-          owner ? "NousResearch",
-          repo ? "hermes-official-plugins",
-          subdir ? name,
           patch ? "",
         }:
         pkgs.runCommand name { } ''
-          cp -R ${
-            pkgs.fetchFromGitHub {
-              inherit
-                owner
-                repo
-                rev
-                hash
-                ;
-            }
-          }/${subdir} "$out"
+          cp -R ${src} "$out"
           chmod -R u+w "$out"
           substituteInPlace "$out/plugin.yaml" \
             --replace-fail 'requires_hermes: ">=${requiresHermes}"' 'requires_hermes: ">=0.0.0"'
@@ -44,14 +40,16 @@
         '';
       homeassistant = buildPlugin {
         name = "homeassistant";
-        rev = "de573b2d884606d8e00895e3ce347a6e52e38959";
-        hash = "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
+        src =
+          officialPlugin "homeassistant" "de573b2d884606d8e00895e3ce347a6e52e38959"
+            "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
         requiresHermes = "0.21.5";
       };
       langfuse = buildPlugin {
         name = "langfuse";
-        rev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
-        hash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
+        src =
+          officialPlugin "langfuse" "a4e311e433f1470b1fec15434deea6a05e8644eb"
+            "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
         requiresHermes = "0.21.7";
         patch = ''
           ${pkgs.python3}/bin/python ${inputs.cognitive-assistant}/langfuse/patch-hermes.py "$out"
@@ -59,14 +57,16 @@
       };
       advancedDelegation = buildPlugin {
         name = "advanced-delegation";
-        rev = "bedc9e74ef792864cd7198a8e43cedd5b585ace7";
-        hash = "sha256-Dp9707nwpbsOe0N1hDuzvl7oHyP97G8puiNRQZz3bWs=";
+        src =
+          officialPlugin "advanced-delegation" "bedc9e74ef792864cd7198a8e43cedd5b585ace7"
+            "sha256-Dp9707nwpbsOe0N1hDuzvl7oHyP97G8puiNRQZz3bWs=";
         requiresHermes = "0.22.5";
       };
       googleMeet = buildPlugin {
         name = "google-meet";
-        rev = "6620f7ca295d86cc622e9dc4d5817fd5a695297f";
-        hash = "sha256-YxZ5+TSOeLy4JCdPPpwNwBQBLB2+WevKd8fXcjsXc7E=";
+        src =
+          officialPlugin "google-meet" "6620f7ca295d86cc622e9dc4d5817fd5a695297f"
+            "sha256-YxZ5+TSOeLy4JCdPPpwNwBQBLB2+WevKd8fXcjsXc7E=";
         requiresHermes = "0.23.3";
         patch = ''
           substituteInPlace "$out/pyproject.toml" \
@@ -75,11 +75,7 @@
       };
       agenda = buildPlugin {
         name = "agenda";
-        owner = "zzzubair";
-        repo = "hermes-agenda";
-        subdir = ".";
-        rev = "28d6eceea3622a24a4b910dcd02a183ff504a140";
-        hash = "sha256-JhwXcWQx3+qNeAc/0+I+t+D/tz6JVwOLqh0wI2uMWY4=";
+        src = inputs.hermes-agenda;
         requiresHermes = "0.23.0";
       };
       hindsight = pkgs.runCommand "hermes-plugin-hindsight" { } ''

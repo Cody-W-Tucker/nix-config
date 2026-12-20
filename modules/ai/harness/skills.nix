@@ -8,17 +8,6 @@
     }:
     let
       inherit (config.codyos.harness) skills;
-      fetch =
-        owner: repo: rev: hash:
-        "${pkgs.fetchFromGitHub {
-          inherit
-            owner
-            repo
-            rev
-            hash
-            ;
-        }}";
-
       mkAgentsSkill =
         name: content:
         if lib.hm.strings.isPathLike content then
@@ -48,19 +37,7 @@
       };
 
       config = {
-        codyos.harness.skills = config.programs.playbook.skills // {
-          humanizer =
-            fetch "blader" "humanizer" "8b3a17889fbf12bedae20974a3c9f9de746ed754"
-              "sha256-3yO13MKUK/zF36Sq+CACMM401BhtmYz5cZmC5FX4VQw=";
-          make-native = "${
-            fetch "Sloydai" "make-native" "f7df61dc1f257cde400f0d2533b774a97a34be3e"
-              "sha256-ImpoYnEqEBc58avSjEx+ZOYJdm/7ARkoZRtgXZI6f6I="
-          }/skills/make-native";
-          untangle-codebase = "${
-            fetch "caldoai" "skills" "d5b68dace378219890d821adb3685538e2c69b04"
-              "sha256-VkGhevHArTXRUV87vR5stCIOb6hPqTRJFIOsvwB68Lg="
-          }/skills/untangle-codebase";
-        };
+        codyos.harness.skills = config.programs.playbook.skills;
 
         programs.claude-code.skills = skills;
         home.file = lib.mapAttrs' mkAgentsSkill skills;

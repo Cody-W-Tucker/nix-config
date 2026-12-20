@@ -85,6 +85,14 @@
       url = "github:langfuse/claude-observability-plugin";
       flake = false;
     };
+    hermes-agenda = {
+      url = "github:zzzubair/hermes-agenda";
+      flake = false;
+    };
+    neovim-99 = {
+      url = "github:ThePrimeagen/99";
+      flake = false;
+    };
     whatchanged-yazi = {
       url = "github:WhoSowSee/whatchanged.yazi";
       flake = false;
