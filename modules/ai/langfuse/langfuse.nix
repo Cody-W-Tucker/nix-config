@@ -244,7 +244,7 @@
               image = "docker.langfuse.com/langfuse/langfuse-worker:4.98.0";
             };
             postgres = {
-              image = "docker.io/postgres:17";
+              image = "docker.io/postgres:19@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6";
               environment = {
                 POSTGRES_USER = "postgres";
                 POSTGRES_DB = "postgres";
