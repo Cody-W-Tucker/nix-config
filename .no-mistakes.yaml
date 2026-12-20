@@ -1,7 +1,7 @@
 agent: pi
 
 commands:
-  lint: nix build --no-link .#lint && nix flake check
+  lint: nix flake check
   format: nix fmt
 
 gates:

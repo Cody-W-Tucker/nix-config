@@ -19,7 +19,7 @@ This skill only says where those pieces live here.
 | Behavior only a running system shows | The `lab-bench` skill, or evidence from the host |
 
 Rules here use `language: nix` and `severity: error`; the upstream `no-comments-nix` rule is the model for a message.
-The No Mistakes lint step builds `.#lint` to run the rule tests, including snapshots, and scan the checkout.
+The No Mistakes lint step runs `nix flake check`. Its `checks.x86_64-linux.lint` runs the rule tests, including snapshots, and scans the checkout.
 
 ## The end-of-turn check
 

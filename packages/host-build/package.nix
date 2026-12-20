@@ -28,7 +28,7 @@ writeShellApplication {
       exit 1
     fi
 
-    targets=()
+    targets=(.#checks.x86_64-linux.{formatting,statix,deadnix,lint})
     for host in "''${hosts[@]}"; do
       targets+=(".#$(toplevel "$host")")
     done
