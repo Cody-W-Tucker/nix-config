@@ -2,11 +2,10 @@ name: Playbook PR
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
-    branches: [main]
 permissions:
   contents: read
   pull-requests: read
 jobs:
   pr-gate:
     name: Playbook PR gate
-    uses: Cody-W-Tucker/Cognitive-Assistant/.github/workflows/pr-gate.yml@5fc54ebcafe7e26c6b31dcf66ca2f537ae30e10e
+    uses: Cody-W-Tucker/dev-templates/.github/workflows/pr-gate.yml@78a665bb97a532ec1629fd414b168620d2aae2a9
