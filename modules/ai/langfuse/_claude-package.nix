@@ -1,6 +1,6 @@
 {
   lib,
-  fetchFromGitHub,
+  src,
   fetchPypi,
   python3,
   runCommand,
@@ -8,13 +8,7 @@
 }:
 
 let
-  src = fetchFromGitHub {
-    owner = "langfuse";
-    repo = "claude-observability-plugin";
-    rev = "b1619f994240ad49de4a97caa01d7d7853944fc0";
-    hash = "sha256-Sre9VdShLbnr5NUsYemrYSbBlwFtxZSqd6dDTADq+Kk=";
-  };
-
+  inherit (lib.importJSON "${src}/.claude-plugin/plugin.json") version;
   python = python3.override {
     self = python;
     packageOverrides = _: prev: {
@@ -52,10 +46,12 @@ let
       };
     };
 in
-runCommand "claude-code-langfuse-observability-1.2.2" { passthru = { inherit pythonEnv src; }; } ''
-  mkdir -p "$out/hooks"
-  cp -R ${src}/.claude-plugin "$out/"
-  cp ${src}/LICENSE ${src}/README.md "$out/"
-  cp ${src}/hooks/langfuse_hook.py "$out/hooks/"
-  cp ${hooksJson} "$out/hooks/hooks.json"
-''
+runCommand "claude-code-langfuse-observability-${version}"
+  { passthru = { inherit pythonEnv src; }; }
+  ''
+    mkdir -p "$out/hooks"
+    cp -R ${src}/.claude-plugin "$out/"
+    cp ${src}/LICENSE ${src}/README.md "$out/"
+    cp ${src}/hooks/langfuse_hook.py "$out/hooks/"
+    cp ${hooksJson} "$out/hooks/hooks.json"
+  ''
