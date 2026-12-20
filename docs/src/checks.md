@@ -19,6 +19,7 @@ GitHub runs no Nix checks on pull requests.
 ## Agent command checks
 
 Before an agent runs a command in this repo, ratchet blocks host activation, a direct `git push`, and `git commit --no-verify`.
+Ratchet also asks you before an agent runs the formatting, flake checks, host builds, or linters the pipeline runs.
 You run `update` after merge; see [Building and updating](getting-started.md).
 
 ## Running them
