@@ -281,7 +281,7 @@
               volumes = [ "/mnt/appdata/langfuse/minio:/data" ];
             };
             redis = {
-              image = "docker.io/redis:7";
+              image = "docker.io/redis:8@sha256:f0f308ce3b9a22a57e11df9e8d7fdfc48daf4351c3ca3d2c017a2fb0e9df071a";
               entrypoint = "sh";
               cmd = [
                 "-c"
