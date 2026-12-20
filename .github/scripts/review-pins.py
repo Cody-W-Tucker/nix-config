@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import urllib.request
 from pathlib import Path
@@ -10,6 +11,8 @@ def compare(label, repo, revision):
 
 def fetch_json(url):
     request = urllib.request.Request(url, headers={"User-Agent": "codyos-review-pins"})
+    if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"):
+        request.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
 
@@ -34,11 +37,11 @@ def major_upgrade_notice(pinned, latest):
 
 
 def langfuse_major_notice(fetch=fetch_json):
-    pinned = re.search(
-        r'langfuseVersion = "([0-9]+\.[0-9]+\.[0-9]+)";',
-        Path("modules/ai/langfuse/langfuse.nix").read_text(),
-    )[1]
     try:
+        pinned = re.search(
+            r'langfuseVersion = "([0-9]+\.[0-9]+\.[0-9]+)";',
+            Path("modules/ai/langfuse/langfuse.nix").read_text(),
+        )[1]
         notice = major_upgrade_notice(pinned, latest_langfuse_release(fetch))
     except Exception as error:
         return f"- Could not check for a pending Langfuse major upgrade: {error}"

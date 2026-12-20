@@ -64,6 +64,8 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/pins
       - name: Apply updates
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           body="$RUNNER_TEMP/release-pins.md"
           echo "Review releases and image changes, then validate both hosts through the project pipeline." > "$body"
