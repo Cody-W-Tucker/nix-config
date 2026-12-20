@@ -2,6 +2,8 @@
 
 Ask an agent to make the change. It works on a branch, opens a pull request, and merges it once every check passes, unless the review raises a question for you. Then run `update`. For a small change, ask for it on main instead. The agent commits without pushing, and `update` pushes it.
 
+For a goal that splits into parallel pieces, you approve the pieces first. Agents work on separate branches from one effort branch and merge their work into it. You then choose whether the agent sends that branch to main; it opens one pull request when you say yes.
+
 ## Deploy
 
 | Command        | Result                                                                          |
@@ -34,3 +36,4 @@ Ask an agent to make the change. It works on a branch, opens a pull request, and
 | The nightly build, switch and update pull request handling | [`modules/nix/nightly-build.nix`](../../modules/nix/nightly-build.nix) |
 | Validating and merging the update pull request | [`modules/nix/_nightly-inputs.py`](../../modules/nix/_nightly-inputs.py) |
 | The OpenCode escalation session | [`modules/nix/_nightly-escalate.py`](../../modules/nix/_nightly-escalate.py) |
+| Agent delivery routes (pull request, parallel effort, direct to main) | The `playbook` pin in [`flake.nix`](../../flake.nix) |
