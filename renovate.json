@@ -47,7 +47,20 @@
       "matchPackageNames": [
         "docker.langfuse.com/langfuse/**"
       ],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "groupName": "langfuse"
+    },
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "container images"
     }
   ]
 }
