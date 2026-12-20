@@ -254,7 +254,7 @@
               volumes = [ "/mnt/appdata/langfuse/postgres:/var/lib/postgresql/data" ];
             };
             clickhouse = {
-              image = "docker.io/clickhouse/clickhouse-server:25.12";
+              image = "docker.io/clickhouse/clickhouse-server:26.12@sha256:03f7c05aa9016fdb7abd05305a19a7cbd62d63e63d741f1f0f0899c36933b4d1";
               user = "101:101";
               environment = {
                 CLICKHOUSE_DB = "default";
