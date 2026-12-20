@@ -3,9 +3,9 @@
 import grp
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Transcript history and learned vocabulary for the speech-to-text models.
 
 The sherpa-onnx server posts every transcription here and returns the text

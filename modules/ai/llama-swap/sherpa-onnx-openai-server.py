@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """OpenAI-compatible transcription server backed by sherpa-onnx.
 
 Serves Fluid Speech Pro in clean mode behind llama-swap. The
@@ -17,6 +16,7 @@ import time
 import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
 import numpy as np
 import sherpa_onnx
@@ -72,7 +72,7 @@ def record_history(
         with urllib.request.urlopen(req, timeout=2) as resp:
             result = json.load(resp)
         return result["id"], result["text"]
-    except Exception as exc:
+    except (OSError, ValueError, KeyError) as exc:
         logger.warning("speech-history unavailable: %s", exc)
         return None, text
 
@@ -193,7 +193,7 @@ def create_app(args: argparse.Namespace) -> FastAPI:
     @app.post("/v1/audio/transcriptions")
     async def transcriptions(
         request: Request,
-        file: UploadFile = File(...),
+        file: Annotated[UploadFile, File()],
         language: str | None = Form(default=None),
         model: str | None = Form(default=None),
         prompt: str | None = Form(default=None),

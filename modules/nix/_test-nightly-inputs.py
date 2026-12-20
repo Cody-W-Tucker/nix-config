@@ -83,7 +83,7 @@ class NightlyTest(unittest.TestCase):
                 tree.mkdir()
                 calls = []
 
-                def fake_run(*args):
+                def fake_run(*args, calls=calls):
                     calls.append(args)
                     if args[:2] == ("git", "branch"):
                         return nightly["BRANCH"]
@@ -91,7 +91,7 @@ class NightlyTest(unittest.TestCase):
                         return SHA
                     return ""
 
-                def fake_api(path, *args):
+                def fake_api(path, *args, merged=merged):
                     if path.endswith("/files"):
                         return [{"filename": "flake.lock"}]
                     if args:

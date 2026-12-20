@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
-
 import argparse
+import contextlib
 import io
 import wave
 from contextlib import asynccontextmanager
+
 import numpy as np
 import torch
 from fastapi import FastAPI, HTTPException
@@ -26,8 +26,7 @@ def _normalize_voice(v: str | None) -> str:
     if not v:
         return v or ""
     v = v.lower()
-    if v.endswith(".pt"):
-        v = v[:-3]
+    v = v.removesuffix(".pt")
     return OPENAI_TO_KOKORO_VOICE.get(v, v)
 
 
@@ -38,8 +37,8 @@ def _install_local_voice_provider(voices_dir: str) -> None:
     hf_hub_download into its module globals at import time.
     Unknown / unshipped voices fall through to the real hf_hub_download.
     """
-    from pathlib import Path
     import sys
+    from pathlib import Path
 
     import huggingface_hub as hfh
 
@@ -56,40 +55,26 @@ def _install_local_voice_provider(voices_dir: str) -> None:
 
     hfh.hf_hub_download = local_or_orig
 
-    try:
+    with contextlib.suppress(ImportError):
         import huggingface_hub.file_download as _fd  # type: ignore
 
         if hasattr(_fd, "hf_hub_download"):
             _fd.hf_hub_download = local_or_orig
-    except Exception:
-        pass
 
     for mod_name in ("kokoro.pipeline", "kokoro.model"):
         mod = sys.modules.get(mod_name)
-        if mod is not None:
-            if hasattr(mod, "hf_hub_download"):
-                mod.hf_hub_download = local_or_orig
+        if mod is not None and hasattr(mod, "hf_hub_download"):
+            mod.hf_hub_download = local_or_orig
 
-    try:
+    with contextlib.suppress(ImportError):
         import kokoro.pipeline as kp  # type: ignore
 
         kp.hf_hub_download = local_or_orig
-    except Exception:
-        pass
 
-    try:
+    with contextlib.suppress(ImportError):
         import kokoro.model as km  # type: ignore
 
         km.hf_hub_download = local_or_orig
-    except Exception:
-        pass
-
-    try:
-        import kokoro.model as km  # type: ignore
-
-        km.hf_hub_download = local_or_orig
-    except Exception:
-        pass
 
 
 def _audio_to_wav_bytes(audio: np.ndarray, sample_rate: int = 24000) -> bytes:

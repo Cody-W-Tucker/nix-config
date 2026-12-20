@@ -17,14 +17,10 @@ not asked again; entries triage made and the user left alone teach nothing.
 """
 
 import argparse
-from collections import Counter
-from contextlib import closing
-from datetime import datetime, timezone
+import http.client
 import json
 import logging
-import http.client
 import os
-from pathlib import Path
 import socket
 import sqlite3
 import sys
@@ -32,6 +28,12 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
+from contextlib import closing
+from datetime import UTC, datetime
+from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 SERVICE_LIST = "Agency: {}"
 CODYOS_LIST = "CodyOS: candidates"
@@ -42,7 +44,7 @@ TEXT_LIMIT = 4000
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 class Http:
@@ -267,7 +269,7 @@ def curate(db, filer, karakeep, lists, states, laya_socket, dry_run):
             print(json.dumps({"bookmark": bid, "label": gold}))
         return set(labels)
     if not laya_socket:
-        logging.warning("%d list edits not sent: no Laya feedback socket", len(labels))
+        log.warning("%d list edits not sent: no Laya feedback socket", len(labels))
         return set()
     items = [
         {"classifier": ROUTE, "state": states[bid], "gold": gold}
@@ -276,7 +278,7 @@ def curate(db, filer, karakeep, lists, states, laya_socket, dry_run):
     try:
         saved = send_labels(laya_socket, items)
     except (OSError, ValueError, KeyError) as exc:
-        logging.warning("list edits not sent to Laya; retrying next run: %s", exc)
+        log.warning("list edits not sent to Laya; retrying next run: %s", exc)
         return set()
     db.executemany(
         "INSERT OR REPLACE INTO routed VALUES (?, ?, ?)",
@@ -284,7 +286,7 @@ def curate(db, filer, karakeep, lists, states, laya_socket, dry_run):
     )
     db.executemany("INSERT OR REPLACE INTO curated VALUES (?, ?, ?, ?)", marks)
     db.commit()
-    logging.info(
+    log.info(
         "sent %d list edits to Laya as your labels (%d changed)", len(labels), saved
     )
     return set(labels)
@@ -350,7 +352,7 @@ class Filer:
         for name in missing:
             self.list_id(name)
         if missing:
-            logging.info("created lists: %s", ", ".join(missing))
+            log.info("created lists: %s", ", ".join(missing))
 
     def list_id(self, name):
         if name not in self.known():
@@ -393,7 +395,7 @@ def run(args, token):
         bookmarks = fetch_bookmarks(karakeep)
         states = {b["id"]: s for b in bookmarks if (s := state_of(b))}
         created = {b["id"]: b.get("createdAt", "") for b in bookmarks}
-        logging.info("%d bookmarks, %d ready to triage", len(bookmarks), len(states))
+        log.info("%d bookmarks, %d ready to triage", len(bookmarks), len(states))
 
         lists = route_lists(args.services)
         filer.ensure(lists)
@@ -423,9 +425,9 @@ def run(args, token):
                 answers = classify(llama, states[bid])
             except (urllib.error.URLError, OSError, KeyError, ValueError) as exc:
                 failures += 1
-                logging.warning("Laya could not classify %s: %s", bid, exc)
+                log.warning("Laya could not classify %s: %s", bid, exc)
                 if failures >= 3:
-                    logging.error("stopping after 3 failed classifications")
+                    log.error("stopping after 3 failed classifications")
                     break
                 continue
             failures = 0
@@ -435,13 +437,13 @@ def run(args, token):
                 record_answers(db, bid, answers)
                 db.commit()
             filer.file(bid, targets(answers))
-        logging.info(
+        log.info(
             "asked about %d of %d waiting bookmarks",
             sum(tally.values()) // len(QUESTIONS),
             len(queue),
         )
         for qid in QUESTIONS:
-            logging.info(
+            log.info(
                 "%s: vega %d, jev %d, unsure %d, unreached %d",
                 qid,
                 *(tally[qid, k] for k in ("vega", "jev", "unsure", "unreached")),
