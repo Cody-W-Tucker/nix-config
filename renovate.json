@@ -4,6 +4,7 @@
     "custom.regex"
   ],
   "draftPR": true,
+  "prHourlyLimit": 0,
   "dependencyDashboard": {
     "enabled": false
   },
