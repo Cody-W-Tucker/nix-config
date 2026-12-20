@@ -93,7 +93,7 @@
       url = "github:ShikherVerma/yazi-plugins";
       flake = false;
     };
-    den.url = "github:denful/den/v0.20.0";
+    den.url = "github:denful/den/latest";
     import-tree.url = "github:vic/import-tree";
     stevenblack = {
       url = "github:StevenBlack/hosts";

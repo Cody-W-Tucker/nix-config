@@ -1,0 +1,28 @@
+name: Update container images
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * 5"
+permissions:
+  contents: read
+concurrency: renovate
+jobs:
+  renovate:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
+      - name: Build the locked Renovate
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ secrets.NIX_SECRETS_READ }}
+        run: nix build --inputs-from . nixpkgs-unstable#renovate -o "$RUNNER_TEMP/renovate"
+      - name: Propose updates
+        env:
+          RENOVATE_TOKEN: ${{ secrets.UPDATE_PR_TOKEN }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+        run: '"$RUNNER_TEMP/renovate/bin/renovate"'
