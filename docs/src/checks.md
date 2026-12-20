@@ -44,7 +44,7 @@ Weekly automations propose changes for you to review; none merges on its own, an
 | Renovate workflow (`.github/workflows/renovate.yml`, with `renovate.json`, Fridays) | Draft pull requests from the locked Renovate, using general patterns in `renovate.json`: container image tags and digests declared in Nix modules, and npm package versions run from Nix modules. Langfuse web and worker keep literal tags and are grouped into one pull request; major versions arrive as separate pull requests. | Review and merge through the usual pipeline; a Langfuse major upgrade is its own pull request to review deliberately. |
 | Dependabot (`.github/dependabot.yml`, Fridays) | Pull requests bumping GitHub Actions versions in `.github/workflows/`, grouped into one pull request. These are not drafts. | Review and merge through the usual pipeline. |
 
-Commit-pinned skills, Hermes plugins, the Neovim 99 plugin, and the Langfuse Python SDK stay manually reviewed; no automation proposes them.
+The four official Hermes plugins (homeassistant, langfuse, advanced-delegation, and google-meet) and the Langfuse Python SDK stay manually reviewed; no automation proposes them. The Neovim 99 plugin and the Hermes agenda plugin are flake inputs, so the weekly `flake.lock` pull request updates them.
 
 ## Changing it
 
