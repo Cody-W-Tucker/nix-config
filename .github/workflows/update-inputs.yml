@@ -4,8 +4,7 @@ on:
   schedule:
     - cron: "17 6 * * 5"
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   token:
     name: Require the private-input token
@@ -22,6 +21,7 @@ jobs:
   update:
     name: Update flake inputs
     needs: token
-    uses: Cody-W-Tucker/Cognitive-Assistant/.github/workflows/update-inputs.yml@5fc54ebcafe7e26c6b31dcf66ca2f537ae30e10e
+    uses: Cody-W-Tucker/dev-templates/.github/workflows/update-inputs.yml@78a665bb97a532ec1629fd414b168620d2aae2a9
     secrets:
       nix-access-tokens: github.com=${{ secrets.NIX_SECRETS_READ }}
+      UPDATE_PR_TOKEN: ${{ secrets.UPDATE_PR_TOKEN }}

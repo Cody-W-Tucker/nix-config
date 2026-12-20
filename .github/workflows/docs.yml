@@ -11,7 +11,7 @@ permissions:
 jobs:
   docs:
     name: Docs
-    uses: Cody-W-Tucker/Cognitive-Assistant/.github/workflows/docs.yml@5fc54ebcafe7e26c6b31dcf66ca2f537ae30e10e
+    uses: Cody-W-Tucker/dev-templates/.github/workflows/docs.yml@78a665bb97a532ec1629fd414b168620d2aae2a9
     with:
       nixpkgs-input: nixpkgs-unstable
       publish: true
