@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects.shell = {
     nixos =
@@ -102,20 +102,8 @@
             shellWrapperName = "rr";
             plugins = {
               inherit (pkgs.yaziPlugins) git piper;
-              whatchanged = pkgs.fetchFromGitHub {
-                owner = "WhoSowSee";
-                repo = "whatchanged.yazi";
-                rev = "52e3b31030a50b2f62a60ec43e5a7c496cdb424f";
-                hash = "sha256-MDPqaqUzz4eqfdZKFHh75BhSMA1kiYK4lEm6CucuEsw=";
-              };
-              vscode-git-gutter =
-                pkgs.fetchFromGitHub {
-                  owner = "ShikherVerma";
-                  repo = "yazi-plugins";
-                  rev = "88bccaf7141362d8eec20df3531dd3caf06f8911";
-                  hash = "sha256-PuywfE4D+l6MD8OL4B+2YQy+xGaCeCdxE6d0Xc9HVJc=";
-                }
-                + "/vscode-git-gutter.yazi";
+              whatchanged = inputs.whatchanged-yazi.outPath;
+              vscode-git-gutter = "${inputs.yazi-plugins}/vscode-git-gutter.yazi";
             };
             keymap.mgr.prepend_keymap = [
               (whatchangedKey "a" "" "Toggle git changes")

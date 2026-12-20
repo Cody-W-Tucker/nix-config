@@ -152,6 +152,22 @@
         "type": "github"
       }
     },
+    "claude-observability-plugin": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793033687,
+        "narHash": "sha256-Sre9VdShLbnr5NUsYemrYSbBlwFtxZSqd6dDTADq+Kk=",
+        "owner": "langfuse",
+        "repo": "claude-observability-plugin",
+        "rev": "b1619f994240ad49de4a97caa01d7d7853944fc0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "langfuse",
+        "repo": "claude-observability-plugin",
+        "type": "github"
+      }
+    },
     "cognitive-assistant": {
       "inputs": {
         "nixpkgs": [
@@ -997,6 +1013,7 @@
     "root": {
       "inputs": {
         "ai-usagebar": "ai-usagebar",
+        "claude-observability-plugin": "claude-observability-plugin",
         "cognitive-assistant": "cognitive-assistant",
         "den": "den",
         "googleworkspace-cli": "googleworkspace-cli",
@@ -1020,7 +1037,9 @@
         "stevenblack": "stevenblack",
         "stylix": "stylix",
         "vpn-confinement": "vpn-confinement",
+        "whatchanged-yazi": "whatchanged-yazi",
         "whisper-diarization": "whisper-diarization",
+        "yazi-plugins": "yazi-plugins",
         "zen-browser": "zen-browser"
       }
     },
@@ -1310,6 +1329,22 @@
         "type": "github"
       }
     },
+    "whatchanged-yazi": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792795106,
+        "narHash": "sha256-MDPqaqUzz4eqfdZKFHh75BhSMA1kiYK4lEm6CucuEsw=",
+        "owner": "WhoSowSee",
+        "repo": "whatchanged.yazi",
+        "rev": "52e3b31030a50b2f62a60ec43e5a7c496cdb424f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "WhoSowSee",
+        "repo": "whatchanged.yazi",
+        "type": "github"
+      }
+    },
     "whisper-diarization": {
       "inputs": {
         "nixpkgs": [
@@ -1327,6 +1362,22 @@
       "original": {
         "owner": "Cody-W-Tucker",
         "repo": "whisper-diarization",
+        "type": "github"
+      }
+    },
+    "yazi-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783949372,
+        "narHash": "sha256-PuywfE4D+l6MD8OL4B+2YQy+xGaCeCdxE6d0Xc9HVJc=",
+        "owner": "ShikherVerma",
+        "repo": "yazi-plugins",
+        "rev": "88bccaf7141362d8eec20df3531dd3caf06f8911",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ShikherVerma",
+        "repo": "yazi-plugins",
         "type": "github"
       }
     },

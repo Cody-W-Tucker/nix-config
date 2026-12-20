@@ -81,6 +81,18 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.home-manager.follows = "home-manager";
     };
+    claude-observability-plugin = {
+      url = "github:langfuse/claude-observability-plugin";
+      flake = false;
+    };
+    whatchanged-yazi = {
+      url = "github:WhoSowSee/whatchanged.yazi";
+      flake = false;
+    };
+    yazi-plugins = {
+      url = "github:ShikherVerma/yazi-plugins";
+      flake = false;
+    };
     den.url = "github:denful/den/v0.20.0";
     import-tree.url = "github:vic/import-tree";
     stevenblack = {
