@@ -17,13 +17,6 @@ writeShellApplication {
   text = ''
     set -euo pipefail
 
-    repo="$(git rev-parse --show-toplevel)"
-    base_rev=""
-    for ref in "$@" origin/main main; do
-      base_rev="$(git merge-base HEAD "$ref" 2>/dev/null || true)"
-      [ -n "$base_rev" ] && break
-    done
-
     toplevel() {
       echo "nixosConfigurations.$1.config.system.build.toplevel"
     }
@@ -37,30 +30,28 @@ writeShellApplication {
 
     targets=()
     for host in "''${hosts[@]}"; do
-      head_drv="$(nix eval --raw ".#$(toplevel "$host").drvPath")"
-      base_drv=""
-      if [ -n "$base_rev" ]; then
-        base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$(toplevel "$host").drvPath" 2>/dev/null || true)"
-      fi
-
-      if [ -n "$base_drv" ] && [ "$head_drv" = "$base_drv" ]; then
-        echo "$host: unchanged from ''${base_rev:0:8}, not building"
-        continue
-      fi
-
-      if [ -z "$base_drv" ]; then
-        echo "$host: no base to compare against, building"
-      else
-        echo "$host: changed from ''${base_rev:0:8}, building"
-        nix-diff "$base_drv" "$head_drv" 2>/dev/null | head -n 40 || true
-      fi
       targets+=(".#$(toplevel "$host")")
     done
 
-    if [ "''${#targets[@]}" -eq 0 ]; then
-      echo "No host changed; nothing to build."
+    if nix build --no-link "''${targets[@]}"; then
       exit 0
+    else
+      status=$?
     fi
-    nix build --no-link "''${targets[@]}"
+
+    repo="$(git rev-parse --show-toplevel)" || exit "$status"
+    for ref in "$@" origin/main main; do
+      base_rev="$(git merge-base HEAD "$ref" 2>/dev/null)" || continue
+      for host in "''${hosts[@]}"; do
+        attr="$(toplevel "$host").drvPath"
+        head_drv="$(nix eval --raw ".#$attr")" || continue
+        base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$attr")" || continue
+        [ "$head_drv" != "$base_drv" ] || continue
+        echo "$host: changed from ''${base_rev:0:8}"
+        nix-diff "$base_drv" "$head_drv" 2>/dev/null | head -n 40 || true
+      done
+      break
+    done
+    exit "$status"
   '';
 }
