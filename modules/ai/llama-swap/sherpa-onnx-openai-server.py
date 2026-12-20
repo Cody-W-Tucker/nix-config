@@ -72,7 +72,7 @@ def record_history(
         with urllib.request.urlopen(req, timeout=2) as resp:
             result = json.load(resp)
         return result["id"], result["text"]
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         logger.warning("speech-history unavailable: %s", exc)
         return None, text
 
