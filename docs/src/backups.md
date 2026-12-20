@@ -47,6 +47,36 @@ Hermes keeps its databases in `/var/lib/hermes/.hermes`. Each export in `/mnt/ba
 4. Run `sudo chown hermes:hermes` on the copied file.
 5. Start Hermes: `sudo systemctl start hermes-agent`.
 
+### Langfuse
+
+Langfuse keeps traces in ClickHouse and accounts, projects and settings in Postgres. The 05:00 run replaces `clickhouse.zip` and `postgres.sql` in `/mnt/backup/backups/langfuse/`. For an older night, restore that folder from Restic first.
+
+Before you upgrade either database, start `langfuse-postgres-backup` and `langfuse-clickhouse-backup`, then copy both files to other names. An older ClickHouse cannot read files that a newer one has used, and can look healthy while it shows no data. To undo an upgrade, deploy the old image, then restore.
+
+To restore ClickHouse:
+
+1. Stop Langfuse and ClickHouse: `sudo systemctl stop docker-langfuse-web docker-langfuse-worker docker-clickhouse`.
+2. Move the data aside: `sudo mv /mnt/appdata/langfuse/clickhouse /mnt/appdata/langfuse/clickhouse-old`.
+3. Create an empty folder: `sudo install -d -o 101 -g 101 -m 0700 /mnt/appdata/langfuse/clickhouse /mnt/appdata/langfuse/clickhouse/backups`.
+4. Copy the backup in: `sudo install -o 101 -g 101 -m 0600 /mnt/backup/backups/langfuse/clickhouse.zip /mnt/appdata/langfuse/clickhouse/backups/restore.zip`.
+5. Start ClickHouse with `sudo systemctl start docker-clickhouse` and wait 30 seconds. It restarts itself once when the folder is empty.
+6. Restore. Without `--enable_full_text_index 1`, this fails with "The text index feature is disabled".
+
+   ```bash
+   sudo docker exec clickhouse clickhouse-client --enable_full_text_index 1 --query "RESTORE DATABASE default FROM File('/var/lib/clickhouse/backups/restore.zip') SETTINGS allow_different_database_def=1"
+   ```
+
+7. Start Langfuse: `sudo systemctl start docker-langfuse-web docker-langfuse-worker`. Check that old traces open, then delete `restore.zip` and `clickhouse-old`.
+
+To restore Postgres:
+
+1. Stop Langfuse and Postgres: `sudo systemctl stop docker-langfuse-web docker-langfuse-worker docker-postgres`.
+2. Move the data aside: `sudo mv /mnt/appdata/langfuse/postgres /mnt/appdata/langfuse/postgres-old`.
+3. Create an empty folder: `sudo install -d -o 999 -g 999 -m 0700 /mnt/appdata/langfuse/postgres`.
+4. Start Postgres with `sudo systemctl start docker-postgres` and wait 30 seconds.
+5. Load the dump: `sudo cat /mnt/backup/backups/langfuse/postgres.sql | sudo docker exec -i postgres psql -U postgres`. The error `role "postgres" already exists` is expected.
+6. Start Langfuse: `sudo systemctl start docker-langfuse-web docker-langfuse-worker`. Sign in to check, then delete `postgres-old`.
+
 ## Bring back from a ZFS snapshot
 
 Each snapshot is a read-only folder. Only root can open it.
