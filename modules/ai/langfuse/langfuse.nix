@@ -237,14 +237,14 @@
           )
           {
             langfuse-web = app // {
-              image = "docker.langfuse.com/langfuse/langfuse:4.98.0";
+              image = "docker.langfuse.com/langfuse/langfuse:4.101.0@sha256:4992628a2ba61e49224819c66a7de2aac7a0c7255ee51e1023ee492480ca0a47";
               ports = [ "127.0.0.1:3030:3000" ];
             };
             langfuse-worker = app // {
-              image = "docker.langfuse.com/langfuse/langfuse-worker:4.98.0";
+              image = "docker.langfuse.com/langfuse/langfuse-worker:4.101.0@sha256:870d9eda1a14f7667a13c2078a966a5968e932ac156f23651737d488a7729a85";
             };
             postgres = {
-              image = "docker.io/postgres:17";
+              image = "docker.io/postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a";
               environment = {
                 POSTGRES_USER = "postgres";
                 POSTGRES_DB = "postgres";
@@ -254,7 +254,7 @@
               volumes = [ "/mnt/appdata/langfuse/postgres:/var/lib/postgresql/data" ];
             };
             clickhouse = {
-              image = "docker.io/clickhouse/clickhouse-server:25.12";
+              image = "docker.io/clickhouse/clickhouse-server:25.12@sha256:8a790dd3468db22b1d4e7b18a176f378ff5ff6053b9c48dd4ea1fa71a24c5ba6";
               user = "101:101";
               environment = {
                 CLICKHOUSE_DB = "default";
@@ -266,7 +266,7 @@
               ];
             };
             minio = {
-              image = "cgr.dev/chainguard/minio:latest";
+              image = "cgr.dev/chainguard/minio:latest@sha256:d55f7d1f66811a6c43e045dcbda56809e1d7517af3e873db801970799a4a30b1";
               entrypoint = "sh";
               cmd = [
                 "-c"
@@ -281,7 +281,7 @@
               volumes = [ "/mnt/appdata/langfuse/minio:/data" ];
             };
             redis = {
-              image = "docker.io/redis:7";
+              image = "docker.io/redis:7@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669";
               entrypoint = "sh";
               cmd = [
                 "-c"
