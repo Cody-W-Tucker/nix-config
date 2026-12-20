@@ -46,10 +46,12 @@ let
       };
     };
 in
-runCommand "claude-code-langfuse-observability-${version}" { passthru = { inherit pythonEnv src; }; } ''
-  mkdir -p "$out/hooks"
-  cp -R ${src}/.claude-plugin "$out/"
-  cp ${src}/LICENSE ${src}/README.md "$out/"
-  cp ${src}/hooks/langfuse_hook.py "$out/hooks/"
-  cp ${hooksJson} "$out/hooks/hooks.json"
-''
+runCommand "claude-code-langfuse-observability-${version}"
+  { passthru = { inherit pythonEnv src; }; }
+  ''
+    mkdir -p "$out/hooks"
+    cp -R ${src}/.claude-plugin "$out/"
+    cp ${src}/LICENSE ${src}/README.md "$out/"
+    cp ${src}/hooks/langfuse_hook.py "$out/hooks/"
+    cp ${hooksJson} "$out/hooks/hooks.json"
+  ''
