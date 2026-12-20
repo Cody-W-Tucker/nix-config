@@ -1,0 +1,2 @@
+exceptions:
+  verify: "The flake needs the private nixos-secrets input, which shared CI cannot read; the No Mistakes pipeline lints and builds every changed host."
