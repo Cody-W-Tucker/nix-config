@@ -3,10 +3,8 @@ let
   webPort = 4096;
 
   missingCargoGitHashes = {
-    "https://github.com/anomalyco/rune#270b48787271918a6585bd5179a16da100c845a4" =
-      "sha256-0rKkskE63z27uKbWP/BocmXZ+QGpLaLtsL2j4C5yogs=";
-    "https://github.com/anomalyco/psychoscript#8e22e3f360341c831c7483b6fa3589da310fd180" =
-      "sha256-uTNGxrulqKNyjryYfWK0Aqg3l8W+ufcFyt++iOaTYrM=";
+    "https://github.com/anomalyco/rune#4742921e0157d2570791a668f265fe8e48da3707" =
+      "sha256-Ry1hDlkA+g+4djcqRYZZ0dQJL3pAiTK7hPyLhha4iAE=";
   };
   upstreamDesktopHashes =
     (builtins.fromJSON (builtins.readFile "${inputs.opencode}/nix/hashes.json")).desktop;
@@ -155,19 +153,16 @@ in
           let
             inherit (pkgs.stdenv.hostPlatform) system;
             upstreamCargoGitIds = map (spec: spec.id) (upstreamDesktop system).passthru.updaters.cargoGitMeta;
-            missingIds = builtins.attrNames missingCargoGitHashes;
           in
           {
             playbook.workarounds.opencode-desktop-rune-hash = {
-              reason = "anomalyco/opencode's nix/hashes.json has no desktop.cargoGit hashes for the Rune and Psychoscript revisions packages/desktop/Cargo.lock locks (missingCargoGitHashes), so desktop.nix falls back to lib.fakeHash; the opencode harness module overrides the desktop package's desktopHashes argument to add them.";
+              reason = "anomalyco/opencode's nix/hashes.json can lack a desktop.cargoGit hash for a Rune or Psychoscript revision packages/desktop/Cargo.lock locks, currently Rune 4742921 (missingCargoGitHashes), so desktop.nix falls back to lib.fakeHash; the opencode harness module overrides the desktop package's desktopHashes argument to add it. When an update moves to another unlisted revision, replace the entry with the hash the failed build reports.";
               upstream = "https://github.com/anomalyco/opencode/blob/dev/nix/hashes.json";
               reviewBy = "2027-01-15";
               breaks = "The OpenCode desktop package fails to build with a hash mismatch in the fixed-output derivations for the locked Rune and Psychoscript revisions, so Beast cannot install the OpenCode desktop window.";
-              undo = "In modules/ai/harness/opencode.nix, delete missingCargoGitHashes, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamCargoGitIds, missingIds and this entry.";
+              undo = "In modules/ai/harness/opencode.nix, delete missingCargoGitHashes, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamCargoGitIds and this entry.";
               keeps = "opencode/desktop";
-              obsolete = builtins.any (
-                id: upstreamDesktopHashes.cargoGit ? ${id} || !(builtins.elem id upstreamCargoGitIds)
-              ) missingIds;
+              obsolete = builtins.all (id: upstreamDesktopHashes.cargoGit ? ${id}) upstreamCargoGitIds;
               probe = pkgs.writeShellApplication {
                 name = "opencode-desktop-rune-hash-probe";
                 runtimeInputs = [
