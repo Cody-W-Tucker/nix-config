@@ -75,20 +75,29 @@
         ];
 
         services =
-          (lib.genAttrs
-            (map (n: "docker-${n}") [
-              "langfuse-web"
-              "langfuse-worker"
-              "postgres"
-              "clickhouse"
-              "minio"
-              "redis"
-            ])
-            (_: {
-              after = [ "docker-network-langfuse.service" ];
-              requires = [ "docker-network-langfuse.service" ];
-              partOf = [ "docker-network-langfuse.service" ];
-            })
+          (lib.mapAttrs'
+            (
+              name: ready:
+              lib.nameValuePair "docker-${name}" {
+                after = [ "docker-network-langfuse.service" ];
+                requires = [ "docker-network-langfuse.service" ];
+                partOf = [ "docker-network-langfuse.service" ];
+                postStart = lib.mkIf (ready != null) ''
+                  until docker exec ${name} ${ready} >/dev/null 2>&1; do
+                    kill -0 "$MAINPID"
+                    sleep 1
+                  done
+                '';
+              }
+            )
+            {
+              langfuse-web = null;
+              langfuse-worker = null;
+              postgres = "pg_isready --host 127.0.0.1 --username postgres";
+              clickhouse = "clickhouse-client --query 'SELECT 1'";
+              minio = "mc ls local/langfuse";
+              redis = "redis-cli ping";
+            }
           )
           // {
             docker-network-langfuse = {
