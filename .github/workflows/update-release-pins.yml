@@ -1,0 +1,111 @@
+name: Update release pins
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 6 * * 5"
+permissions:
+  contents: read
+concurrency: update-release-pins
+jobs:
+  refresh:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [image, release, den]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
+      - name: Build the pinned updater
+        if: matrix.kind != 'den'
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ secrets.NIX_SECRETS_READ }}
+        run: nix build --no-write-lock-file -o "$RUNNER_TEMP/updater" ".#update-${{ matrix.kind }}-pins"
+      - name: Resolve releases and hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${{ matrix.kind }}" == den ]]; then
+            tag=$(gh api repos/denful/den/releases/latest --jq .tag_name)
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            old=$(grep -oE 'github:denful/den/v[0-9]+\.[0-9]+\.[0-9]+' flake.nix)
+            if dpkg --compare-versions "${tag#v}" gt "${old##*/v}"; then
+              sed -i "s|github:denful/den/v[0-9.]*|github:denful/den/$tag|" flake.nix
+              nix flake lock
+            fi
+          else
+            "$RUNNER_TEMP/updater/bin/update-${{ matrix.kind }}-pins"
+          fi
+          git diff --check
+          git diff --binary > "$RUNNER_TEMP/${{ matrix.kind }}.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pins-${{ matrix.kind }}
+          path: ${{ runner.temp }}/${{ matrix.kind }}.patch
+          retention-days: 1
+  propose:
+    needs: refresh
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      head: ${{ steps.pr.outputs.pull-request-head-sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: pins-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/pins
+      - name: Apply updates
+        run: |
+          body="$RUNNER_TEMP/release-pins.md"
+          echo "Review releases and image changes, then validate both hosts through the project pipeline." > "$body"
+          echo >> "$body"
+          python3 .github/scripts/review-pins.py | tee -a "$body" "$GITHUB_STEP_SUMMARY"
+          for patch in "$RUNNER_TEMP"/pins/{image,release,den}.patch; do
+            test -f "$patch"
+            if [[ -s "$patch" ]]; then
+              git apply "$patch"
+            fi
+          done
+          git diff --check
+      - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676
+        id: pr
+        with:
+          token: ${{ secrets.UPDATE_PR_TOKEN }}
+          branch: update/release-pins
+          title: "chore: refresh release and container pins"
+          commit-message: "Refresh release and container pins"
+          body-path: ${{ runner.temp }}/release-pins.md
+          draft: always-true
+          add-paths: |
+            flake.nix
+            flake.lock
+            modules/ai/langfuse/langfuse.nix
+            modules/documents/paperless-gpt.nix
+            modules/web/excalidraw.nix
+            modules/apps/_obsidian/releases.json
+            modules/ai/hindsight/release.json
+            packages/crm-cli/release.json
+  validate:
+    needs: propose
+    if: needs.propose.outputs.head != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.propose.outputs.head }}
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
+      - name: Check the proposed revision
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ secrets.NIX_SECRETS_READ }}
+        run: nix flake check --no-update-lock-file
