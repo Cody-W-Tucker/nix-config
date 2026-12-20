@@ -11,6 +11,7 @@
       cfg = config.services.hermes-agent;
       python = cfg.package.python;
       pyPkgs = python.pkgs;
+      sdk = import ../langfuse/_sdk.nix;
       llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       publishedLangfuseManifest = "${config.codyos.site.user.home}/.cache/cognitive-assistant/langfuse-versions.json";
       langfuseManifest = "/run/hermes-langfuse-versions/langfuse-versions.json";
@@ -96,14 +97,10 @@
             cp -R "${hindsightClient}/${python.sitePackages}/." "$out/${python.sitePackages}/"
           ''
       );
-      langfuse415 = pyPkgs.buildPythonPackage rec {
-        pname = "langfuse";
-        version = "4.15.2";
+      langfuse415 = pyPkgs.buildPythonPackage {
+        inherit (sdk) pname version;
         format = "pyproject";
-        src = pkgs.fetchPypi {
-          inherit pname version;
-          hash = "sha256-f4GPOMwi2rqI/c7GLSrdzuThjRr0Upl4ttB1AehraUY=";
-        };
+        src = sdk.src pkgs.fetchPypi;
         build-system = [ pyPkgs.uv-build ];
         postPatch = ''
           substituteInPlace pyproject.toml \
@@ -135,12 +132,12 @@
           obsolete = false;
         };
         hermes-langfuse-uv-build = {
-          reason = "Langfuse 4.15.2 caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
+          reason = "Langfuse ${sdk.version} caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
           upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
           reviewBy = "2027-01-15";
           breaks = "The Hermes Langfuse plugin package fails to build because its uv_build requirement is capped below the 0.12 that Hermes's Python set ships.";
           undo = "In modules/ai/hermes-agent/plugins.nix, delete the `postPatch` that runs substituteInPlace on pyproject.toml from langfuse415; delete langfuse415 entirely and put pyPkgs.langfuse in extraPythonPackages only once both hermes-langfuse-uv-build and hermes-langfuse-venv-deps read obsolete.";
-          obsolete = lib.versionOlder "4.15.2" pyPkgs.langfuse.version;
+          obsolete = lib.versionOlder sdk.version pyPkgs.langfuse.version;
         };
         hermes-langfuse-venv-deps = {
           reason = "extraPythonPackages join Hermes's sealed venv, and nixpkgs' pydantic brings annotated-types 0.7.0, which collides with the lock's 0.8.0. langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv.";

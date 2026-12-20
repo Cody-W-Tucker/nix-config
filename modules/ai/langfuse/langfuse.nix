@@ -27,6 +27,7 @@
       endpoint = import ../llama-swap/_endpoint.nix;
       network = "langfuse";
       bridge = "br-langfuse";
+      langfuseVersion = "4.98.0";
       memoryObserve =
         inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.memory-observe;
     in
@@ -237,11 +238,11 @@
           )
           {
             langfuse-web = app // {
-              image = "docker.langfuse.com/langfuse/langfuse:4.98.0";
+              image = "docker.langfuse.com/langfuse/langfuse:${langfuseVersion}";
               ports = [ "127.0.0.1:3030:3000" ];
             };
             langfuse-worker = app // {
-              image = "docker.langfuse.com/langfuse/langfuse-worker:4.98.0";
+              image = "docker.langfuse.com/langfuse/langfuse-worker:${langfuseVersion}";
             };
             postgres = {
               image = "docker.io/postgres:17";
