@@ -1,12 +1,13 @@
 # Checks and standards
 
-The repo enforces its standards before merge. The no-mistakes lint step runs `nix flake check`. That run covers the four lint checks, the docs check, the `nightly-inputs` test, and the workaround probes. GitHub deploys the book on push to `main`.
+The repo enforces its standards before merge. The no-mistakes lint step runs `nix fmt && nix flake check`. That run covers the five lint checks, the docs check, the `nightly-inputs` test, and the workaround probes. GitHub deploys the book on push to `main`.
 
 ## What is checked
 
 | Check | Fails on | Runs in |
 | --- | --- | --- |
-| `formatting` | Nix not formatted with nixfmt. `nix fmt` corrects it. | `nix flake check` in the no-mistakes lint step |
+| `formatting` | Nix, Python, or shell not formatted by treefmt (nixfmt, `ruff format`, shfmt with two-space indent). `nix fmt` corrects it. The same treefmt definition is both `nix fmt` and this check | `nix flake check` in the no-mistakes lint step |
+| `ruff` | Python findings under ruff's default rules. `ruff.toml` only declares `machine`, which the NixOS test driver injects into the lab-bench scenarios | `nix flake check` in the no-mistakes lint step |
 | `statix`, `deadnix` | Lint warnings, unused bindings | `nix flake check` in the no-mistakes lint step |
 | `lint` | Code that breaks a shared rule selected in `checks/playbook.yml` or a CodyOS-specific standard in `checks/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | `nix flake check` in the no-mistakes lint step |
 | `docs` | This book does not build, or links a repo file that does not exist | `nix flake check`, and the docs deploy |
@@ -24,8 +25,8 @@ You run `update` after merge; see [Building and updating](getting-started.md).
 
 | Command | Use |
 | --- | --- |
-| `nix flake check` | Run all checks: the four lint checks, `docs`, `nightly-inputs`, and the workaround probes |
-| `nix build --no-link .#checks.x86_64-linux.{formatting,statix,deadnix,lint}` | Run only the four lint checks |
+| `nix flake check` | Run all checks: the five lint checks, `docs`, `nightly-inputs`, and the workaround probes |
+| `nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}` | Run only the five lint checks |
 | `nix build .#checks.x86_64-linux.<name>` | Run one check, such as `docs` or `nightly-inputs` |
 | `nix run .#host-build` | Discover and request both host closures and every check in one native build. Nix reuses the check outputs cached from `nix flake check`. Diagnostics appear only if that build fails. |
 | `nixos-rebuild build --flake .#<host>` | Build a host without activating it |
@@ -51,6 +52,8 @@ The four official Hermes plugins (homeassistant, langfuse, advanced-delegation, 
 | To change | Edit |
 | --- | --- |
 | The lint checks and other flake checks | [`modules/flake/checks.nix`](../../modules/flake/checks.nix) |
+| The formatter (`nix fmt` and the `formatting` check) | [`modules/flake/_treefmt.nix`](../../modules/flake/_treefmt.nix) |
+| Ruff's Python lint configuration | [`ruff.toml`](../../ruff.toml) |
 | The lint step and host-build gate | [`.no-mistakes.yaml`](../../.no-mistakes.yaml) |
 | The host build | [`packages/host-build/package.nix`](../../packages/host-build/package.nix) |
 | Shared rule selections | [`checks/playbook.yml`](../../checks/playbook.yml) |
