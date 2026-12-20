@@ -24,6 +24,7 @@ Ask an agent to make the change. It works on a branch, opens a pull request, and
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ~03:00 daily | When the update pull request is open, the NAS builds both hosts from it and validates it with No Mistakes. It merges only the exact validated head. It then builds both hosts from `main` and switches itself to `main`, including a pull request merged that night. A merged pull request posts a note to Discord [Inbox](harness.md#inbox). A failure needing attention posts a note with a link to an OpenCode session on the NAS, and that night leaves the pull request unmerged. The next `update` on beast downloads instead of compiling. Uncommitted edits on the NAS are not included. Log: `journalctl -u nightly-build` on the NAS. |
 | Friday       | CI opens a GitHub pull request, `update/flake-lock`, with updated flake inputs. The nightly run above validates and merges it. |
+| Friday       | CI also opens a draft pull request, `update/release-pins`, with container digests, release pins, and the Den input, plus grouped Dependabot pull requests for GitHub Actions versions. These are for your review and do not merge overnight; see [Checks and standards](checks.md#weekly-pin-and-workflow-updates). |
 | Weekly       | Generations older than 7 days are deleted |
 
 ## Changing it

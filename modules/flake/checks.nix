@@ -92,6 +92,12 @@ in
         ../../modules/nix/_nightly-inputs.py
       ]
     )) [ pkgs.python3 pkgs.git ] "python3 -B modules/nix/_test-nightly-inputs.py -v";
+    review-pins = run "review-pins" (source (
+      fileset.unions [
+        ../../.github/scripts/review-pins.py
+        ../../.github/scripts/test_review_pins.py
+      ]
+    )) [ pkgs.python3 ] "python3 -B .github/scripts/test_review_pins.py -v";
     inherit (pkgs) update-image-pins update-release-pins;
   }
   // inputs.playbook.lib.workaroundProbes self.nixosConfigurations;
