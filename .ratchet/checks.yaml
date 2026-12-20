@@ -119,7 +119,7 @@ checks:
     level: ask
     match:
       program: [nix, nixos-rebuild, treefmt, ruff, statix, deadnix, shfmt, nixfmt, rtk, project]
-      pattern: "(^|\\s)(project\\s+check\\s+--flake|nix\\s+(fmt|flake\\s+check|run\\s+\\S*#host-build|build\\b.*(toplevel|nixosConfigurations))|nixos-rebuild\\s.*\\b(build|dry-build)\\b|(treefmt|ruff|statix|deadnix|shfmt|nixfmt)(\\s|$))"
+      pattern: "(^|\\s)(project\\s+check\\s+--flake|nix\\s+(fmt|flake\\s+check|run\\s+\\S*#host-build|build\\b.*(toplevel|nixosConfigurations|#checks\\.|#host-build))|nixos-rebuild\\s.*\\b(build|dry-build)\\b|(treefmt|ruff|statix|deadnix|shfmt|nixfmt)(\\s|$))"
     message: "The No Mistakes pipeline formats, lints and builds the shipped head once. Check by hand only what it cannot see; ask Cody before running this yourself."
     tests:
       match:
@@ -127,6 +127,11 @@ checks:
         - "nix flake check"
         - "nix run .#host-build"
         - "nix build --no-link .#nixosConfigurations.nas.config.system.build.toplevel"
+        - "nix build --no-link .#checks.x86_64-linux.ruff"
+        - "nix build .#checks.x86_64-linux.docs"
+        - "nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}"
+        - "nix build --no-link .#host-build"
+        - "rtk nix build --no-link .#checks.x86_64-linux.ruff"
         - "nixos-rebuild build --flake .#beast"
         - "ruff check ."
         - "statix check ."
