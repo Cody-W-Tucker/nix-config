@@ -67,7 +67,9 @@ class Store:
         self.audio_dir.mkdir(parents=True, exist_ok=True)
         self.vocabulary = vocabulary
         self.common = {
-            w.strip().lower() for w in words.read_text(encoding="latin-1").splitlines() if w.strip()
+            w.strip().lower()
+            for w in words.read_text(encoding="latin-1").splitlines()
+            if w.strip()
         }
         self.lock = threading.Lock()
         self.db = sqlite3.connect(state_dir / "history.sqlite", check_same_thread=False)
@@ -110,7 +112,9 @@ class Store:
         sources = sorted(by_source, key=len, reverse=True)
         pattern = re.compile(
             "|".join(
-                r"(?<![\w'’-])" + r"\s+".join(map(re.escape, s.split())) + r"(?![\w'’-])"
+                r"(?<![\w'’-])"
+                + r"\s+".join(map(re.escape, s.split()))
+                + r"(?![\w'’-])"
                 for s in sources
             ),
             re.IGNORECASE,
@@ -121,7 +125,9 @@ class Store:
         """Record word-level corrections between two versions of a text."""
         a = [(m.group(0), m.start(), m.end()) for m in TOKEN.finditer(before)]
         b = [(m.group(0), m.start(), m.end()) for m in TOKEN.finditer(after)]
-        matcher = difflib.SequenceMatcher(a=[t[0] for t in a], b=[t[0] for t in b], autojunk=False)
+        matcher = difflib.SequenceMatcher(
+            a=[t[0] for t in a], b=[t[0] for t in b], autojunk=False
+        )
         learned, pending, ignored = [], [], []
         now = time.time()
         for op, i1, i2, j1, j2 in matcher.get_opcodes():
@@ -141,7 +147,9 @@ class Store:
             ):
                 ignored.append({"from": source, "to": target})
                 continue
-            unusual = any(w.lower() not in self.common for w in source_words + target_words)
+            unusual = any(
+                w.lower() not in self.common for w in source_words + target_words
+            )
             with self.lock, self.db:
                 self.db.execute(
                     "insert into candidates (source, target, seen) values (?, ?, 1) "
@@ -149,7 +157,8 @@ class Store:
                     (source, target),
                 )
                 (seen,) = self.db.execute(
-                    "select seen from candidates where source = ? and target = ?", (source, target)
+                    "select seen from candidates where source = ? and target = ?",
+                    (source, target),
                 ).fetchone()
                 if unusual:
                     self.db.execute(
@@ -175,7 +184,8 @@ class Store:
     def forget(self, source: str) -> int:
         with self.lock, self.db:
             cur = self.db.execute(
-                "update candidates set learned = null, seen = 0 where source_key(source) = source_key(?)", (source,)
+                "update candidates set learned = null, seen = 0 where source_key(source) = source_key(?)",
+                (source,),
             )
         return cur.rowcount
 
@@ -183,7 +193,10 @@ class Store:
         tid = uuid.uuid4().hex
         audio_name = None
         if body.get("audio"):
-            ext = re.sub(r"[^a-z0-9]", "", (body.get("audio_ext") or "bin").lower())[:8] or "bin"
+            ext = (
+                re.sub(r"[^a-z0-9]", "", (body.get("audio_ext") or "bin").lower())[:8]
+                or "bin"
+            )
             audio_name = f"{tid}.{ext}"
             (self.audio_dir / audio_name).write_bytes(base64.b64decode(body["audio"]))
         asr_text = body.get("text", "")
@@ -192,7 +205,15 @@ class Store:
             self.db.execute(
                 "insert into transcriptions (id, created, model, client, audio, asr_text, text) "
                 "values (?, ?, ?, ?, ?, ?, ?)",
-                (tid, time.time(), body.get("model"), body.get("client"), audio_name, asr_text, text),
+                (
+                    tid,
+                    time.time(),
+                    body.get("model"),
+                    body.get("client"),
+                    audio_name,
+                    asr_text,
+                    text,
+                ),
             )
         return {"id": tid, "text": text}
 
@@ -214,13 +235,17 @@ class Store:
 
     def correct(self, tid: str, corrected: str) -> dict | None:
         row = self.db.execute(
-            "select coalesce(corrected_text, final_text, text) from transcriptions where id = ?", (tid,)
+            "select coalesce(corrected_text, final_text, text) from transcriptions where id = ?",
+            (tid,),
         ).fetchone()
         if row is None:
             return None
         result = self.learn(row[0], corrected)
         with self.lock, self.db:
-            self.db.execute("update transcriptions set corrected_text = ? where id = ?", (corrected, tid))
+            self.db.execute(
+                "update transcriptions set corrected_text = ? where id = ?",
+                (corrected, tid),
+            )
         return result
 
 
@@ -266,14 +291,21 @@ def make_handler(store: Store):
                 self.reply(200, store.record(body))
             elif parts == ["apply"]:
                 self.reply(200, {"text": store.apply(body.get("text", ""))})
-            elif len(parts) == 3 and parts[0] == "transcriptions" and parts[2] in ("final", "correction"):
+            elif (
+                len(parts) == 3
+                and parts[0] == "transcriptions"
+                and parts[2] in ("final", "correction")
+            ):
                 text = body.get("text")
                 if not isinstance(text, str):
                     self.reply(400, {"error": "text is required"})
                     return
                 fn = store.finish if parts[2] == "final" else store.correct
                 result = fn(parts[1], text)
-                self.reply(200 if result is not None else 404, result or {"error": "unknown id"})
+                self.reply(
+                    200 if result is not None else 404,
+                    result or {"error": "unknown id"},
+                )
             else:
                 self.reply(404, {"error": "not found"})
 

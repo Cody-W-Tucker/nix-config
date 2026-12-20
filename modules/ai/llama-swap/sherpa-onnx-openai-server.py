@@ -52,7 +52,9 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def record_history(url: str, model_id: str, client: str, filename: str, audio: bytes, text: str):
+def record_history(
+    url: str, model_id: str, client: str, filename: str, audio: bytes, text: str
+):
     """Return (id, text with vocabulary rules), or (None, text) if history is unavailable."""
     body = json.dumps(
         {

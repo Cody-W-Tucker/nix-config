@@ -121,7 +121,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--model-id", required=True)
-    parser.add_argument("--lang-code", default="a", help="Kokoro language code (a=American, b=British, etc.)")
+    parser.add_argument(
+        "--lang-code",
+        default="a",
+        help="Kokoro language code (a=American, b=British, etc.)",
+    )
     parser.add_argument("--repo-id", default="hexgrad/Kokoro-82M")
     parser.add_argument("--default-voice", default="af_heart")
     parser.add_argument(
@@ -157,14 +161,23 @@ def create_app(args: argparse.Namespace) -> FastAPI:
         if args.model_path and args.config_path:
             from kokoro.model import KModel
 
-            kmodel = KModel(
-                repo_id=repo_id,
-                config=args.config_path,
-                model=args.model_path,
-                disable_complex=True,
-            ).to("cuda").eval()
+            kmodel = (
+                KModel(
+                    repo_id=repo_id,
+                    config=args.config_path,
+                    model=args.model_path,
+                    disable_complex=True,
+                )
+                .to("cuda")
+                .eval()
+            )
 
-        app.state.pipeline = KPipeline(lang_code=args.lang_code, repo_id=repo_id, model=kmodel or True, device="cuda")
+        app.state.pipeline = KPipeline(
+            lang_code=args.lang_code,
+            repo_id=repo_id,
+            model=kmodel or True,
+            device="cuda",
+        )
         app.state.model_id = args.model_id
         app.state.default_voice = args.default_voice
         app.state.voices_dir = voices_dir
@@ -200,12 +213,11 @@ def create_app(args: argparse.Namespace) -> FastAPI:
             from pathlib import Path
 
             p = Path(vdir)
-            names = sorted(
-                x.stem
-                for x in p.glob("*.pt")
-                if x.is_file()
-            )
-            return {"object": "list", "data": [{"id": n, "object": "voice"} for n in names]}
+            names = sorted(x.stem for x in p.glob("*.pt") if x.is_file())
+            return {
+                "object": "list",
+                "data": [{"id": n, "object": "voice"} for n in names],
+            }
         dv = getattr(app.state, "default_voice", None)
         return {
             "object": "list",
@@ -232,7 +244,9 @@ def create_app(args: argparse.Namespace) -> FastAPI:
                 raise HTTPException(status_code=500, detail="No audio generated")
             audio = np.concatenate(chunks) if len(chunks) > 1 else chunks[0]
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Kokoro generation failed: {e}") from e
+            raise HTTPException(
+                status_code=500, detail=f"Kokoro generation failed: {e}"
+            ) from e
 
         return Response(content=_audio_to_wav_bytes(audio), media_type="audio/wav")
 

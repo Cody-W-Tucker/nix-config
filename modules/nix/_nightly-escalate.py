@@ -40,7 +40,11 @@ If a decision is needed, ask Cody here and resume after his reply.
 Only merge the same bot update PR at its exact validated head after inspecting
 the repairs, a successful host-build and checks-passed. Never activate or run update.
 Report the outcome in this session."""
-    post(f"/{session}/prompt", {"id": f"msg_{idempotency_key}", "text": text, "resume": True}, auth)
+    post(
+        f"/{session}/prompt",
+        {"id": f"msg_{idempotency_key}", "text": text, "resume": True},
+        auth,
+    )
     server = base64.urlsafe_b64encode(web.encode()).decode().rstrip("=")
     link = f"{web}/server/{server}/session/{session}"
     subprocess.run(

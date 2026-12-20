@@ -25,7 +25,9 @@ def main():
         args.model, device="cuda", max_length=2048, local_files_only=True
     )
     encoder.model.half()
-    if not torch.isfinite(torch.as_tensor(encoder.predict([("warmup", "warmup")]))).all():
+    if not torch.isfinite(
+        torch.as_tensor(encoder.predict([("warmup", "warmup")]))
+    ).all():
         raise RuntimeError("HS Rerank One produced a non-finite warmup score")
 
     app = FastAPI()

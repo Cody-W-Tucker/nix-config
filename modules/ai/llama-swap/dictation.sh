@@ -24,7 +24,7 @@ is_recording_pid() {
   [ -n "$pid" ] || return 1
   [ -r "/proc/$pid/cmdline" ] || return 1
 
-  cmdline="$(tr '\000' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+  cmdline="$(tr '\000' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
   case "$cmdline" in
     *"pw-record --channels 1 --rate 16000 --format s16 --volume 1.5 $path"*)
       return 0
@@ -42,7 +42,7 @@ find_recording_pids() {
     [ -r "$proc/cmdline" ] || continue
 
     pid="${proc#/proc/}"
-    cmdline="$(tr '\000' ' ' < "$proc/cmdline" 2>/dev/null || true)"
+    cmdline="$(tr '\000' ' ' <"$proc/cmdline" 2>/dev/null || true)"
 
     case "$cmdline" in
       *"pw-record --channels 1 --rate 16000 --format s16 --volume 1.5 $path"*)
@@ -57,7 +57,7 @@ find_any_recording_pids() {
     [ -r "$proc/cmdline" ] || continue
 
     pid="${proc#/proc/}"
-    cmdline="$(tr '\000' ' ' < "$proc/cmdline" 2>/dev/null || true)"
+    cmdline="$(tr '\000' ' ' <"$proc/cmdline" 2>/dev/null || true)"
 
     case "$cmdline" in
       *"pw-record --channels 1 --rate 16000 --format s16 --volume 1.5 /run/user/"*"/voice-recording-"*".wav"*)
@@ -98,10 +98,10 @@ cleanup_stale_recording() {
   stopped=0
 
   if [ -f "$pidfile" ]; then
-    pid="$(tr -d '[:space:]' < "$pidfile" 2>/dev/null || true)"
+    pid="$(tr -d '[:space:]' <"$pidfile" 2>/dev/null || true)"
   fi
   if [ -f "$pathfile" ]; then
-    path="$(tr -d '[:space:]' < "$pathfile" 2>/dev/null || true)"
+    path="$(tr -d '[:space:]' <"$pathfile" 2>/dev/null || true)"
   fi
 
   if is_recording_pid "$pid" "$path"; then
@@ -152,7 +152,7 @@ normalization_is_plausible() {
   candidate="$2"
 
   case "$candidate" in
-    *"<think>"*|*"</think>"*) return 1 ;;
+    *"<think>"* | *"</think>"*) return 1 ;;
   esac
 
   original_bytes="$(printf '%s' "$original" | wc -c)"
@@ -179,8 +179,8 @@ normalize_text() {
     --max-time 60 \
     -X POST "$norm_url" \
     -H "Content-Type: application/json" \
-    -d "$payload" \
-    | jq -r '.choices[0].message.content? // empty')" || return 1
+    -d "$payload" |
+    jq -r '.choices[0].message.content? // empty')" || return 1
 
   [ -n "$response" ] || return 1
 
@@ -194,7 +194,7 @@ finish_recording() {
 
   path=""
   if [ -f "$pathfile" ]; then
-    path="$(tr -d '[:space:]' < "$pathfile" 2>/dev/null || true)"
+    path="$(tr -d '[:space:]' <"$pathfile" 2>/dev/null || true)"
   fi
 
   rm -f "$pidfile" "$pathfile"
@@ -237,11 +237,11 @@ request_transcript() {
 
 record_final_and_reapply_vocabulary() {
   [ -n "$transcription_id" ] || return 1
-  jq -n --arg text "$1" '{text: $text}' \
-    | curl --silent --show-error --fail --max-time 5 \
-        -X POST "$history_url/transcriptions/$transcription_id/final" \
-        -H "Content-Type: application/json" -d @- \
-    | jq -r '.text // empty'
+  jq -n --arg text "$1" '{text: $text}' |
+    curl --silent --show-error --fail --max-time 5 \
+      -X POST "$history_url/transcriptions/$transcription_id/final" \
+      -H "Content-Type: application/json" -d @- |
+    jq -r '.text // empty'
 }
 
 fix_last() {
@@ -251,16 +251,16 @@ fix_last() {
   }
   id="$(printf '%s' "$last" | jq -r '.id')"
   text="$(printf '%s' "$last" | jq -r '.text' | tr '\n' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')"
-  corrected="$(rofi -dmenu -p "Fix" -filter "$text" -l 0 < /dev/null)" || return 0
+  corrected="$(rofi -dmenu -p "Fix" -filter "$text" -l 0 </dev/null)" || return 0
   [ -n "$corrected" ] && [ "$corrected" != "$text" ] || return 0
 
-  result="$(jq -n --arg text "$corrected" '{text: $text}' \
-    | curl --silent --show-error --fail --max-time 5 \
-        -X POST "$history_url/transcriptions/$id/correction" \
-        -H "Content-Type: application/json" -d @-)" || {
-    notify-send "Voice Input" "Could not save the correction" -t 3000
-    return 1
-  }
+  result="$(jq -n --arg text "$corrected" '{text: $text}' |
+    curl --silent --show-error --fail --max-time 5 \
+      -X POST "$history_url/transcriptions/$id/correction" \
+      -H "Content-Type: application/json" -d @-)" || {
+      notify-send "Voice Input" "Could not save the correction" -t 3000
+      return 1
+    }
   summary="$(printf '%s' "$result" | jq -r '
     [(.learned[] | "Learned: \(.from) → \(.to)"),
      (.pending[] | "Noted (common words): \(.from) → \(.to)")] | join("\n")')"
@@ -275,7 +275,7 @@ transcribe_and_type() {
     return 1
   fi
 
-  if [ ! -s "$path" ] || [ "$(wc -c < "$path")" -le 44 ]; then
+  if [ ! -s "$path" ] || [ "$(wc -c <"$path")" -le 44 ]; then
     notify-send "Voice Input" "Recorded audio was empty" -t 2000
     return 1
   fi
@@ -314,18 +314,18 @@ case "$command" in
     recording_path="$runtime_dir/voice-recording-$(date +%s%N).wav"
     pw-record --channels 1 --rate 16000 --format s16 --volume 1.5 "$recording_path" >/dev/null 2>&1 &
     recording_pid="$!"
-    printf '%s\n' "$recording_pid" > "$pidfile"
-    printf '%s\n' "$recording_path" > "$pathfile"
+    printf '%s\n' "$recording_pid" >"$pidfile"
+    printf '%s\n' "$recording_path" >"$pathfile"
     ;;
   stop)
     finish_recording || exit 1
     ;;
   toggle)
     if [ -f "$pidfile" ]; then
-      pid="$(tr -d '[:space:]' < "$pidfile" 2>/dev/null || true)"
+      pid="$(tr -d '[:space:]' <"$pidfile" 2>/dev/null || true)"
       path=""
       if [ -f "$pathfile" ]; then
-        path="$(tr -d '[:space:]' < "$pathfile" 2>/dev/null || true)"
+        path="$(tr -d '[:space:]' <"$pathfile" 2>/dev/null || true)"
       fi
       if is_recording_pid "$pid" "$path"; then
         finish_recording || exit 1
@@ -337,8 +337,8 @@ case "$command" in
     recording_path="$runtime_dir/voice-recording-$(date +%s%N).wav"
     pw-record --channels 1 --rate 16000 --format s16 --volume 1.5 "$recording_path" >/dev/null 2>&1 &
     recording_pid="$!"
-    printf '%s\n' "$recording_pid" > "$pidfile"
-    printf '%s\n' "$recording_path" > "$pathfile"
+    printf '%s\n' "$recording_pid" >"$pidfile"
+    printf '%s\n' "$recording_path" >"$pathfile"
     ;;
   recover)
     recover_recording || true
@@ -353,7 +353,9 @@ case "$command" in
     curl --silent --show-error --fail "$history_url/suggestions" | jq .
     ;;
   forget)
-    [ -n "${2:-}" ] || { printf 'usage: llama-dictate forget <from>\n' >&2; exit 1; }
+    [ -n "${2:-}" ] || {
+      printf 'usage: llama-dictate forget <from>\n' >&2; exit 1
+    }
     curl --silent --show-error --fail -X DELETE -G "$history_url/vocabulary" \
       --data-urlencode "from=$2" | jq .
     ;;
