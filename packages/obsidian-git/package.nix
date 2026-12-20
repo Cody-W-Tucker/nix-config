@@ -5,18 +5,18 @@
 }:
 stdenvNoCC.mkDerivation (final: {
   pname = "obsidian-git";
-  version = "2.41.1";
+  version = "2.45.0";
   src = fetchurl {
     url = "https://github.com/Vinzent03/obsidian-git/releases/download/${final.version}/main.js";
-    hash = "sha256-KKGK/KsdLxUqDTyJr/OOKpetC+GuqvmWMGEyM7vsbBs=";
+    hash = "sha256-UlTrAOA0C8UQQOw12QvbtWsKg40y0Qe9JZyp1qic79c=";
   };
   manifest = fetchurl {
     url = "https://github.com/Vinzent03/obsidian-git/releases/download/${final.version}/manifest.json";
-    hash = "sha256-XU0PQRUYY2wdKkgxQlqONIe5JbW9QTvgyiLm3jilk/c=";
+    hash = "sha256-eyrRjL134Ze5g+ZDodhQUu2DHmciWYBaZdZG81dI4uM=";
   };
   styles = fetchurl {
     url = "https://github.com/Vinzent03/obsidian-git/releases/download/${final.version}/styles.css";
-    hash = "sha256-v6j71F/kn/NA/bGWuEut1jGu3l1vlnQPM26nec1EEAU=";
+    hash = "sha256-+6XViRWwNPmhZmLHXr6o7h3xuh1EQa8LAimB1ZgnuzY=";
   };
   dontUnpack = true;
   installPhase = ''
