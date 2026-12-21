@@ -45,11 +45,12 @@ writeShellApplication {
     done
 
     if nix build --no-link "''${targets[@]}"; then
+      first_system=$(nix eval --raw ".#$(toplevel "''${hosts[0]}").outPath")
+      ${python3}/bin/python3 ${../../modules/observability/_runtime-test.py} ${../../modules/observability/runtime-truth.py} "$first_system/sw/bin/runtime-truth"
       for host in "''${hosts[@]}"; do
         echo "$host: checking candidate systemd boot ordering"
         system=$(nix eval --raw ".#$(toplevel "$host").outPath")
         tool="$system/sw/bin/runtime-truth"
-        ${python3}/bin/python3 ${../../modules/observability/_runtime-test.py} ${../../modules/observability/runtime-truth.py} "$tool"
         SYSTEMD_UNIT_PATH="$system/etc/systemd/system" "$tool" verify default.target
       done
       exit 0

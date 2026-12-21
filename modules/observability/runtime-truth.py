@@ -112,7 +112,7 @@ def main():
         result = subprocess.run([
             "systemd-analyze", "verify", "--man=no", "--generators=no",
             "--", args.unit or "default.target",
-        ], env={**os.environ, "LC_ALL": "C", "SYSTEMD_LOG_TARGET": "console"},
+        ], env={**os.environ, "LC_ALL": "C", "SYSTEMD_LOG_TARGET": "auto"},
             stderr=subprocess.PIPE, text=True)
         sys.stderr.write(result.stderr)
         raise SystemExit(result.returncode or int("ordering cycle" in result.stderr.lower()))
