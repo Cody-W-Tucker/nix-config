@@ -4,6 +4,8 @@ Ask an agent to make the change. It works on a branch, opens a pull request, and
 
 For a goal that splits into parallel pieces, you approve the pieces first. Agents work on separate branches from one effort branch and merge their work into it. You then choose whether the agent sends that branch to main; it opens one pull request when you say yes.
 
+Ask the agent where every piece stands. It shows one overview of each worktree, its starter or effort branch, and its open pull request. The overview also shows which pull request checks are still running.
+
 ## Deploy
 
 | Command        | Result                                                                          |
