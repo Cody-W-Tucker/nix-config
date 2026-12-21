@@ -29,6 +29,8 @@
       bridge = "br-langfuse";
       memoryObserve =
         inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.memory-observe;
+      modeRadar =
+        inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.mode-radar;
     in
     {
       codyos.homepage.cards.Langfuse = {
@@ -146,6 +148,26 @@
                 ProtectSystem = "strict";
               };
             };
+            langfuse-mode-radar = {
+              description = "Classify recent Langfuse turns with local Laya after hours";
+              after = [
+                "laya.service"
+                "docker-langfuse-web.service"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart = "${modeRadar}/bin/mode-radar --hours 24 --laya-url http://127.0.0.1:${toString endpoint.layaPort}";
+                TimeoutStartSec = "25min";
+                EnvironmentFile = config.sops.templates."langfuse-memory-env".path;
+                DynamicUser = true;
+                UMask = "0077";
+                NoNewPrivileges = true;
+                PrivateDevices = true;
+                PrivateTmp = true;
+                ProtectHome = true;
+                ProtectSystem = "strict";
+              };
+            };
             opentelemetry-collector-langfuse-auth = {
               description = "Render Langfuse Basic Auth header for OpenTelemetry Collector";
               before = [ "opentelemetry-collector.service" ];
@@ -175,11 +197,20 @@
             };
           };
 
-        timers.langfuse-memory-scores = {
-          wantedBy = [ "timers.target" ];
-          timerConfig = {
-            OnCalendar = "hourly";
-            Persistent = true;
+        timers = {
+          langfuse-memory-scores = {
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+              OnCalendar = "hourly";
+              Persistent = true;
+            };
+          };
+          langfuse-mode-radar = {
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+              OnCalendar = "*-*-* 00:30:00";
+              Persistent = false;
+            };
           };
         };
       };
