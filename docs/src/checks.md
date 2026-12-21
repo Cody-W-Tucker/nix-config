@@ -30,10 +30,10 @@ You run `update` after merge; see [Building and updating](getting-started.md).
 | `nix flake check` | Run all checks: the five lint checks, `docs`, `nightly-inputs`, and the workaround probes |
 | `nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}` | Run only the five lint checks |
 | `nix build .#checks.x86_64-linux.<name>` | Run one check, such as `docs` or `nightly-inputs` |
-| `nix run .#host-build` | Discover and request both host closures and every check in one native build. Nix reuses the check outputs cached from `nix flake check`. Diagnostics appear only if that build fails. |
+| `nix run .#host-build` | Discover and request both host closures and every check in one native build. Nix reuses the check outputs cached from `nix flake check`. Diagnostics appear only if that build fails. It also verifies each candidate's `default.target` ordering. |
 | `nixos-rebuild build --flake .#<host>` | Build a host without activating it |
 
-The host-build gate submits every host and every check together, discovered from the flake rather than listed by hand. It catches a repair after the lint step that breaks a check. You see no comparison output on success. On failure, it shows what changed in each changed host since the base.
+The host-build gate submits every host and every check together, discovered from the flake rather than listed by hand. It catches a repair after the lint step that breaks a check. You see no comparison output on success. On failure, it shows what changed in each changed host since the base. A systemd ordering cycle fails the gate even when the build itself succeeds, because systemd can drop affected jobs and still exit 0 at boot.
 
 New files must be `git add`ed before Nix sees them.
 
@@ -58,6 +58,7 @@ The four official Hermes plugins (homeassistant, langfuse, advanced-delegation, 
 | Ruff's Python lint configuration | [`ruff.toml`](../../ruff.toml) |
 | The lint step and host-build gate | [`.no-mistakes.yaml`](../../.no-mistakes.yaml) |
 | The host build | [`packages/host-build/package.nix`](../../packages/host-build/package.nix) |
+| Candidate boot-order verification | [`modules/observability/runtime-truth.nix`](../../modules/observability/runtime-truth.nix) |
 | Shared rule selections | [`checks/playbook.yml`](../../checks/playbook.yml) |
 | Lint rules | [`checks/rules`](../../checks/rules) |
 | The comment rule in the agents | [`modules/ai/harness/harness.nix`](../../modules/ai/harness/harness.nix) |
