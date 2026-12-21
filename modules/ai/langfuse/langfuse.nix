@@ -29,8 +29,7 @@
       bridge = "br-langfuse";
       memoryObserve =
         inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.memory-observe;
-      modeRadar =
-        inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.mode-radar;
+      modeRadar = inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.mode-radar;
     in
     {
       codyos.homepage.cards.Langfuse = {
