@@ -11,7 +11,7 @@ For a goal that splits into parallel pieces, you approve the pieces first. Agent
 | `update`         | Pulls `main`, switches beast, then pushes a local commit if there is one. |
 | `update --nas`   | Switches beast, then the NAS over SSH                                           |
 
-`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. See [Checks and standards](checks.md). If the switch fails, nothing is pushed. `update --nas` also deploys to the NAS after the push. The NAS step stops if its checkout has uncommitted changes or cannot fast-forward.
+`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. See [Checks and standards](checks.md). If the switch fails, nothing is pushed. A candidate with a systemd ordering cycle stops the switch before activation. `update --nas` also deploys to the NAS after the push. The NAS step stops if its checkout has uncommitted changes or cannot fast-forward.
 
 ## Other commands
 
@@ -34,6 +34,7 @@ For a goal that splits into parallel pieces, you approve the pieces first. Agent
 | To change | Edit |
 | --- | --- |
 | The nightly build, switch and update pull request handling | [`modules/nix/nightly-build.nix`](../../modules/nix/nightly-build.nix) |
+| Boot-order check before switching, and unresolved-failure markers | [`modules/observability/runtime-truth.nix`](../../modules/observability/runtime-truth.nix) |
 | Validating and merging the update pull request | [`modules/nix/_nightly-inputs.py`](../../modules/nix/_nightly-inputs.py) |
 | The OpenCode escalation session | [`modules/nix/_nightly-escalate.py`](../../modules/nix/_nightly-escalate.py) |
 | Agent delivery routes (pull request, parallel effort, direct to main) | The `playbook` pin in [`flake.nix`](../../flake.nix) |

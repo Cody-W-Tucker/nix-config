@@ -16,6 +16,10 @@ The everyday applications on beast. Open any of them from the launcher (`SUPER +
 
 Media keys on Bluetooth headphones control whatever is playing.
 
+## Apps still running an old version
+
+After an update, a desktop app that still runs its earlier version prompts one notification: "Restart to use the update", naming the app. Beast checks during your graphical session and does not repeat the notice for that update. Restarting the app clears it.
+
 ## Terminal extras
 
 | Command       | What happens                                                                        |
@@ -47,3 +51,4 @@ All in [`modules/apps/`](../../modules/apps):
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Apps, terminal, phone integration                | [`apps.nix`](../../modules/apps/apps.nix)                                                                            |
 | Obsidian settings, plugins, vaults                | [`_obsidian/default.nix`](../../modules/apps/_obsidian/default.nix) |
+| Stale-app restart notices                         | [`runtime-truth.nix`](../../modules/observability/runtime-truth.nix) |
