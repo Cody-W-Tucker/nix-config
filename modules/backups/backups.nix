@@ -59,7 +59,10 @@
         imports = [ ./_backup-options.nix ];
 
         sops.secrets."restic-nas-password" = { };
-        nas.backups.healthJobs = [ "postgresqlBackup" ];
+        nas.backups.healthJobs = [
+          "postgresqlBackup"
+          "restic-backups-nas-files"
+        ];
 
         services = {
           restic.backups.nas-files = {

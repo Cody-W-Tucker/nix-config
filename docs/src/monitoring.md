@@ -1,6 +1,6 @@
 # Monitoring and logs
 
-Grafana on the NAS shows metrics, logs and outbound connections of both hosts in one place. Nothing sends alerts; problems show on the dashboards only.
+Grafana on the NAS shows metrics, logs and outbound connections of both hosts in one place. Grafana sends no alerts; problems show on the dashboards.
 
 ## Dashboards
 
@@ -10,6 +10,10 @@ Grafana on the NAS shows metrics, logs and outbound connections of both hosts in
 | [uptime.homehub.tv](https://uptime.homehub.tv) | Uptime Kuma. Monitors are edited in its UI. |
 
 Backup panels stay empty while the NAS backup disk is unmounted.
+
+## Unresolved failures
+
+Run `runtime-truth failed` on a host to see what still needs attention. It lists the last unsuccessful nightly-build run, kept across a reboot, and every currently failed unit. On the NAS it also lists backups whose last run failed. A successful retry clears the entry.
 
 ## Logs
 
@@ -42,4 +46,5 @@ All in [`modules/observability/`](../../modules/observability):
 | Coding agents' Grafana access | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix) |
 | Which hosts forward logs | [`logging.nix`](../../modules/observability/logging.nix) |
 | Egress recording | [`egress-audit.nix`](../../modules/observability/egress-audit.nix) |
+| Unresolved failures after a reboot | [`runtime-truth.nix`](../../modules/observability/runtime-truth.nix), [`runtime-truth.py`](../../modules/observability/runtime-truth.py) |
 | Uptime Kuma | [`uptime-kuma.nix`](../../modules/observability/uptime-kuma.nix) |

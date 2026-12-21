@@ -119,6 +119,8 @@
         serviceConfig = {
           Type = "oneshot";
           ExecStart = "${nightlyBuild}/bin/nightly-build";
+          StateDirectory = "runtime-truth";
+          ExecStopPost = "-${pkgs.python3}/bin/python3 ${../observability/runtime-truth.py} mark %n";
           Nice = 19;
           IOSchedulingClass = "idle";
           CPUSchedulingPolicy = "batch";
