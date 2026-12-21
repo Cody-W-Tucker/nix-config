@@ -1,4 +1,4 @@
-_:
+{ inputs, ... }:
 let
   services = {
     seo = "search engines and AI assistants crawl, index and rank the client's site for priority queries";
@@ -27,17 +27,19 @@ let
   };
 in
 {
-  services.laya.classifiers.bookmark-route = distill // {
-    questions.route = {
-      type = "choice";
-      instructions = "Which one agency service is this saved source most worth inspecting for, as a method, tool or worked example for delivering that service to a client? Each service is named by the job it delivers for a client. Choose the single best fit. Answer none if no service clearly fits; sharing a topic is not enough.";
-      criteria = services // {
-        none = "no agency service clearly fits";
+  services.laya.classifiers = inputs.cognitive-assistant.lib.layaClassifiers // {
+    bookmark-route = distill // {
+      questions.route = {
+        type = "choice";
+        instructions = "Which one agency service is this saved source most worth inspecting for, as a method, tool or worked example for delivering that service to a client? Each service is named by the job it delivers for a client. Choose the single best fit. Answer none if no service clearly fits; sharing a topic is not enough.";
+        criteria = services // {
+          none = "no agency service clearly fits";
+        };
       };
-    };
-    questions.codyos = {
-      type = "noul";
-      instructions = "Could CodyOS adopt or adapt something specific from this saved source? CodyOS is a self-hosted personal operating system: self-hosted services, composable system capabilities, local models, and agents that test changes before a human approves deployment. Answer yes only if you can name both what CodyOS would borrow (a tool, capability or practice; a design pattern counts with nothing to install) and what it would improve. Sharing a topic is not enough. Yes means worth reviewing, not worth adopting. Answer regardless of whether it also fits an agency service.";
+      questions.codyos = {
+        type = "noul";
+        instructions = "Could CodyOS adopt or adapt something specific from this saved source? CodyOS is a self-hosted personal operating system: self-hosted services, composable system capabilities, local models, and agents that test changes before a human approves deployment. Answer yes only if you can name both what CodyOS would borrow (a tool, capability or practice; a design pattern counts with nothing to install) and what it would improve. Sharing a topic is not enough. Yes means worth reviewing, not worth adopting. Answer regardless of whether it also fits an agency service.";
+      };
     };
   };
 }

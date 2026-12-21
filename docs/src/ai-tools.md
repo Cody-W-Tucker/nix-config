@@ -16,6 +16,8 @@ If Langfuse still shows errors after startup, check `journalctl -u docker-langfu
 
 Every hour, the NAS adds deterministic scores to recent Cognitive-Assistant memory observations in Langfuse, so you can see them alongside the traces.
 
+At 00:30 NAS time, the NAS scores Langfuse turns from the last 48 hours with the `ca-mode-radar` local classifier. Each scored turn shows the mode requested and the mode delivered: diagnosis, execution, scaffolding or support. If the NAS is off at 00:30, that night has no catch-up run. The next night still covers the last 48 hours.
+
 Agent traces arrive with normalized tool names, using the same names as the historical Langfuse traces. A tool keeps one name in Langfuse, so `read_file` appears as `read`. `bash` and `terminal` appear as `shell`. Project pipeline waits appear as `no_mistakes`, not as shell, so pipeline time stays separate from ordinary shell time. Only requests from the NAS itself, the home network and Tailscale can submit traces to Langfuse.
 
 ## Local models
@@ -33,6 +35,8 @@ Send a text or JSON input (`state`) to `POST http://nas:8081/v1/systemone` with 
 In the llama-swap web UI, look for **Vega (Laya GPU worker)** in the running models. `laya` remains the request name for classifiers; its peer entry does not show worker residency.
 
 The `bookmark-route` classifier reads one saved bookmark (`title`, `url`, `type`, `summary`) and asks two independent questions: `route`, the single Agency service ID or `none` it is most worth inspecting for, and `codyos`, yes or no for whether CodyOS could adopt or adapt something specific from it. Vega answers each question or sends it to Jev, and Jev's confident answers are kept as training labels.
+
+The nightly Langfuse scores above come from the `ca-mode-radar` classifier.
 
 To confirm labels, pipe JSON (one object, or one per line) with `classifier`, `state` and `gold` to `sudo -u laya laya-feedback` on the NAS. `--source imported` loads bulk labels that were not individually checked. A confirmed label overrides an imported one, and both override a fallback answer. Your edits to bookmark lists also become confirmed labels (see [sorted bookmarks](feeds-and-bookmarks.md#sorted-bookmarks)). Labels and learned heads stay in `/var/lib/laya`; changing a classifier's question text starts a new set. Labels are backed up. Learned heads are not, because the refit rebuilds them from the labels.
 
