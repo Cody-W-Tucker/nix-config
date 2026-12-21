@@ -55,6 +55,7 @@
             "home.packages.sqlite"
             "home.packages.inbox"
             "home.packages.experiment"
+            "home.packages.ca-research"
           ];
         };
       };

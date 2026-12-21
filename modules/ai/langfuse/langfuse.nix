@@ -160,7 +160,7 @@
               ];
               serviceConfig = {
                 Type = "oneshot";
-                ExecStart = "${modeRadar}/bin/mode-radar --hours 24 --laya-url http://127.0.0.1:${toString endpoint.layaPort}";
+                ExecStart = "${modeRadar}/bin/mode-radar --hours 48 --laya-url http://127.0.0.1:${toString endpoint.layaPort}";
                 TimeoutStartSec = "25min";
                 EnvironmentFile = config.sops.templates."langfuse-memory-env".path;
                 DynamicUser = true;
