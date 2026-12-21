@@ -150,6 +150,10 @@
             };
             langfuse-mode-radar = {
               description = "Classify recent Langfuse turns with local Laya after hours";
+              wants = [
+                "laya.service"
+                "docker-langfuse-web.service"
+              ];
               after = [
                 "laya.service"
                 "docker-langfuse-web.service"
