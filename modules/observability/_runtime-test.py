@@ -1,10 +1,9 @@
 import os
-from pathlib import Path
 import runpy
 import subprocess
 import sys
 import tempfile
-
+from pathlib import Path
 
 source, tool = sys.argv[1:]
 runtime = runpy.run_path(source)
@@ -23,5 +22,5 @@ with tempfile.TemporaryDirectory() as directory:
     command = [tool, "verify", "a.target"]
     subprocess.run(command, check=True)
     b.write_text("[Unit]\nAfter=a.target\n")
-    cycle = subprocess.run(command, capture_output=True, text=True)
+    cycle = subprocess.run(command, capture_output=True, check=False, text=True)
     assert cycle.returncode and "ordering cycle" in cycle.stderr.lower(), cycle.stderr

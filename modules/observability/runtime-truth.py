@@ -1,13 +1,13 @@
 """Inspect user applications, persistent job results and systemd ordering."""
 
 import argparse
-import pwd
 import os
-from pathlib import Path
+import pwd
 import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 
 def root(path):
@@ -19,16 +19,25 @@ def name(path):
 
 
 def closure(paths):
-    return set(map(Path, subprocess.check_output(
-        ["nix-store", "-qR", *paths], text=True
-    ).splitlines()))
+    return set(
+        map(
+            Path,
+            subprocess.check_output(
+                ["nix-store", "-qR", *paths], text=True
+            ).splitlines(),
+        )
+    )
 
 
 def stale(current, previous, executables):
     installed = {name(p) for p in current}
     for path in executables:
         package = root(path)
-        if package in previous and package not in current and name(package) in installed:
+        if (
+            package in previous
+            and package not in current
+            and name(package) in installed
+        ):
             yield name(package)
 
 
@@ -49,23 +58,35 @@ def processes():
 def apps(notify):
     profile = Path("etc/profiles/per-user") / pwd.getpwuid(os.getuid()).pw_name
     current = (Path("/") / profile).resolve(strict=True)
-    history = {p.resolve() for p in Path("/nix/var/nix/profiles").glob(
-        f"system-*-link/{profile}") if p.exists()} - {current}
+    history = {
+        p.resolve()
+        for p in Path("/nix/var/nix/profiles").glob(f"system-*-link/{profile}")
+        if p.exists()
+    } - {current}
     if not history:
         print("No previous user profile available")
         return
     packages = closure([current])
-    desktop = {name(p) for entry in current.glob("share/applications/*.desktop")
-               if (p := root(entry.resolve()))}
+    desktop = {
+        name(p)
+        for entry in current.glob("share/applications/*.desktop")
+        if (p := root(entry.resolve()))
+    }
     candidates = set(stale(packages, closure(history), processes())) & desktop
     for app in sorted(candidates):
         print("Restart candidate:", app)
     if notify:
-        cache = Path(os.getenv("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "runtime-truth"
+        cache = (
+            Path(os.getenv("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+            / "runtime-truth"
+        )
         seen = set(cache.read_text().splitlines()) if cache.exists() else set()
         fresh = sorted(app for app in candidates if f"{current}/{app}" not in seen)
         if fresh:
-            subprocess.run(["notify-send", "--", "Restart to use the update", ", ".join(fresh)], check=True)
+            subprocess.run(
+                ["notify-send", "--", "Restart to use the update", ", ".join(fresh)],
+                check=True,
+            )
         cache.write_text("".join(f"{current}/{app}\n" for app in sorted(candidates)))
 
 
@@ -85,7 +106,9 @@ def marker(directory, unit, result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["apps", "notify", "failed", "mark", "verify"])
+    parser.add_argument(
+        "action", choices=["apps", "notify", "failed", "mark", "verify"]
+    )
     parser.add_argument("unit", nargs="?")
     args = parser.parse_args()
     state = Path("/var/lib/runtime-truth")
@@ -101,21 +124,40 @@ def main():
                 print("Last unsuccessful run:", path.name, path.read_text().strip())
             except FileNotFoundError:
                 continue
-        for path in sorted(Path("/var/lib/node-exporter-textfile").glob("nas_backup_*.prom")):
-            match = re.search(r'^nas_backup_status\{backup="([^"]+)"\} 0$', path.read_text(), re.M)
+        for path in sorted(
+            Path("/var/lib/node-exporter-textfile").glob("nas_backup_*.prom")
+        ):
+            match = re.search(
+                r'^nas_backup_status\{backup="([^"]+)"\} 0$',
+                path.read_text(),
+                re.MULTILINE,
+            )
             if match:
                 print("Last unsuccessful backup:", match[1] + ".service")
         subprocess.run(["systemctl", "--failed", "--no-pager"], check=True)
         if os.getenv("XDG_RUNTIME_DIR"):
-            subprocess.run(["systemctl", "--user", "--failed", "--no-pager"], check=True)
+            subprocess.run(
+                ["systemctl", "--user", "--failed", "--no-pager"], check=True
+            )
     else:
-        result = subprocess.run([
-            "systemd-analyze", "verify", "--man=no", "--generators=no",
-            "--", args.unit or "default.target",
-        ], env={**os.environ, "LC_ALL": "C", "SYSTEMD_LOG_TARGET": "auto"},
-            stderr=subprocess.PIPE, text=True)
+        result = subprocess.run(
+            [
+                "systemd-analyze",
+                "verify",
+                "--man=no",
+                "--generators=no",
+                "--",
+                args.unit or "default.target",
+            ],
+            check=False,
+            env={**os.environ, "LC_ALL": "C", "SYSTEMD_LOG_TARGET": "auto"},
+            stderr=subprocess.PIPE,
+            text=True,
+        )
         sys.stderr.write(result.stderr)
-        raise SystemExit(result.returncode or int("ordering cycle" in result.stderr.lower()))
+        raise SystemExit(
+            result.returncode or int("ordering cycle" in result.stderr.lower())
+        )
 
 
 if __name__ == "__main__":
