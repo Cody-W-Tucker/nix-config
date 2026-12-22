@@ -38,30 +38,44 @@
         };
       };
 
-      services.authelia.instances.main.settings.identity_providers.oidc.clients = [
-        {
-          client_id = "horae";
-          client_name = "Horae";
-          client_secret = ''{{ secret "${config.sops.secrets."horae-oidc-client-secret-hash".path}" }}'';
-          public = false;
-          authorization_policy = "one_factor";
-          redirect_uris = [ "https://${host}/auth/callback" ];
-          scopes = [
-            "openid"
-            "profile"
-            "email"
-          ];
-          response_types = [ "code" ];
-          grant_types = [ "authorization_code" ];
-          token_endpoint_auth_method = "client_secret_basic";
-        }
-      ];
+      services.authelia.instances.main.settings.identity_providers.oidc = {
+        claims_policies.horae.id_token = [
+          "email"
+          "email_verified"
+          "name"
+          "preferred_username"
+        ];
+        clients = [
+          {
+            client_id = "horae";
+            client_name = "Horae";
+            client_secret = ''{{ secret "${config.sops.secrets."horae-oidc-client-secret-hash".path}" }}'';
+            public = false;
+            authorization_policy = "one_factor";
+            claims_policy = "horae";
+            redirect_uris = [ "https://${host}/auth/callback" ];
+            scopes = [
+              "openid"
+              "profile"
+              "email"
+            ];
+            response_types = [ "code" ];
+            grant_types = [ "authorization_code" ];
+            token_endpoint_auth_method = "client_secret_basic";
+          }
+        ];
+      };
+
+      environment.systemPackages = [ config.services.horae.package ];
 
       services.horae = {
         enable = true;
         package = inputs.horae.packages.${pkgs.stdenv.hostPlatform.system}.default;
         inherit port;
-        database.createLocally = true;
+        database = {
+          createLocally = true;
+          backup.enable = false;
+        };
         secretKeyFile = config.sops.templates."horae-env".path;
         api.cursorKeyFile = config.sops.secrets."horae-api-cursor-key".path;
       };

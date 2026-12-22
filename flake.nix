@@ -90,10 +90,7 @@
       url = "github:zzzubair/hermes-agenda";
       flake = false;
     };
-    horae = {
-      url = "github:numtide/horae";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+    horae.url = "github:numtide/horae";
     neovim-99 = {
       url = "github:ThePrimeagen/99";
       flake = false;
