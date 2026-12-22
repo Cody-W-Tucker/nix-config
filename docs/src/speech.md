@@ -6,7 +6,15 @@ On beast you dictate into any window with Hex and talk with Hermes aloud. Messag
 
 Dictation is [Hex](https://github.com/anomalyco/hex), running locally on beast with the `parakeet_unified_en` model. Hex downloads that model itself through its `hex-model` user service; it is not in the Nix store. Hex autostarts with the graphical session.
 
-Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at the cursor. `SUPER + Shift + Escape` pastes the last dictation again.
+Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at the cursor.
+
+- `SUPER + Shift + Escape` pastes the last dictation again.
+- `SUPER + Ctrl + Escape` is raw dictation.
+- `SUPER + Alt + Escape` cancels dictation in progress.
+- `SUPER + A` starts an Annotate capture your agent can inspect afterwards. For your first capture, pick a screen within five seconds or it fails; later captures reuse that pick.
+- `SUPER + M` records a meeting; `SUPER + Shift + M` stops it.
+
+Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. The same agents get Hex's hex, hex-annotate and hex-personal-commands skills.
 
 ## Talking to Hermes
 

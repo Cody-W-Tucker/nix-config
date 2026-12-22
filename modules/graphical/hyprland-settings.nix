@@ -105,6 +105,11 @@
         (execBind "${mainMod} + P" "pkill -SIGUSR1 waybar")
         (execBind "${mainMod} + Escape" "hex dictation toggle")
         (execBind "${mainMod} + SHIFT + Escape" "hex paste-last")
+        (execBind "${mainMod} + CTRL + Escape" "hex dictation toggle --raw")
+        (execBind "${mainMod} + ALT + Escape" "hex dictation cancel")
+        (actionBind "${mainMod} + A" (lua ''hl.dsp.global("anomaly.hex:capture")''))
+        (execBind "${mainMod} + M" "hex meetings record")
+        (execBind "${mainMod} + SHIFT + M" "hex meetings stop")
       ];
 
       mediaBinds = [
