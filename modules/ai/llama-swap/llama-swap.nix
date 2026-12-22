@@ -3,7 +3,7 @@
   den.aspects = {
     nas.includes = [ den.aspects.llama-swap ];
     llama-swap.meta.need = {
-      experience = "Local models answer my apps, my agents and my dictation.";
+      experience = "Local models answer my apps, my agents and my voice notes.";
       partOf = "local-ai";
       servedBy = [
         "systemd.services.speech-history"
@@ -85,7 +85,6 @@
         embed = "qwen3-embedding-0.6b";
         rerank = "hs-rerank-1";
         stt = "fluid-speech-pro-clean";
-        cleanup = "s1-mini";
         tts = "kokoro-82m";
         vega = "vega";
       };
@@ -123,7 +122,7 @@
               sets = {
                 summarization = "summary & embed";
                 chat = "text";
-                audio = "stt & cleanup & tts & embed";
+                audio = "stt & tts & embed";
                 classify = "vega & embed";
                 reranking = "rerank & (+audio | +classify)";
               };

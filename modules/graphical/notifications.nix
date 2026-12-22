@@ -76,10 +76,6 @@
             };
           };
           notification-visibility = {
-            voice-input = {
-              state = "ignored";
-              summary = "Voice Input";
-            };
             kdeconnect-sms = {
               state = "shown";
               app-name = "KDE Connect";
