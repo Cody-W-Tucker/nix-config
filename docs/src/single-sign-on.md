@@ -18,10 +18,13 @@ A protected app from the list below sends you to [auth.homehub.tv](https://auth.
 | Paperless, Paperless-GPT | [paperless.homehub.tv](https://paperless.homehub.tv), [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) |
 | Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) |
 | Horae | [time.homehub.tv](https://time.homehub.tv) |
+| Mealie | [mealie.homehub.tv](https://mealie.homehub.tv) |
 
 After a single sign-in, Sonarr, Radarr, Readarr, Lidarr, Prowlarr, Bazarr, Paperless, and Grafana open straight away with no second login. Uptime Kuma still shows its own login screen.
 
 Horae differs from the other protected apps. It shows its own sign-in screen first. You start sign-in on that screen, then continue at [auth.homehub.tv](https://auth.homehub.tv).
+
+Opening Mealie sends you straight to [auth.homehub.tv](https://auth.homehub.tv). A first sign-in creates your Mealie account. Adding `?direct=1` to the Mealie URL shows its own sign-in screen instead.
 
 ## Changing it
 

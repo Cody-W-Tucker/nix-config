@@ -9,7 +9,7 @@ The NAS's web apps, each at `https://<name>.homehub.tv` with a valid certificate
 | Homepage | [homehub.tv](https://homehub.tv) | Dashboard: app links, NAS CPU, memory, temperature, disk, weather |
 | Karakeep | [karakeep.homehub.tv](https://karakeep.homehub.tv) | Bookmarks; a local-LLM summary and tags appear shortly after saving |
 | Miniflux | [rss.homehub.tv](https://rss.homehub.tv) | RSS. See [Feeds and bookmarks](feeds-and-bookmarks.md). |
-| Mealie | [mealie.homehub.tv](https://mealie.homehub.tv) | Recipes (no Homepage card) |
+| Mealie | [mealie.homehub.tv](https://mealie.homehub.tv) | Recipes. See [Single sign-on](single-sign-on.md). |
 | Actual Budget | [budget.homehub.tv](https://budget.homehub.tv) | Budget |
 | Dawarich | [tracker.homehub.tv](https://tracker.homehub.tv) | Location history |
 | Home Assistant | [home-assistant.homehub.tv](https://home-assistant.homehub.tv) | Home automation |
