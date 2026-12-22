@@ -26,6 +26,7 @@
       packages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       bankInstructions = {
         cody = "This bank holds Cody's cross-project preferences and personal context. Hermes auto-retains conversation turns here.";
+        jordan = "This bank holds Jordan's preferences and personal context. Her Hermes auto-retains conversation turns here.";
       };
       hardened = {
         User = "hindsight";
