@@ -47,6 +47,8 @@ Hermes keeps its databases in `/var/lib/hermes/.hermes`. Each export in `/mnt/ba
 4. Run `sudo chown hermes:hermes` on the copied file.
 5. Start Hermes: `sudo systemctl start hermes-agent`.
 
+Jordan's Hermes is backed up the same way. Its databases live in `/var/lib/hermes-jordan/.hermes`; exports go to `/mnt/backup/backups/hermes-jordan/`. Restore her databases with `hermes-jordan` and `hermes-jordan:hermes-jordan` in place of `hermes`.
+
 ### Langfuse
 
 Langfuse keeps traces in ClickHouse and accounts, projects and settings in Postgres. The 05:00 run replaces `clickhouse.zip` and `postgres.sql` in `/mnt/backup/backups/langfuse/`. For an older night, restore that folder from Restic first.
