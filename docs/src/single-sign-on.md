@@ -21,6 +21,8 @@ A protected app from the list below sends you to [auth.homehub.tv](https://auth.
 
 After a single sign-in, Sonarr, Radarr, Readarr, Lidarr, Prowlarr, Bazarr, Paperless, and Grafana open straight away with no second login. Uptime Kuma still shows its own login screen.
 
+Horae differs from the other protected apps. It shows its own sign-in screen first. You start sign-in on that screen, then continue at [auth.homehub.tv](https://auth.homehub.tv).
+
 ## Changing it
 
 | To change | Edit |
