@@ -1096,7 +1096,6 @@
         "stylix": "stylix",
         "vpn-confinement": "vpn-confinement",
         "whatchanged-yazi": "whatchanged-yazi",
-        "whisper-diarization": "whisper-diarization",
         "yazi-plugins": "yazi-plugins",
         "zen-browser": "zen-browser"
       }
@@ -1400,26 +1399,6 @@
       "original": {
         "owner": "WhoSowSee",
         "repo": "whatchanged.yazi",
-        "type": "github"
-      }
-    },
-    "whisper-diarization": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791819368,
-        "narHash": "sha256-Nj0HcE/Pm7i3TKi4CmiX+tOpkoA3CcD3iWz+UFII7KE=",
-        "owner": "Cody-W-Tucker",
-        "repo": "whisper-diarization",
-        "rev": "01a42ba0eff623d32ec05fb9148526fa92c66a4b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "whisper-diarization",
         "type": "github"
       }
     },

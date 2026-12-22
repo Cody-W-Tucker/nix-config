@@ -63,7 +63,7 @@ in
     batchSize = 512;
     ubatchSize = 512;
     flashAttention = true;
-    ttl = 300;
+    ttl = 0;
     gpuLayers = 999;
     extraArgs = args "--fit off --embeddings --pooling last --parallel 8 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
   };

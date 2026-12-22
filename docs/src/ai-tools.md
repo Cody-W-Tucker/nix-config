@@ -22,7 +22,7 @@ Agent traces arrive with normalized tool names, using the same names as the hist
 
 ## Local models
 
-Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). Dictation on beast is the exception: Hex runs locally on beast, not on the NAS (see [Speech](speech.md)). A model loads on request, so the first answer after a pause can take longer. Embeddings can stay loaded when you switch between 4B summarization and transcription. Inkling 2 Mini, OCR and diarization each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
+Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). Dictation on beast is the exception: Hex runs locally on beast, not on the NAS (see [Speech](speech.md)). A model loads on request, so the first answer after a pause can take longer. The embedding model (`qwen3-embedding-0.6b`) and the reranker (`hs-rerank-1`, used by Hindsight search) stay loaded once loaded. They stay alongside the 4B summarization, audio, or Vega classifier models, so switching between summarization, transcription and search does not reload them. Inkling 2 Mini and OCR each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
 
 The 4B, 9B, embedding and OCR models need enough GPU memory for all their layers. If there is not enough room, they can fail to load instead of running partly on the CPU. Inkling 2 Mini can use both GPU and CPU memory.
 
@@ -30,7 +30,7 @@ If a multimodal GGUF rejects images with `image input is not supported`, check t
 
 ## Local classifiers
 
-Send a text or JSON input (`state`) to `POST http://nas:8081/v1/systemone` with `model: "laya"`. Vega runs on the GPU in its own worker; embeddings stay loaded alongside it. `journalctl -u laya` shows errors. Name a classifier from `modules/ai/llama-swap/_classifiers.nix` with `classifier` (optionally `questions` as a list of its question IDs), or send your own typed `questions` instead. Each answer names its `source`: `vega`, `fallback` (an OpenCode Go decision model, Jev 1.14 by default, answered for review), or `unresolved` (neither was confident). For a fallback, read `label`; the model's raw answer is under `fallback`. Questions Vega is unsure about leave the NAS unless the classifier's `teacher` is `null`.
+Send a text or JSON input (`state`) to `POST http://nas:8081/v1/systemone` with `model: "laya"`. Vega runs on the GPU in its own worker; embeddings and the reranker stay loaded alongside it. `journalctl -u laya` shows errors. Name a classifier from `modules/ai/llama-swap/_classifiers.nix` with `classifier` (optionally `questions` as a list of its question IDs), or send your own typed `questions` instead. Each answer names its `source`: `vega`, `fallback` (an OpenCode Go decision model, Jev 1.14 by default, answered for review), or `unresolved` (neither was confident). For a fallback, read `label`; the model's raw answer is under `fallback`. Questions Vega is unsure about leave the NAS unless the classifier's `teacher` is `null`.
 
 In the llama-swap web UI, look for **Vega (Laya GPU worker)** in the running models. `laya` remains the request name for classifiers; its peer entry does not show worker residency.
 

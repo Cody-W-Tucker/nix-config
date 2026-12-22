@@ -24,7 +24,7 @@ Talk with Hermes through Grok Live on beast, signed in with the SuperGrok subscr
 
 OpenAI-style endpoints listen on `http://nas:8081/v1`. Every Fluid transcription from any client stays on the NAS with its text and the vocabulary fixes applied. This covers voice notes and HTTP clients, not dictation on beast, which Hex handles locally. The audio is deleted after 30 days; the text is kept and backed up. When that history service is down, transcription still works without the fixes.
 
-NAS speech models load at the first voice note or HTTP transcription request. They leave the NAS graphics card after 30 seconds without a request. The first request can take longer while they load or wait for another model.
+NAS speech models load on first use. Fluid transcription stays loaded once loaded. The Kokoro voice leaves the NAS graphics card after 30 seconds without a request. The first request can take longer while a model loads or waits for another model.
 
 ```bash
 # Speech to text
@@ -35,12 +35,7 @@ curl -s http://nas:8081/v1/audio/transcriptions -F file=@note.m4a \
 curl -s http://nas:8081/v1/audio/speech -H 'Content-Type: application/json' \
   -d '{"model": "kokoro-82m", "input": "Hello.", "voice": "af_heart"}' -o hello.mp3
 
-# Meeting recording, split by speaker (optional: num_speakers, min_speakers, max_speakers)
-curl -s http://nas:8081/v1/audio/transcriptions -F file=@meeting.wav \
-  -F model=whisper-diarization -F response_format=diarized_json | jq .
 ```
-
-`whisper-diarization` handles one recording at a time, and answers a second request with `503`. While building the speaker cache, the server logs a warning for each segment shorter than 0.3 seconds and skips it. The build still succeeds with at least one usable speaker label.
 
 ## Changing it
 

@@ -77,10 +77,6 @@
       url = "github:Cody-W-Tucker/miniflux-curator";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    whisper-diarization = {
-      url = "github:Cody-W-Tucker/whisper-diarization";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

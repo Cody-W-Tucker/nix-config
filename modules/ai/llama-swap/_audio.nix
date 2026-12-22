@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
 }:
 let
@@ -10,9 +9,6 @@ let
   user = config.codyos.site.user.name;
   group = "users";
 
-  diarizationEnrollmentDir = "/var/lib/llama-swap/diarization/enrollment";
-  diarizationEmbeddingCache = "/var/lib/llama-swap/diarization/embedding-cache";
-  diarizationCache = "/var/cache/llama-swap/whisperx";
   speechHistoryDir = "/var/lib/llama-swap/speech-history";
   speechHistoryUrl = "http://127.0.0.1:${toString endpoint.speechHistoryPort}";
 
@@ -60,26 +56,9 @@ let
       uvicorn
     ]
   );
-  whisperDiarization = inputs.whisper-diarization.lib.${pkgs.stdenv.hostPlatform.system}.mkPackage {
-    python = pkgs.python313.withPackages (
-      ps: with ps; [
-        fastapi
-        python-multipart
-        ps.torch
-        uvicorn
-        whisperx
-      ]
-    );
-  };
   kokoroAssets = pkgs.kokoro-assets;
 in
 {
-  sops.secrets."huggingface-read" = {
-    owner = user;
-    inherit group;
-    mode = "0400";
-  };
-
   playbook.workarounds.kokoro-local-voices = {
     reason = "kokoro offers no way to load its model, config and voices from local files, so kokoro-openai-server.py replaces hf_hub_download in huggingface_hub and the kokoro modules with a lookup in the pre-fetched kokoro assets. No release reports offline support, so obsolete stays false.";
     upstream = "https://github.com/hexgrad/kokoro/issues/279";
@@ -108,21 +87,6 @@ in
           --history-url ${speechHistoryUrl}
       '';
     };
-    "whisper-diarization" = {
-      ttl = 0;
-      cmd = ''
-        env HOME=${diarizationCache} \
-        ${whisperDiarization}/bin/whisper-diarization \
-          --host 127.0.0.1 \
-          --port ''${PORT} \
-          --model-id whisper-diarization \
-          --device cuda \
-          --compute-type float16 \
-          --download-root ${diarizationCache} \
-          --enrollment-dir ${diarizationEnrollmentDir} \
-          --hf-token-path ${config.sops.secrets."huggingface-read".path}
-      '';
-    };
     "kokoro-82m" = {
       ttl = 30;
       cmd = ''
@@ -141,17 +105,8 @@ in
 
   systemd = {
     tmpfiles.rules = [
-      "d ${diarizationCache} 0755 ${user} ${group} - -"
-      "d ${diarizationEnrollmentDir} 0750 ${user} ${group} - -"
-      "d ${diarizationEmbeddingCache} 0750 ${user} ${group} - -"
       "d ${speechHistoryDir} 0750 ${user} ${group} - -"
       "d ${speechHistoryDir}/audio 0750 ${user} ${group} 30d -"
-    ];
-
-    services.llama-swap.serviceConfig.ReadWritePaths = lib.mkAfter [
-      diarizationCache
-      diarizationEnrollmentDir
-      diarizationEmbeddingCache
     ];
 
     services.speech-history = {
