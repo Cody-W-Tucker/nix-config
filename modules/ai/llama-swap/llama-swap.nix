@@ -112,7 +112,7 @@
             // {
               ${matrixModels.rerank} = {
                 cmd = "${lib.getExe pkgs.hs-rerank} --port \${PORT}";
-                ttl = 30;
+                ttl = 0;
               };
             };
           routing.router = {
@@ -120,11 +120,10 @@
             settings.matrix = {
               vars = matrixModels;
               sets = {
-                summarization = "summary & embed";
+                summarization = "summary & embed & rerank";
                 chat = "text";
-                audio = "stt & tts & embed";
-                classify = "vega & embed";
-                reranking = "rerank & (+audio | +classify)";
+                audio = "stt & tts & embed & rerank";
+                classify = "vega & embed & rerank";
               };
             };
           };

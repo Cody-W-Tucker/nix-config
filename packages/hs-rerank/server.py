@@ -22,9 +22,12 @@ def main():
     args = parser.parse_args()
 
     encoder = CrossEncoder(
-        args.model, device="cuda", max_length=2048, local_files_only=True
+        args.model,
+        device="cuda",
+        max_length=2048,
+        local_files_only=True,
+        model_kwargs={"torch_dtype": torch.float16},
     )
-    encoder.model.half()
     if not torch.isfinite(
         torch.as_tensor(encoder.predict([("warmup", "warmup")]))
     ).all():
@@ -43,7 +46,7 @@ def main():
             try:
                 scores = encoder.predict(
                     [(request.query, document) for document in request.documents],
-                    batch_size=8,
+                    batch_size=4,
                     show_progress_bar=False,
                 )
             finally:
