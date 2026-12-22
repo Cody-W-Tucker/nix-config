@@ -216,6 +216,7 @@
           api_url = "http://127.0.0.1:8888";
           bank_id = "cody";
           auto_retain = true;
+          retain_every_n_turns = 5;
           auto_recall = true;
           memory_mode = "hybrid";
           recall_min_scores.reranker = 0.05;
