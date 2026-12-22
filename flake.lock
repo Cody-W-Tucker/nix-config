@@ -516,6 +516,29 @@
         "type": "github"
       }
     },
+    "hex": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797902397,
+        "narHash": "sha256-2LMKg4cdsSOagTBcloEQGm0KlzhfTJ4i3H6Ni8o09M4=",
+        "owner": "anomalyco",
+        "repo": "hex",
+        "rev": "d36b0d6f464bc435704b8767e91d3074103ab74f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "hex",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -1051,6 +1074,7 @@
         "googleworkspace-cli": "googleworkspace-cli",
         "hermes-agenda": "hermes-agenda",
         "hermes-agent": "hermes-agent",
+        "hex": "hex",
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
         "import-tree": "import-tree",

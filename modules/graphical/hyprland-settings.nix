@@ -103,9 +103,8 @@
         (actionBind "${mainMod} + E" (lua ''hl.dsp.workspace.toggle_special("think")''))
         (actionBind "${mainMod} + Y" (lua ''hl.dsp.workspace.toggle_special("media")''))
         (execBind "${mainMod} + P" "pkill -SIGUSR1 waybar")
-        (execBind "${mainMod} + Escape" "llama-dictate toggle")
-        (execBind "${mainMod} + SHIFT + Escape" "llama-dictate recover")
-        (execBind "${mainMod} + CTRL + Escape" "llama-dictate fix")
+        (execBind "${mainMod} + Escape" "hex dictation toggle")
+        (execBind "${mainMod} + SHIFT + Escape" "hex paste-last")
       ];
 
       mediaBinds = [

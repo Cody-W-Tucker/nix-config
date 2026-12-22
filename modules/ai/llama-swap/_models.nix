@@ -81,18 +81,4 @@ in
     gpuLayers = 999;
     extraArgs = args "--samplers top_k --top-k 1 --temp 0 --repeat-penalty 1.1 --repeat-last-n 256 --cache-type-k q8_0 --fit off";
   };
-  "s1-mini" = {
-    file =
-      hf "superwhisper/s1-mini-GGUF" "34add00a48a2e5d24e5a4ee5405a99620a3a240c" "s1-mini-q4_k_m.gguf"
-        "3b41ebe2502cbd03e811d5d16b022f5ab551eda58d62597d152f89535003c634";
-    contextSize = 8192;
-    batchSize = 512;
-    ubatchSize = 512;
-    ttl = 0;
-    gpuLayers = 999;
-    extraArgs =
-      args "--fit off --jinja --chat-template-kwargs"
-      ++ [ "{\"enable_thinking\":false}" ]
-      ++ args "--temp 0";
-  };
 }
