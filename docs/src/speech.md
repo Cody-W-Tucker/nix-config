@@ -11,7 +11,7 @@ Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at
 - `SUPER + Shift + Escape` pastes the last dictation again.
 - `SUPER + Ctrl + Escape` is raw dictation.
 - `SUPER + Alt + Escape` cancels dictation in progress.
-- `SUPER + A` starts an Annotate capture your agent can inspect afterwards.
+- `SUPER + A` starts an Annotate capture your agent can inspect afterwards. For your first capture, pick a screen within five seconds or it fails; later captures reuse that pick.
 - `SUPER + M` records a meeting; `SUPER + Shift + M` stops it.
 
 Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. The same agents get Hex's hex, hex-annotate and hex-personal-commands skills.
