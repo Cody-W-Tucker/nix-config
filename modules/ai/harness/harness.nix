@@ -47,6 +47,13 @@
             "home.packages.ratchet"
           ];
         };
+        agents-verified = {
+          experience = "Every change an agent makes is verified automatically, so problems get caught before they reach me.";
+          partOf = "agents";
+          servedBy = [
+            "systemd.user.services.no-mistakes-daemon"
+          ];
+        };
         agents-learn = {
           experience = "What agents learned in past sessions comes back in later ones, and they tell me when the system gets in their way.";
           partOf = "agents";
