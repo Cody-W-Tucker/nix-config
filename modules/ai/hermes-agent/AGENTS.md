@@ -6,9 +6,9 @@ Keep `den.aspects.hermes-agent` together. `hermes-agent.nix` owns the pinned mod
 - `context.nix` owns MCP and bridges QMD and deja as Cody without mounting his home into Hermes.
 - `reading.nix` owns Miniflux and the loopback Calibre importer (`/epub`, `/reading`). Keep the Calibre-Web login in the Reading-shelf helper.
 - `budget.nix` runs `actual` via `npx` at the loopback server's version. Keep its password and sync ID in `hermes-budget-env`.
-- Hermes installs and owns specialist profiles from `prompts/bots/<name>/`, including SOUL and skills. Profiles share the `hermes` user and cannot isolate people or secrets. Use Nix for a separate system user when a bot runs unattended, has terminal, file or browser access, or belongs to another person.
+- Hermes installs and owns specialist profiles from `prompts/bots/<name>/`, including SOUL and skills. Profiles share the `hermes` user and cannot isolate people or secrets. Use Nix for a separate system user when a bot runs unattended, has terminal, file or browser access, or belongs to another person. `modules/ai/hermes-jordan` is that case: a second gateway under its own user that reuses this package and the upstream `moduleCommon.nix` helpers, joins `codyos.hermes-agent.egressUsers`, and keeps its own SOPS env and Hindsight bank.
 
-- The gateway (`hermes-agent`) is the only Hermes process. It serves the Webapp
+- The gateway (`hermes-agent`) is the only Hermes process for Cody. It serves the Webapp
   on 9119 for Desktop and browsers. Do not bring back a Home Manager gateway, `backend.mode` or a
   `hermes dashboard` unit: each is a second copy of Hermes that runs its own
   chats and needs every unit-level fix applied twice.

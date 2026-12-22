@@ -1,14 +1,41 @@
 {
   den.aspects.hermes-agent.nixos =
-    { config, ... }:
+    { config, lib, ... }:
     let
       inherit (config.services.hermes-agent) user;
+      egressUsers = config.codyos.hermes-agent.egressUsers;
       inherit (config.codyos.site) lan;
       owner = config.codyos.site.user.name;
       endpoint = import ./_endpoint.nix;
     in
     {
-      networking.nftables.tables.hermes-egress = {
+      options.codyos.hermes-agent = {
+        egressUsers = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = "System users whose outbound traffic follows the Hermes egress policy.";
+        };
+        inaccessiblePaths = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          readOnly = true;
+          default = [
+            "/home"
+            "/root"
+            "-/mnt/backup/backups"
+            "-/mnt/appdata"
+            "-/run/tailscale"
+            "-/run/nscd"
+            "-/run/ssh-unix-local"
+            "-/run/postgresql"
+            "-/run/docker.sock"
+          ];
+          description = "Paths every Hermes unit hides with InaccessiblePaths.";
+        };
+      };
+
+      config.codyos.hermes-agent.egressUsers = [ user ];
+
+      config.networking.nftables.tables.hermes-egress = {
         family = "inet";
         content = ''
           chain hermes-reject {
@@ -22,7 +49,7 @@
             # Loopback is not authentication: do not expose Cody's search to other users.
             ip daddr 127.0.0.1 tcp dport { ${toString endpoint.qmdPort}, ${toString endpoint.dejaPort} } meta skuid != { root, ${owner}, ${user} } reject with tcp reset
             # Kernel-generated traffic such as IPv6 neighbor discovery has no socket UID.
-            meta skuid ${user} jump hermes-output
+            ${lib.concatMapStringsSep "\n" (u: "meta skuid ${u} jump hermes-output") egressUsers}
           }
 
           chain hermes-output {
@@ -34,12 +61,16 @@
           }
         '';
       };
-      networking.nftables.preCheckRuleset = ''
-        sed -e 's/skuid ${user} jump/skuid 65534 jump/g' \
+      config.networking.nftables.preCheckRuleset = ''
+        sed ${
+          lib.concatImapStringsSep " " (
+            i: u: "-e 's/skuid ${u} jump/skuid ${toString (65535 - i)} jump/g'"
+          ) egressUsers
+        } \
             -e 's/skuid != { root, ${owner}, ${user} }/skuid != { 0, 1000, 65534 }/g' -i ruleset.conf
       '';
 
-      systemd.services.hermes-agent = {
+      config.systemd.services.hermes-agent = {
         after = [ "nftables.service" ];
         requires = [ "nftables.service" ];
         serviceConfig = {
@@ -52,17 +83,7 @@
             "-/mnt/projects"
             "-/mnt/knowledge"
           ];
-          InaccessiblePaths = [
-            "/home"
-            "/root"
-            "-/mnt/backup/backups"
-            "-/mnt/appdata"
-            "-/run/tailscale"
-            "-/run/nscd"
-            "-/run/ssh-unix-local"
-            "-/run/postgresql"
-            "-/run/docker.sock"
-          ];
+          InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths;
         };
       };
     };
