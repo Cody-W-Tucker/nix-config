@@ -107,8 +107,28 @@ in
           };
 
         provides.to-users.homeManager =
-          { osConfig, ... }:
           {
+            osConfig,
+            config,
+            lib,
+            pkgs,
+            ...
+          }:
+          {
+            home.packages = [
+              (pkgs.writeShellApplication {
+                name = "opencode-web-api";
+                runtimeInputs = [ pkgs.gnused ];
+                text = ''
+                  OPENCODE_PASSWORD="$(sed -n 's/^OPENCODE_SERVER_PASSWORD=//p' ${
+                    osConfig.sops.templates."opencode-env".path
+                  })"
+                  export OPENCODE_PASSWORD
+                  exec ${lib.getExe config.programs.opencode.package} --server http://127.0.0.1:${toString webPort} "$@"
+                '';
+              })
+            ];
+
             programs.opencode.web = {
               enable = true;
               extraArgs = [

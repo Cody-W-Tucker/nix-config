@@ -22,7 +22,7 @@
               paste_with_shift = true;
               "meetings.enabled" = true;
               "capture.routing.agent_host" = "nas";
-              "capture.routing.agent_opencode" = "opencode";
+              "capture.routing.agent_opencode" = "opencode-web-api";
             };
           };
 
