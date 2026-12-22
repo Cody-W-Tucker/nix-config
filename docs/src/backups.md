@@ -11,7 +11,7 @@ On the NAS, run `systemctl status restic-backups-nas-files.service` to see the r
 | Projects, Knowledge, Hermes, Karakeep assets, Langfuse objects, Vaultwarden keys and attachments, Agent sessions from both hosts, Interview notes and ledgers | Restic, 7 daily, 4 weekly and 6 monthly snapshots |
 | An app database, last night's copy | `/mnt/backup/backups/<app>/` on the NAS |
 | An app database, an older night | Restic, under `/mnt/backup/backups/<app>` |
-| PostgreSQL databases (Hindsight, Immich, LiteLLM, Miniflux, Dawarich) | `/mnt/backup/backups/postgresql/all.sql.zstd`, one dump of all databases. It loads whole into an empty PostgreSQL server. |
+| PostgreSQL databases (Hindsight, Immich, LiteLLM, Miniflux, Dawarich, Horae) | `/mnt/backup/backups/postgresql/all.sql.zstd`, one dump of all databases. It loads whole into an empty PostgreSQL server. |
 | Photos, documents or the shared folder | ZFS snapshots on the NAS, 7 daily, 4 weekly and 3 monthly |
 | The media library on `/mnt/media` | Not covered by these jobs |
 
