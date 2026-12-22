@@ -273,26 +273,14 @@
         codyos.hermes-agent.egressUsers = [ user ];
 
         sops = {
-          secrets = lib.genAttrs [
-            "hermes-jordan-opencode-go-key"
-            "hermes-jordan-hass-token"
-            "hermes-jordan-mealie-api-key"
-            "hermes-jordan-paperless-token"
-            "hermes-jordan-webapp-password"
-            "hermes-jordan-webapp-secret"
-          ] (_: { });
+          secrets."hermes-jordan" = { };
           templates."hermes-jordan-env" = {
             content = ''
-              OPENCODE_GO_API_KEY=${config.sops.placeholder."hermes-jordan-opencode-go-key"}
-              HASS_TOKEN=${config.sops.placeholder."hermes-jordan-hass-token"}
-              MEALIE_API_KEY=${config.sops.placeholder."hermes-jordan-mealie-api-key"}
-              PAPERLESS_API_TOKEN=${config.sops.placeholder."hermes-jordan-paperless-token"}
+              ${config.sops.placeholder."hermes-jordan"}
               ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
               ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
               FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl-api-key}
               HERMES_DASHBOARD_BASIC_AUTH_USERNAME=jordan
-              HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder."hermes-jordan-webapp-password"}
-              HERMES_DASHBOARD_BASIC_AUTH_SECRET=${config.sops.placeholder."hermes-jordan-webapp-secret"}
             '';
             restartUnits = restartJordan;
           };
