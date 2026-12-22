@@ -32,12 +32,6 @@
         stateDir = "/var/lib/${user}";
         hermesHome = "${stateDir}/.hermes";
         webappPort = 9120;
-        hindsightPort = (import ../hindsight/_endpoints.nix).port;
-        hindsightProxyPort = 8889;
-        hindsightProxy = pkgs.writeScriptBin "hindsight-jordan-proxy" ''
-          #!${pkgs.python3}/bin/python
-          ${builtins.readFile ./hindsight-jordan-proxy.py}
-        '';
         publicUrl = "https://hermes-jordan.${domain}";
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
         localEndpoint = {
@@ -110,7 +104,7 @@
                 environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
                 hermesHomeFiles."hindsight/config.json" = builtins.toJSON {
                   mode = "local_external";
-                  api_url = "http://127.0.0.1:${toString hindsightProxyPort}";
+                  api_url = "http://127.0.0.1:8888";
                   bank_id = "jordan";
                   auto_retain = true;
                   retain_every_n_turns = 5;
@@ -226,24 +220,6 @@
                 };
               }}
             '';
-
-        systemd.services.hindsight-jordan-proxy = {
-          description = "Bank-scoped Hindsight proxy for Jordan";
-          wantedBy = [ "multi-user.target" ];
-          after = [ "hindsight.service" ];
-          serviceConfig = {
-            User = "hindsight";
-            Group = "hindsight";
-            ExecStart = "${lib.getExe hindsightProxy} ${toString hindsightProxyPort} ${toString hindsightPort} jordan";
-            Restart = "on-failure";
-            RestartSec = 5;
-            UMask = "0077";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-            ProtectSystem = "strict";
-            ProtectHome = true;
-          };
-        };
 
         systemd.services.${user} = {
           description = "Hermes Agent Gateway for Jordan";
