@@ -114,7 +114,7 @@ Cody connects the same way, with a VNC viewer on `localhost:5901`. Untested: bea
 ## Record what it taught
 
 - **The PR** gets a "Lab evidence" section: the request, the tasks, the outcome of each, screenshots that matter, and what changed between the first and the last run (dependencies, user-side surprises, stand-ins). Label it as VM evidence: declared and tried in a lab, not observed on a host.
-- **Hindsight** (bank `codyos`, tags `lab-bench` and `file:<path>` for each changed feature): every surprise, failed attempt and stand-in a later lab will need.
+- **deja** (mode `remember`, naming each changed feature's file): every surprise, failed attempt and stand-in a later lab will need.
 - **This skill**: a new stand-in or pitfall that will recur goes into the tables above in the same PR.
 
 Remove `/tmp/lab/<branch>` on the NAS when the PR merges, and check `pgrep -a qemu` is clean after every run.

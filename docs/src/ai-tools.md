@@ -10,7 +10,7 @@ Web tools around the local models and Hermes, plus CLIs on the hosts.
 | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Langfuse: what each agent call sent and received. Shows errors for about a minute after a restart, then recovers. |
 | [opencode.homehub.tv](https://opencode.homehub.tv) | OpenCode in the browser. See [AI coding tools](harness.md). |
 
-Hindsight banks: `cody` (you, across everything; Hermes writes here), `codyos` (this configuration), `cognitive-assistant`, and one per other repository. Saving a memory sends its text to a hosted model for fact extraction. Searching stays on the NAS, and lags while the GPU swaps models.
+Hindsight banks: `cody` (you, across everything; Hermes writes here). Banks from the retired coding-agent plugin (`codyos`, `cognitive-assistant` and others) stay readable until you delete them. Saving a memory sends its text to a hosted model for fact extraction. Searching stays on the NAS, and lags while the GPU swaps models.
 
 If Langfuse still shows errors after startup, check `journalctl -u docker-langfuse-web -u docker-langfuse-worker` on the NAS.
 
