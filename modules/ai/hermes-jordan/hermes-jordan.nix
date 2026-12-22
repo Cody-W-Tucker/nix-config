@@ -8,7 +8,7 @@
 
   den.aspects.hermes-jordan = {
     meta.need = {
-      experience = "Jordan has her own Hermes on her phone, with our home, recipes, budget and documents, and none of my chats, memory or accounts.";
+      experience = "Jordan has her own Hermes on her phone, with our home, recipes, budget and documents, and her own chats and accounts.";
       partOf = "local-ai";
       servedBy = [
         "systemd.services.hermes-jordan"
@@ -21,16 +21,18 @@
         config,
         lib,
         pkgs,
+        mkNginxVhost,
         ...
       }:
       let
+        inherit (config.codyos.site) domain;
         common = import "${inputs.hermes-agent}/nix/moduleCommon.nix" { inherit lib; };
         mine = config.services.hermes-agent;
         user = "hermes-jordan";
         stateDir = "/var/lib/${user}";
         hermesHome = "${stateDir}/.hermes";
         webappPort = 9120;
-        publicUrl = "https://nas.hummingbird-corn.ts.net";
+        publicUrl = "https://hermes-jordan.${domain}";
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
         localEndpoint = {
           base_url = "http://127.0.0.1:8081/v1";
@@ -174,6 +176,12 @@
         restartJordan = [ "${user}.service" ];
       in
       {
+        services.nginx.virtualHosts = mkNginxVhost {
+          host = "hermes-jordan.${domain}";
+          port = webappPort;
+          proxyWebsockets = true;
+        };
+
         users.groups.${user} = { };
         users.users.${user} = {
           isSystemUser = true;
