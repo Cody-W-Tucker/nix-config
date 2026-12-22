@@ -13,7 +13,7 @@ Ask the agent where every piece stands. It shows one overview of each worktree, 
 | `update`         | Pulls `main`, switches beast, then pushes a local commit if there is one. |
 | `update --nas`   | Switches beast, then the NAS over SSH                                           |
 
-`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. See [Checks and standards](checks.md). If the switch fails, nothing is pushed. A candidate with a systemd ordering cycle stops the switch before activation. `update --nas` also deploys to the NAS after the push. The NAS step stops if its checkout has uncommitted changes or cannot fast-forward.
+`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. See [Checks and standards](checks.md). If the switch fails, nothing is pushed. A candidate with a systemd ordering cycle stops the switch before activation. When the switch changes No Mistakes, its daemon restarts on the new version and interrupts any pipeline run in flight. `update --nas` also deploys to the NAS after the push. The NAS step stops if its checkout has uncommitted changes or cannot fast-forward.
 
 ## Other commands
 
