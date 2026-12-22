@@ -200,11 +200,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797879481,
-        "narHash": "sha256-VkQj79930Y1TBUHsDqIlWvWAC3lZRp32Y7sicmN7na4=",
+        "lastModified": 1797977019,
+        "narHash": "sha256-m60GADBSjXFiaxYuH5g2OSs23Th0VdOK5ng5trRg2OA=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "70b83cfb1c006751f6dc7e058c47279974ee4998",
+        "rev": "90f85ee4165f56b8643a89b689799d2cce6190ae",
         "type": "github"
       },
       "original": {
@@ -835,11 +835,11 @@
     },
     "nixos-secrets": {
       "locked": {
-        "lastModified": 1797980552,
-        "narHash": "sha256-hxnYbSbIgSGgp7XZi2C21USIlpNzpsi5HheHHUNJAJM=",
+        "lastModified": 1797980672,
+        "narHash": "sha256-rpdRc9/oCxXP8+gCzVx7u+yzb41MkQnq7CgVyy3Wvmg=",
         "owner": "Cody-W-Tucker",
         "repo": "nixos-secrets",
-        "rev": "3d0cafd412f2123b54bcb3b92790b7c5c8a1bdd7",
+        "rev": "3730e299a75a35419f4c711f3b9e6469972404d1",
         "type": "github"
       },
       "original": {
