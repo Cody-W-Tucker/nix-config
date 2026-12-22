@@ -31,6 +31,12 @@
         "authelia-jwt-secret" = { };
         "authelia-session-secret" = { };
         "authelia-storage-key" = { };
+        "authelia-oidc-hmac-secret" = {
+          owner = instance.user;
+        };
+        "authelia-oidc-jwks-key" = {
+          owner = instance.user;
+        };
       };
 
       systemd.services.${instance.user} = {
@@ -48,10 +54,13 @@
 
       services.authelia.instances.main = {
         enable = true;
+        environmentVariables.X_AUTHELIA_CONFIG_FILTERS = "template";
         secrets = {
           jwtSecretFile = config.sops.secrets."authelia-jwt-secret".path;
           sessionSecretFile = config.sops.secrets."authelia-session-secret".path;
           storageEncryptionKeyFile = config.sops.secrets."authelia-storage-key".path;
+          oidcHmacSecretFile = config.sops.secrets."authelia-oidc-hmac-secret".path;
+          oidcIssuerPrivateKeyFile = config.sops.secrets."authelia-oidc-jwks-key".path;
         };
         settings = {
           theme = "auto";
