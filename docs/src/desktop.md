@@ -53,7 +53,7 @@ Media, volume and brightness keys work. The full bind list is in [`hyprland-sett
 - **Center:** notification bell, clock, weather. Click the bell for the notification center and Do Not Disturb.
 - **Right:** privacy indicators, current media, volume, temperature, CPU, memory, disk.
 
-Notifications close after 10 s (low priority: 5 s). Critical ones stay until dismissed. Voice-input notifications are hidden.
+Notifications close after 10 s (low priority: 5 s). Critical ones stay until dismissed.
 
 ## Idle and lock
 
