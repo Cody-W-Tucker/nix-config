@@ -1,6 +1,6 @@
 # AI coding tools
 
-Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with a shared set of MCP servers, skills and memory. Hex's MCP server is beast-only; the NAS gets the hex CLI and the hex-annotate skill (see [Speech](speech.md)). The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
+Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with a shared set of MCP servers and skills. Hex's MCP server is beast-only; the NAS gets the hex CLI and the hex-annotate skill (see [Speech](speech.md)). The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
 The NAS proxy waits ten minutes between OpenCode responses before it closes a session wait.
 
 ## Starting a client
@@ -38,7 +38,7 @@ Browse uses the sites you're already signed in to. It works in tabs it opens or 
 
 ## Memory
 
-Calls are traced to [Langfuse](ai-tools.md).
+Past coding sessions are searchable through deja, as described under [Shared tools](#shared-tools). Coding agents no longer save to Hindsight; only Hermes does. The retired `codyos` bank stops there: Cody can browse it at [memory.homehub.tv](https://memory.homehub.tv), and agents do not search it. Agent calls are traced to [Langfuse](ai-tools.md).
 
 ## Inbox
 
@@ -48,7 +48,7 @@ To post a note yourself, run `inbox "<note>"`.
 
 ## Changing it
 
-`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, skills, MCP servers, memory and Inbox behavior) lives in [`modules/ai/harness/`](../../modules/ai/harness/harness.nix), with each tool owning its file. The context each agent receives lives in the `prompts` repository. Change the `prompts` source where it lives, merge, then run `nix flake update prompts` here before `update`.
+`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, skills, MCP servers and Inbox behavior) lives in [`modules/ai/harness/`](../../modules/ai/harness/harness.nix), with each tool owning its file. The context each agent receives lives in the `prompts` repository. Change the `prompts` source where it lives, merge, then run `nix flake update prompts` here before `update`.
 
 | To change | Edit |
 | --- | --- |
