@@ -11,7 +11,7 @@ Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at
 - `SUPER + Shift + Escape` pastes the last dictation again.
 - `SUPER + Ctrl + Escape` is raw dictation.
 - `SUPER + Alt + Escape` cancels dictation in progress.
-- `SUPER + A` starts an Annotate capture. Hex copies the capture to the NAS over SSH and references it by path, so the NAS OpenCode agent can inspect it afterwards. For your first capture from an app, pick a screen within five seconds or it fails. Pick a session with "Always…" so later captures from that app go straight to it.
+- `SUPER + A` starts an Annotate capture. Hex copies the capture to the NAS over SSH and references it by path, so the NAS OpenCode agent can inspect it afterwards. For your first capture from an app, pick a screen within five seconds or it fails. Pick a session with "Always…" so later captures from that app go straight to it. You then see the capture appear live in that session.
 - `SUPER + M` records a meeting; `SUPER + Shift + M` stops it.
 
 Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. Beast agents get Hex's hex, hex-annotate and hex-personal-commands skills. Agents on the NAS get the hex CLI and the hex-annotate skill. The NAS OpenCode agent can inspect a capture there. The NAS gets no MCP server, and Hex does not autostart there.
@@ -43,6 +43,7 @@ curl -s http://nas:8081/v1/audio/speech -H 'Content-Type: application/json' \
 | --- | --- |
 | Dictation keys | [`hyprland-settings.nix`](../../modules/graphical/hyprland-settings.nix) |
 | Dictation behavior, model and settings | [`hex.nix`](../../modules/apps/hex.nix) |
+| Annotate capture routing to the NAS OpenCode server | [`hex.nix`](../../modules/apps/hex.nix), [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Declared vocabulary for NAS transcription | [`_speech-vocabulary.json`](../../modules/ai/llama-swap/_speech-vocabulary.json) |
 | NAS transcription history and vocabulary fixes | [`speech-history.py`](../../modules/ai/llama-swap/speech-history.py) |
 | The speech models | [`_audio.nix`](../../modules/ai/llama-swap/_audio.nix) |
