@@ -9,12 +9,12 @@ Dictation is [Hex](https://github.com/anomalyco/hex), running locally on beast w
 Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at the cursor.
 
 - `SUPER + Shift + Escape` pastes the last dictation again.
-- `SUPER + Ctrl + Escape` is raw dictation (`hex dictation toggle --raw`).
+- `SUPER + Ctrl + Escape` is raw dictation.
 - `SUPER + Alt + Escape` cancels dictation in progress.
-- `SUPER + A` starts an Annotate capture (Hex's `anomaly.hex:capture` Hyprland global). The hex-annotate skill's inspect, zoom and frames tools need `labs.annotate_agent_tools`, which is enabled; `capture.routing.agent_host = "nas"` reaches the OpenCode service on the NAS over SSH, since beast has none.
-- `SUPER + M` records a meeting and `SUPER + Shift + M` stops it (`meetings.enabled` is on, so the MCP serves meetings too).
+- `SUPER + A` starts an Annotate capture your agent can inspect afterwards.
+- `SUPER + M` records a meeting; `SUPER + Shift + M` stops it.
 
-Hex also serves an MCP server (`hex mcp`, registered as `programs.mcp.servers.hex` on beast only, where Hex's data lives) reaching Claude Code, OpenCode, Codex and Antigravity, and Pi through its harness wiring. Upstream's `hex`, `hex-annotate` and `hex-personal-commands` skills come through `codyos.harness.skills`.
+Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. The same agents get Hex's hex, hex-annotate and hex-personal-commands skills.
 
 ## Talking to Hermes
 
