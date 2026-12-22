@@ -2,9 +2,9 @@
 
 Ask an agent to make the change. It works on a branch, opens a pull request, and merges it once every check passes, unless the review raises a question for you. Then run `update`. For a small change, ask for it on main instead. The agent commits without pushing, and `update` pushes it.
 
-For a goal that splits into parallel pieces, parallel work on one goal branch is the default. You approve the split when you ask for a plan. Agents work on separate worker branches from the goal branch, and merge each finished piece into it. A worker branch does not ship on its own. When the goal is done, the agent sends the goal branch as one pull request.
+For a change that splits into pieces, stacked pull requests are the default. You approve the split when you ask for a plan. Each piece is a stack layer on its own branch, started from the layer below it, and ships as its own pull request based on that layer. The agent sends the stack with `project ship --base`, and merges the whole stack with `project finish` once every check passes.
 
-Ask the agent where every piece stands. It shows one overview of each worktree, its branch, goal, pending work, who started it, and its open pull request. The overview also shows how many pull request checks are still running.
+Ask the agent where every piece stands. It shows one overview of each worktree, its branch, stack layer, pending work, who started it, and its open pull request. The overview also shows how many pull request checks are still running.
 
 ## Deploy
 
@@ -39,4 +39,4 @@ Ask the agent where every piece stands. It shows one overview of each worktree, 
 | Boot-order check before switching, and unresolved-failure markers | [`modules/observability/runtime-truth.nix`](../../modules/observability/runtime-truth.nix) |
 | Validating and merging the update pull request | [`modules/nix/_nightly-inputs.py`](../../modules/nix/_nightly-inputs.py) |
 | The OpenCode escalation session | [`modules/nix/_nightly-escalate.py`](../../modules/nix/_nightly-escalate.py) |
-| Agent delivery routes (pull request, parallel goal, direct to main) | The `playbook` pin in [`flake.nix`](../../flake.nix) |
+| Agent delivery routes (single pull request, stacked pull requests, direct to main) | The `playbook` pin in [`flake.nix`](../../flake.nix) |
