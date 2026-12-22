@@ -120,7 +120,9 @@ in
                 name = "opencode-web-api";
                 runtimeInputs = [ pkgs.gnused ];
                 text = ''
-                  OPENCODE_PASSWORD="$(sed -n 's/^OPENCODE_SERVER_PASSWORD=//p' ${osConfig.sops.templates."opencode-env".path})"
+                  OPENCODE_PASSWORD="$(sed -n 's/^OPENCODE_SERVER_PASSWORD=//p' ${
+                    osConfig.sops.templates."opencode-env".path
+                  })"
                   export OPENCODE_PASSWORD
                   exec ${lib.getExe config.programs.opencode.package} --server http://127.0.0.1:${toString webPort} "$@"
                 '';
