@@ -24,7 +24,7 @@ Talk with Hermes through Grok Live on beast, signed in with the SuperGrok subscr
 
 OpenAI-style endpoints listen on `http://nas:8081/v1`. Every Fluid transcription from any client stays on the NAS with its text and the vocabulary fixes applied. This covers voice notes and HTTP clients, not dictation on beast, which Hex handles locally. The audio is deleted after 30 days; the text is kept and backed up. When that history service is down, transcription still works without the fixes.
 
-NAS speech models load at the first voice note or HTTP transcription request. They leave the NAS graphics card after 30 seconds without a request. The first request can take longer while they load or wait for another model.
+NAS speech models load on first use. Fluid transcription stays loaded once loaded. The Kokoro voice leaves the NAS graphics card after 30 seconds without a request. The first request can take longer while a model loads or waits for another model.
 
 ```bash
 # Speech to text
