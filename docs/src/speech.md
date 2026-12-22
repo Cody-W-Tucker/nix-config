@@ -11,10 +11,10 @@ Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at
 - `SUPER + Shift + Escape` pastes the last dictation again.
 - `SUPER + Ctrl + Escape` is raw dictation.
 - `SUPER + Alt + Escape` cancels dictation in progress.
-- `SUPER + A` starts an Annotate capture. Hex sends it over SSH to the OpenCode server on the NAS (`capture.routing.agent_host = "nas"`), so the NAS agent can inspect it afterwards. For your first capture from an app, pick a screen within five seconds or it fails, and pick a session with "Always…" so later captures from that app go straight to it.
+- `SUPER + A` starts an Annotate capture. Hex sends it over SSH to the OpenCode server on the NAS, so the NAS agent can inspect it afterwards. For your first capture from an app, pick a screen within five seconds or it fails. Pick a session with "Always…" so later captures from that app go straight to it.
 - `SUPER + M` records a meeting; `SUPER + Shift + M` stops it.
 
-Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. Beast agents get Hex's hex, hex-annotate and hex-personal-commands skills. Agents on the NAS get the hex CLI and the hex-annotate skill, so the NAS OpenCode agent can run `hex annotate inspect/zoom/frames` on a capture; the NAS gets no MCP server and Hex does not autostart there.
+Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. Beast agents get Hex's hex, hex-annotate and hex-personal-commands skills. Agents on the NAS get the hex CLI and the hex-annotate skill. The NAS OpenCode agent can inspect a capture there. The NAS gets no MCP server, and Hex does not autostart there.
 
 ## Talking to Hermes
 

@@ -1,6 +1,6 @@
 # AI coding tools
 
-Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with a shared set of MCP servers, skills and memory, apart from Hex's MCP server, which is beast-only (see [Speech](speech.md); the NAS gets the hex CLI and the hex-annotate skill). The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
+Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with a shared set of MCP servers, skills and memory. Hex's MCP server is beast-only; the NAS gets the hex CLI and the hex-annotate skill (see [Speech](speech.md)). The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
 The NAS proxy waits ten minutes between OpenCode responses before it closes a session wait.
 
 ## Starting a client
