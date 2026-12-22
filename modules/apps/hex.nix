@@ -1,13 +1,13 @@
 { den, inputs, ... }:
 {
-  den = {
-    aspects.beast.includes = [
+  den.aspects = {
+    beast.includes = [
       den.aspects.hex
       den.aspects.hex.agent-tools
     ];
-    aspects.nas.includes = [ den.aspects.hex.agent-tools ];
+    nas.includes = [ den.aspects.hex.agent-tools ];
 
-    aspects.hex = {
+    hex = {
       meta.need = "I dictate into any app on the desktop and a local model on this machine pastes it.";
 
       provides.to-users.homeManager =
@@ -37,7 +37,7 @@
         };
     };
 
-    aspects.hex.agent-tools = {
+    hex.agent-tools = {
       meta.need = "An agent that receives my Annotate capture reads its frames, words and marks on the host it runs on.";
 
       provides.to-users.homeManager =
