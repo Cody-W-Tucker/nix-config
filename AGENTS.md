@@ -32,7 +32,7 @@ A prose-only change needs only a diff review; when the test step parks a "no liv
 ## Rules
 
 - **Vision:** if you are unsure whether a change fits the system, read the Vision section of `STRATEGY.md`. It is guidance, not a gate.
-- **Before changing a file,** recall its Hindsight notes (bank `codyos`, tags `source-note`, `file:<path>`): constraints live there because Nix has no comments. Temporary workarounds use the `playbook-workarounds` skill.
+- **Before changing a file,** use deja recall (past sessions and notes saved with `remember`, naming the file): constraints live there because Nix has no comments. The retired Hindsight `codyos` bank is browsable by Cody only at memory.homehub.tv; agents do not search it. Temporary workarounds use the `playbook-workarounds` skill.
 - **Nice-to-haves take the upstream default.** Configure a small convenience as its docs say, themed only through settings the tool already has (Stylix colours, not literals). Do not write a wrapper, patch or package to close a cosmetic gap; report the gap.
 - **Files:** lowercase kebab-case names; match upstream package names. Put durable editing rules in the nearest `AGENTS.md`, not a README.
 - **Secrets:** SOPS only, declared next to the consuming service. The user adds secrets with `sops edit` and pushes `nixos-secrets`; when they say it is pushed, run `nix flake update nixos-secrets` and commit the lock.

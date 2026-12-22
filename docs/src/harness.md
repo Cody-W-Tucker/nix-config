@@ -1,6 +1,6 @@
 # AI coding tools
 
-Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with a shared set of MCP servers, skills and memory. Hex's MCP server is beast-only; the NAS gets the hex CLI and the hex-annotate skill (see [Speech](speech.md)). The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
+Claude Code, OpenCode, Codex, Pi and Antigravity CLI run on both hosts with a shared set of MCP servers and skills. Hex's MCP server is beast-only; the NAS gets the hex CLI and the hex-annotate skill (see [Speech](speech.md)). The NAS also serves OpenCode at [opencode.homehub.tv](https://opencode.homehub.tv).
 The NAS proxy waits ten minutes between OpenCode responses before it closes a session wait.
 
 ## Starting a client
@@ -22,7 +22,7 @@ Every agent command runs in the project's flake dev shell.
 
 ## Shared tools
 
-All clients share these MCP servers: `deja` (past sessions), `hindsight` (memory), `qmd` (your Markdown notes), `karakeep` (bookmarks), `hister` (browsing history), `exa` (web), `firecrawl` (web extraction and crawl), `context7` (library docs), `gh_grep` (GitHub code), `nixos-option-search`, `grafana` (metrics, logs and traces; builds dashboards). On beast only, they also share Hex (see [Speech](speech.md)). On beast, `qmd`, `grafana` and `firecrawl` run on the NAS and fail when the NAS is unreachable; the others keep working.
+All clients share these MCP servers: `deja` (past sessions), `qmd` (your Markdown notes), `karakeep` (bookmarks), `hister` (browsing history), `exa` (web), `firecrawl` (web extraction and crawl), `context7` (library docs), `gh_grep` (GitHub code), `nixos-option-search`, `grafana` (metrics, logs and traces; builds dashboards). On beast only, they also share Hex (see [Speech](speech.md)). On beast, `qmd`, `grafana` and `firecrawl` run on the NAS and fail when the NAS is unreachable; the others keep working.
 
 For semantic search across past sessions, run `deja doctor` on each host, then run `deja embed` if the vector index is missing or stale. Embedding sends redacted session text to the NAS. Search by exact terms still works without embeddings.
 
@@ -38,9 +38,7 @@ Browse uses the sites you're already signed in to. It works in tabs it opens or 
 
 ## Memory
 
-Claude Code and OpenCode save each turn to memory. Ask them to recall relevant memories when you need them. Each repository has its own bank (`/etc/nixos` → `codyos`); the `cody` bank stays with Hermes. Calls are traced to [Langfuse](ai-tools.md).
-
-Do not paste credentials into chat: automatic memory can include prompt and response text. Pi, Codex and Antigravity CLI can use Hindsight through MCP but do not run the automatic memory hooks.
+Past coding sessions are searchable through deja, as described under [Shared tools](#shared-tools). Coding agents no longer save to Hindsight; only Hermes does. The retired `codyos` bank stops there: Cody can browse it at [memory.homehub.tv](https://memory.homehub.tv), and agents do not search it. Agent calls are traced to [Langfuse](ai-tools.md).
 
 ## Inbox
 
@@ -50,14 +48,13 @@ To post a note yourself, run `inbox "<note>"`.
 
 ## Changing it
 
-`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, skills, MCP servers, memory and Inbox behavior) lives in [`modules/ai/harness/`](../../modules/ai/harness/harness.nix), with each tool owning its file. The context each agent receives lives in the `prompts` repository. Change the `prompts` source where it lives, merge, then run `nix flake update prompts` here before `update`.
+`update` overwrites `~/.config/opencode` and the skill folders, so edit the source instead. What agents receive (settings, skills, MCP servers and Inbox behavior) lives in [`modules/ai/harness/`](../../modules/ai/harness/harness.nix), with each tool owning its file. The context each agent receives lives in the `prompts` repository. Change the `prompts` source where it lives, merge, then run `nix flake update prompts` here before `update`.
 
 | To change | Edit |
 | --- | --- |
 | Secrets for MCP servers and Inbox | [`mcp.nix`](../../modules/ai/harness/mcp.nix), [`inbox.nix`](../../modules/ai/harness/inbox.nix) |
 | Grafana and Firecrawl MCP servers | [`grafana-mcp.nix`](../../modules/observability/grafana-mcp.nix), [`firecrawl-local.nix`](../../modules/ai/firecrawl-local.nix) |
 | Hex MCP server (beast only); hex CLI and hex-annotate skill (beast and NAS) | [`hex.nix`](../../modules/apps/hex.nix) |
-| Memory server address and which host manages banks | [`hindsight/client.nix`](../../modules/ai/hindsight/client.nix) |
 | Session search embedding endpoint, OpenCode auto-recall, history backups | [`deja.nix`](../../modules/ai/harness/deja.nix), [`agent-history.nix`](../../modules/ai/harness/agent-history.nix) |
 | NAS OpenCode server, `op-`, Browse, which host gets the desktop app | [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
 | Project tools agents use | [`dev-shell.nix`](../../modules/flake/dev-shell.nix) |

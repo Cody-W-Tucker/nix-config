@@ -14,5 +14,5 @@ Local model serving on the NAS, the only host that runs shared models. Write it 
 - Select models explicitly; no hidden mutable defaults.
 - Chat clients, editors and Hermes integrate from their own aspects, unless they exist only as clients of this endpoint.
 - A multimodal model must set `mmprojFile` to its matching projector, or llama-server rejects image input.
+- Tuning benchmarks are in past sessions and notes saved with deja `remember`; search them with deja recall, naming this file.
 - Learned speech-history rules live on the NAS until declared. When the user asks to keep them, run `curl -sf http://nas:8092/vocabulary | jq . > modules/ai/llama-swap/_speech-vocabulary.json` and commit it. A declared rule returns after `DELETE /vocabulary`; remove it from that file instead.
-- Tuning benchmarks are in Hindsight (bank `codyos`, tag `llama-swap`).

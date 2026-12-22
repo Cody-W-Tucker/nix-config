@@ -15,7 +15,7 @@ This skill only says where those pieces live here.
 | --- | --- |
 | How the system thinks: Den, change routes, judgment calls | The nearest `AGENTS.md` |
 | Anything that breaks evaluation or adds a warning | Nothing new: the turn check already reports it at turn end |
-| A fact about one file or service | Hindsight, bank `codyos`, tags `source-note`, `file:<path>` |
+| A fact about one file or service | deja, mode `remember`, naming the file |
 | Behavior only a running system shows | The `lab-bench` skill, or evidence from the host |
 
 Rules here use `language: nix` and `severity: error`; the upstream `no-comments-nix` rule is the model for a message.

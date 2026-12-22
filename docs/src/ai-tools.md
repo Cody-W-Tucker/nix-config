@@ -10,7 +10,7 @@ Web tools around the local models and Hermes, plus CLIs on the hosts.
 | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Langfuse: what each agent call sent and received. Shows errors for about a minute after a restart, then recovers. |
 | [opencode.homehub.tv](https://opencode.homehub.tv) | OpenCode in the browser. See [AI coding tools](harness.md). |
 
-Hindsight banks: `cody` (you, across everything; Hermes writes here), `codyos` (this configuration), `cognitive-assistant`, and one per other repository. Saving a memory sends its text to a hosted model for fact extraction. Searching stays on the NAS, and lags while the GPU swaps models.
+Hindsight banks: `cody` (you, across everything; Hermes writes here). Banks from the retired coding-agent plugin (`codyos`, `cognitive-assistant` and others) stay readable until you delete them. Hermes saves every 5 turns, and when a conversation switches or Hermes stops. Fact extraction runs on the NAS with Qwen 3.5 9B; only reflect answers use a hosted model. Saving and searching lag while the GPU swaps models.
 
 If Langfuse still shows errors after startup, check `journalctl -u docker-langfuse-web -u docker-langfuse-worker` on the NAS.
 
@@ -22,7 +22,7 @@ Agent traces arrive with normalized tool names, using the same names as the hist
 
 ## Local models
 
-Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight search use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). Dictation on beast is the exception: Hex runs locally on beast, not on the NAS (see [Speech](speech.md)). A model loads on request, so the first answer after a pause can take longer. The embedding model (`qwen3-embedding-0.6b`) and the reranker (`hs-rerank-1`, used by Hindsight search) stay loaded once loaded. They stay alongside the 4B summarization, audio, or Vega classifier models, so switching between summarization, transcription and search does not reload them. Inkling 2 Mini and OCR each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
+Hermes, Karakeep, Paperless-GPT, the feed curator and Hindsight use the models on the NAS at `http://nas:8081/v1` (OpenAI-compatible, no key). Dictation on beast is the exception: Hex runs locally on beast, not on the NAS (see [Speech](speech.md)). A model loads on request, so the first answer after a pause can take longer. The embedding model (`qwen3-embedding-0.6b`) and the reranker (`hs-rerank-1`, used by Hindsight search) stay loaded once loaded. They stay alongside the 4B summarization, audio, or Vega classifier models, so switching between summarization, transcription and search does not reload them. Inkling 2 Mini and OCR each make the other models unload. The [llama-swap web UI](http://nas:8081/) shows running models, and `journalctl -u llama-swap -f` shows loads and errors.
 
 The 4B, 9B, embedding and OCR models need enough GPU memory for all their layers. If there is not enough room, they can fail to load instead of running partly on the CPU. Inkling 2 Mini can use both GPU and CPU memory.
 

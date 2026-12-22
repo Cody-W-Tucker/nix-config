@@ -8,7 +8,7 @@ Name a host only where the experience differs. A scan from beast to Paperless on
 - Put deployment commands in [Building and updating](src/getting-started.md) and checks in [Checks and standards](src/checks.md). Link there from other pages.
 - Recovery keeps its numbered steps in the book: restoring from [Backups](src/backups.md) and bringing up a [new machine](src/new-machine.md). You follow them when a host, and with it the agents and skills, may be gone.
 - [The Den layout](src/den-native-layout.md) explains why CodyOS uses aspects. This rationale is part of working in the repository.
-- Keep agent conventions and recipes in [modules/AGENTS.md](../modules/AGENTS.md). Hindsight and deja hold the history behind decisions.
+- Keep agent conventions and recipes in [modules/AGENTS.md](../modules/AGENTS.md). deja holds the history behind decisions.
 
 ## CodyOS checks and publishing
 
