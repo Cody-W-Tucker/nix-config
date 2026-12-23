@@ -94,12 +94,17 @@
               monthly = 3;
               yearly = 0;
             };
-            datasets = lib.genAttrs [
-              "backup/photos"
-              "backup/documents"
-              "backup/Share"
-              "backup/backups"
-            ] (_: { useTemplate = [ "backup" ]; });
+            datasets =
+              lib.genAttrs
+                [
+                  "backup/photos"
+                  "backup/documents"
+                  "backup/Share"
+                  "backup/backups"
+                ]
+                (_: {
+                  useTemplate = [ "backup" ];
+                });
           };
         };
 
