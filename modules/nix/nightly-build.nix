@@ -109,41 +109,45 @@
         dates = "04:00";
       };
 
-      # Waits for a running nightly build, so the switch uses what it built.
-      systemd.services.nixos-upgrade = {
-        after = [ "nightly-build.service" ];
-        serviceConfig.ExecCondition = "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed";
-      };
-
       nix = {
         daemonCPUSchedPolicy = "batch";
         daemonIOSchedClass = "idle";
       };
 
-      systemd.services.nightly-build = {
-        description = "Build all hosts from main for the binary cache";
-        after = [ "network-online.target" ];
-        wants = [ "network-online.target" ];
-        restartIfChanged = false;
-        unitConfig.X-StopOnRemoval = false;
-        environment.HOME = "/root";
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${nightlyBuild}/bin/nightly-build";
-          StateDirectory = "runtime-truth";
-          ExecStopPost = "-${pkgs.python3}/bin/python3 ${../observability/runtime-truth.py} mark %n";
-          Nice = 19;
-          IOSchedulingClass = "idle";
-          CPUSchedulingPolicy = "batch";
-        };
-      };
+      # Waits for a running nightly build, so the switch uses what it built.
+      systemd = {
+        services = {
+          nixos-upgrade = {
+            after = [ "nightly-build.service" ];
+            serviceConfig.ExecCondition = "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed";
+          };
 
-      systemd.timers.nightly-build = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "*-*-* 03:00";
-          RandomizedDelaySec = "15min";
-          Persistent = true;
+          nightly-build = {
+            description = "Build all hosts from main for the binary cache";
+            after = [ "network-online.target" ];
+            wants = [ "network-online.target" ];
+            restartIfChanged = false;
+            unitConfig.X-StopOnRemoval = false;
+            environment.HOME = "/root";
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = "${nightlyBuild}/bin/nightly-build";
+              StateDirectory = "runtime-truth";
+              ExecStopPost = "-${pkgs.python3}/bin/python3 ${../observability/runtime-truth.py} mark %n";
+              Nice = 19;
+              IOSchedulingClass = "idle";
+              CPUSchedulingPolicy = "batch";
+            };
+          };
+        };
+
+        timers.nightly-build = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "*-*-* 03:00";
+            RandomizedDelaySec = "15min";
+            Persistent = true;
+          };
         };
       };
     };
