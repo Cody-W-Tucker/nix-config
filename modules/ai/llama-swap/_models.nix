@@ -67,6 +67,18 @@ in
     gpuLayers = 999;
     extraArgs = args "--fit off --embeddings --pooling last --parallel 8 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
   };
+  "bge-reranker-v2-m3" = {
+    file =
+      hf "gpustack/bge-reranker-v2-m3-GGUF" "3093af03b1a635e67b084b1d8c03c5f5e020fd05"
+        "bge-reranker-v2-m3-Q8_0.gguf"
+        "a43c7c9b11a4c1517e5bf95151960e1621d1b72f7a493364b01e386cf1aaa1d3";
+    contextSize = 4096;
+    batchSize = 4096;
+    ubatchSize = 4096;
+    ttl = 0;
+    gpuLayers = 999;
+    extraArgs = args "--fit off --reranking --parallel 1";
+  };
   "glm-ocr-f16" = {
     file =
       hf "ggml-org/GLM-OCR-GGUF" "65a42de1148dbed2297e922b5dbc7d9b70c36578" "GLM-OCR-f16.gguf"
