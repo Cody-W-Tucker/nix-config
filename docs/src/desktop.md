@@ -55,6 +55,10 @@ Media, volume and brightness keys work. The full bind list is in [`hyprland-sett
 
 Notifications close after 10 s (low priority: 5 s). Critical ones stay until dismissed.
 
+Cards and the notification center carry the same gradient border as an active window. Low-priority cards use a muted border, and critical cards use an alert border. Timestamps show relative times instead of clock times. Hovering a card swaps its timestamp for a close button. Collapsed groups fade the cards behind the front one. The notification center sizes to its content instead of filling the screen height.
+
+A notification carrying a two-factor code offers a copy button in its action bar. The copied code appears in clipboard history.
+
 ## Idle and lock
 
 | Idle time | Result                                                            |
