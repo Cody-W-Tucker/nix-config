@@ -59,7 +59,7 @@ Use den-trace to find which aspects a feature pulls in. The bench resolves aspec
 | --- | --- |
 | SOPS secrets (aspects mode) | the `sops.secrets` option stub in `examples/backups/stubs.nix`; the scenario writes `/run/secrets/<name>` with a test value. Host mode evaluates real sops and only warns |
 | NAS disks and shares | tmpfs `virtualisation.fileSystems` at the same paths |
-| ZFS | disable `zfs.autoSnapshot` and blank its activation script |
+| ZFS | disable `services.sanoid` |
 | NVIDIA | default kernel, `modesetting`, null the NVIDIA session variables (`examples/desktop/stubs.nix`) |
 | Hyprland graphics | `-vga none -device virtio-gpu-pci`; Mesa falls back to llvmpipe |
 | NFS automounts from the NAS | `systemd.automounts = mkForce [ ]`, never `systemd.mounts` (that removes `run-wrappers.mount` and breaks PAM login) |
