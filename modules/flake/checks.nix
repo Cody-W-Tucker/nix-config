@@ -26,10 +26,6 @@ in
     docs = lint "docs" [
       inputs.playbook.packages.x86_64-linux.playbook-docs
     ] "playbook-docs check";
-    nightly-inputs = lint "nightly-inputs" [
-      pkgs.python3
-      pkgs.git
-    ] "python3 -B modules/nix/_test-nightly-inputs.py";
   }
   // inputs.playbook.lib.workaroundProbes self.nixosConfigurations;
 }

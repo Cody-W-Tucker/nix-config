@@ -1,6 +1,6 @@
 # Checks and standards
 
-The repo enforces its standards before merge. The no-mistakes lint step runs `nix fmt && nix flake check`. That run covers the five lint checks, the docs check, the `nightly-inputs` test, and the workaround probes. GitHub deploys the book on push to `main`.
+The repo enforces its standards before merge. The no-mistakes lint step runs `nix fmt && nix flake check`. That run covers the five lint checks, the docs check, and the workaround probes. GitHub deploys the book on push to `main`.
 
 ## What is checked
 
@@ -11,7 +11,6 @@ The repo enforces its standards before merge. The no-mistakes lint step runs `ni
 | `statix`, `deadnix` | Lint warnings, unused bindings | `nix flake check` in the no-mistakes lint step |
 | `lint` | Code that breaks a shared rule selected in `checks/playbook.yml` or a CodyOS-specific standard in `checks/rules`. OpenCode, Claude Code, Grok, and Pi show the same error while editing. | `nix flake check` in the no-mistakes lint step |
 | `docs` | This book does not build, or links a repo file that does not exist | `nix flake check`, and the docs deploy |
-| `nightly-inputs` | The overnight flake-lock merge boundary (validating the exact head, refusing unvalidated merges) regresses | `nix flake check` |
 | Workaround probes | Upstream no longer breaks without a temporary workaround | `nix flake check` |
 
 GitHub runs no Nix checks on pull requests.
@@ -27,9 +26,9 @@ You run `update` after merge; see [Building and updating](getting-started.md).
 
 | Command | Use |
 | --- | --- |
-| `nix flake check` | Run all checks: the five lint checks, `docs`, `nightly-inputs`, and the workaround probes |
+| `nix flake check` | Run all checks: the five lint checks, `docs`, and the workaround probes |
 | `nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}` | Run only the five lint checks |
-| `nix build .#checks.x86_64-linux.<name>` | Run one check, such as `docs` or `nightly-inputs` |
+| `nix build .#checks.x86_64-linux.<name>` | Run one check, such as `docs` |
 | `nix run .#host-build` | Discover and request both host closures and every check in one native build. Nix reuses the check outputs cached from `nix flake check`. Diagnostics appear only if that build fails. It also verifies each candidate's `default.target` ordering. |
 | `nixos-rebuild build --flake .#<host>` | Build a host without activating it |
 
