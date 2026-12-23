@@ -87,13 +87,13 @@
         text = ''
           checkout=/etc/nixos
           as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
-          changes=$(as_owner status --porcelain)
+          changes=$(as_owner status --porcelain) || exit 1
           if [ -n "$changes" ]; then
             echo "Skipping NAS switch: $checkout has uncommitted changes:"
             echo "$changes"
             exit 1
           fi
-          ahead=$(as_owner rev-list --count '@{upstream}..HEAD')
+          ahead=$(as_owner rev-list --count '@{upstream}..HEAD') || exit 1
           if [ "$ahead" -ne 0 ]; then
             echo "Skipping NAS switch: $checkout has $ahead unpushed commit(s)."
             exit 1
