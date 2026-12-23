@@ -66,10 +66,13 @@
             );
           };
           workingDirectory = "${cfg.stateDir}/workspace";
-          settings.gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
-          settings.skills.external_dirs = map (name: "/etc/${name}") (
-            lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
-          );
+          settings = {
+            bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
+            gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
+            skills.external_dirs = map (name: "/etc/${name}") (
+              lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
+            );
+          };
           extraDependencyGroups = [
             "edge-tts"
             "firecrawl"
@@ -163,6 +166,7 @@
             "mealie-api-key"
             "hass-token"
             "hermes-dashboard"
+            "hermes-peer-jordan-key"
           ] (_: { });
 
           templates = {
@@ -191,7 +195,10 @@
               restartUnits = restartHermes;
             };
             "hermes-agent-env" = {
-              content = config.sops.placeholder."hermes";
+              content = ''
+                ${config.sops.placeholder."hermes"}
+                HERMES_PEER_JORDAN_KEY=${config.sops.placeholder."hermes-peer-jordan-key"}
+              '';
               restartUnits = restartHermes;
             };
             "hermes-dashboard-env" = {

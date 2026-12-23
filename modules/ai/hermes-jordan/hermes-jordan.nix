@@ -31,6 +31,7 @@
         user = "hermes-jordan";
         stateDir = "/var/lib/${user}";
         hermesHome = "${stateDir}/.hermes";
+        endpoint = import ../hermes-agent/_endpoint.nix;
         webappPort = 9120;
         publicUrl = "https://hermes-jordan.${domain}";
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
@@ -96,6 +97,9 @@
                 extraPlugins = fromMine [ "homeassistant" ] mine.extraPlugins;
                 mcpServers.paperless = mine.mcpServers.paperless;
                 environment = {
+                  API_SERVER_ENABLED = "true";
+                  API_SERVER_HOST = "127.0.0.1";
+                  API_SERVER_PORT = toString endpoint.jordanApiPort;
                   HASS_URL = "http://127.0.0.1:8123";
                   MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
                   inherit (mine.environment) ACTUAL_SERVER_URL FIRECRAWL_API_URL;
@@ -112,6 +116,7 @@
                   memory_mode = "hybrid";
                 };
                 settings = {
+                  bot_peers.cody.url = "http://127.0.0.1:${toString endpoint.port}";
                   model = {
                     default = "muse-ember-1.1";
                     provider = "opencode-go";
@@ -274,9 +279,11 @@
 
         sops = {
           secrets."hermes-jordan" = { };
+          secrets."hermes-peer-cody-key" = { };
           templates."hermes-jordan-env" = {
             content = ''
               ${config.sops.placeholder."hermes-jordan"}
+              HERMES_PEER_CODY_KEY=${config.sops.placeholder."hermes-peer-cody-key"}
               ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
               ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
               FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl-api-key}
