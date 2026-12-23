@@ -124,16 +124,6 @@ def main():
                 print("Last unsuccessful run:", path.name, path.read_text().strip())
             except FileNotFoundError:
                 continue
-        for path in sorted(
-            Path("/var/lib/node-exporter-textfile").glob("nas_backup_*.prom")
-        ):
-            match = re.search(
-                r'^nas_backup_status\{backup="([^"]+)"\} 0$',
-                path.read_text(),
-                re.MULTILINE,
-            )
-            if match:
-                print("Last unsuccessful backup:", match[1] + ".service")
         subprocess.run(["systemctl", "--failed", "--no-pager"], check=True)
         if os.getenv("XDG_RUNTIME_DIR"):
             subprocess.run(

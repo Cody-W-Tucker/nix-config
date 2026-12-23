@@ -13,7 +13,7 @@ Backup panels stay empty while the NAS backup disk is unmounted.
 
 ## Unresolved failures
 
-Run `runtime-truth failed` on a host to see what still needs attention. It lists the last unsuccessful nightly-build run, kept across a reboot, and every currently failed unit. On the NAS it also lists backups whose last run failed. A successful retry clears the entry.
+Run `runtime-truth failed` on a host to see what still needs attention. It lists the last unsuccessful nightly-build run, kept across a reboot, and every currently failed unit.
 
 ## Logs
 

@@ -27,7 +27,6 @@ let
 in
 {
   nas.backups = {
-    healthJobs = jobs;
     dataDirectories = [
       "/mnt/appdata/langfuse/minio"
       "/mnt/backup/backups/langfuse"
