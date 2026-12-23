@@ -75,9 +75,6 @@
         '';
       };
 
-      # The NAS checkout may hold work that is deployed but not pushed. Only
-      # switch when it is clean and fully pushed; otherwise leave the running
-      # system alone. Read-only: never touches the checkout.
       checkoutIsPushed = pkgs.writeShellApplication {
         name = "nixos-upgrade-checkout-is-pushed";
         runtimeInputs = [
@@ -114,7 +111,6 @@
         daemonIOSchedClass = "idle";
       };
 
-      # Waits for a running nightly build, so the switch uses what it built.
       systemd = {
         services = {
           nixos-upgrade = {
