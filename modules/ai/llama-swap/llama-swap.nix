@@ -104,11 +104,10 @@
         settings = {
           healthCheckTimeout = 60;
           logToStdout = "both";
-          models =
-            lib.mapAttrs (name: model: {
-              cmd = llamaServerCommand name model;
-              ttl = model.ttl or 600;
-            }) (import ./_models.nix { inherit pkgs; });
+          models = lib.mapAttrs (name: model: {
+            cmd = llamaServerCommand name model;
+            ttl = model.ttl or 600;
+          }) (import ./_models.nix { inherit pkgs; });
           routing.router = {
             use = "matrix";
             settings.matrix = {
