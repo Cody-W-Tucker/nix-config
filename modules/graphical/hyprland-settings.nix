@@ -53,7 +53,7 @@
         (execBind "${mainMod} + V" "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
         (execBind "${mainMod} + SHIFT + Tab" "web-search")
         (execBind "${mainMod} + BackSpace" "rofi -show calc -modi calc -no-show-match -no-sort -calc-command 'echo -n \"{result}\" | wl-copy'")
-        (execBind "${mainMod} + S" "${lib.getExe pkgs.normcap}")
+        (execBind "${mainMod} + S" "PATH=${lib.makeBinPath [ pkgs.grim ]}:$PATH ${lib.getExe pkgs.normcap}")
         (execBind "${mainMod} + SHIFT + S" "${lib.getExe pkgs.grimblast} copy area")
         (execBind "${mainMod} + mouse:274" "${pkgs.lib.getExe pkgs.hyprpicker} -a")
         (actionBind "${mainMod} + W" (lua "hl.dsp.window.close()"))
