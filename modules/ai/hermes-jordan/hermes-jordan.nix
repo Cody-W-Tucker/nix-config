@@ -304,8 +304,7 @@
             [
               "state.db"
               "kanban.db"
-              "memory_store.db"
-              "response_store.db"
+              "projects.db"
               "cron/executions.db"
             ];
         nas.backups.dataDirectories = [
