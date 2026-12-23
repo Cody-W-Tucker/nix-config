@@ -84,7 +84,7 @@ To restore Postgres:
 Each snapshot is a read-only folder. Only root can open it.
 
 1. List the snapshots: `zfs list -t snapshot -r backup`.
-2. List a snapshot's files: `sudo ls /mnt/backup/<dataset>/.zfs/snapshot/<snapshot>/`, for example `/mnt/backup/photos/.zfs/snapshot/photos_daily_2026-11-22_00:00:00/`.
+2. List a snapshot's files: `sudo ls /mnt/backup/<dataset>/.zfs/snapshot/<snapshot>/`, for example `/mnt/backup/photos/.zfs/snapshot/autosnap_2026-11-22_00:00:01_daily/`.
 3. Copy the files you need out with `sudo cp`, then give them back their owner.
 
 ## Changing it
