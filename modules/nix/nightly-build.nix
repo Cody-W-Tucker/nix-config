@@ -13,12 +13,10 @@
         name = "nightly-build";
         runtimeInputs = [
           config.nix.package
-          config.system.build.nixos-rebuild
           pkgs.curl
           pkgs.git
           pkgs.jq
           pkgs.systemd
-          pkgs.util-linux
         ];
         text = ''
           repo="github:Cody-W-Tucker/nix-config"
@@ -54,26 +52,6 @@
               "$ref#nixosConfigurations.$host.config.system.build.toplevel"
           }
 
-          # The NAS checkout may hold work that is deployed but not pushed. Only
-          # switch when it is clean and fully pushed; otherwise build and leave the
-          # running system alone. Read-only: never touches the checkout.
-          checkout_is_pushed() {
-            local changes ahead
-            changes=$(as_owner status --porcelain) || return 1
-            if [ -n "$changes" ]; then
-              echo "Skipping NAS switch: $checkout has uncommitted changes:"
-              echo "$changes"
-              return 1
-            fi
-            ahead=$(as_owner rev-list --count '@{upstream}..HEAD') || return 1
-            if [ "$ahead" -ne 0 ]; then
-              echo "Skipping NAS switch: $checkout has $ahead unpushed commit(s)."
-              return 1
-            fi
-          }
-          as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
-          checkout=/etc/nixos
-
           # Pending flake-update PR (opened weekly by CI); validate and merge via nightly-inputs first.
           if ! sha=$(open_pr_ref); then
             echo "Cannot verify update PR; retaining cached builds" >&2
@@ -91,26 +69,59 @@
 
           main=$(locked_ref "$repo")
           build beast "$main" beast || status=1
-          if build nas "$main" nas; then
-            if checkout_is_pushed; then
-              nixos-rebuild switch --flake "$main#nas" || status=1
-            fi
-          else
-            status=1
-          fi
+          build nas "$main" nas || status=1
 
           exit "$status"
         '';
       };
+
+      # The NAS checkout may hold work that is deployed but not pushed. Only
+      # switch when it is clean and fully pushed; otherwise leave the running
+      # system alone. Read-only: never touches the checkout.
+      checkoutIsPushed = pkgs.writeShellApplication {
+        name = "nixos-upgrade-checkout-is-pushed";
+        runtimeInputs = [
+          pkgs.git
+          pkgs.util-linux
+        ];
+        text = ''
+          checkout=/etc/nixos
+          as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
+          changes=$(as_owner status --porcelain)
+          if [ -n "$changes" ]; then
+            echo "Skipping NAS switch: $checkout has uncommitted changes:"
+            echo "$changes"
+            exit 1
+          fi
+          ahead=$(as_owner rev-list --count '@{upstream}..HEAD')
+          if [ "$ahead" -ne 0 ]; then
+            echo "Skipping NAS switch: $checkout has $ahead unpushed commit(s)."
+            exit 1
+          fi
+        '';
+      };
     in
     {
+      system.autoUpgrade = {
+        enable = true;
+        flake = "github:Cody-W-Tucker/nix-config#nas";
+        upgrade = false;
+        dates = "04:00";
+      };
+
+      # Waits for a running nightly build, so the switch uses what it built.
+      systemd.services.nixos-upgrade = {
+        after = [ "nightly-build.service" ];
+        serviceConfig.ExecCondition = "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed";
+      };
+
       nix = {
         daemonCPUSchedPolicy = "batch";
         daemonIOSchedClass = "idle";
       };
 
       systemd.services.nightly-build = {
-        description = "Build all hosts from main for the binary cache, then switch the NAS";
+        description = "Build all hosts from main for the binary cache";
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         restartIfChanged = false;
