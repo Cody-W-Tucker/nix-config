@@ -164,6 +164,10 @@
             .control-center .control-center-list-placeholder {
               color: alpha(@base05, 0.5);
             }
+            .notification-row:focus,
+            .notification-group:focus {
+              background: transparent;
+            }
           '';
           settings = {
             positionX = "right";
@@ -171,10 +175,9 @@
             layer = "overlay";
             notification-window-width = 380;
             relative-timestamps = true;
-            fit-to-screen = false;
-            control-center-height = -1;
             control-center-margin-top = 8;
             control-center-margin-right = 8;
+            control-center-margin-bottom = 8;
             notification-inline-replies = true;
             timeout = 10;
             timeout-low = 5;
