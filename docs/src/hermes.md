@@ -6,7 +6,7 @@ Your Hermes starts when the NAS boots and runs as its own system user. On beast,
 
 Join Tailscale and open [the Hermes Webapp](http://nas:9119). Hermes saves and recalls memories in the `cody` bank. Open [Hindsight](ai-tools.md) to browse them.
 
-Jordan has her own Hermes on her phone at [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv). She signs in with her own username and password, not single sign-on. Her chats and accounts stay separate from yours, and she cannot read your chats or files. She saves to the `jordan` bank in [Hindsight](ai-tools.md). She helps with the household: Home Assistant, recipes and meal plans, documents, and the shared budget. She states a budget change and waits for her go-ahead before making it.
+Jordan has her own Hermes on her phone at [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv). She signs in with her own username and password, not single sign-on. Her chats and accounts stay separate from yours, and she cannot read your chats or files. She saves to the `jordan` bank in [Hindsight](ai-tools.md). She helps with the household: Home Assistant, recipes and meal plans, documents, and the shared budget. She states a budget change and waits for her go-ahead before making it. Your Hermes and Jordan's Hermes can pass messages to each other.
 
 When Hermes Desktop is connected to the NAS, spoken conversation follows [Talking to Hermes](speech.md#talking-to-hermes).
 
@@ -76,5 +76,6 @@ In [Langfuse](ai-tools.md), a Hermes skill load appears as a `skill` observation
 | Role instructions, MCP tools, note and session search | [`context.nix`](../../modules/ai/hermes-agent/context.nix) |
 | Feeds, EPUB import, Reading shelf | [`reading.nix`](../../modules/ai/hermes-agent/reading.nix) |
 | Budget CLI and skill | [`budget.nix`](../../modules/ai/hermes-agent/budget.nix) |
+| Messages between the two Hermeses | [`hermes-agent.nix`](../../modules/ai/hermes-agent/hermes-agent.nix), [`hermes-jordan.nix`](../../modules/ai/hermes-jordan/hermes-jordan.nix) |
 | Jordan's Hermes | [`hermes-jordan.nix`](../../modules/ai/hermes-jordan/hermes-jordan.nix) |
 | Google Workspace token refresh | [`_gws-token/`](../../modules/ai/_gws-token) |
