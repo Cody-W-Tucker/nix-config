@@ -26,7 +26,7 @@ All clients share these MCP servers: `deja` (past sessions), `qmd` (your Markdow
 
 For semantic search across past sessions, run `deja doctor` on each host, then run `deja embed` if the vector index is missing or stale. Embedding sends redacted session text to the NAS. Search by exact terms still works without embeddings.
 
-OpenCode receives deja context from past sessions automatically. Other clients get no automatic injection, so their agents search manually when the task calls for it.
+Agents in every harness search past sessions manually at routine points. They recall before the first edit, before plans and reviews, when concrete names surface, and before calling a change done. OpenCode also receives deja context automatically, on top of those searches. Other clients get no automatic injection, so those manual searches are their only source.
 
 Ask an agent to write or refine a project vision to use the shared `vision` skill. It drafts from repository history and opens a review board for your decisions. The board runs through `npx`, which downloads `lavish-axi` when needed.
 
