@@ -59,10 +59,6 @@
         imports = [ ./_backup-options.nix ];
 
         sops.secrets."restic-nas-password" = { };
-        nas.backups.healthJobs = [
-          "postgresqlBackup"
-          "restic-backups-nas-files"
-        ];
 
         services = {
           restic.backups.nas-files = {
@@ -87,14 +83,28 @@
             startAt = [ ];
           };
 
-          zfs.autoSnapshot = {
+          sanoid = {
             enable = true;
-            frequent = 0;
-            hourly = 0;
-            daily = 7;
-            weekly = 4;
-            monthly = 3;
-            flags = "-k -p --utc";
+            templates.backup = {
+              autosnap = true;
+              autoprune = true;
+              hourly = 0;
+              daily = 7;
+              weekly = 4;
+              monthly = 3;
+              yearly = 0;
+            };
+            datasets =
+              lib.genAttrs
+                [
+                  "backup/photos"
+                  "backup/documents"
+                  "backup/Share"
+                  "backup/backups"
+                ]
+                (_: {
+                  useTemplate = [ "backup" ];
+                });
           };
         };
 
@@ -129,13 +139,6 @@
             };
           };
         };
-
-        system.activationScripts.zfs-auto-snapshot.text = ''
-          ${pkgs.zfs}/bin/zfs set com.sun:auto-snapshot=false backup
-          for dataset in backup/photos backup/documents backup/Share backup/backups; do
-            ${pkgs.zfs}/bin/zfs set com.sun:auto-snapshot=true "$dataset"
-          done
-        '';
       };
   };
 }

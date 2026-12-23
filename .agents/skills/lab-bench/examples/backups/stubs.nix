@@ -24,9 +24,8 @@ in
   config = {
     services = {
       postgresql.enable = true;
-      zfs.autoSnapshot.enable = lib.mkForce false;
+      sanoid.enable = lib.mkForce false;
     };
-    system.activationScripts.zfs-auto-snapshot.text = lib.mkForce "";
     virtualisation = {
       memorySize = 2048;
       cores = 2;
