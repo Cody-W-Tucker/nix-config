@@ -43,36 +43,6 @@
 
       mouseBind = key: action: mkBind key action { mouse = true; };
 
-      screenshotAction = pkgs.writeShellApplication {
-        name = "screenshot-to-clipboard";
-        runtimeInputs = [
-          pkgs.grim
-          pkgs.slurp
-          pkgs.wl-clipboard
-        ];
-        text = ''
-          grim -g "$(slurp)" - | wl-copy
-        '';
-      };
-
-      screenshotOcrAction = pkgs.writeShellApplication {
-        name = "screenshot-ocr";
-        runtimeInputs = [
-          pkgs.grim
-          pkgs.slurp
-          pkgs.wl-clipboard
-          pkgs.tesseract4
-        ];
-        text = ''
-          imgname="/tmp/screenshot-ocr-$(date +%Y%m%d%H%M%S).png"
-          txtname="/tmp/screenshot-ocr-$(date +%Y%m%d%H%M%S)"
-          txtfname="$txtname.txt"
-          grim -g "$(slurp)" "$imgname";
-          tesseract "$imgname" "$txtname";
-          wl-copy -n < "$txtfname"
-        '';
-      };
-
       binds = [
         (mouseBind "${mainMod} + mouse:272" (lua "hl.dsp.window.drag()"))
         (mouseBind "${mainMod} + mouse:273" (lua "hl.dsp.window.resize()"))
@@ -83,8 +53,8 @@
         (execBind "${mainMod} + V" "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
         (execBind "${mainMod} + SHIFT + Tab" "web-search")
         (execBind "${mainMod} + BackSpace" "rofi -show calc -modi calc -no-show-match -no-sort -calc-command 'echo -n \"{result}\" | wl-copy'")
-        (execBind "${mainMod} + S" "${lib.getExe screenshotOcrAction}")
-        (execBind "${mainMod} + SHIFT + S" "${lib.getExe screenshotAction}")
+        (execBind "${mainMod} + S" "${lib.getExe pkgs.normcap}")
+        (execBind "${mainMod} + SHIFT + S" "${lib.getExe pkgs.grimblast} copy area")
         (execBind "${mainMod} + mouse:274" "${pkgs.lib.getExe pkgs.hyprpicker} -a")
         (actionBind "${mainMod} + W" (lua "hl.dsp.window.close()"))
         (actionBind "${mainMod} + F" (
