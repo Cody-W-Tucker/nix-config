@@ -30,6 +30,10 @@ Agents in every harness search past sessions manually at routine points. They re
 
 Ask an agent to write or refine a project vision to use the shared `vision` skill. It drafts from repository history and opens a review board for your decisions. The board runs through `npx`, which downloads `lavish-axi` when needed.
 
+Ask an agent to investigate how agents work with you or to test a claim about agent behavior. The shared `research` skill finds examples in Langfuse before you decide what to keep, change or remove. The shared `experiment` skill turns a pattern you noticed into one measured change.
+
+Ask an agent what new outcome your existing tools could unlock with one connection. The shared `capability` skill ranks each option as a numbered intervention you can pick. Ask an agent where work stalls between people or systems. The shared `boundary` skill ranks each crossing the same way, with its evidence.
+
 ## Browse
 
 OpenCode on beast and on the NAS can use your Chromium profile through Browse. After `update`, add [Browse from the Chrome Web Store](https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg) in the profile you want to use. Run `browse pair`, then enter the code under **Browse → Options → Pair with a code**. Run `browse status` to check the connection.

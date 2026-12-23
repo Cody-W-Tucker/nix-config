@@ -72,7 +72,7 @@
         gnhf
       ];
 
-      codyos.harness.skills = {
+      codyos.harness.skills = inputs.cognitive-assistant.lib.harness.skills // {
         gnhf = "${llmPkgs.gnhf}/lib/node_modules/gnhf/skills/gnhf";
       };
 
