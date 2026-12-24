@@ -1,22 +1,23 @@
 # Passwords (Vaultwarden)
 
-Vaultwarden on the NAS, at [vault.homehub.tv](https://vault.homehub.tv), is a password server for the official Bitwarden apps and browser extensions. It is reachable at home or over Tailscale.
+Vaultwarden on the NAS at [vault.homehub.tv](https://vault.homehub.tv) serves the official Bitwarden apps and browser extensions at home or over [Tailscale](networking.md).
 
-Sign-ups stay closed, so every account starts as an invitation. You invite an address from the admin console, and no email ever arrives. The invited address then creates its account directly at [vault.homehub.tv](https://vault.homehub.tv).
+## Accounts and sync
 
-The NAS build stops with `the key 'vaultwarden-admin-token' cannot be found` until that secret exists. The vault stays unavailable until the key is pushed and the lock is updated. Admin work belongs to an agent with the vaultwarden skill, including the token, invitations, imports, and blocks.
+Sign-ups are closed, so every account starts as an admin invitation. No invitation email arrives; the invited person simply opens [vault.homehub.tv](https://vault.homehub.tv) and creates their account with that address.
 
-In the Bitwarden apps, log in on _self-hosted_ with `https://vault.homehub.tv` as the server URL. Away from home without Tailscale, the apps cannot sync. They still show the vault from their last sync. Changes from another device appear on a phone after its next sync, not at once. Pull down in the vault list to sync now.
+In Bitwarden apps, sign in on *self-hosted* with `https://vault.homehub.tv`. Away from home without Tailscale, apps keep showing their cached vault but cannot sync until you reconnect; pull down to sync immediately.
 
-An import from the Bitwarden cloud leaves attachments behind, since the export file holds no attachments. You download them from the cloud vault and attach them again. The export file holds every password in plain text, so you delete it after the import lands.
+Admin tasks — rotating the admin token, inviting accounts, importing from Bitwarden cloud and lifting blocks — are handled through the `vaultwarden` skill.
 
-Five failed logins, admin tokens, or two-step codes from one address within 10 minutes block that address from the NAS web apps for 24 hours. Repeat blocks last longer. Addresses on the home LAN are never blocked. Over Tailscale they are.
+## Security and backups
 
-The vault database, keys, attachments, and Sends are in the nightly Restic backup. To restore the database, follow [Bring back an app database](backups.md#bring-back-an-app-database) with the app name `vaultwarden` and the owner `vaultwarden:vaultwarden`.
+Five failed sign-in or admin attempts from one external address within 10 minutes block that address from NAS web apps for 24 hours (longer on repeats). Home LAN addresses are never blocked; Tailscale addresses are.
 
-## Changing it
+The vault database, keys, attachments and Sends are included in nightly Restic backups (see [Backups and recovery](backups.md)).
 
-| To change | Edit |
-| --- | --- |
-| Address, sign-ups, upload size, blocking, backup paths | [`vaultwarden.nix`](../../modules/web/vaultwarden.nix) |
-| How many failures block, and for how long | [`networking.nix`](../../modules/networking/networking.nix) |
+## How it's built
+
+- [Vaultwarden service and backups](../../modules/web/vaultwarden.nix)
+- [Fail2ban blocking policy](../../modules/networking/networking.nix)
+- [Vaultwarden admin skill](../../.agents/skills/vaultwarden/SKILL.md)

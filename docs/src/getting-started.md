@@ -1,43 +1,50 @@
 # Building and updating
 
-Ask an agent to make the change. It works on a branch, opens a pull request, and merges it once every check passes, unless the review raises a question for you. Then run `update`. For a small change, ask for it on main instead. The agent commits without pushing, and `update` pushes it.
+Tell an agent what you want changed. It works in an isolated worktree, runs review, checks and full host builds, and merges once every check passes unless review asks for your decision.
 
-For a change that splits into pieces, stacked pull requests are the default. You approve the split when you ask for a plan. Each piece is a stack layer on its own branch, started from the layer below it, and ships as its own pull request based on that layer. The agent sends the stack with `project ship --base`, and merges the whole stack with `project finish` once every check passes.
+## Working on the system
 
-Ask the agent where every piece stands. It shows one overview of each worktree, its branch, stack layer, pending work, who started it, and its open pull request. The overview also shows how many pull request checks are still running.
+For a change that splits into pieces, your agent proposes stacked pull requests that review piece by piece and merge together. Ask where everything stands for one overview of active worktrees, stack layers and open pull requests.
+
+For a small change you want immediately, ask for it directly on `main`. The agent commits without pushing, and `update` pushes after your host switches cleanly.
 
 ## Deploy
 
-| Command        | Result                                                                          |
-| -------------- | ------------------------------------------------------------------------------- |
-| `update`         | Pulls `main`, switches beast, then pushes a local commit if there is one. |
-| `update --nas`   | Switches beast, then the NAS over SSH                                           |
+| Command | Result |
+| --- | --- |
+| `update` | Pulls `main`, switches beast and pushes a local commit if there is one. |
+| `update --nas` | Switches beast, then deploys to the NAS over SSH. |
 
-`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. See [Checks and standards](checks.md). If the switch fails, nothing is pushed. A candidate with a systemd ordering cycle stops the switch before activation. When the switch changes No Mistakes, its daemon restarts on the new version and interrupts any pipeline run in flight. `update --nas` also deploys to the NAS after the push. The NAS step stops if its checkout has uncommitted changes or cannot fast-forward.
+`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. If a switch fails or detects a boot-ordering cycle, nothing is pushed. Updating No Mistakes restarts its background daemon, which interrupts any pipeline run in flight.
 
 ## Other commands
 
-| Command    | Use                                                                          |
-| ---------- | ---------------------------------------------------------------------------- |
-| `upgrade`    | Update all flake inputs and switch this host                                 |
-| `gcCleanup`  | Free disk. Deletes every old generation, so there is nothing to roll back to. |
+| Command | Use |
+| --- | --- |
+| `upgrade` | Update all flake inputs and switch this host. |
+| `gcCleanup` | Free disk by deleting every old generation (leaves nothing to roll back to). |
 
 ## What runs without you
 
-| When         | What happens                                                                                                                                                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~03:00 daily | When the update pull request is open, the NAS builds both hosts from it and validates it with No Mistakes. It merges only the exact validated head. It then builds both hosts from `main`. A merged pull request posts a note to Discord [Inbox](harness.md#inbox). A failure needing attention posts a note with a link to an OpenCode session on the NAS, and that night leaves the pull request unmerged. The next `update` on beast downloads instead of compiling. Log: `journalctl -u nightly-build` on the NAS. |
-| 04:00 daily | The NAS switches itself to `main`. It skips the switch when `/etc/nixos` has uncommitted changes or unpushed commits. Log: `journalctl -u nixos-upgrade` on the NAS. |
-| Friday       | CI opens a GitHub pull request, `update/flake-lock`, with updated flake inputs. Den follows its upstream `latest` tag, so it updates here through `flake.lock` like every other input. The nightly run above checks out that branch (initially `flake.lock` only), runs [`nix run .#update-external-packages`](../../packages/update-external-packages/package.nix) there — each package's `passthru.updateScript`, committing any `packages/` changes to the same branch — then validates the whole pull request with No Mistakes and merges it. If an update script fails, that night's merge stops and the job escalates. `nix run .#update-external-packages` also works by hand. |
-| Monthly, on the first of the month | Separate draft Renovate pull requests propose container images and npm versions (from the general patterns in `renovate.json`): routine updates are grouped into one pull request and major versions get their own. Langfuse's Postgres, Redis, and ClickHouse images are the exception: Renovate proposes no new releases for them (digest rebuilds still arrive). Grouped Dependabot pull requests bump GitHub Actions versions; they are not drafts. These stay outside the overnight merge for your review; see [Checks and standards](checks.md#scheduled-updates). The four official Hermes plugins and the Langfuse Python SDK stay manually reviewed; the Neovim 99 plugin and the Hermes agenda plugin update through the weekly `flake.lock` pull request. |
-| Weekly       | Generations older than 7 days are deleted |
-
-## Changing it
-
-| To change | Edit |
+| When | What happens |
 | --- | --- |
-| The nightly build, switch and update pull request handling | [`modules/nix/nightly-build.nix`](../../modules/nix/nightly-build.nix) |
-| Boot-order check before switching, and unresolved-failure markers | [`modules/observability/runtime-truth.nix`](../../modules/observability/runtime-truth.nix) |
-| Validating and merging the update pull request | [`modules/nix/_nightly-inputs.py`](../../modules/nix/_nightly-inputs.py) |
-| The OpenCode escalation session | [`modules/nix/_nightly-escalate.py`](../../modules/nix/_nightly-escalate.py) |
-| Agent delivery routes (single pull request, stacked pull requests, direct to main) | The `playbook` pin in [`flake.nix`](../../flake.nix) |
+| ~03:00 daily | The NAS validates and merges any open weekly update pull request, then prebuilds both hosts from `main` so your next `update` downloads instead of compiling. Failures post a note to Discord [Inbox](harness.md#memory-browse-and-inbox). |
+| 04:00 daily | The NAS switches itself to `main`, skipping automatically if `/etc/nixos` has uncommitted or unpushed work. |
+| Friday | CI opens a `flake.lock` update pull request. The overnight NAS run also refreshes external package pins before validating and merging. |
+| Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |
+| Weekly | Old generations beyond 7 days and unused NAS Docker data are pruned automatically. |
+
+## Secrets and adding a machine
+
+Secrets live in the private `nixos-secrets` repository encrypted with SOPS. You edit and push secrets yourself, then tell your agent to update the lock before you run `update`.
+
+Adding a new machine to CodyOS is handled through the `new-machine` skill.
+
+## How it's built
+
+- [NixOS update commands and flake wiring](../../modules/nix/nix.nix)
+- [Nightly build and NAS auto-upgrade](../../modules/nix/nightly-build.nix)
+- [Flake checks and host-build gate](../../modules/flake/checks.nix)
+- [Secrets module](../../modules/secrets.nix)
+- [Boot-order and failure guard](../../modules/observability/runtime-truth.nix)
+- [New machine skill](../../.agents/skills/new-machine/SKILL.md)

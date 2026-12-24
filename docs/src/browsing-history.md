@@ -1,20 +1,16 @@
 # Browsing history (Hister)
 
-Hister on the NAS keeps every page you visit. Search it at [hister.homehub.tv](https://hister.homehub.tv).
+Hister on the NAS records every page you visit so you and your coding agents can search it later at [hister.homehub.tv](https://hister.homehub.tv).
 
 ## Search your history
 
-Open [hister.homehub.tv](https://hister.homehub.tv) and sign in. Hister keeps its own sign-in, separate from [single sign-on](single-sign-on.md).
+Open [hister.homehub.tv](https://hister.homehub.tv) and sign in with Hister's own account (separate from [single sign-on](web-apps.md#signing-in-single-sign-on)).
 
-Install the Hister browser extension by hand in each browser you use. Pages appear in search after the extension records them.
+Install the Hister browser extension by hand in each browser you use; pages appear in search as soon as the extension records them. Any coding harness can also search your browsing history through the shared `hister` MCP server (see [AI coding tools](harness.md)).
 
-Ask any coding agent to search your history. All clients share the `hister` server. See [AI coding tools](harness.md).
+Only the history database is backed up; the search index rebuilds on demand if restored.
 
-Only the history database is backed up. The search index rebuilds with `hister reindex` on the NAS.
+## How it's built
 
-## Changing it
-
-| To change | Edit |
-| --- | --- |
-| Hister, its vhost and its card | [`hister.nix`](../../modules/web/hister.nix) |
-| Agent access | [`harness.nix`](../../modules/ai/harness/harness.nix) |
+- [Hister service and vhost](../../modules/web/hister.nix)
+- [Shared agent MCP access](../../modules/ai/harness/harness.nix)

@@ -1,54 +1,51 @@
-# Desktop apps
+# Desktop apps, editor and hardware
 
-The everyday applications on beast. Open any of them from the launcher (`SUPER + Tab`; see [The desktop](desktop.md)).
+The everyday apps, terminal tools and desk hardware on beast. Open apps from the launcher (`SUPER + Tab`; see [Desktop, theming and notifications](desktop.md)).
 
-| For            | App                                                                               |
-| -------------- | --------------------------------------------------------------------------------- |
-| Browsing       | **Zen** (the default; links open here), Chromium as a second browser with casting |
-| Terminal       | **Kitty**; closes without a prompt, no bell                                       |
-| Notes          | **Obsidian**, with the `Personal` and `Base` vaults in `~/Knowledge`              |
-| Code           | Neovim                                                                            |
-| AI             | Hermes Desktop                                                                    |
-| Phone          | KDE Connect, in the tray                                                          |
-| Chat and music | Vesktop (Discord), Feishin (music player)                                         |
-| Remote help    | RustDesk                                                                          |
-| Recording      | OBS Studio                                                                        |
+## Applications
 
-Media keys on Bluetooth headphones control whatever is playing.
+| For | App |
+| --- | --- |
+| Browsing | **Zen** (default for links); Chromium as a secondary browser with casting |
+| Terminal and shell | **Kitty** (closes without prompting, no bell) with Zsh |
+| Notes | **Obsidian**, with `Personal` and `Base` vaults in `~/Knowledge` |
+| Editor | **Neovim** (declarative NixVim config with LSP support on both hosts) |
+| AI | Hermes Desktop and OpenCode (Rune) |
+| Phone, chat and music | KDE Connect, Vesktop (Discord) and Feishin |
+| Remote help and recording | RustDesk and OBS Studio |
 
-## Apps still running an old version
-
-After an update, a desktop app that still runs its earlier version prompts one notification: "Restart to use the update", naming the app. Beast checks during your graphical session and does not repeat the notice for that update. Restarting the app clears it.
+After an update, any still-running desktop app from an older version triggers one "Restart to use the update" notice. Restarting the app clears it.
 
 ## Terminal extras
 
-| Command       | What happens                                                                        |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `ssh- <host>` | SSH with Kitty's extras, so copying in the remote session reaches beast's clipboard |
-| `… \| copy`   | Copies the output to the clipboard                                                  |
+- `ssh- <host>` opens SSH with Kitty integration so yanks in the remote session copy to beast's clipboard.
+- Piping any command into `copy` sends its output straight to the clipboard.
+- `gws` (Google Workspace CLI) is available directly on the shell; `ba` (headless Blender via Baku) is available on the NAS.
 
 ## Obsidian
 
-Vim mode is on. Opening Obsidian from the launcher opens the `Personal` vault. Closing the window closes Obsidian.
+Vim mode is enabled, opening from the launcher lands in `Personal`, and closing the window exits Obsidian. `Ctrl + M` moves a note and `Alt + Tab` / `Alt + Escape` toggle the sidebars.
 
-| Keys                         | What happens                    |
-| ---------------------------- | ------------------------------- |
-| `Ctrl + M`                   | Move the current note           |
-| `Alt + Tab` / `Alt + Escape` | Toggle the left / right sidebar |
+- Saving a note tidies headings to Title Case and normalizes bullets (notes under `Admin/` stay untouched).
+- Daily notes open in `Journal/<year>/<month>/` and carry unfinished tasks under *Outstanding Tasks* forward.
+- Every edit in `Personal` commits locally as a Git backup without pushing.
+- Deleting a note removes it immediately with no confirmation or trash.
 
-The full list is in [`hotkeys.nix`](../../modules/apps/_obsidian/hotkeys.nix).
+## Sound, gaming and desk hardware
 
-- **Saving a note tidies it:** headings in Title Case, `-` bullets, some frontmatter date fields removed. Notes in `Admin/` are left as they are.
-- **Daily notes** open in `Journal/<year>/<month>/`. Unfinished tasks under _Outstanding Tasks_ move to the next day's note.
-- **Each edit in `Personal`** is committed to its Git repo as `vault backup: <date>`. Nothing is pushed.
-- **Deleting a note** removes it at once, with no confirmation and no trash.
+| For | What to expect |
+| --- | --- |
+| Voice calls | Pick the **Noise Canceling source** microphone for background-noise suppression. |
+| Bluetooth headsets | Headsets default to music mode; switch profile in sound settings when joining a call. Media keys control playback. |
+| Bluetooth pairing | Pair devices through Blueman (BLE-only devices may not pair). |
+| Gaming | Steam runs with GameMode enabled. |
+| Razer lighting | Adjust in Polychromatic (its tray icon does not autostart; lighting stays on when the display blanks). |
 
-## Changing it
+## How it's built
 
-All in [`modules/apps/`](../../modules/apps):
-
-| To change                                         | Edit                                                                                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Apps, terminal, phone integration                | [`apps.nix`](../../modules/apps/apps.nix)                                                                            |
-| Obsidian settings, plugins, vaults                | [`_obsidian/default.nix`](../../modules/apps/_obsidian/default.nix) |
-| Stale-app restart notices                         | [`runtime-truth.nix`](../../modules/observability/runtime-truth.nix) |
+- [Desktop applications](../../modules/apps/apps.nix)
+- [Obsidian vaults and plugins](../../modules/apps/_obsidian/default.nix)
+- [Neovim configuration](../../modules/editor/nixvim.nix)
+- [Zsh and Git shell setup](../../modules/shell/shell.nix)
+- [Audio, gaming and Razer hardware](../../modules/audio.nix)
+- [Stale-app restart notices](../../modules/observability/runtime-truth.nix)

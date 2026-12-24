@@ -1,49 +1,41 @@
-# Speech to text and text to speech
+# Dictation, meetings and screen annotation
 
-On beast you dictate into any window with Hex and talk with Hermes aloud. Messaging voice notes and fallback synthesis use recognition and synthesis on the NAS, and any machine at home reaches the same models over HTTP. Dictation does not: it runs locally on beast.
+On beast you dictate locally into any window, record meetings, annotate screenshots directly into an agent session and talk with Hermes aloud. Messaging voice notes and home-network speech requests use models hosted on the NAS.
 
-## Dictation
+## Local dictation and meetings (Hex)
 
-Dictation is [Hex](https://github.com/anomalyco/hex), running locally on beast with the `parakeet_unified_en` model. Hex downloads that model itself through its `hex-model` user service; it is not in the Nix store. Hex autostarts with the graphical session.
+Hex starts automatically with your graphical session on beast and transcribes speech locally with no round trip to the NAS.
 
-Press `SUPER + Escape`, speak, and press it again to stop. The text is pasted at the cursor.
+| Keys | What happens |
+| --- | --- |
+| `SUPER + Escape` | Start dictation; press again to paste the transcribed text at the cursor. |
+| `SUPER + Shift + Escape` | Paste the last dictation again. |
+| `SUPER + Ctrl + Escape` | Raw dictation without cleanup. |
+| `SUPER + Alt + Escape` | Cancel dictation in progress. |
+| `SUPER + M` / `SUPER + Shift + M` | Start or stop recording a meeting. |
 
-- `SUPER + Shift + Escape` pastes the last dictation again.
-- `SUPER + Ctrl + Escape` is raw dictation.
-- `SUPER + Alt + Escape` cancels dictation in progress.
-- `SUPER + A` starts an Annotate capture. Hex copies the capture to the NAS over SSH and references it by path, so the NAS OpenCode agent can inspect it afterwards. For your first capture from an app, pick a screen within five seconds or it fails. Pick a session with "Always…" so later captures from that app go straight to it. You then see the capture appear live in that session.
-- `SUPER + M` records a meeting; `SUPER + Shift + M` stops it.
+## Screen annotation into agent sessions
 
-Your coding agents also get a Hex MCP server, on beast only. It reaches Claude Code, OpenCode, Codex, Antigravity and Pi. Beast agents get Hex's hex, hex-annotate and hex-personal-commands skills. Agents on the NAS get the hex CLI and the hex-annotate skill. The NAS OpenCode agent can inspect a capture there. The NAS gets no MCP server, and Hex does not autostart there.
+Press `SUPER + A` to record your screen while talking, clicking and marking regions with red annotations. On your first capture from an app, pick a target screen within five seconds or the capture cancels.
+
+Choose a target session with "Always…" so later captures from that app stream straight into your NAS OpenCode session, where you see the capture appear live.
+
+On beast, coding agents access Hex through its MCP server and skills; on the NAS, agents inspect captures using the `hex` CLI and `hex-annotate` skill.
 
 ## Talking to Hermes
 
-Talk with Hermes through Grok Live on beast, signed in with the SuperGrok subscription. Messaging voice notes and fallback synthesis still use the NAS models below.
+Speak with Hermes through Grok Live on beast (signed in with SuperGrok). Messaging voice notes and fallback speech synthesis run on the NAS.
 
-## Over HTTP
+## NAS speech service
 
-OpenAI-style endpoints listen on `http://nas:8081/v1`. Every Fluid transcription from any client stays on the NAS with its text and the vocabulary fixes applied. This covers voice notes and HTTP clients, not dictation on beast, which Hex handles locally. The audio is deleted after 30 days; the text is kept and backed up. When that history service is down, transcription still works without the fixes.
+OpenAI-compatible speech endpoints run on the NAS at `http://nas:8081/v1` for voice notes and LAN clients. Transcriptions apply your declared vocabulary fixes and retain text in backups while expiring raw audio after 30 days.
 
-NAS speech models load on first use. Fluid transcription stays loaded once loaded. The Kokoro voice leaves the NAS graphics card after 30 seconds without a request. The first request can take longer while a model loads or waits for another model.
+If the vocabulary service is down, transcription still succeeds without custom replacements. Because NAS speech models load on demand, the first request after an idle pause can take a few extra seconds.
 
-```bash
-# Speech to text
-curl -s http://nas:8081/v1/audio/transcriptions -F file=@note.m4a \
-  -F model=fluid-speech-pro-clean | jq -r .text
+## How it's built
 
-# Text to speech (voice: af_heart, or an OpenAI name such as alloy, nova)
-curl -s http://nas:8081/v1/audio/speech -H 'Content-Type: application/json' \
-  -d '{"model": "kokoro-82m", "input": "Hello.", "voice": "af_heart"}' -o hello.mp3
-
-```
-
-## Changing it
-
-| To change | Edit |
-| --- | --- |
-| Dictation keys | [`hyprland-settings.nix`](../../modules/graphical/hyprland-settings.nix) |
-| Dictation behavior, model and settings | [`hex.nix`](../../modules/apps/hex.nix) |
-| Annotate capture routing to the NAS OpenCode server | [`hex.nix`](../../modules/apps/hex.nix), [`opencode.nix`](../../modules/ai/harness/opencode.nix) |
-| Declared vocabulary for NAS transcription | [`_speech-vocabulary.json`](../../modules/ai/llama-swap/_speech-vocabulary.json) |
-| NAS transcription history and vocabulary fixes | [`speech-history.py`](../../modules/ai/llama-swap/speech-history.py) |
-| The speech models | [`_audio.nix`](../../modules/ai/llama-swap/_audio.nix) |
+- [Hex dictation, meetings and Annotate](../../modules/apps/hex.nix)
+- [Speech shortcuts](../../modules/graphical/hyprland-settings.nix)
+- [NAS speech models](../../modules/ai/llama-swap/_audio.nix)
+- [NAS transcription history and vocabulary](../../modules/ai/llama-swap/speech-history.py)
+- [OpenCode Annotate integration](../../modules/ai/harness/opencode.nix)
