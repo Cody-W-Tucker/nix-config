@@ -1,6 +1,6 @@
-# Media
+# Movies, music and books
 
-The NAS hosts video, music, books, and audiobooks. Open these apps at home or over [Tailscale](networking.md).
+The NAS hosts movies, TV, music, books and audiobooks. Open any app at home or over [Tailscale](networking.md).
 
 ## Watch, listen, read or request
 
@@ -9,17 +9,18 @@ The NAS hosts video, music, books, and audiobooks. Open these apps at home or ov
 | Watch movies or TV | [Jellyfin](https://media.homehub.tv) |
 | Listen to music | [Navidrome](https://music.homehub.tv) |
 | Read or sync books to Kobo | [Calibre-Web](https://books.homehub.tv) |
-| Listen to audiobooks | [Audiobookshelf](https://audiobooks.homehub.tv) |
+| Listen to audiobooks | [Audiobookshelf](https://audiobookshelf.homehub.tv) |
 | Request a movie or series | [Seerr](https://request.homehub.tv) |
 | Find a book | [Shelfmark](https://shelfmark.homehub.tv) |
 
-If downloads stop but the apps still open, check the [media VPN](networking.md#the-vpn).
+When YouTube plays on a Cast TV on the home network, CastSponsorSkip automatically skips sponsor segments.
 
-## Changing it
+If media downloads stop while the apps still open, check the [media VPN](networking.md#media-vpn-kill-switch).
 
-| To change | Edit |
-| --- | --- |
-| Jellyfin hardware transcoding | The Jellyfin dashboard; GPU access in [`jellyfin.nix`](../../modules/media/jellyfin.nix) |
-| Shared library directories | [`media.nix`](../../modules/media/media.nix) |
-| Indexers, library automation or subtitles | [`arr-stack.nix`](../../modules/media/arr-stack.nix) |
-| Other media apps | Their files under [`modules/media/`](../../modules/media) |
+## How it's built
+
+- [Jellyfin transcoding and server](../../modules/media/jellyfin.nix)
+- [Shared media library](../../modules/media/media.nix)
+- [Indexers, automation and subtitles](../../modules/media/arr-stack.nix)
+- [CastSponsorSkip](../../modules/media/castsponsorskip.nix)
+- [Other media apps](../../modules/media/)

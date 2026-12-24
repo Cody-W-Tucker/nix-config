@@ -1,28 +1,22 @@
 # File sharing and sync
 
-On beast, `~/Projects` and `~/Knowledge` are the NAS's directories, and the media folders in `$HOME` sync with the NAS. NFS works on the LAN only, not over Tailscale.
+On beast, `~/Projects` and `~/Knowledge` mount directly from the NAS over NFS, while your media folders stay synced through Syncthing. NFS works on the home LAN only, not over Tailscale.
 
 ## On beast
 
-| Path | Is |
+| Path | Behavior |
 | --- | --- |
-| `~/Projects`, `~/Knowledge` | The NAS's `/mnt/projects` and `/mnt/knowledge` over NFS. The first access after boot pauses briefly while the automount connects. |
-| `~/Documents`, `~/Music`, `~/Pictures`, `~/Videos` | Folders in `Share`, synced with the NAS by Syncthing. `.git`, `node_modules`, `.venv`, `__pycache__`, `tmp` and similar folders are not synced, so a repository in `Share` arrives without history. |
+| `~/Projects`, `~/Knowledge` | Automounted from the NAS over NFS. The first access after boot pauses briefly while the mount connects. |
+| `~/Documents`, `~/Music`, `~/Pictures`, `~/Videos` | Synced with the NAS by Syncthing. Build artifacts and `.git` directories are excluded, so repositories in synced folders arrive without history. |
 
-## From other devices
-
-Other LAN machines can mount the NAS's NFS exports directly: `/mnt/projects`, `/mnt/knowledge`, and the [Documents](documents.md) consume directory.
+Other LAN machines can also mount the NAS's projects, knowledge and [Paperless consume](documents.md) NFS shares directly.
 
 ## Syncthing
 
-UIs: [beast-syncthing.homehub.tv](https://beast-syncthing.homehub.tv), [nas-syncthing.homehub.tv](https://nas-syncthing.homehub.tv) (Tailscale only). Devices and folders are managed in Nix; anything added in the UI is removed at the next switch.
+Open the Syncthing interfaces over Tailscale at [beast-syncthing.homehub.tv](https://beast-syncthing.homehub.tv) and [nas-syncthing.homehub.tv](https://nas-syncthing.homehub.tv). Devices and folders are declared in Nix, so edits made in the web UI reset on the next switch.
 
-## Changing it
+## How it's built
 
-All in [`modules/file-sharing/`](../../modules/file-sharing):
-
-| To change | Edit |
-| --- | --- |
-| NFS exports, beast mounts | [`nfs.nix`](../../modules/file-sharing/nfs.nix) |
-| Paperless consume-directory export | [`paperless.nix`](../../modules/documents/paperless.nix) |
-| Synced folders, ignores, devices | [`syncthing.nix`](../../modules/file-sharing/syncthing.nix) |
+- [NFS server and beast mounts](../../modules/file-sharing/nfs.nix)
+- [Syncthing folders and ignores](../../modules/file-sharing/syncthing.nix)
+- [Paperless consume share](../../modules/documents/paperless.nix)

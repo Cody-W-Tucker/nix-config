@@ -17,9 +17,6 @@ off:
   no-dead-function-python:
     reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
     playbook: d84ef889734fdedd
-  no-default-on-error-javascript:
-    reason: "not carried when this project moved off copies of the playbook's rules"
-    playbook: 3f8f55c4eaf34a40
   no-import-time-side-effects-python:
     reason: "Not enabled before migration; this change moves the existing comment check upstream without expanding Python lint policy."
     playbook: 354d405d24a5756c

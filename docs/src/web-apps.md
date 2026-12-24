@@ -1,35 +1,43 @@
-# Web apps
+# Home dashboard and web apps
 
-The NAS's web apps, each at `https://<name>.homehub.tv` with a valid certificate. The names resolve for any device that uses the NAS as its DNS server, at home or over Tailscale.
+Every NAS web app sits at `https://<name>.homehub.tv` with a valid certificate, reachable at home or over [Tailscale](networking.md).
 
-## Apps
+## Everyday apps
 
 | App | URL | Purpose |
 | --- | --- | --- |
-| Homepage | [homehub.tv](https://homehub.tv) | Dashboard: app links, NAS CPU, memory, temperature, disk, weather |
-| Karakeep | [karakeep.homehub.tv](https://karakeep.homehub.tv) | Bookmarks; a local-LLM summary and tags appear shortly after saving |
-| Miniflux | [rss.homehub.tv](https://rss.homehub.tv) | RSS. See [Feeds and bookmarks](feeds-and-bookmarks.md). |
-| Mealie | [mealie.homehub.tv](https://mealie.homehub.tv) | Recipes. See [Single sign-on](single-sign-on.md). |
-| Actual Budget | [budget.homehub.tv](https://budget.homehub.tv) | Budget |
+| Homepage | [homehub.tv](https://homehub.tv) | Dashboard with app links, host health and weather |
+| Mealie | [mealie.homehub.tv](https://mealie.homehub.tv) | Recipes and meal plans |
+| Actual Budget | [budget.homehub.tv](https://budget.homehub.tv) | Household budget |
+| Immich | [photos.homehub.tv](https://photos.homehub.tv) | Photos and videos |
 | Dawarich | [tracker.homehub.tv](https://tracker.homehub.tv) | Location history |
 | Home Assistant | [home-assistant.homehub.tv](https://home-assistant.homehub.tv) | Home automation |
-| Music Assistant | [music-assistant.homehub.tv](https://music-assistant.homehub.tv) | Music players |
+| Music Assistant | [music-assistant.homehub.tv](https://music-assistant.homehub.tv) | Whole-home music playback |
 | Excalidraw | [draw.homehub.tv](https://draw.homehub.tv) | Whiteboard |
-| Immich | [photos.homehub.tv](https://photos.homehub.tv) | Photos and video |
-| Vaultwarden | [vault.homehub.tv](https://vault.homehub.tv) | Passwords. See [Passwords](passwords.md). |
-| Hister | [hister.homehub.tv](https://hister.homehub.tv) | Browsing history. See [Browsing history](browsing-history.md). |
-| Horae | [time.homehub.tv](https://time.homehub.tv) | Time tracking. See [Single sign-on](single-sign-on.md). |
+| Horae | [time.homehub.tv](https://time.homehub.tv) | Time tracking |
 
-Each app has its own accounts, except the ones behind [single sign-on](single-sign-on.md). Karakeep has sign-ups disabled (`DISABLE_SIGNUPS`).
+Dedicated pages cover [Media](media.md), [Documents](documents.md), [Feeds and bookmarks](feeds-and-bookmarks.md), [Browsing history](browsing-history.md), [Passwords](passwords.md), [Hermes](hermes.md) and [Monitoring](monitoring.md).
 
-Devices that use the NAS as their DNS server get ad and malware domains blocked (StevenBlack list): those names do not resolve.
+## Dev-port previews
 
-## Changing it
+When you or an agent starts a temporary dev server on the NAS with `dev-port`, it gets a live HTTPS link at `https://dev-<port>.homehub.tv` with WebSocket support. You can preview it from any device at home or over Tailscale.
 
-| To change | Edit |
-| --- | --- |
-| Add an app | A new file in [`modules/web/`](../../modules/web). Add the app's aspect to `den.aspects.nas.includes` and declare its vhost and Homepage card in that file. |
-| Homepage layout and widgets | [`homepage.nix`](../../modules/web/homepage.nix) |
-| An app, its vhost or its card | The app's file, for example [`karakeep.nix`](../../modules/web/karakeep.nix) |
-| Unbound, blocklist, local zone | [`dns.nix`](../../modules/networking/dns.nix) |
-| ACME, kTLS, `mkNginxVhost` | [`nginx.nix`](../../modules/web/nginx.nix) |
+## Signing in (single sign-on)
+
+Admin and personal tools — Paperless, Paperless-GPT, Grafana, Uptime Kuma, Excalidraw, Hindsight, Syncthing, the Arr media apps, Mealie and Horae — share one sign-in at [auth.homehub.tv](https://auth.homehub.tv) using your `codyt` system password.
+
+Sign in once and the others open without asking again, with three small differences:
+
+- **Uptime Kuma** still displays its own login screen after passing single sign-on.
+- **Horae** shows its own screen first; start sign-in there to continue through `auth.homehub.tv`.
+- **Mealie** redirects straight to `auth.homehub.tv` (creating your account on first sign-in); append `?direct=1` for its local login screen instead.
+
+Homepage asks for no login. Vaultwarden, Home Assistant, Jellyfin, Hister, Karakeep (sign-ups closed) and Jordan's Hermes keep their own accounts.
+
+## How it's built
+
+- [Homepage dashboard](../../modules/web/homepage.nix)
+- [Nginx reverse proxy and certificates](../../modules/web/nginx.nix)
+- [Authelia single sign-on](../../modules/web/authelia.nix)
+- [Dev-port HTTPS previews](../../modules/web/dev-ports.nix)
+- [Web app modules](../../modules/web/)

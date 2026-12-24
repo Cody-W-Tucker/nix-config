@@ -2,40 +2,33 @@
 
 [CodyOS](index.md)
 
-# Working on the system
+# Working on CodyOS
 
 - [Building and updating](getting-started.md)
-- [The Den layout](den-native-layout.md)
-- [Checks and standards](checks.md)
-- [Installing a new machine](new-machine.md)
-- [Secrets](secrets.md)
 
-# Desktop
+# Everyday desktop
 
-- [Desktop Env](desktop.md)
-- [Desktop Apps](apps.md)
-- [Sound, gaming and hardware](hardware.md)
+- [Desktop, theming and notifications](desktop.md)
+- [Desktop apps, editor and hardware](apps.md)
+- [Dictation, meetings and screen annotation](speech.md)
 
-# AI
+# Working with AI
 
-- [Speech to text and text to speech](speech.md)
 - [AI coding tools](harness.md)
-- [AI tools](ai-tools.md)
-- [Hermes](hermes.md)
+- [Personal and household assistant (Hermes)](hermes.md)
 
-# Home services
+# Home apps and library
 
-- [Web apps](web-apps.md)
-- [Passwords (Vaultwarden)](passwords.md)
-- [Single sign-on](single-sign-on.md)
-- [Media](media.md)
-- [Documents (Paperless)](documents.md)
+- [Home dashboard and web apps](web-apps.md)
+- [Movies, music and books](media.md)
+- [Scanning and documents (Paperless)](documents.md)
 - [Feeds and bookmarks](feeds-and-bookmarks.md)
 - [Browsing history (Hister)](browsing-history.md)
+- [Passwords (Vaultwarden)](passwords.md)
 - [File sharing and sync](file-sharing.md)
 
-# Keeping it running
+# Running and protecting CodyOS
 
-- [Networking and VPN](networking.md)
-- [Backups](backups.md)
-- [Monitoring and logs](monitoring.md)
+- [Networking, DNS and VPN](networking.md)
+- [Monitoring, logs and traces](monitoring.md)
+- [Backups and recovery](backups.md)

@@ -1,31 +1,29 @@
-# Networking and VPN
+# Networking, DNS and VPN
 
-At home, the NAS answers the `homehub.tv` names. Away, Tailscale makes the home LAN reachable. The download apps on the NAS reach the internet only through a commercial VPN.
+At home, the NAS resolves `homehub.tv` names and blocks ad and malware domains. Away from home, Tailscale brings the whole LAN and every web app with you.
 
-## Getting in
+## Home LAN, DNS and remote access
 
-| Where | How |
+| Where | What works |
 | --- | --- |
-| Home LAN | `nas`, `beast`, and `https://<app>.homehub.tv` |
-| Away | Join Tailscale. The NAS routes the whole LAN, so LAN addresses and `homehub.tv` URLs work as at home. |
-| SSH | `ssh nas`, keys only. From Kitty, use `ssh-` so yanks reach the local clipboard. |
+| Home LAN | `nas`, `beast` and every `https://<app>.homehub.tv` address, with ad and malware domains blocked automatically. |
+| Away (Tailscale) | The NAS routes the home LAN, so LAN addresses and `homehub.tv` apps work just like at home. |
+| SSH | Key-only login (`ssh nas`, or `ssh- nas` from Kitty for clipboard integration). |
 
-Only over Tailscale: the Syncthing UIs, the NAS build cache.
+Syncthing web interfaces and the NAS Nix binary cache are reachable over Tailscale only. On the NAS, five failed SSH logins ban a non-LAN address for 24 hours (growing up to 7 days on repeats); LAN addresses are never banned.
 
-On the NAS, five failed SSH logins ban an address for 24 h, growing with each repeat up to 7 days. LAN addresses are never banned. Beast uses fail2ban defaults.
+## Media VPN kill-switch
 
-## The VPN
+Transmission, the Arr apps and Shelfmark reach the internet exclusively through a WireGuard VPN tunnel. If the tunnel drops, downloads stop cleanly without ever leaking onto the home connection, while their web interfaces stay reachable at `https://<app>.homehub.tv`.
 
-Transmission, the Arr apps, and Shelfmark reach the internet only through the WireGuard tunnel. When the tunnel is down, they have no internet access; they never fall back to the home connection. Their web UIs stay reachable at `sonarr.homehub.tv` and so on.
+## NAS Nix binary cache
 
-In the media apps' own settings, address each other as `192.168.15.1:<port>`, not `localhost`. Examples: Jellyseerr → Sonarr is `192.168.15.1:8989`, Sonarr → Transmission is `192.168.15.1:9091`, Prowlarr → FlareSolverr is `192.168.15.1:8191`.
+Because the NAS prebuilds both hosts overnight and serves a signed binary cache over Tailscale, running `update` on beast normally downloads prebuilt packages instead of compiling them locally.
 
-## Changing it
+## How it's built
 
-| To change | Edit |
-| --- | --- |
-| SSH, firewall, fail2ban, Tailscale (both hosts) | [`networking.nix`](../../modules/networking/networking.nix) |
-| NAS address, Tailscale subnet route | [`modules/hosts/nas.nix`](../../modules/hosts/nas.nix) |
-| VPN tunnel, Transmission's port, NAS-only access | [`transmission.nix`](../../modules/media/transmission.nix) |
-| Which apps run behind the VPN | [`arr-stack.nix`](../../modules/media/arr-stack.nix) |
-| DNS (the NAS resolves only through itself) | [`dns.nix`](../../modules/networking/dns.nix) |
+- [SSH, firewall, fail2ban and Tailscale](../../modules/networking/networking.nix)
+- [Unbound DNS and ad-blocking](../../modules/networking/dns.nix)
+- [Media VPN tunnel](../../modules/media/transmission.nix)
+- [NAS binary cache](../../modules/nix/binary-cache.nix)
+- [Host network addresses](../../modules/hosts/nas.nix)

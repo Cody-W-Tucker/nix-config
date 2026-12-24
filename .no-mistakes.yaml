@@ -27,9 +27,12 @@ test:
 document:
   instructions: |
     Run `nix run --inputs-from . playbook#playbook-docs -- rules` from the project root.
-    Apply the full output (shared standard and CodyOS instructions) to docs/src/ using the user's intent.
+    Apply the full output (shared standard and CodyOS instructions) to docs/src/ using the user experience in the intent.
     If the command fails, report the failure instead of writing without the rules.
-    Update the manual for visible changes and explicit documentation requests only.
+    Edit docs/src/ only when what a human sees, chooses or expects changed, or on an explicit documentation request.
+    Ignore review-only implementation notes (flags, schemas, guards, internal helpers) unless they change human experience.
+    Compress or reorganize a page around its reader question instead of bolting on per-PR paragraphs, and sweep docs/src/ for stale mentions when behavior changes or is removed.
+    Keep README.md at 40 lines or fewer as a short entry point to the book.
 
 review:
   path_instructions:
@@ -54,3 +57,6 @@ review:
         Run `nix run --inputs-from . playbook#playbook-docs -- rules` from the project root.
         Judge prose against the full output. Report a failure to load it.
         Leave writing to the document step. Do not request test coverage for prose.
+
+ci:
+  rebase_behind: true
