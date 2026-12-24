@@ -53,6 +53,8 @@ Notifications dismiss after 10 seconds (5 seconds for low priority); critical al
 | 30 min | Display turns off |
 | 60 min | Beast suspends (locks first so it wakes to the lock screen) |
 
+When the display turns back on or Beast wakes from suspend, the Samsung monitor comes back reliably instead of staying dark until you power-cycle it or reboot.
+
 ## How it's built
 
 - [Hyprland session and idle/lock](../../modules/graphical/hyprland.nix)
