@@ -29,9 +29,11 @@
         config,
         lib,
         pkgs,
+        mkNginxVhost,
         ...
       }:
       let
+        inherit (config.codyos.site) domain;
         cfg = config.services.hermes-agent;
         system = pkgs.stdenv.hostPlatform.system;
         endpoint = import ./_endpoint.nix;
@@ -54,59 +56,85 @@
               "0.19.2";
         };
 
-        services.hermes-agent = {
-          enable = true;
-          package = inputs.hermes-agent.packages.${system}.default.override {
-            pmPackages = lib.filterAttrs (_: lib.isDerivation) (
-              pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" {
-                patchelf = pkgs.unstable.patchelfUnstable // {
-                  overrideAttrs = _: pkgs.unstable.patchelfUnstable;
-                };
-              }
-            );
+        services = {
+          hermes-agent = {
+            enable = true;
+            package = inputs.hermes-agent.packages.${system}.default.override {
+              pmPackages = lib.filterAttrs (_: lib.isDerivation) (
+                pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" {
+                  patchelf = pkgs.unstable.patchelfUnstable // {
+                    overrideAttrs = _: pkgs.unstable.patchelfUnstable;
+                  };
+                }
+              );
+            };
+            workingDirectory = "${cfg.stateDir}/workspace";
+            settings = {
+              bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
+              webapp.public_url = "https://hermes-cody.${domain}";
+              gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
+              skills.external_dirs = map (name: "/etc/${name}") (
+                lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
+              );
+            };
+            extraDependencyGroups = [
+              "edge-tts"
+              "firecrawl"
+              "messaging"
+            ];
+            extraPackages = with pkgs; [
+              binutils
+              chromium
+              inputs.llm-agents.packages.${system}.agent-browser
+              crm-cli
+              curl
+              ffmpeg
+              gh
+              glibc.bin
+              jq
+              libopus
+              nix
+              unstable.opencode
+              python3Minimal
+            ];
+            environment = {
+              API_SERVER_ENABLED = "true";
+              API_SERVER_HOST = "127.0.0.1";
+              API_SERVER_PORT = toString endpoint.port;
+              AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
+              VOICE_TOOLS_OPENAI_KEY = "local-only";
+              MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
+              GH_CONFIG_DIR = githubConfigDir;
+            };
+            environmentFiles = map (name: config.sops.templates.${name}.path) [
+              "hermes-env"
+              "hermes-agent-env"
+              "hermes-dashboard-env"
+            ];
           };
-          workingDirectory = "${cfg.stateDir}/workspace";
-          settings = {
-            bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
-            gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
-            skills.external_dirs = map (name: "/etc/${name}") (
-              lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
-            );
+
+          nginx.virtualHosts = mkNginxVhost {
+            host = "hermes-cody.${domain}";
+            port = cfg.settings.webapp.port;
+            proxyWebsockets = true;
           };
-          extraDependencyGroups = [
-            "edge-tts"
-            "firecrawl"
-            "messaging"
-          ];
-          extraPackages = with pkgs; [
-            binutils
-            chromium
-            inputs.llm-agents.packages.${system}.agent-browser
-            crm-cli
-            curl
-            ffmpeg
-            gh
-            glibc.bin
-            jq
-            libopus
-            nix
-            unstable.opencode
-            python3Minimal
-          ];
-          environment = {
-            API_SERVER_ENABLED = "true";
-            API_SERVER_HOST = "0.0.0.0";
-            API_SERVER_PORT = toString endpoint.port;
-            AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
-            VOICE_TOOLS_OPENAI_KEY = "local-only";
-            MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
-            GH_CONFIG_DIR = githubConfigDir;
-          };
-          environmentFiles = map (name: config.sops.templates.${name}.path) [
-            "hermes-env"
-            "hermes-agent-env"
-            "hermes-dashboard-env"
-          ];
+
+          restic.backups.nas-files.exclude =
+            map (suffix: "${hermesHome}/${suffix}") [
+              "audio_cache"
+              "cache"
+              "**/*.db"
+              "**/*.db-wal"
+              "**/*.db-shm"
+              "**/*.sqlite"
+              "**/*.sqlite-wal"
+              "**/*.sqlite-shm"
+            ]
+            ++ map (profile: "/mnt/backup/backups/hermes/profiles/${profile}") [
+              "builder"
+              "research"
+              "tmv-sales"
+            ];
         };
 
         codyos.hermes-agent.services = {
@@ -207,28 +235,6 @@
             };
           };
         };
-
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
-          endpoint.port
-          9119
-        ];
-
-        services.restic.backups.nas-files.exclude =
-          map (suffix: "${hermesHome}/${suffix}") [
-            "audio_cache"
-            "cache"
-            "**/*.db"
-            "**/*.db-wal"
-            "**/*.db-shm"
-            "**/*.sqlite"
-            "**/*.sqlite-wal"
-            "**/*.sqlite-shm"
-          ]
-          ++ map (profile: "/mnt/backup/backups/hermes/profiles/${profile}") [
-            "builder"
-            "research"
-            "tmv-sales"
-          ];
 
         nas.backups.sqlite = [
           {
