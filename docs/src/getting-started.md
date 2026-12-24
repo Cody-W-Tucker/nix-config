@@ -17,7 +17,7 @@ Tell an agent what you want changed. It works in an isolated worktree, runs revi
 
 | When | What happens |
 | --- | --- |
-| ~03:00 daily | The NAS validates and merges any open weekly update pull request, then prebuilds both hosts from `main` so your next `update` downloads instead of compiling. Failures post a note to Discord [Inbox](harness.md#memory-browse-and-inbox). |
+| ~03:00 daily | The NAS validates and merges any open weekly update pull request, then prebuilds both hosts from `main` so your next `update` downloads instead of compiling. Weekly flake-update pull request failures needing attention post to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode session link on the NAS. Ordinary nightly host-build failures instead record a marker visible via `runtime-truth failed`. |
 | 04:00 daily | The NAS switches itself to `main`, skipping automatically if `/etc/nixos` has uncommitted or unpushed work. |
 | Friday | CI opens a `flake.lock` update pull request. The overnight NAS run also refreshes external package pins before validating and merging. |
 | Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |

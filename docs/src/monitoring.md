@@ -20,7 +20,7 @@ Backup panels stay empty whenever the NAS backup disk is unmounted.
 | --- | --- |
 | **Pre-switch boot check** | Before `update` activates a new generation, it verifies systemd boot ordering and stops the switch if an ordering cycle would drop services. |
 | **Desktop update notices** | Every 10 minutes on beast, it checks for running desktop apps still on an older generation and pops up a "Restart to use the update" notification once per update. |
-| **Unresolved failures** | Run `runtime-truth failed` on either host to see currently failed systemd units plus the last unsuccessful nightly build (preserved across reboots). Nightly-build failures also post to Discord [Inbox](harness.md#memory-browse-and-inbox). |
+| **Unresolved failures** | Run `runtime-truth failed` on either host to see currently failed systemd units plus the last unsuccessful nightly build (preserved across reboots). Ordinary nightly host-build failures only record that marker; they do not post to Discord. Weekly flake-update pull request failures needing attention post to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode session link on the NAS. |
 
 ## Outbound connection audit
 
