@@ -2,33 +2,22 @@
 
 Tell an agent what you want changed. It works in an isolated worktree, runs review, checks and full host builds, and merges once every check passes unless review asks for your decision.
 
-## Working on the system
-
-For a change that splits into pieces, your agent proposes stacked pull requests that review piece by piece and merge together. Ask where everything stands for one overview of active worktrees, stack layers and open pull requests.
-
-For a small change you want immediately, ask for it directly on `main`. The agent commits without pushing, and `update` pushes after your host switches cleanly.
-
-## Deploy
+## Commands
 
 | Command | Result |
 | --- | --- |
 | `update` | Pulls `main`, switches beast and pushes a local commit if there is one. |
 | `update --nas` | Switches beast, then deploys to the NAS over SSH. |
+| `upgrade` | Updates all flake inputs and switches this host. |
+| `gcCleanup` | Frees disk by deleting every old generation (leaves nothing to roll back to). |
 
 `update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. If a switch fails or detects a boot-ordering cycle, nothing is pushed. Updating No Mistakes restarts its background daemon, which interrupts any pipeline run in flight.
-
-## Other commands
-
-| Command | Use |
-| --- | --- |
-| `upgrade` | Update all flake inputs and switch this host. |
-| `gcCleanup` | Free disk by deleting every old generation (leaves nothing to roll back to). |
 
 ## What runs without you
 
 | When | What happens |
 | --- | --- |
-| ~03:00 daily | The NAS validates and merges any open weekly update pull request, then prebuilds both hosts from `main` so your next `update` downloads instead of compiling. Failures post a note to Discord [Inbox](harness.md#memory-browse-and-inbox). |
+| ~03:00 daily | The NAS validates and merges any open weekly update pull request, then prebuilds both hosts from `main` so your next `update` downloads instead of compiling. Weekly flake-update pull request failures needing attention post to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode session link on the NAS. Ordinary nightly host-build failures instead record a marker visible via `runtime-truth failed`. |
 | 04:00 daily | The NAS switches itself to `main`, skipping automatically if `/etc/nixos` has uncommitted or unpushed work. |
 | Friday | CI opens a `flake.lock` update pull request. The overnight NAS run also refreshes external package pins before validating and merging. |
 | Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |

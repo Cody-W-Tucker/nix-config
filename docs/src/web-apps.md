@@ -16,7 +16,7 @@ Every NAS web app sits at `https://<name>.homehub.tv` with a valid certificate, 
 | Excalidraw | [draw.homehub.tv](https://draw.homehub.tv) | Whiteboard |
 | Horae | [time.homehub.tv](https://time.homehub.tv) | Time tracking |
 
-Dedicated pages cover [Media](media.md), [Documents](documents.md), [Feeds and bookmarks](feeds-and-bookmarks.md), [Browsing history](browsing-history.md), [Passwords](passwords.md), [Hermes](hermes.md) and [Monitoring](monitoring.md).
+Dedicated pages cover [Media](media.md), [Documents](documents.md), [Context sources](context-sources.md), [Passwords](passwords.md), [Hermes](hermes.md) and [Monitoring](monitoring.md).
 
 ## Dev-port previews
 
@@ -24,15 +24,15 @@ When you or an agent starts a temporary dev server on the NAS with `dev-port`, i
 
 ## Signing in (single sign-on)
 
-Admin and personal tools — Paperless, Paperless-GPT, Grafana, Uptime Kuma, Excalidraw, Hindsight, Syncthing, the Arr media apps, Mealie and Horae — share one sign-in at [auth.homehub.tv](https://auth.homehub.tv) using your `codyt` system password.
+Sign in once at [auth.homehub.tv](https://auth.homehub.tv) with your `codyt` system password to unlock every protected app below:
 
-Sign in once and the others open without asking again, with three small differences:
-
-- **Uptime Kuma** still displays its own login screen after passing single sign-on.
-- **Horae** shows its own screen first; start sign-in there to continue through `auth.homehub.tv`.
-- **Mealie** redirects straight to `auth.homehub.tv` (creating your account on first sign-in); append `?direct=1` for its local login screen instead.
-
-Homepage asks for no login. Vaultwarden, Home Assistant, Jellyfin, Hister, Karakeep (sign-ups closed) and Jordan's Hermes keep their own accounts.
+| Sign-in behavior | Apps |
+| --- | --- |
+| **Seamless SSO** *(opens straight away after one sign-in)* | Paperless, Paperless-GPT, Grafana, Excalidraw, Hindsight, Syncthing, Arr media apps |
+| **SSO + app screen** | Uptime Kuma *(shows its own login after SSO)*; Horae *(starts on its screen, then continues at `auth.homehub.tv`)* |
+| **SSO with local fallback** | Mealie *(auto-redirects to `auth.homehub.tv` and creates your account on first login; append `?direct=1` for local login)* |
+| **Own account** | Vaultwarden, Home Assistant, Jellyfin, Hister, Karakeep *(sign-ups closed)*, Jordan's Hermes |
+| **No login** | Homepage |
 
 ## How it's built
 

@@ -20,7 +20,7 @@ flowchart LR
 
 ## Find, edit and AI help
 
-Open [paperless.homehub.tv](https://paperless.homehub.tv) behind [single sign-on](web-apps.md#signing-in-single-sign-on) to search, read and edit (uploads up to 100 MB).
+Open [paperless.homehub.tv](https://paperless.homehub.tv) behind [single sign-on](web-apps.md#signing-in-single-sign-on) to search, read and edit (uploads up to 100 MB). Both Cody's and Jordan's [Hermes](hermes.md) can also search and read Paperless documents directly through the `paperless` MCP server.
 
 For poor scans or title suggestions, open [paperless-gpt.homehub.tv](https://paperless-gpt.homehub.tv) and pick specific documents. It runs local AI OCR and title suggestions on the NAS, changes nothing automatically, and waits for you to review every suggestion before saving back to Paperless.
 
@@ -29,3 +29,4 @@ For poor scans or title suggestions, open [paperless-gpt.homehub.tv](https://pap
 - [Paperless, NFS consume share and scanner](../../modules/documents/paperless.nix)
 - [Paperless-GPT local AI helper](../../modules/documents/paperless-gpt.nix)
 - [Office document extraction (Tika)](../../modules/documents/tika.nix)
+- [Hermes Paperless MCP wiring](../../modules/ai/hermes-agent/context.nix)

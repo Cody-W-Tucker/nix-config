@@ -1,20 +1,26 @@
 # Monitoring, logs and traces
 
-Grafana, Uptime Kuma and Langfuse on the NAS give you live visibility into host health, logs, outbound network traffic and coding-agent traces in one place.
+Grafana, Uptime Kuma and Langfuse on the NAS give you live visibility into host health, customer sites, logs, outbound network traffic and coding-agent traces in one place.
 
 ## Dashboards
 
 | Tool | URL | Shows |
 | --- | --- | --- |
 | Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) | Host metrics, 5-day centralized journals and 30-day outbound egress records (no push alerts; check the dashboards or ask an agent to build one). |
-| Uptime Kuma | [uptime.homehub.tv](https://uptime.homehub.tv) | Service availability monitors managed in its web UI. |
+| Uptime Kuma | [uptime.homehub.tv](https://uptime.homehub.tv) | Tracks whether your customers' websites are up or down, with monitors managed in its web UI. |
 | Langfuse | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Coding-agent and Hermes traces, prompt and skill versions, tool latency and nightly alignment scores. |
 
 Backup panels stay empty whenever the NAS backup disk is unmounted.
 
-## Unresolved failures
+## System health and unresolved failures
 
-Run `runtime-truth failed` on either host to see what still needs attention: any currently failed systemd unit plus the last unsuccessful nightly build, preserved across reboots.
+`runtime-truth` watches system state across three touchpoints so broken updates and silent failures do not slip past you:
+
+| Guard | What you see |
+| --- | --- |
+| **Pre-switch boot check** | Before `update` activates a new generation, it verifies systemd boot ordering and stops the switch if an ordering cycle would drop services. |
+| **Desktop update notices** | Every 10 minutes on beast, it checks for running desktop apps still on an older generation and pops up a "Restart to use the update" notification once per update. |
+| **Unresolved failures** | Run `runtime-truth failed` on either host to see currently failed systemd units plus the last unsuccessful nightly build (preserved across reboots). Ordinary nightly host-build failures only record that marker; they do not post to Discord. Weekly flake-update pull request failures needing attention post to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode session link on the NAS. |
 
 ## Outbound connection audit
 
@@ -26,5 +32,5 @@ Both hosts record every new non-local outbound connection and every NAS DNS quer
 - [Uptime Kuma](../../modules/observability/uptime-kuma.nix)
 - [Langfuse trace server](../../modules/ai/langfuse/langfuse.nix)
 - [Outbound egress audit](../../modules/observability/egress-audit.nix)
-- [Unresolved failure tracking](../../modules/observability/runtime-truth.nix)
+- [System health and failure tracking](../../modules/observability/runtime-truth.nix)
 - [Journal log shipping](../../modules/observability/logging.nix)

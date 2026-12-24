@@ -13,14 +13,9 @@ Hex starts automatically with your graphical session on beast and transcribes sp
 | `SUPER + Ctrl + Escape` | Raw dictation without cleanup. |
 | `SUPER + Alt + Escape` | Cancel dictation in progress. |
 | `SUPER + M` / `SUPER + Shift + M` | Start or stop recording a meeting. |
+| `SUPER + A` | Capture and annotate your screen, routed live into your NAS OpenCode session. |
 
-## Screen annotation into agent sessions
-
-Press `SUPER + A` to record your screen while talking, clicking and marking regions with red annotations. On your first capture from an app, pick a target screen within five seconds or the capture cancels.
-
-Choose a target session with "Always…" so later captures from that app stream straight into your NAS OpenCode session, where you see the capture appear live.
-
-On beast, coding agents access Hex through its MCP server and skills; on the NAS, agents inspect captures using the `hex` CLI and `hex-annotate` skill.
+For full dictation, meeting and Annotate usage, see the [Hex documentation](https://github.com/anomalyco/hex).
 
 ## Talking to Hermes
 

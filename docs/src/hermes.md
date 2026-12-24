@@ -2,24 +2,26 @@
 
 Hermes runs continuously on the NAS as your personal assistant, with a separate household instance for Jordan. On beast, talk with Hermes aloud through [Grok Live](speech.md#talking-to-hermes).
 
-## Cody's and Jordan's instances
+## Instances and memory
 
-Open your Hermes at [hermes-cody.homehub.tv](https://hermes-cody.homehub.tv). Cron results and cross-platform notices post to the `#hermes-home` Discord channel (managed in Nix, so `/sethome` resets on the next switch).
-
-Jordan opens her own Hermes at [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv) with her own username and password. Her chats, files and accounts stay isolated from yours. She helps with Home Assistant, Mealie recipes, documents and the shared budget — always stating a budget change and waiting for her go-ahead first. Your Hermes and Jordan's Hermes can exchange messages with each other.
-
-## Memory (Hindsight)
-
-Only Hermes writes to Hindsight. Your Hermes saves and recalls in the `cody` bank, while Jordan's uses the `jordan` bank. Browse both — plus the retired read-only `codyos` coding bank — at [memory.homehub.tv](https://memory.homehub.tv).
+| Service | URL | Who & how it works |
+| --- | --- | --- |
+| Cody's Hermes | [hermes-cody.homehub.tv](https://hermes-cody.homehub.tv) | Your assistant; cron notices post to `#hermes-home` on Discord and memories save to the `cody` bank. |
+| Jordan's Hermes | [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv) | Separate household assistant with its own login and isolated chats/files; saves to the `jordan` bank. Both Hermeses can message each other. |
+| Hindsight | [memory.homehub.tv](https://memory.homehub.tv) | Browse Hermes's `cody` and `jordan` memory banks (plus the retired read-only `codyos` coding bank). |
 
 ## What Hermes helps with
 
-- **Notes, feeds and web:** Searches your indexed notes (without mounting your home directory), reads unread [Miniflux](feeds-and-bookmarks.md) articles and extracts or crawls public web pages.
-- **Books:** Drop an EPUB into Hermes's workspace and ask to add it; Hermes files it onto your Kobo Reading shelf and skips duplicates.
-- **Smart home and budget:** Checks [Home Assistant](web-apps.md) by room and device before acting, and inspects [Actual Budget](web-apps.md) while waiting for your confirmation before modifying transactions.
-- **Coding dispatch:** Hands coding tasks off to the NAS OpenCode server.
-- **Google Workspace:** Once authorized through the `hermes-ops` skill, triages Gmail, drafts replies and adds calendar events using short-lived access tokens.
-- **Commitments and clients:** Tracks personal commitments and client notes on request (Hermes does not nudge proactively; ask for the list).
+| Area | What you can ask |
+| --- | --- |
+| Notes, feeds and web | Search indexed notes, check unread [Miniflux](context-sources.md) articles and extract or crawl public web pages. |
+| Documents | Search and read scanned documents and PDFs in [Paperless](documents.md) (available to both Cody's and Jordan's Hermes). |
+| Books | Drop an EPUB into Hermes's workspace to add it to your Kobo Reading shelf (duplicates are skipped). |
+| Smart home | Check and control [Home Assistant](web-apps.md) devices by room and device name. |
+| Budget | Inspect [Actual Budget](web-apps.md) spending and transactions; both Hermeses confirm with their user before changing the budget. |
+| Coding dispatch | Hand coding tasks off to the NAS OpenCode server. |
+| Google Workspace | Triage Gmail, draft replies and add calendar events once authorized via the `hermes-ops` skill. |
+| Commitments and clients | Track personal commitments and client notes on demand (ask for the list; Hermes does not nudge proactively). |
 
 ## Skills and updates
 

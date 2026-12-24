@@ -24,7 +24,7 @@ After an update, any still-running desktop app from an older version triggers on
 
 ## Obsidian
 
-Vim mode is enabled, opening from the launcher lands in `Personal`, and closing the window exits Obsidian. `Ctrl + M` moves a note and `Alt + Tab` / `Alt + Escape` toggle the sidebars.
+Opening from the launcher lands in `Personal`, and closing the window exits Obsidian. `Ctrl + M` moves a note and `Alt + Tab` / `Alt + Escape` toggle the sidebars.
 
 - Saving a note tidies headings to Title Case and normalizes bullets (notes under `Admin/` stay untouched).
 - Daily notes open in `Journal/<year>/<month>/` and carry unfinished tasks under *Outstanding Tasks* forward.
