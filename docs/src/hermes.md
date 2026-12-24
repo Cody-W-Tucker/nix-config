@@ -4,7 +4,7 @@ Your Hermes starts when the NAS boots and runs as its own system user. On beast,
 
 ## Open the Webapp
 
-Join Tailscale and open [the Hermes Webapp](https://hermes-cody.homehub.tv). Hermes saves and recalls memories in the `cody` bank. Open [Hindsight](ai-tools.md) to browse them.
+Open [the Hermes Webapp](https://hermes-cody.homehub.tv). Hermes saves and recalls memories in the `cody` bank. Open [Hindsight](ai-tools.md) to browse them.
 
 Jordan has her own Hermes on her phone at [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv). She signs in with her own username and password, not single sign-on. Her chats and accounts stay separate from yours, and she cannot read your chats or files. She saves to the `jordan` bank in [Hindsight](ai-tools.md). She helps with the household: Home Assistant, recipes and meal plans, documents, and the shared budget. She states a budget change and waits for her go-ahead before making it. Your Hermes and Jordan's Hermes can pass messages to each other.
 
