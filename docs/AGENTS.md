@@ -11,7 +11,7 @@ Name a host only where the experience differs. A scan from beast to Paperless on
 - `apps.md`: Everyday desktop apps, Neovim, terminal extras, Obsidian and beast desk hardware.
 - `speech.md`: Local dictation, screen annotation, meeting recording, voice with Hermes and NAS speech endpoints.
 - `harness.md`: Coding agent harnesses, shared MCP tools, session recall, shared skills, Ratchet guardrails, Browse, Inbox and Langfuse tracing.
-- `hermes.md`: Cody's and Jordan's Hermes assistants, peer messaging, Hindsight memory banks, capabilities, Meet notes and skills.
+- `hermes.md`: Cody's and Jordan's Hermes assistants, peer messaging, Hindsight memory banks, capabilities and skills.
 - `web-apps.md`: Home dashboard, everyday NAS web apps and single sign-on (`auth.homehub.tv`).
 - `media.md`: Movies, TV, music, books, audiobooks and CastSponsorSkip.
 - `documents.md`: Scanning and dropping documents into Paperless and Paperless-GPT.
