@@ -34,7 +34,6 @@
         "a2a"
         "todo"
         "agenda"
-        "google_meet"
       ];
       discordHome = "1502095470334578779";
     in
