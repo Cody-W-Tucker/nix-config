@@ -18,7 +18,7 @@ Hermes runs continuously on the NAS as your personal assistant, with a separate 
 | Documents | Search and read scanned documents and PDFs in [Paperless](documents.md) (available to both Cody's and Jordan's Hermes). |
 | Books | Drop an EPUB into Hermes's workspace to add it to your Kobo Reading shelf (duplicates are skipped). |
 | Smart home | Check and control [Home Assistant](web-apps.md) devices by room and device name. |
-| Budget | Inspect [Actual Budget](web-apps.md) spending and transactions; both Hermeses confirm with you before changing the budget. |
+| Budget | Inspect [Actual Budget](web-apps.md) spending and transactions; both Hermeses confirm with their user before changing the budget. |
 | Coding dispatch | Hand coding tasks off to the NAS OpenCode server. |
 | Google Workspace | Triage Gmail, draft replies and add calendar events once authorized via the `hermes-ops` skill. |
 | Commitments and clients | Track personal commitments and client notes on demand (ask for the list; Hermes does not nudge proactively). |
