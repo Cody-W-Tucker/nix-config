@@ -1056,11 +1056,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798138659,
-        "narHash": "sha256-BQYULglBgdRdfKcVG+xY9zDUyx4hhGVH7YFB2K5rusE=",
+        "lastModified": 1798141550,
+        "narHash": "sha256-XTqbWHsci9BWnk5MilHyOaTYVkmMhkkEJ/j7z7hqIK8=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "7e05edf8f492f8200b97fd53b5f5356c1332f628",
+        "rev": "1d62972a39f417e5ddbe28720c9f4b59c7c7cda2",
         "type": "github"
       },
       "original": {
@@ -1098,14 +1098,15 @@
         "library": [
           "cognitive-assistant"
         ],
-        "playbook": "playbook_2"
+        "playbook": "playbook_2",
+        "vision": "vision"
       },
       "locked": {
-        "lastModified": 1797805557,
-        "narHash": "sha256-dKx7QvB2glhz7jCPl0mMJcz9wYJL6hYrkYkrQUneO/M=",
+        "lastModified": 1798140322,
+        "narHash": "sha256-ncyRmoO/CK9PL1tqxRcDO+k8IixhEiDEfdeMwcX8xVs=",
         "owner": "Cody-W-Tucker",
         "repo": "prompts",
-        "rev": "0461bc9a21f42711fa4731a59cbfa6174f36f295",
+        "rev": "c3512bbfaeb7cdcbf232e64aea2ccaad3a53fa8c",
         "type": "github"
       },
       "original": {
@@ -1504,6 +1505,22 @@
       "original": {
         "owner": "pyproject-nix",
         "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "vision": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795397261,
+        "narHash": "sha256-nHweNF9lUhwbeC58XBSlgGfbVGZvJTfRoNAO/vLdkoQ=",
+        "owner": "kunchenguid",
+        "repo": "vision",
+        "rev": "acf4d656188e55ce9633774e4d0c848e9ae49a02",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kunchenguid",
+        "repo": "vision",
         "type": "github"
       }
     },
