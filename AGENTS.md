@@ -24,6 +24,7 @@ Check by hand only what those cannot see, with the smallest check that answers i
 - **The value a host ends up with:** `nix eval --json .#nixosConfigurations.<host>.config.<option>` on each affected host. Search finds where a value is defined; evaluation decides what the host gets.
 - **What a change pulls into a closure** (wiring, a new service, a flake input): the `nix-diff-audit` skill.
 - **Why routing changed:** the `den-trace` skill.
+- **Why evaluation is slow or memory-heavy:** the `nix-perf` skill.
 - **A package, script or generated file:** build it, e.g. `nix build --no-link .#<name>`, and run it.
 - **Behavior:** claims about hardware, services, secrets or networking need evidence from the affected host. A change whose failure only shows when it runs or is used goes through the `lab-bench` skill.
 
