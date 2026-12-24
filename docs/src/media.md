@@ -9,7 +9,7 @@ The NAS hosts movies, TV, music, books and audiobooks. Open any app at home or o
 | Watch movies or TV | [Jellyfin](https://media.homehub.tv) |
 | Listen to music | [Navidrome](https://music.homehub.tv) |
 | Read or sync books to Kobo | [Calibre-Web](https://books.homehub.tv) |
-| Listen to audiobooks | [Audiobookshelf](https://audiobookshelf.homehub.tv) |
+| Listen to audiobooks | [Audiobookshelf](https://audiobooks.homehub.tv) |
 | Request a movie or series | [Seerr](https://request.homehub.tv) |
 | Find a book | [Shelfmark](https://shelfmark.homehub.tv) |
 

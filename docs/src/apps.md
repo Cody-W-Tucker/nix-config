@@ -20,7 +20,7 @@ After an update, any still-running desktop app from an older version triggers on
 
 - `ssh- <host>` opens SSH with Kitty integration so yanks in the remote session copy to beast's clipboard.
 - Piping any command into `copy` sends its output straight to the clipboard.
-- `gws` (Google Workspace CLI) and `ba` (headless Blender via Baku on beast) are available directly on the shell.
+- `gws` (Google Workspace CLI) is available directly on the shell; `ba` (headless Blender via Baku) is available on the NAS.
 
 ## Obsidian
 
