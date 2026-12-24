@@ -29,9 +29,11 @@
         config,
         lib,
         pkgs,
+        mkNginxVhost,
         ...
       }:
       let
+        inherit (config.codyos.site) domain;
         cfg = config.services.hermes-agent;
         system = pkgs.stdenv.hostPlatform.system;
         endpoint = import ./_endpoint.nix;
@@ -68,6 +70,7 @@
           workingDirectory = "${cfg.stateDir}/workspace";
           settings = {
             bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
+            webapp.public_url = "https://hermes-cody.${domain}";
             gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
             skills.external_dirs = map (name: "/etc/${name}") (
               lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
@@ -95,7 +98,7 @@
           ];
           environment = {
             API_SERVER_ENABLED = "true";
-            API_SERVER_HOST = "0.0.0.0";
+            API_SERVER_HOST = "127.0.0.1";
             API_SERVER_PORT = toString endpoint.port;
             AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
             VOICE_TOOLS_OPENAI_KEY = "local-only";
@@ -208,10 +211,11 @@
           };
         };
 
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
-          endpoint.port
-          9119
-        ];
+        services.nginx.virtualHosts = mkNginxVhost {
+          host = "hermes-cody.${domain}";
+          port = cfg.settings.webapp.port;
+          proxyWebsockets = true;
+        };
 
         services.restic.backups.nas-files.exclude =
           map (suffix: "${hermesHome}/${suffix}") [
