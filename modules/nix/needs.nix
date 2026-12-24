@@ -27,7 +27,7 @@
         id:
         map (p: p.identity) (
           builtins.filter (
-            p: builtins.elem id (map (c: c.path or c.identity or c.name or null) (children p))
+            p: builtins.any (c: (c.path or c.identity or c.name or null) == id) (children p)
           ) needNodes
         );
       parents = id: pathParent id ++ includedBy id;

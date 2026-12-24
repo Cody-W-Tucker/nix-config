@@ -30,13 +30,10 @@ in
           advertised = lib.sort (a: b: a.host < b.host) prometheus-targets;
           targetsFor =
             job:
-            lib.concatMap (
-              target:
-              lib.optional (target.ports ? ${job}) {
-                targets = [ "${target.host}:${toString target.ports.${job}}" ];
-                labels.host = target.host;
-              }
-            ) advertised;
+            map (target: {
+              targets = [ "${target.host}:${toString target.ports.${job}}" ];
+              labels.host = target.host;
+            }) (builtins.filter (target: target.ports ? ${job}) advertised);
           selfTarget = exporter: {
             targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.${exporter}.port}" ];
             labels.host = config.networking.hostName;

@@ -1,6 +1,6 @@
-{ inputs, ... }:
+{ inputs, flakePkgs, ... }:
 let
-  pkgs = import ./_pkgs.nix { inherit inputs; };
+  pkgs = flakePkgs;
 in
 {
   flake = {
