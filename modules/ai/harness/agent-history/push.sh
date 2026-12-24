@@ -41,6 +41,7 @@ for path in \
   .codex/sessions .codex/history.jsonl \
   .pi/agent/sessions \
   .grok/sessions \
+  .gemini/antigravity-cli/brain .gemini/antigravity-cli/cache .gemini/antigravity-cli/history.jsonl \
   .local/share/opencode/storage \
   .local/share/deja \
   .cursor/projects \
@@ -49,6 +50,6 @@ for path in \
 done
 
 if ((${#paths[@]})); then
-  rsync -aR --delete --exclude='*.lock' --exclude='session_search.sqlite*' "${paths[@]}" "$dest/home/"
+  rsync -aR --delete --exclude='*.lock' --exclude='session_search.sqlite*' --exclude='.gemini/antigravity-cli/brain/*/scratch' "${paths[@]}" "$dest/home/"
 fi
 rsync -a --delete "$stage/" "$dest/databases/"

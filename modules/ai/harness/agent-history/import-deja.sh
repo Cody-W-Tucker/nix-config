@@ -48,7 +48,7 @@ ingest() {
 ingest hermes hermes "$state" DEJA_STORES=hermes "DEJA_HERMES_DB=$hermes"
 
 ingest beast beast "$beast/home" \
-  DEJA_STORES=claude,codex,copilot-chat,cursor,grok,opencode,pi \
+  DEJA_STORES=antigravity,claude,codex,copilot-chat,cursor,grok,opencode,pi \
   "DEJA_CURSOR_ROOT=$beast/databases/cursor" \
   "DEJA_OPENCODE_DB=$beast/databases/opencode/opencode.db" \
   "DEJA_OPENCODE_DIFFS=$beast/home/.local/share/opencode/storage/session_diff"
