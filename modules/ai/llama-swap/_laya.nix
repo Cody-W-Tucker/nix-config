@@ -12,8 +12,7 @@ let
   hub = "/var/cache/laya/hub";
   registry = pkgs.writeText "laya-classifiers.json" (builtins.toJSON cfg.classifiers);
   run = python: "${python}/bin/python3 -m laya_nix --classifiers ${registry}";
-  command = run pkgs.laya-vega;
-  gpu = run (pkgs.laya-vega.override { cudaSupport = true; });
+  command = run (pkgs.laya-vega.override { cudaSupport = true; });
   resumeMarker = "/run/laya-train/resume-llama-swap";
   resume = pkgs.writeShellScript "laya-resume-llama-swap" ''
     if test -e ${resumeMarker}; then
@@ -159,7 +158,7 @@ in
 
     services.llama-swap.settings.models.vega = {
       ttl = 600;
-      cmd = "${gpu} worker --device cuda --port \${PORT} --state-dir /run/vega/policies";
+      cmd = "${command} worker --device cuda --port \${PORT} --state-dir /run/vega/policies";
       env = lib.mapAttrsToList (key: value: "${key}=${value}") (
         env
         // {
@@ -227,7 +226,7 @@ in
           path = [ pkgs.coreutils ];
           serviceConfig = sandbox // {
             Type = "oneshot";
-            ExecStart = "${gpu} train --device cuda --llama-swap-url ${llamaSwap} --resume-marker ${resumeMarker}";
+            ExecStart = "${command} train --device cuda --llama-swap-url ${llamaSwap} --resume-marker ${resumeMarker}";
             ExecStopPost = [
               resume
               "-${publish}"
