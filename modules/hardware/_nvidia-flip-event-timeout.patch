@@ -28,19 +28,29 @@ which takes mode_config.mutex; it is recorded as a known limitation.
 
 Signed-off-by: qie2035 <qie2035@qq.com>
 ---
- kernel-open/nvidia-drm/nvidia-drm-connector.c | 14 +++++--
+ kernel-open/nvidia-drm/nvidia-drm-connector.c | 16 +++++++--
  kernel-open/nvidia-drm/nvidia-drm-connector.h |  7 ++++
  kernel-open/nvidia-drm/nvidia-drm-drv.c       | 26 +++++++++++-
  kernel-open/nvidia-drm/nvidia-drm-encoder.c   | 40 ++++++++++++-------
  kernel-open/nvidia-drm/nvidia-drm-modeset.c   |  7 ++++
  kernel-open/nvidia-drm/nvidia-drm-priv.h      | 17 ++++++++
- 6 files changed, 91 insertions(+), 20 deletions(-)
+ 6 files changed, 93 insertions(+), 20 deletions(-)
 
 diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
-index e5391930aa..e685ce94f7 100644
+index e5391930aa..d616f655d7 100644
 --- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
 +++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
-@@ -1111,8 +1111,9 @@ bool nv_drm_connector_revoke_permissions(struct drm_device *dev,
+@@ -501,7 +501,9 @@ static int nv_drm_connector_atomic_get_property(
+         *val = nv_connector_state->output_bpc;
+         return 0;
+     } else if (property == nv_dev->nv_hdcp_level_property) {
++        mutex_lock(&nv_dev->cp_lock);
+         *val = nv_conn->cp;
++        mutex_unlock(&nv_dev->cp_lock);
+         return 0;
+     }
+ 
+@@ -1111,8 +1113,9 @@ bool nv_drm_connector_revoke_permissions(struct drm_device *dev,
  }
  
  /*
@@ -52,7 +62,7 @@ index e5391930aa..e685ce94f7 100644
   */
  void nv_drm_connector_update_content_protection(struct nv_drm_connector *nv_connector)
  {
-@@ -1125,7 +1126,7 @@ void nv_drm_connector_update_content_protection(struct nv_drm_connector *nv_conn
+@@ -1125,7 +1128,7 @@ void nv_drm_connector_update_content_protection(struct nv_drm_connector *nv_conn
      bool update_cp = false;
      unsigned int cp_val;
  
@@ -61,7 +71,7 @@ index e5391930aa..e685ce94f7 100644
      WARN_ON(!drm_modeset_is_locked(&dev->mode_config.connection_mutex));
  
      state = connector->state;
-@@ -1160,6 +1161,11 @@ void nv_drm_connector_update_content_protection(struct nv_drm_connector *nv_conn
+@@ -1160,6 +1163,11 @@ void nv_drm_connector_update_content_protection(struct nv_drm_connector *nv_conn
  #endif
  }
  
@@ -73,7 +83,7 @@ index e5391930aa..e685ce94f7 100644
  int nv_drm_connector_update_topology_property(struct nv_drm_connector *nv_connector,
                                                const void *topology)
  {
-@@ -1169,6 +1175,8 @@ int nv_drm_connector_update_topology_property(struct nv_drm_connector *nv_connec
+@@ -1169,6 +1177,8 @@ int nv_drm_connector_update_topology_property(struct nv_drm_connector *nv_connec
      struct nv_drm_device *nv_dev = to_nv_device(dev);
      int ret;
  
