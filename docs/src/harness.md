@@ -1,6 +1,6 @@
 # AI coding tools
 
-Claude Code, OpenCode, Codex, Pi and Antigravity CLI stay synchronized across beast and the NAS with shared MCP tools, skills, session recall and command guardrails. The NAS also serves OpenCode in the browser at [opencode.homehub.tv](https://opencode.homehub.tv).
+Claude Code, OpenCode, Codex, Pi and Antigravity CLI stay synchronized across beast and the NAS with shared MCP tools, skills and session recall. The NAS also serves OpenCode in the browser at [opencode.homehub.tv](https://opencode.homehub.tv).
 
 ## Starting a client
 
@@ -21,7 +21,7 @@ Every coding harness shares the same MCP servers:
 | Server | Gives agents access to |
 | --- | --- |
 | `deja`, `qmd` | Past coding sessions across all harnesses and your Markdown notes |
-| `karakeep`, `hister` | Saved bookmarks and browsing history |
+| `karakeep`, `hister` | Saved bookmarks and browsing history (see [Context sources](context-sources.md)) |
 | `exa`, `firecrawl`, `context7`, `gh_grep`, `nixos-option-search` | Web search, web extraction, library docs, GitHub code and NixOS options |
 | `grafana` | Live metrics, logs, traces and dashboard creation |
 | `hex` *(beast only)* | Dictation, meetings and Annotate captures (see [Speech](speech.md)) |
@@ -29,10 +29,6 @@ Every coding harness shares the same MCP servers:
 On beast, `qmd`, `grafana` and `firecrawl` run on the NAS and fail if the NAS is unreachable; the others keep working.
 
 All harnesses also share operational skills for **vision** (drafting `STRATEGY.md` on a review board), **research** (investigating Langfuse traces), **experiment** (measuring one before-and-after change), **capability** (adjacent wins) and **boundary** (cross-system handoffs).
-
-## Command guardrails
-
-Ratchet inspects commands before they run across Claude Code, Codex, Antigravity CLI and OpenCode. It blocks host activation, direct pushes and bypassing commit hooks, and pauses for your approval before an agent runs pipeline checks or host builds locally.
 
 ## Memory, Browse and Inbox
 
@@ -45,6 +41,6 @@ Ratchet inspects commands before they run across Claude Code, Codex, Antigravity
 - [Shared harness and MCP wiring](../../modules/ai/harness/harness.nix)
 - [OpenCode server, desktop app and Browse](../../modules/ai/harness/opencode.nix)
 - [Session search (`deja`) and history backups](../../modules/ai/harness/deja.nix)
-- [Playbook hooks, Ratchet and skills](../../modules/ai/harness/playbook.nix)
+- [Playbook hooks and skills](../../modules/ai/harness/playbook.nix)
 - [Discord Inbox](../../modules/ai/harness/inbox.nix)
 - [Project scaffolding CLI](../../modules/development/project.nix)

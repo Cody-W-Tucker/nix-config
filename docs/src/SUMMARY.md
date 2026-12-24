@@ -16,14 +16,13 @@
 
 - [AI coding tools](harness.md)
 - [Personal and household assistant (Hermes)](hermes.md)
+- [Context sources](context-sources.md)
 
 # Home apps and library
 
 - [Home dashboard and web apps](web-apps.md)
 - [Movies, music and books](media.md)
 - [Scanning and documents (Paperless)](documents.md)
-- [Feeds and bookmarks](feeds-and-bookmarks.md)
-- [Browsing history (Hister)](browsing-history.md)
 - [Passwords (Vaultwarden)](passwords.md)
 - [File sharing and sync](file-sharing.md)
 

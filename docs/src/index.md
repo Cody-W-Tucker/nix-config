@@ -10,7 +10,7 @@ Until now computers haven't been capable of becoming the new form of Rolodex so 
 
 ## The loop
 
-You notice something and tell your agent in a few words, for example "dictation feels slow". The agent reads how things should work, recalls the history, and checks the machine. It proposes a change that respects the situation. You apply it with [`update`](getting-started.md). The change becomes history. Agents [search past sessions through deja](harness.md#memory-browse-and-inbox) for the decisions behind it. The next prompt about that feature starts from all three views.
+You notice something and tell your agent in a few words, for example "dictation feels slow". The agent reads how things should work, recalls past decisions, checks the machine and proposes a change that respects the situation — feeding back into the loop below.
 
 ```mermaid
 flowchart LR
@@ -22,9 +22,7 @@ flowchart LR
     what -. "file path and aspect name<br/>are the search keys" .-> why
 ```
 
-[Claude Code, OpenCode, Codex, Pi and Antigravity CLI](harness.md) stay in sync with the same tools and MCP servers. Cross-agent session search lets every harness read the other's sessions.
-
-## How it works
+## How the loop works
 
 | Rule | Here |
 | --- | --- |

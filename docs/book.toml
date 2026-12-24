@@ -1,6 +1,6 @@
 [book]
-title = "CodyOS"
-description = "How the CodyOS NixOS configuration is put together, and how to run it."
+title = "CodyOS — Self-improving operating system using NixOS"
+description = "CodyOS: self-improving operating system using NixOS."
 authors = ["Cody W Tucker"]
 language = "en"
 src = "src"
