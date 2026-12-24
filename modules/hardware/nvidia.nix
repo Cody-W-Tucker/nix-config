@@ -24,7 +24,7 @@ in
         }:
         let
           upstreamNvidia = config.boot.kernelPackages.nvidiaPackages.production;
-          patchDisplayWake = host.name == "beast";
+          patchDisplayWake = host ? nvidiaDisplayWakePatch;
           patchedOpen = upstreamNvidia.open.overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [ ./_nvidia-flip-event-timeout.patch ];
           });
