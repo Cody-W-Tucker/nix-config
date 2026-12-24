@@ -45,11 +45,6 @@
             partOf = "local-ai";
             servedBy = [ "home.packages.hermes-desktop" ];
           };
-          agents-learn = {
-            experience = "What agents learned in past sessions comes back in later ones, and they tell me when the system gets in their way.";
-            partOf = "agents";
-            servedBy = [ "home.packages.backpass" ];
-          };
           remote-help = {
             experience = "I help other people on their computers from my desk.";
             servedBy = [ "home.packages.rustdesk" ];

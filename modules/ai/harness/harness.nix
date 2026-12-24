@@ -11,6 +11,7 @@
     }:
     let
       llmPkgs = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      promptsPkgs = inputs.prompts.packages.${pkgs.stdenv.hostPlatform.system};
       prompts = inputs.prompts.lib.context;
     in
     {
@@ -65,15 +66,26 @@
             "home.packages.ca-research"
           ];
         };
+        agents-vision = {
+          experience = "I draft and refine a project's vision with an agent on an interactive review board.";
+          partOf = "agents";
+          servedBy = [
+            "home.packages.acpx"
+            "home.packages.lavish-axi"
+          ];
+        };
       };
 
-      home.packages = with llmPkgs; [
-        tuicr
-        gnhf
+      home.packages = [
+        llmPkgs.tuicr
+        llmPkgs.gnhf
+        promptsPkgs.acpx
+        promptsPkgs.lavish-axi
       ];
 
       codyos.harness.skills = inputs.cognitive-assistant.lib.harness.skills // {
         gnhf = "${llmPkgs.gnhf}/lib/node_modules/gnhf/skills/gnhf";
+        inherit (inputs.prompts.lib.skills) vision;
       };
 
       xdg.configFile."tuicr/config.toml".source = ./tuicr.toml;
