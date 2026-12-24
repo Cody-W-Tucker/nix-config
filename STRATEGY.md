@@ -51,7 +51,7 @@ A cause-level floor fix with its evidence and passing host builds may merge on i
 Work on the ceiling reaches for capabilities that the system's own shape makes obvious, even when nobody has asked for them yet.
 Ceiling ideas arrive as candidates, not finished services: a ranked list built from recorded friction and saved bookmarks, on which Cody gives go or no-go and the nuance of how it should fit.
 As the system learns Cody's preferences, a candidate that matches them may arrive as a pull request.
-Every agent run is recorded in Langfuse, and those traces exist to be learned from; agent instructions improve from them through backpass, as a pull request.
+Every agent run is recorded in Langfuse, and those traces exist to be learned from; agent instructions improve from them through the `experiment` workflow, as a pull request.
 A capability unlock beats a blanket rule: settled features such as dictation improve by adopting better models as they appear and by learning vocabulary over time.
 A new capability without a solid local surface may learn from a larger hosted model when the local one abstains, until the local model answers on its own and the hosted path is no longer needed.
 
@@ -65,7 +65,7 @@ A performance claim needs a measurement on the affected host, and a number enter
 
 Each change leaves the next one easier: one place to configure a thing, clients beside the service they call, skills beside the tool they serve.
 A shared helper is welcome once its pattern is clear, even with one user today.
-An existing tool that already does the job, such as backpass, deja or no-mistakes, is used before a new mechanism is invented.
+An existing tool that already does the job, such as deja or no-mistakes, is used before a new mechanism is invented.
 Removing what no longer earns its place is progress, and a reductive cleanup is welcome when the experience stays the same or gets better.
 Styling aims at perfect, but code spent managing it is a poor use of the system: take the smallest change that gets closest, usually an upstream setting, and report the rest.
 
