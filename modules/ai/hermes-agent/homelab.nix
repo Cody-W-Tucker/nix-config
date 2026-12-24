@@ -16,13 +16,14 @@
           "::1"
           "localhost"
         ];
-      webApps = lib.attrNames (
-        lib.filterAttrs (
-          name: vhost:
-          lib.hasSuffix ".${domain}" name
-          && ((vhost.listen or [ ]) == [ ] || !lib.all isLoopback vhost.listen)
-        ) config.services.nginx.virtualHosts
-      );
+      webApps = builtins.filter (
+        name:
+        let
+          vhost = config.services.nginx.virtualHosts.${name};
+        in
+        lib.hasSuffix ".${domain}" name
+        && ((vhost.listen or [ ]) == [ ] || !lib.all isLoopback vhost.listen)
+      ) (builtins.attrNames config.services.nginx.virtualHosts);
       services = lib.mapAttrsToList (
         name: s: "- ${name}, through ${s.via}: ${s.use}"
       ) config.codyos.hermes-agent.services;

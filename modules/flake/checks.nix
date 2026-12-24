@@ -1,7 +1,7 @@
-{ inputs, ... }:
+{ inputs, flakePkgs, ... }:
 let
   inherit (inputs) self;
-  pkgs = import ./_pkgs.nix { inherit inputs; };
+  pkgs = flakePkgs;
   treefmt = import ./_treefmt.nix { inherit pkgs; };
   lint =
     name: tools: command:

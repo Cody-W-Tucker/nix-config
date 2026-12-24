@@ -44,6 +44,7 @@
       url = "github:Cody-W-Tucker/nextmeeting-nix?dir=packaging";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # nixperf: ignore[PERF078]
     llm-agents.url = "github:numtide/llm-agents.nix";
     opencode = {
       url = "github:anomalyco/opencode/dev";
@@ -62,6 +63,7 @@
       url = "github:googleworkspace/cli";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # nixperf: ignore[PERF078]
     cognitive-assistant = {
       url = "github:Cody-W-Tucker/Cognitive-Assistant";
       inputs = {
@@ -69,6 +71,7 @@
         playbook.follows = "playbook";
       };
     };
+    # nixperf: ignore[PERF078]
     prompts = {
       url = "github:Cody-W-Tucker/prompts";
       inputs.library.follows = "cognitive-assistant";
@@ -90,6 +93,7 @@
       url = "github:zzzubair/hermes-agenda";
       flake = false;
     };
+    # nixperf: ignore[PERF078]
     horae.url = "github:numtide/horae";
     neovim-99 = {
       url = "github:ThePrimeagen/99";
@@ -109,6 +113,7 @@
       url = "github:StevenBlack/hosts";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # nixperf: ignore[PERF078]
     playbook = {
       url = "github:Cody-W-Tucker/dev-templates";
       inputs = {
