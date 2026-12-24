@@ -21,10 +21,6 @@ Only Hermes writes to Hindsight. Your Hermes saves and recalls in the `cody` ban
 - **Google Workspace:** Once authorized through the `hermes-ops` skill, triages Gmail, drafts replies and adds calendar events using short-lived access tokens.
 - **Commitments and clients:** Tracks personal commitments and client notes on request (Hermes does not nudge proactively; ask for the list).
 
-## Taking notes in a Google Meet
-
-Ask Hermes in chat to join a specific Google Meet as a visible, muted note-taker. Always tell participants first and proceed only with their agreement. Hermes reads live captions without recording audio, and never joins meetings on its own or from a schedule.
-
 ## Skills and updates
 
 Use `/skills` in chat to toggle skills on or off; CodyOS switches preserve your toggles while restoring Nix-managed settings. Skill loads appear in [Langfuse](monitoring.md) with their published version when unmodified. Service checks and Google Workspace enrollment live in the `hermes-ops` skill.
