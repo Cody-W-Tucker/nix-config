@@ -14,6 +14,7 @@ let
   });
   aiUsagebarCmd = lib.getExe aiUsagebar;
   badge = icon: "${icon}<span foreground='#${config.lib.stylix.colors.base0A}'><sup></sup></span>";
+  hint = actions: "\n\n<small>${actions}</small>";
   usageStates = {
     warning = 80;
     critical = 90;
@@ -102,7 +103,7 @@ in
         format-bluetooth = "{icon}";
         format-muted = "󰖁";
         format-bluetooth-muted = "󰖁";
-        tooltip-format = "{volume}% on {desc}";
+        tooltip-format = "{volume}% on {desc}" + hint "Left: mixer · Right: mute · Middle: mute mic · Scroll: volume";
         format-icons = {
           headphone = "";
           hands-free = "";
@@ -116,7 +117,9 @@ in
             ""
           ];
         };
-        on-click-right = "pavucontrol";
+        on-click = "pavucontrol";
+        on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        on-click-middle = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
       };
       mpris = {
         format = "{player_icon} {title}";
@@ -124,7 +127,10 @@ in
         format-paused = "{status_icon} {title}";
         player-icons.default = "";
         status-icons.paused = "";
+        tooltip-format = "{title} · {artist}" + hint "Left: play/pause · Right: stop · Middle: next · Scroll: next/previous";
+        on-click = "playerctl play-pause";
         on-click-right = "playerctl stop";
+        on-click-middle = "playerctl next";
         smooth-scrolling-threshold = 1;
         on-scroll-up = "playerctl next";
         on-scroll-down = "playerctl previous";
@@ -154,7 +160,7 @@ in
           let
             nextmeetingWithClass = pkgs.writeShellScript "nextmeeting-with-class" ''
               ${nextmeeting} --skip-all-day-meeting --waybar --gcalcli-cmdline "gcalcli --nocolor agenda today --nodeclined --details=end --details=url --tsv" |
-                ${lib.getExe pkgs.jq} -c 'if (.text | startswith("No meeting")) then .text = "" else .text = ("󰃶 " + .text) end'
+                ${lib.getExe pkgs.jq} -c --arg hint ${lib.escapeShellArg (hint "Left: join · Right: calendar")} 'if (.text | startswith("No meeting")) then .text = "" else .tooltip += $hint | .text = ("󰃶 " + .text) end'
             '';
           in
           toString nextmeetingWithClass;
@@ -168,9 +174,10 @@ in
       clock = {
         format = "{:%a (%d) - %I:%M %p}";
         tooltip = true;
-        on-click-right = "xdg-open https://calendar.google.com/calendar/u/0/r";
-        tooltip-format = "<tt><small>{calendar}</small></tt>";
+        on-click = "xdg-open https://calendar.google.com/calendar/u/0/r";
+        tooltip-format = "<tt><small>{calendar}</small></tt>" + hint "Left: Google Calendar · Right: month/year · Scroll: change month";
         actions = {
+          on-click-right = "mode";
           on-scroll-up = "shift_up";
           on-scroll-down = "shift_down";
         };
@@ -207,7 +214,7 @@ in
         on-scroll-down = "${aiUsagebarCmd} --cycle-prev";
       };
       "custom/notification" = {
-        tooltip = false;
+        tooltip-format = "Notifications" + hint "Left: panel · Right: do not disturb · Middle: clear all";
         format = "{icon} {text}";
         format-icons = {
           notification = badge "";
@@ -223,8 +230,8 @@ in
         exec-if = "which swaync-client";
         exec = "swaync-client -swb";
         on-click = "sleep 0.1 && swaync-client -t -sw";
-        on-click-right = "swaync-client -C";
-        on-click-middle = "sleep 0.1 && swaync-client -d -sw";
+        on-click-right = "sleep 0.1 && swaync-client -d -sw";
+        on-click-middle = "swaync-client -C";
         escape = true;
       };
       cpu = {
@@ -247,7 +254,7 @@ in
         on-click = "kitty -e btop";
         format = "󰔏";
         format-critical = "{temperatureC}°C 󰔏";
-        tooltip-format = "{temperatureC}°C · {temperatureF}°F";
+        tooltip-format = "{temperatureC}°C · {temperatureF}°F" + hint "Left: btop";
         critical-threshold = 85;
         hwmon-path-abs = "/sys/devices/platform/coretemp.0/hwmon";
         input-filename = "temp1_input";
