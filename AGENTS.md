@@ -4,7 +4,7 @@ NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server). Each
 
 ## Working here
 
-- When you start a change for the user, create its worktree at `$HOME/worktrees/codyos/<branch>` (`project start <branch> "$HOME/worktrees/codyos/<branch>"`, adding `--from <layer-below>` for a stack layer), and write its commit messages yourself.
+- Write commit messages yourself.
 - Do not edit `/etc/nixos` or anything under `~/Projects`: `/etc/nixos` is the live checkout and `~/Projects` is synced between hosts.
 - You cannot activate a host: system activation needs the user's sudo password. Do not run `update` (it pulls `/etc/nixos` before asking for the password) or a Home Manager `activate` script. After a merge, tell the user whether to run `update`, `update --nas`, or both.
 - Do not evaluate or build hosts to check your work; act on what turn-check and the pipeline report. For what they cannot see, use the `codyos-verify` skill. In a harness other than Claude Code, OpenCode, Codex, Pi or Antigravity, run `nix run .#turn-check` yourself before you finish.
