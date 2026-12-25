@@ -110,6 +110,38 @@ writeShellApplication {
         fi
         nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
       done
+      if ! base_hosts_raw="$(nix eval --raw "git+file://$repo?rev=$base_rev#nixosConfigurations" --apply 'hosts: builtins.concatStringsSep "\n" (builtins.attrNames hosts)' 2>/dev/null)"; then
+        closure_complete=0
+        base_hosts_raw=""
+      fi
+      if [ -n "$base_hosts_raw" ]; then
+        mapfile -t base_hosts <<< "$base_hosts_raw"
+        for host in "''${base_hosts[@]}"; do
+          if ! base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$(toplevel "$host").drvPath" 2>/dev/null)"; then
+            closure_complete=0
+            continue
+          fi
+          nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
+        done
+      else
+        closure_complete=0
+      fi
+      if ! base_checks_raw="$(nix eval --raw "git+file://$repo?rev=$base_rev#checks.x86_64-linux" --apply 'checks: builtins.concatStringsSep "\n" (builtins.attrNames checks)' 2>/dev/null)"; then
+        closure_complete=0
+        base_checks_raw=""
+      fi
+      if [ -n "$base_checks_raw" ]; then
+        mapfile -t base_checks <<< "$base_checks_raw"
+        for check in "''${base_checks[@]}"; do
+          if ! base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#checks.x86_64-linux.$check.drvPath" 2>/dev/null)"; then
+            closure_complete=0
+            continue
+          fi
+          nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
+        done
+      else
+        closure_complete=0
+      fi
       break
     done
     for drv in "''${failed[@]}"; do

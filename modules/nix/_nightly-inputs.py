@@ -147,6 +147,7 @@ def usable(tree, branch):
 
 
 def escalate(tree, branch, stamp, state, helper, web, password):
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     scratch = state / "scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -306,6 +307,7 @@ def main(helper, web):
             traceback.print_exc()
             escalate(tree, branch, stamp, state, helper, web, password)
             return
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     if number:
         run(
             "inbox",
