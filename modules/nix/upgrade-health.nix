@@ -55,7 +55,8 @@ in
             unhealthy > "$state/units-first" || true
             sleep 1m
             unhealthy > "$state/units-second" || true
-            comm -12 "$state/units-first" "$state/units-second" > "$state/units" || true
+            # Keep units seen in either sample, so one that fails on and off is not mistaken for new breakage.
+            sort -u "$state/units-first" "$state/units-second" > "$state/units"
           '';
         };
         check = pkgs.writeShellApplication {
@@ -135,7 +136,6 @@ in
             serviceConfig = {
               ExecCondition = [ "${notRejected}/bin/${health}-not-rejected" ];
               ExecStartPre = [ "-${snapshot}/bin/${health}-snapshot" ];
-              TimeoutStartSec = "30min";
             };
           };
 
