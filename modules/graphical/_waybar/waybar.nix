@@ -16,6 +16,11 @@ let
   aiUsagebarCmd = lib.getExe aiUsagebar;
   badge = icon: "${icon}<span foreground='#${config.lib.stylix.colors.base0A}'><sup></sup></span>";
   hint = actions: "\n\n<small>${actions}</small>";
+  barFontFamily =
+    let
+      name = config.stylix.fonts.monospace.name;
+    in
+    if lib.hasSuffix " Nerd Font Mono" name then lib.removeSuffix " Mono" name else name;
   usageStates = {
     warning = 80;
     critical = 90;
@@ -277,7 +282,7 @@ in
     };
     style = ''
       * {
-        font-family: '${lib.removeSuffix " Mono" config.stylix.fonts.monospace.name}', monospace;
+        font-family: '${barFontFamily}', monospace;
         font-size: 15px;
         border: none;
         border-radius: 0;
