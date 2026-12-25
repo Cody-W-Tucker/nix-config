@@ -77,14 +77,12 @@ def gate_findings(report):
 
 def warm():
     """Fetch and build every host and check before No Mistakes, so its host-build
-    gate and any fix round rebuild only what changed. Failures are left for the gate."""
-    try:
-        status = subprocess.run(
-            ["nix", "run", ".#host-build"], check=False, timeout=2 * 3600
-        ).returncode
-        print(f"Warm build finished with exit code {status}", flush=True)
-    except subprocess.TimeoutExpired:
-        print("Warm build timed out; No Mistakes continues from the partial store", flush=True)
+    gate and any fix round rebuild only what changed. Failures are left for the gate;
+    a timeout escalates through main()."""
+    status = subprocess.run(
+        ["nix", "run", ".#host-build"], check=False, timeout=2 * 3600
+    ).returncode
+    print(f"Warm build finished with exit code {status}", flush=True)
 
 
 def drive():
