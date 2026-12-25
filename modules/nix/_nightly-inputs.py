@@ -58,25 +58,60 @@ def validated_head(report, url):
     return heads[0]
 
 
-def drive():
-    axi = ("no-mistakes", "axi")
-    report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
-    host_build_finding = re.search(
-        r"^  findings\[1\]\{id,severity,file,action,description\}:\n"
-        r'    "?(gate\.lint\.host-build-\d+)"?,error,.*?,ask-user,.*failed with exit code ',
+def gate_findings(report):
+    header = re.search(
+        r"^gate:\n(?:.*\n)*?  findings\[\d+\]\{id,severity,file,action,description\}:\n",
         report,
         re.MULTILINE,
     )
-    if host_build_finding and "gate:\n  step: gate.lint.host-build\n" in report:
+    if not header:
+        return []
+    ids = []
+    for line in report[header.end() :].splitlines():
+        if not line.startswith("    "):
+            break
+        ids.append(line.strip().split(',', 1)[0].strip('"'))
+    return ids
+
+
+def drive():
+    axi = ("no-mistakes", "axi")
+    report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
+    seen = set()
+    while not re.search(r"^outcome: ", report, re.MULTILINE):
+        gate = re.search(r"^gate:\n  step: (\S+)\n", report, re.MULTILINE)
+        if not gate:
+            break
+        step = gate.group(1)
+        if step == "gate.lint.host-build":
+            host_build_finding = re.search(
+                r"^  findings\[1\]\{id,severity,file,action,description\}:\n"
+                r'    "?(gate\.lint\.host-build-\d+)"?,error,.*?,ask-user,.*failed with exit code ',
+                report,
+                re.MULTILINE,
+            )
+            if not host_build_finding:
+                break
+            findings = [host_build_finding[1]]
+        elif step == "lint":
+            findings = gate_findings(report)
+            if not findings:
+                break
+        else:
+            break
+        key = (step, tuple(findings))
+        if key in seen:
+            break
+        seen.add(key)
         report = run(
             *axi,
             "respond",
             "--step",
-            "gate.lint.host-build",
+            step,
             "--action",
             "fix",
             "--findings",
-            host_build_finding[1],
+            ",".join(findings),
             "--wait",
             "2h",
             timeout=3 * 3600,
