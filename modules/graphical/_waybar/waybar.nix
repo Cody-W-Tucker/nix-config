@@ -66,7 +66,7 @@ in
     settings.mainBar = {
       position = "top";
       layer = "top";
-      height = 26;
+      height = 32;
       spacing = 0;
       modules-left = [
         "group/workspaces"
@@ -278,7 +278,7 @@ in
     style = ''
       * {
         font-family: 'JetBrainsMono Nerd Font', Inter, Roboto, Helvetica, Arial, sans-serif;
-        font-size: 13px;
+        font-size: 15px;
         border: none;
         border-radius: 0;
         min-height: 0;
