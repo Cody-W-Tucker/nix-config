@@ -283,7 +283,7 @@ in
     style = ''
       * {
         font-family: '${barFontFamily}', monospace;
-        font-size: 15px;
+        font-size: 14px;
         border: none;
         border-radius: 0;
         min-height: 0;
@@ -307,6 +307,11 @@ in
         padding: 0 7px;
         color: #${config.lib.stylix.colors.base05};
         transition: color 0.2s;
+      }
+
+      #pulseaudio, #cpu, #memory, #disk, #temperature, #idle_inhibitor,
+      #custom-tailscale, #custom-remote-session, #custom-update {
+        font-size: 18px;
       }
 
       .module:hover {
