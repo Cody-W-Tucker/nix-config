@@ -17,8 +17,10 @@ INTENT = (
 )
 
 
-def run(*args):
-    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, check=False)
+def run(*args, timeout=300):
+    result = subprocess.run(
+        args, text=True, stdout=subprocess.PIPE, check=False, timeout=timeout
+    )
     print(result.stdout, flush=True)
     result.check_returncode()
     return result.stdout.strip()
@@ -58,7 +60,7 @@ def validated_head(report, url):
 
 def drive():
     axi = ("no-mistakes", "axi")
-    report = run(*axi, "run", "--wait", "3h", "--intent", INTENT)
+    report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
     host_build_finding = re.search(
         r"^  findings\[1\]\{id,severity,file,action,description\}:\n"
         r'    "?(gate\.lint\.host-build-\d+)"?,error,.*?,ask-user,.*failed with exit code ',
@@ -77,16 +79,14 @@ def drive():
             host_build_finding[1],
             "--wait",
             "2h",
+            timeout=3 * 3600,
         )
     return report
 
 
 def remove_tree(tree):
-    try:
-        os.chdir(tree.parent)
-        shutil.rmtree(tree)
-    except OSError as error:
-        print(f"Could not remove {tree}: {error}", flush=True)
+    os.chdir(tree.parent)
+    shutil.rmtree(tree)
 
 
 def usable(tree, sha):
@@ -111,7 +111,15 @@ def validate(number, sha, tree):
         raise RuntimeError("Initial bot update must only change flake.lock")
 
     if not tree.exists():
-        run("git", "clone", "--branch", BRANCH, f"https://github.com/{REPO}.git", tree)
+        run(
+            "git",
+            "clone",
+            "--branch",
+            BRANCH,
+            f"https://github.com/{REPO}.git",
+            tree,
+            timeout=3600,
+        )
     os.chdir(tree)
     if (
         run("git", "branch", "--show-current") != BRANCH
@@ -119,7 +127,7 @@ def validate(number, sha, tree):
         or run("git", "status", "--porcelain")
     ):
         raise RuntimeError("Preserving unexpected local changes")
-    run("nix", "run", ".#update-external-packages")
+    run("nix", "run", ".#update-external-packages", timeout=7200)
     if run("git", "status", "--porcelain"):
         run("git", "commit", "--message", "Update external packages", "--", "packages")
     run(
@@ -132,9 +140,19 @@ def validate(number, sha, tree):
     head = validated_head(drive(), pr["html_url"])
     current = api(f"/{number}")
     verify(current, head)
-    run("git", "fetch", "origin", "main", BRANCH)
+    run("git", "fetch", "origin", "main", BRANCH, timeout=3600)
     run("git", "merge-base", "--is-ancestor", current["base"]["sha"], head)
-    run("gh", "pr", "checks", str(number), "--required", "--watch", "--repo", REPO)
+    run(
+        "gh",
+        "pr",
+        "checks",
+        str(number),
+        "--required",
+        "--watch",
+        "--repo",
+        REPO,
+        timeout=7200,
+    )
     merged = api(
         f"/{number}/merge",
         "--method",
@@ -190,6 +208,7 @@ def main(sha, helper, web):
                 ],
                 env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
                 check=True,
+                timeout=300,
             )
             (state / "handed-off").touch()
             return
@@ -209,5 +228,6 @@ if __name__ == "__main__":
                 "Nightly flake automation failed. Check nightly-inputs and ~/.local/state/nightly-inputs.",
             ],
             check=False,
+            timeout=60,
         )
         raise

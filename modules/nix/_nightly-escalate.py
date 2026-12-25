@@ -53,6 +53,7 @@ Report the outcome in this session."""
             f"Flake update #{number} needs attention. Continue in OpenCode: {link}",
         ],
         check=True,
+        timeout=60,
     )
 
 

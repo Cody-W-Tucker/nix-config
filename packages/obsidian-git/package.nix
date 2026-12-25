@@ -19,6 +19,8 @@ stdenvNoCC.mkDerivation (final: {
     hash = "sha256-+6XViRWwNPmhZmLHXr6o7h3xuh1EQa8LAimB1ZgnuzY=";
   };
   dontUnpack = true;
+  dontConfigure = true;
+  dontBuild = true;
   installPhase = ''
     mkdir "$out"
     cp "$src" "$out/main.js"

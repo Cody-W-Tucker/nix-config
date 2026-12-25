@@ -1,4 +1,0 @@
-# statix lint settings, used by `statix check` locally and the flake's
-# `checks.<system>.statix`. Every rule is enabled: group repeated top-level
-# keys (`systemd.a`, `systemd.b`, `systemd.c`) under one attribute set.
-disabled = []

@@ -20,7 +20,9 @@ with tempfile.TemporaryDirectory() as directory:
     a.write_text("[Unit]\nWants=b.target\nAfter=b.target\n")
     b.write_text("[Unit]\nDescription=B\n")
     command = [tool, "verify", "a.target"]
-    subprocess.run(command, check=True)
+    subprocess.run(command, check=True, timeout=60)
     b.write_text("[Unit]\nAfter=a.target\n")
-    cycle = subprocess.run(command, capture_output=True, check=False, text=True)
+    cycle = subprocess.run(
+        command, capture_output=True, check=False, text=True, timeout=60
+    )
     assert cycle.returncode and "ordering cycle" in cycle.stderr.lower(), cycle.stderr
