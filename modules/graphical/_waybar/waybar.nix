@@ -103,7 +103,8 @@ in
         format-bluetooth = "{icon}";
         format-muted = "󰖁";
         format-bluetooth-muted = "󰖁";
-        tooltip-format = "{volume}% on {desc}" + hint "Left: mixer · Right: mute · Middle: mute mic · Scroll: volume";
+        tooltip-format =
+          "{volume}% on {desc}" + hint "Left: mixer · Right: mute · Middle: mute mic · Scroll: volume";
         format-icons = {
           headphone = "";
           hands-free = "";
@@ -127,7 +128,8 @@ in
         format-paused = "{status_icon} {title}";
         player-icons.default = "";
         status-icons.paused = "";
-        tooltip-format = "{title} · {artist}" + hint "Left: play/pause · Right: stop · Middle: next · Scroll: next/previous";
+        tooltip-format =
+          "{title} · {artist}" + hint "Left: play/pause · Right: stop · Middle: next · Scroll: next/previous";
         on-click = "playerctl play-pause";
         on-click-right = "playerctl stop";
         on-click-middle = "playerctl next";
@@ -175,7 +177,9 @@ in
         format = "{:%a (%d) - %I:%M %p}";
         tooltip = true;
         on-click = "xdg-open https://calendar.google.com/calendar/u/0/r";
-        tooltip-format = "<tt><small>{calendar}</small></tt>" + hint "Left: Google Calendar · Right: month/year · Scroll: change month";
+        tooltip-format =
+          "<tt><small>{calendar}</small></tt>"
+          + hint "Left: Google Calendar · Right: month/year · Scroll: change month";
         actions = {
           on-click-right = "mode";
           on-scroll-up = "shift_up";
