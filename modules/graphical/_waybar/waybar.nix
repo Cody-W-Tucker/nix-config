@@ -277,7 +277,7 @@ in
     };
     style = ''
       * {
-        font-family: 'JetBrainsMono Nerd Font', Inter, Roboto, Helvetica, Arial, sans-serif;
+        font-family: '${lib.removeSuffix " Mono" config.stylix.fonts.monospace.name}', monospace;
         font-size: 15px;
         border: none;
         border-radius: 0;

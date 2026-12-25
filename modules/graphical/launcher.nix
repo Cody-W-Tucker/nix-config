@@ -17,7 +17,7 @@
             show-icons = true;
             icon-theme = "Adwaita";
             location = 0;
-            font = "JetBrainsMono Nerd Font Mono 16";
+            font = "${config.stylix.fonts.monospace.name} 16";
             drun-display-format = "{icon} {name}";
             display-drun = "";
           };
