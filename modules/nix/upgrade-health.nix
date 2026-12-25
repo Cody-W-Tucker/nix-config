@@ -51,11 +51,11 @@ in
           inherit runtimeInputs;
           text = common + ''
             mkdir -p "$state" "$(dirname "$rejected")"
+            readlink "$profile" > "$state/generation" || rm -f "$state/generation"
             unhealthy > "$state/units-first" || true
             sleep 1m
             unhealthy > "$state/units-second" || true
             comm -12 "$state/units-first" "$state/units-second" > "$state/units" || true
-            readlink "$profile" > "$state/generation" || rm -f "$state/generation"
           '';
         };
         check = pkgs.writeShellApplication {
