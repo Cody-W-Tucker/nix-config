@@ -13,14 +13,12 @@
         name = "nightly-build";
         runtimeInputs = [
           config.nix.package
-          pkgs.curl
           pkgs.git
           pkgs.jq
           pkgs.systemd
         ];
         text = ''
           repo="github:Cody-W-Tucker/nix-config"
-          pulls_url="https://api.github.com/repos/Cody-W-Tucker/nix-config/pulls?state=open&head=Cody-W-Tucker:update/flake-lock"
           roots=/nix/var/nix/gcroots/nightly-build
           mkdir -p "$roots"
           status=0
@@ -34,17 +32,6 @@
             echo "$repo?rev=$rev"
           }
 
-          open_pr_ref() {
-            local json rev
-            json=$(curl -fsSL "$pulls_url") || return 1
-            rev=$(jq -er 'if length == 0 then "none" else
-              .[0] | select(.user.login == "github-actions[bot]" and
-              .head.repo.full_name == "Cody-W-Tucker/nix-config" and
-              .base.ref == "main" and .draft == false) |
-              .head.sha | select(test("^[0-9a-f]{40}$")) end' <<<"$json") || return 1
-            echo "$rev"
-          }
-
           build() {
             local root=$1 ref=$2 host=$3
             echo "Building $host from $ref"
@@ -52,19 +39,14 @@
               "$ref#nixosConfigurations.$host.config.system.build.toplevel"
           }
 
-          # Pending flake-update PR (opened weekly by CI); validate and merge via nightly-inputs first.
-          if ! sha=$(open_pr_ref); then
-            echo "Cannot verify update PR; retaining cached builds" >&2
-            status=1
-          elif [ "$sha" != none ]; then
+          # Fridays: update the inputs, then ship and merge them before main is built.
+          if [ "$(date +%u)" = 5 ]; then
             systemd-run --user --machine=${config.codyos.site.user.name}@.host \
               --unit=nightly-inputs --collect --wait \
               --property=EnvironmentFile=${config.sops.templates."opencode-env".path} \
               --property=RuntimeMaxSec=6h --property=UMask=0077 \
-              ${pkgs.python3}/bin/python ${./_nightly-inputs.py} "$sha" \
+              ${pkgs.python3}/bin/python ${./_nightly-inputs.py} \
               ${./_nightly-escalate.py} https://opencode.${config.codyos.site.domain} || status=1
-          else
-            rm -f "$roots"/pr-*
           fi
 
           main=$(locked_ref "$repo")
