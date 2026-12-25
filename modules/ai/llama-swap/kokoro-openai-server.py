@@ -56,7 +56,7 @@ def _install_local_voice_provider(voices_dir: str) -> None:
     hfh.hf_hub_download = local_or_orig
 
     with contextlib.suppress(ImportError):
-        import huggingface_hub.file_download as _fd  # type: ignore
+        import huggingface_hub.file_download as _fd
 
         if hasattr(_fd, "hf_hub_download"):
             _fd.hf_hub_download = local_or_orig
@@ -67,12 +67,12 @@ def _install_local_voice_provider(voices_dir: str) -> None:
             mod.hf_hub_download = local_or_orig
 
     with contextlib.suppress(ImportError):
-        import kokoro.pipeline as kp  # type: ignore
+        import kokoro.pipeline as kp
 
         kp.hf_hub_download = local_or_orig
 
     with contextlib.suppress(ImportError):
-        import kokoro.model as km  # type: ignore
+        import kokoro.model as km
 
         km.hf_hub_download = local_or_orig
 

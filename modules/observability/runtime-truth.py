@@ -23,7 +23,7 @@ def closure(paths):
         map(
             Path,
             subprocess.check_output(
-                ["nix-store", "-qR", *paths], text=True
+                ["nix-store", "-qR", *paths], text=True, timeout=120
             ).splitlines(),
         )
     )
@@ -86,6 +86,7 @@ def apps(notify):
             subprocess.run(
                 ["notify-send", "--", "Restart to use the update", ", ".join(fresh)],
                 check=True,
+                timeout=30,
             )
         cache.write_text("".join(f"{current}/{app}\n" for app in sorted(candidates)))
 
@@ -124,10 +125,12 @@ def main():
                 print("Last unsuccessful run:", path.name, path.read_text().strip())
             except FileNotFoundError:
                 continue
-        subprocess.run(["systemctl", "--failed", "--no-pager"], check=True)
+        subprocess.run(["systemctl", "--failed", "--no-pager"], check=True, timeout=60)
         if os.getenv("XDG_RUNTIME_DIR"):
             subprocess.run(
-                ["systemctl", "--user", "--failed", "--no-pager"], check=True
+                ["systemctl", "--user", "--failed", "--no-pager"],
+                check=True,
+                timeout=60,
             )
     else:
         result = subprocess.run(
@@ -140,6 +143,7 @@ def main():
                 args.unit or "default.target",
             ],
             check=False,
+            timeout=120,
             env={**os.environ, "LC_ALL": "C", "SYSTEMD_LOG_TARGET": "auto"},
             stderr=subprocess.PIPE,
             text=True,

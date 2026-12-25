@@ -113,6 +113,7 @@ def decode_audio(ffmpeg: str, audio_bytes: bytes) -> np.ndarray:
         input=audio_bytes,
         capture_output=True,
         check=False,
+        timeout=300,
     )
     if proc.returncode != 0:
         detail = proc.stderr.decode(errors="replace").strip() or "ffmpeg failed"
