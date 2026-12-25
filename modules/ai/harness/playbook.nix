@@ -6,6 +6,7 @@
     programs.playbook = {
       enable = true;
       grok = true;
+      interactiveContext = inputs.prompts.lib.harness.interactive;
       shell = true;
     };
   };
