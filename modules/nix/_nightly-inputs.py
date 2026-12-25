@@ -1,5 +1,6 @@
-"""Drive the bot's flake PR as the NAS user, never from the live checkout."""
+"""Update the flake inputs as the NAS user and ship them, never from the live checkout."""
 
+import datetime
 import json
 import os
 import re
@@ -10,7 +11,7 @@ import traceback
 from pathlib import Path
 
 REPO = "Cody-W-Tucker/nix-config"
-BRANCH = "update/flake-lock"
+PREFIX = "update/flake-inputs-"
 INTENT = (
     "Update the flake inputs and external packages. Resolve compatibility failures for beast and nas, "
     "preserving the intended upgrades and both host builds. Never activate."
@@ -30,13 +31,12 @@ def api(path, *args):
     return json.loads(run("gh", "api", f"repos/{REPO}/pulls{path}", *args))
 
 
-def verify(pr, sha):
+def verify(pr, branch, sha):
     if not (
         pr["state"] == "open"
         and not pr["draft"]
-        and pr["user"]["login"] == "github-actions[bot]"
-        and pr["head"]["repo"]["full_name"] == REPO
-        and pr["head"]["ref"] == BRANCH
+        and (pr["head"]["repo"] or {}).get("full_name") == REPO
+        and pr["head"]["ref"] == branch
         and pr["head"]["sha"] == sha
         and pr["base"]["ref"] == "main"
     ):
@@ -58,25 +58,60 @@ def validated_head(report, url):
     return heads[0]
 
 
-def drive():
-    axi = ("no-mistakes", "axi")
-    report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
-    host_build_finding = re.search(
-        r"^  findings\[1\]\{id,severity,file,action,description\}:\n"
-        r'    "?(gate\.lint\.host-build-\d+)"?,error,.*?,ask-user,.*failed with exit code ',
+def gate_findings(report):
+    header = re.search(
+        r"^gate:\n(?:.*\n)*?  findings\[\d+\]\{id,severity,file,action,description\}:\n",
         report,
         re.MULTILINE,
     )
-    if host_build_finding and "gate:\n  step: gate.lint.host-build\n" in report:
+    if not header:
+        return []
+    ids = []
+    for line in report[header.end() :].splitlines():
+        if not line.startswith("    "):
+            break
+        ids.append(line.strip().split(",", 1)[0].strip('"'))
+    return ids
+
+
+def drive():
+    axi = ("no-mistakes", "axi")
+    report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
+    seen = set()
+    while not re.search(r"^outcome: ", report, re.MULTILINE):
+        gate = re.search(r"^gate:\n  step: (\S+)\n", report, re.MULTILINE)
+        if not gate:
+            break
+        step = gate.group(1)
+        if step == "gate.lint.host-build":
+            host_build_finding = re.search(
+                r"^  findings\[1\]\{id,severity,file,action,description\}:\n"
+                r'    "?(gate\.lint\.host-build-\d+)"?,error,.*?,ask-user,.*failed with exit code ',
+                report,
+                re.MULTILINE,
+            )
+            if not host_build_finding:
+                break
+            findings = [host_build_finding[1]]
+        elif step == "lint":
+            findings = gate_findings(report)
+            if not findings:
+                break
+        else:
+            break
+        key = (step, tuple(findings))
+        if key in seen:
+            break
+        seen.add(key)
         report = run(
             *axi,
             "respond",
             "--step",
-            "gate.lint.host-build",
+            step,
             "--action",
             "fix",
             "--findings",
-            host_build_finding[1],
+            ",".join(findings),
             "--wait",
             "2h",
             timeout=3 * 3600,
@@ -89,47 +124,75 @@ def remove_tree(tree):
     shutil.rmtree(tree)
 
 
-def usable(tree, sha):
+def usable(tree, branch):
     if not (tree / ".git").exists():
         return False
     try:
-        if run("git", "-C", str(tree), "branch", "--show-current") != BRANCH:
-            return False
-        run("git", "-C", str(tree), "merge-base", "--is-ancestor", sha, "HEAD")
-        return True
+        return run("git", "-C", str(tree), "branch", "--show-current") == branch
     except subprocess.SubprocessError:
         return False
 
 
-def validate(number, sha, tree):
-    pr = api(f"/{number}")
-    verify(pr, sha)
-    if (
-        pr["changed_files"] != 1
-        or api(f"/{number}/files")[0]["filename"] != "flake.lock"
-    ):
-        raise RuntimeError("Initial bot update must only change flake.lock")
+def escalate(tree, branch, stamp, state, helper, web, password):
+    scratch = state / "scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            sys.executable,
+            helper,
+            tree if usable(tree, branch) else scratch,
+            branch,
+            stamp,
+            state / "pipeline.log",
+            web,
+        ],
+        env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
+        check=True,
+        timeout=300,
+    )
+    (state / "handed-off").touch()
 
-    if not tree.exists():
-        run(
-            "git",
-            "clone",
-            "--branch",
-            BRANCH,
-            f"https://github.com/{REPO}.git",
-            tree,
-            timeout=3600,
-        )
+
+def pending():
+    return [
+        pr
+        for pr in api("?state=open&base=main&per_page=100")
+        if pr["head"]["ref"].startswith(PREFIX)
+        and (pr["head"]["repo"] or {}).get("full_name") == REPO
+    ]
+
+
+def update(branch, tree):
+    if tree.exists():
+        raise RuntimeError("Preserving an earlier update worktree")
+    run(
+        "git",
+        "clone",
+        "--branch",
+        "main",
+        f"https://github.com/{REPO}.git",
+        tree,
+        timeout=3600,
+    )
     os.chdir(tree)
-    if (
-        run("git", "branch", "--show-current") != BRANCH
-        or run("git", "rev-parse", "HEAD") != sha
-        or run("git", "status", "--porcelain")
-    ):
-        raise RuntimeError("Preserving unexpected local changes")
+    run("git", "switch", "--create", branch)
+    run("nix", "flake", "update", timeout=3600)
     run("nix", "run", ".#update-external-packages", timeout=7200)
+    if not run("git", "status", "--porcelain"):
+        print("Inputs and external packages are already current", flush=True)
+        remove_tree(tree)
+        return False
+    run(
+        "git",
+        "commit",
+        "--message",
+        "chore(flake): update inputs and external packages",
+        "--",
+        "flake.lock",
+        "packages",
+    )
     if run("git", "status", "--porcelain"):
-        run("git", "commit", "--message", "Update external packages", "--", "packages")
+        raise RuntimeError("Update changed files outside flake.lock and packages")
     run(
         "git",
         "config",
@@ -137,16 +200,21 @@ def validate(number, sha, tree):
         "!gh auth git-credential",
     )
     run("no-mistakes", "init", "--skip-user-skill")
-    head = validated_head(drive(), pr["html_url"])
+    report = drive()
+    pulls = api(f"?state=open&head=Cody-W-Tucker:{branch}&base=main")
+    if len(pulls) != 1:
+        raise RuntimeError("No Mistakes did not open one update PR")
+    number = str(pulls[0]["number"])
+    head = validated_head(report, pulls[0]["html_url"])
     current = api(f"/{number}")
-    verify(current, head)
-    run("git", "fetch", "origin", "main", BRANCH, timeout=3600)
+    verify(current, branch, head)
+    run("git", "fetch", "origin", "main", branch, timeout=3600)
     run("git", "merge-base", "--is-ancestor", current["base"]["sha"], head)
     run(
         "gh",
         "pr",
         "checks",
-        str(number),
+        number,
         "--required",
         "--watch",
         "--repo",
@@ -165,27 +233,50 @@ def validate(number, sha, tree):
     if not merged["merged"]:
         raise RuntimeError("GitHub declined merge")
     remove_tree(tree)
+    return number
 
 
-def main(sha, helper, web):
+def main(helper, web):
     password = os.environ.pop("OPENCODE_SERVER_PASSWORD")
-    pulls = api(f"?state=open&head=Cody-W-Tucker:{BRANCH}&base=main")
-    if not pulls or pulls[0]["head"]["sha"] != sha:
-        return
-    verify(pulls[0], sha)
-    number = str(pulls[0]["number"])
-    state = Path.home() / ".local/state/nightly-inputs" / number / sha
+    stamp = datetime.date.today().strftime("%Y%m%d")
+    branch = f"{PREFIX}{stamp}"
+    state = Path.home() / ".local/state/nightly-inputs" / stamp
     state.mkdir(parents=True, exist_ok=True)
-    tree = Path.home() / "worktrees/codyos" / f"inputs-{number}-{sha}"
-    tree.parent.mkdir(parents=True, exist_ok=True)
-    log = state / "pipeline.log"
     if (state / "handed-off").exists():
         return
+    open_pulls = pending()
+    if open_pulls:
+        unrecognised = []
+        for pr in open_pulls:
+            old_branch = pr["head"]["ref"]
+            old_stamp = old_branch[len(PREFIX) :]
+            if not re.fullmatch(r"[0-9]{8}", old_stamp):
+                unrecognised.append(f"#{pr['number']} ({old_branch})")
+                continue
+            old_state = Path.home() / ".local/state/nightly-inputs" / old_stamp
+            if (old_state / "handed-off").exists():
+                print(f"Update PR #{pr['number']} is still open; skipping", flush=True)
+                continue
+            old_state.mkdir(parents=True, exist_ok=True)
+            old_tree = Path.home() / "worktrees/codyos" / f"inputs-{old_stamp}"
+            print(
+                f"Update PR #{pr['number']} is open without a repair hand-off; escalating",
+                flush=True,
+            )
+            escalate(old_tree, old_branch, old_stamp, old_state, helper, web, password)
+        if unrecognised:
+            raise RuntimeError(
+                "Open update PR(s) with unrecognised branch: " + ", ".join(unrecognised)
+            )
+        return
+    tree = Path.home() / "worktrees/codyos" / f"inputs-{stamp}"
+    tree.parent.mkdir(parents=True, exist_ok=True)
+    log = state / "pipeline.log"
     with log.open("a") as output:
         os.dup2(output.fileno(), 1)
         os.dup2(output.fileno(), 2)
         try:
-            validate(number, sha, tree)
+            number = update(branch, tree)
         except (
             RuntimeError,
             OSError,
@@ -194,28 +285,13 @@ def main(sha, helper, web):
             subprocess.SubprocessError,
         ):
             traceback.print_exc()
-            scratch = state / "scratch"
-            scratch.mkdir(parents=True, exist_ok=True)
-            subprocess.run(
-                [
-                    sys.executable,
-                    helper,
-                    tree if usable(tree, sha) else scratch,
-                    number,
-                    sha,
-                    log,
-                    web,
-                ],
-                env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
-                check=True,
-                timeout=300,
-            )
-            (state / "handed-off").touch()
+            escalate(tree, branch, stamp, state, helper, web, password)
             return
-    run(
-        "inbox",
-        f"Flake update #{number} passed No Mistakes and merged. The nightly NAS build will now check main.",
-    )
+    if number:
+        run(
+            "inbox",
+            f"Flake update #{number} passed No Mistakes and merged. The nightly build and NAS switch now follow main.",
+        )
 
 
 if __name__ == "__main__":
