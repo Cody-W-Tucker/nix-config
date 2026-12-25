@@ -14,6 +14,10 @@ let
   });
   aiUsagebarCmd = lib.getExe aiUsagebar;
   badge = icon: "${icon}<span foreground='#${config.lib.stylix.colors.base0A}'><sup></sup></span>";
+  usageStates = {
+    warning = 80;
+    critical = 90;
+  };
   favorite_apps = {
     "zen-beta" = "🞋";
     "spotify" = "";
@@ -52,318 +56,274 @@ in
   programs.waybar = {
     enable = true;
     systemd.enable = true;
-    settings = [
-      {
-        position = "top";
-        layer = "top";
-        spacing = 4;
-        modules-left = [
-          "group/workspaces"
-          "custom/agenda"
-          "custom/ai-usage"
-        ];
-        modules-center = [
-          "custom/notification"
-          "clock"
-          "custom/weather"
-        ];
-        modules-right = [
-          "privacy"
-          "mpris"
-          "pulseaudio"
-          "group/hardware"
-        ];
-        "hyprland/workspaces" = {
-          show-special = true;
-          format = "{icon} {windows}";
-          window-rewrite = favorite_apps;
-          window-rewrite-default = "󰏗";
+    settings.mainBar = {
+      position = "top";
+      layer = "top";
+      height = 26;
+      spacing = 0;
+      modules-left = [
+        "group/workspaces"
+        "custom/agenda"
+        "custom/ai-usage"
+      ];
+      modules-center = [
+        "custom/notification"
+        "clock"
+        "custom/weather"
+      ];
+      modules-right = [
+        "privacy"
+        "mpris"
+        "pulseaudio"
+        "temperature"
+        "cpu"
+        "memory"
+        "disk"
+      ];
+      "hyprland/workspaces" = {
+        show-special = true;
+        format = "{icon} {windows}";
+        window-rewrite = favorite_apps;
+        window-rewrite-default = "󰏗";
+      };
+      "group/workspaces" = {
+        orientation = "horizontal";
+        drawer = {
+          transition-duration = 500;
+          transition-left-to-right = true;
         };
-        "group/workspaces" = {
-          orientation = "horizontal";
-          drawer = {
-            transition-duration = 500;
-            transition-left-to-right = true;
-          };
-          modules = [
-            "hyprland/workspaces"
-            "tray"
+        modules = [
+          "hyprland/workspaces"
+          "tray"
+        ];
+      };
+      pulseaudio = {
+        format = "{icon}";
+        format-bluetooth = "{icon}";
+        format-muted = "󰖁";
+        format-bluetooth-muted = "󰖁";
+        tooltip-format = "{volume}% on {desc}";
+        format-icons = {
+          headphone = "";
+          hands-free = "";
+          headset = "";
+          phone = "";
+          portable = "";
+          car = "";
+          default = [
+            ""
+            ""
+            ""
           ];
         };
-        pulseaudio = {
-          format = "{volume}% {icon}";
-          format-bluetooth = "{volume}% {icon}";
-          format-muted = "󰖁 MUTED";
-          format-bluetooth-muted = "󰖁 MUTED ";
-          format-icons = {
-            headphone = "";
-            hands-free = "";
-            headset = "";
-            phone = "";
-            portable = "";
-            car = "";
-            default = [
-              ""
-              ""
-              ""
+        on-click-right = "pavucontrol";
+      };
+      mpris = {
+        format = "{player_icon} {title}";
+        title-len = 50;
+        format-paused = "{status_icon} {title}";
+        player-icons.default = "";
+        status-icons.paused = "";
+        on-click-right = "playerctl stop";
+        smooth-scrolling-threshold = 1;
+        on-scroll-up = "playerctl next";
+        on-scroll-down = "playerctl previous";
+      };
+      privacy = {
+        icon-spacing = 4;
+        icon-size = 18;
+        transition-duration = 250;
+        modules =
+          map
+            (type: {
+              inherit type;
+              tooltip = true;
+              tooltip-icon-size = 24;
+            })
+            [
+              "screenshare"
+              "audio-in"
             ];
-          };
-          on-click-right = "pavucontrol";
+      };
+      tray = {
+        icon-size = 21;
+        spacing = 10;
+      };
+      "custom/agenda" = {
+        exec =
+          let
+            nextmeetingWithClass = pkgs.writeShellScript "nextmeeting-with-class" ''
+              ${nextmeeting} --skip-all-day-meeting --waybar --gcalcli-cmdline "gcalcli --nocolor agenda today --nodeclined --details=end --details=url --tsv" |
+                ${lib.getExe pkgs.jq} -c 'if (.text | startswith("No meeting")) then .text = "" else .text = ("󰃶 " + .text) end'
+            '';
+          in
+          toString nextmeetingWithClass;
+        on-click = nextmeeting + " --open-meet-url";
+        on-click-right = "xdg-open https://calendar.google.com/calendar/u/0/r";
+        format = "{}";
+        return-type = "json";
+        interval = 59;
+        tooltip = true;
+      };
+      clock = {
+        format = "{:%a (%d) - %I:%M %p}";
+        tooltip = true;
+        on-click-right = "xdg-open https://calendar.google.com/calendar/u/0/r";
+        tooltip-format = "<tt><small>{calendar}</small></tt>";
+        actions = {
+          on-scroll-up = "shift_up";
+          on-scroll-down = "shift_down";
         };
-        mpris = {
-          format = "{player_icon} {title}";
-          title-len = 50;
-          format-paused = "{status_icon} {title}";
-          player-icons.default = "";
-          status-icons.paused = "";
-          on-click-right = "playerctl stop";
-          smooth-scrolling-threshold = 1;
-          on-scroll-up = "playerctl next";
-          on-scroll-down = "playerctl previous";
-        };
-        privacy = {
-          icon-spacing = 4;
-          icon-size = 18;
-          transition-duration = 250;
-          modules =
-            map
-              (type: {
-                inherit type;
-                tooltip = true;
-                tooltip-icon-size = 24;
-              })
-              [
-                "screenshare"
-                "audio-in"
-              ];
-        };
-        tray = {
-          icon-size = 21;
-          spacing = 10;
-        };
-        "custom/agenda" = {
-          exec =
-            let
-              nextmeetingWithClass = pkgs.writeShellScript "nextmeeting-with-class" ''
-                ${nextmeeting} --skip-all-day-meeting --waybar --gcalcli-cmdline "gcalcli --nocolor agenda today --nodeclined --details=end --details=url --tsv" |
-                  ${lib.getExe pkgs.jq} -c 'if (.text | startswith("No meeting")) then .text = "" else .text = ("󰃶 " + .text) end'
-              '';
-            in
-            toString nextmeetingWithClass;
-          on-click = nextmeeting + " --open-meet-url";
-          on-click-right = "xdg-open https://calendar.google.com/calendar/u/0/r";
-          format = "{}";
-          return-type = "json";
-          interval = 59;
-          tooltip = true;
-        };
-        clock = {
-          format = "{:%a (%d) - %I:%M %p}";
-          tooltip = true;
-          on-click-right = "xdg-open https://calendar.google.com/calendar/u/0/r";
-          tooltip-format = "<tt><small>{calendar}</small></tt>";
-          actions = {
-            on-scroll-up = "shift_up";
-            on-scroll-down = "shift_down";
-          };
-          calendar = {
-            mode = "year";
-            mode-mon-col = 3;
-            weeks-pos = "left";
-            on-scroll = 1;
-            format = {
-              months = "<span color='#ffead3'><b>{}</b></span>";
-              days = "<span color='#ecc6d9'><b>{}</b></span>";
-              weeks = "<span color='#99ffdd'><b>W{}</b></span>";
-              weekdays = "<span color='#ffcc66'><b>{}</b></span>";
-              today = "<span color='#ff6699'><b><u>{}</u></b></span>";
-            };
+        calendar = {
+          mode = "year";
+          mode-mon-col = 3;
+          weeks-pos = "left";
+          on-scroll = 1;
+          format = {
+            months = "<span color='#ffead3'><b>{}</b></span>";
+            days = "<span color='#ecc6d9'><b>{}</b></span>";
+            weeks = "<span color='#99ffdd'><b>W{}</b></span>";
+            weekdays = "<span color='#ffcc66'><b>{}</b></span>";
+            today = "<span color='#ff6699'><b><u>{}</u></b></span>";
           };
         };
-        "custom/weather" = {
-          format = "{}";
-          tooltip = true;
-          interval = 3600;
-          exec = ''wttrbar --date-format "%m/%d" --location kearney+nebraska --nerd --fahrenheit --mph --observation-time --hide-conditions'';
-          return-type = "json";
-          on-click = "${pkgs.lib.getExe pkgs.mousam}";
+      };
+      "custom/weather" = {
+        format = "{}";
+        tooltip = true;
+        interval = 3600;
+        exec = ''wttrbar --date-format "%m/%d" --location kearney+nebraska --nerd --fahrenheit --mph --observation-time --hide-conditions'';
+        return-type = "json";
+        on-click = "${pkgs.lib.getExe pkgs.mousam}";
+      };
+      "custom/ai-usage" = {
+        exec = aiUsagebarCmd;
+        return-type = "json";
+        interval = 300;
+        signal = 13;
+        tooltip = true;
+        on-click = "${lib.getExe pkgs.kitty} -e ${lib.getExe' aiUsagebar "ai-usagebar-tui"}";
+        on-scroll-up = "${aiUsagebarCmd} --cycle-next";
+        on-scroll-down = "${aiUsagebarCmd} --cycle-prev";
+      };
+      "custom/notification" = {
+        tooltip = false;
+        format = "{icon} {text}";
+        format-icons = {
+          notification = badge "";
+          none = "";
+          dnd-notification = badge "";
+          dnd-none = "";
+          inhibited-notification = badge "";
+          inhibited-none = "";
+          dnd-inhibited-notification = badge "";
+          dnd-inhibited-none = "";
         };
-        "custom/ai-usage" = {
-          exec = aiUsagebarCmd;
-          return-type = "json";
-          interval = 300;
-          signal = 13;
-          tooltip = true;
-          on-click = "${lib.getExe pkgs.kitty} -e ${lib.getExe' aiUsagebar "ai-usagebar-tui"}";
-          on-scroll-up = "${aiUsagebarCmd} --cycle-next";
-          on-scroll-down = "${aiUsagebarCmd} --cycle-prev";
-        };
-        "custom/notification" = {
-          tooltip = false;
-          format = "{icon} {text}";
-          format-icons = {
-            notification = badge "";
-            none = "";
-            dnd-notification = badge "";
-            dnd-none = "";
-            inhibited-notification = badge "";
-            inhibited-none = "";
-            dnd-inhibited-notification = badge "";
-            dnd-inhibited-none = "";
-          };
-          return-type = "json";
-          exec-if = "which swaync-client";
-          exec = "swaync-client -swb";
-          on-click = "sleep 0.1 && swaync-client -t -sw";
-          on-click-right = "swaync-client -C";
-          on-click-middle = "sleep 0.1 && swaync-client -d -sw";
-          escape = true;
-        };
-        "group/hardware" = {
-          orientation = "horizontal";
-          drawer = {
-            transition-duration = 500;
-            transition-left-to-right = false;
-          };
-          modules = [
-            "temperature"
-            "cpu"
-            "memory"
-            "disk"
-          ];
-        };
-        cpu = {
-          format = "{icon0} {icon1} {icon2} {icon3} {icon4} {icon5} {icon6} {icon7}";
-          format-icons = [
-            "▁"
-            "▂"
-            "▃"
-            "▄"
-            "▅"
-            "▆"
-            "▇"
-            "█"
-          ];
-        };
-        memory = {
-          interval = 30;
-          format = "{used:0.1f}G/{total:0.1f}G ";
-        };
-        disk.format = "{percentage_free}% ";
-        temperature = {
-          on-click = "kitty -e btop";
-          format = "{temperatureC}°C ";
-          format-critical = "{temperatureC}°C ";
-          tooltip-format = "{temperatureF}°F";
-          critical-threshold = 85;
-          hwmon-path-abs = "/sys/devices/platform/coretemp.0/hwmon";
-          input-filename = "temp1_input";
-        };
-      }
-    ];
+        return-type = "json";
+        exec-if = "which swaync-client";
+        exec = "swaync-client -swb";
+        on-click = "sleep 0.1 && swaync-client -t -sw";
+        on-click-right = "swaync-client -C";
+        on-click-middle = "sleep 0.1 && swaync-client -d -sw";
+        escape = true;
+      };
+      cpu = {
+        format = "󰻠";
+        tooltip-format = "CPU {usage}% · load {load}";
+        states = usageStates;
+      };
+      memory = {
+        interval = 30;
+        format = "󰍛";
+        tooltip-format = "Memory {used:0.1f}G of {total:0.1f}G";
+        states = usageStates;
+      };
+      disk = {
+        format = "󰋊";
+        tooltip-format = "{percentage_free}% free on {path}";
+        states = usageStates;
+      };
+      temperature = {
+        on-click = "kitty -e btop";
+        format = "󰔏";
+        format-critical = "{temperatureC}°C 󰔏";
+        tooltip-format = "{temperatureC}°C · {temperatureF}°F";
+        critical-threshold = 85;
+        hwmon-path-abs = "/sys/devices/platform/coretemp.0/hwmon";
+        input-filename = "temp1_input";
+      };
+    };
     style = ''
       * {
         font-family: 'JetBrainsMono Nerd Font', Inter, Roboto, Helvetica, Arial, sans-serif;
-        font-size: 14px;
+        font-size: 13px;
+        border: none;
+        border-radius: 0;
+        min-height: 0;
       }
 
       window#waybar {
-        background-color: transparent;
-        border: none;
-        box-shadow: none;
-        margin: 8px 16px;
-        border-radius: 18px;
+        background-color: alpha(#${config.lib.stylix.colors.base00}, 0.55);
+        color: #${config.lib.stylix.colors.base05};
       }
+
+      tooltip {
+        background-color: #${config.lib.stylix.colors.base00};
+        border: 1px solid #${config.lib.stylix.colors.base02};
+        border-radius: 8px;
+      }
+
+      .modules-left { margin-left: 8px; }
+      .modules-right { margin-right: 8px; }
 
       .module {
-        padding: 2px 12px;
-        margin: 0 4px;
-        border-radius: 16px;
-        background-color: #${config.lib.stylix.colors.base00};
+        padding: 0 7px;
         color: #${config.lib.stylix.colors.base05};
-        box-shadow: 0 2px 8px 0 #${config.lib.stylix.colors.base00};
-        border: 1px solid #${config.lib.stylix.colors.base04};
-        text-shadow: 0 1px 2px #${config.lib.stylix.colors.base00};
-        transition: box-shadow 0.2s, border 0.2s, background 0.2s, color 0.2s;
+        transition: color 0.2s;
       }
 
-      .module:hover, .module:active {
-        box-shadow: 0 4px 16px 0 #${config.lib.stylix.colors.base00};
-        border: 1px solid #${config.lib.stylix.colors.base04};
-        color: #${config.lib.stylix.colors.base04};
+      .module:hover {
+        color: #${config.lib.stylix.colors.base0D};
       }
 
-      #pulseaudio.muted {
+      .warning {
+        color: #${config.lib.stylix.colors.base0A};
+      }
+
+      .critical, #pulseaudio.muted {
         color: #${config.lib.stylix.colors.base08};
-        border-color: #${config.lib.stylix.colors.base08};
-      }
-
-      #workspaces {
-        background-color: transparent;
-        border: none;
-        box-shadow: none;
       }
 
       #workspaces button {
-        padding: 0 14px;
-        margin: 0 4px;
-        border-radius: 12px;
-        border: 1px solid transparent;
+        padding: 0 6px;
         background: transparent;
+        box-shadow: none;
         color: #${config.lib.stylix.colors.base03};
-        transition: all 0.3s ease-in-out;
+        border-bottom: 2px solid transparent;
+        transition: color 0.2s, border-color 0.2s;
       }
       #workspaces button.visible {
-        color: #${config.lib.stylix.colors.base04};
+        color: #${config.lib.stylix.colors.base05};
       }
       #workspaces button.active {
         color: #${config.lib.stylix.colors.base05};
-        border: 1px solid #${config.lib.stylix.colors.base04};
+        border-bottom-color: #${config.lib.stylix.colors.base0D};
       }
       #workspaces button:hover {
-        background-color: #${config.lib.stylix.colors.base01};
-        border-color: #${config.lib.stylix.colors.base0E};
+        background: transparent;
         color: #${config.lib.stylix.colors.base0E};
       }
       #workspaces button.urgent {
-        background-color: #${config.lib.stylix.colors.base08};
-        border-color: #${config.lib.stylix.colors.base08};
-        color: #${config.lib.stylix.colors.base00};
-      }
-
-      #privacy {
-        padding: 0;
-        background-color: transparent;
-        border: none;
-        box-shadow: none;
+        color: #${config.lib.stylix.colors.base08};
+        border-bottom-color: #${config.lib.stylix.colors.base08};
       }
 
       #privacy-item {
-        padding: 0 8px;
-        border-radius: 0px;
-        color: #${config.lib.stylix.colors.base00};
-        margin: 0 2px;
-        border: 1px solid #${config.lib.stylix.colors.base00};
-        text-shadow: none;
+        padding: 0 4px;
       }
-
-      #privacy-item.screenshare { background-color: #${config.lib.stylix.colors.base0A}; }
-      #privacy-item.audio-in { background-color: #${config.lib.stylix.colors.base0B}; }
-      #privacy-item.audio-out { background-color: #${config.lib.stylix.colors.base0D}; }
-
-      .modules-left > widget:first-child > #workspaces, #custom-power { margin-left: 0; }
-      .modules-right > widget:last-child > #workspaces, #custom-power { margin-right: 0; }
-
-      @keyframes blink {
-        to {
-          background-color: #${config.lib.stylix.colors.base00};
-          color: #000000;
-        }
-      }
-
-      label:focus {
-        background-color: #${config.lib.stylix.colors.base02};
-      }
+      #privacy-item.screenshare { color: #${config.lib.stylix.colors.base0A}; }
+      #privacy-item.audio-in { color: #${config.lib.stylix.colors.base0B}; }
+      #privacy-item.audio-out { color: #${config.lib.stylix.colors.base0D}; }
     '';
   };
 }
