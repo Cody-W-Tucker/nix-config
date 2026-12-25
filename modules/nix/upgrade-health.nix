@@ -135,6 +135,7 @@ in
             serviceConfig = {
               ExecCondition = [ "${notRejected}/bin/${health}-not-rejected" ];
               ExecStartPre = [ "-${snapshot}/bin/${health}-snapshot" ];
+              TimeoutStartSec = "30min";
             };
           };
 
