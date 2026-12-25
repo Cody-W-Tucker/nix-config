@@ -1,4 +1,7 @@
 { den, ... }:
+let
+  guiPort = 8384;
+in
 {
   den.aspects.syncthing.meta.need = "My files stay in sync across my devices.";
   den.aspects = {
@@ -28,7 +31,7 @@
           openDefaultPorts = true;
           overrideDevices = true;
           overrideFolders = true;
-          guiAddress = lib.mkDefault "0.0.0.0:8384";
+          guiAddress = lib.mkDefault "0.0.0.0:${toString guiPort}";
           settings = {
             options = {
               stunServers = [
@@ -66,9 +69,11 @@
           };
         };
 
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = lib.optional (
-          !lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress
-        ) 8384;
+        networking.firewall.extraInputRules =
+          lib.optionalString (!lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress)
+            ''
+              iifname "tailscale0" ip saddr ${config.codyos.site.hosts.nas.tailscale} tcp dport ${toString guiPort} accept
+            '';
         systemd.tmpfiles.rules = [
           "d /mnt 0755 root root - -"
           "d /mnt/backup 0755 root root - -"
@@ -120,12 +125,12 @@
           };
         };
 
-        services.syncthing.guiAddress = "127.0.0.1:8384";
+        services.syncthing.guiAddress = "127.0.0.1:${toString guiPort}";
 
         services.nginx = {
           upstreams = {
-            nas_syncthing.servers."127.0.0.1:8384" = { };
-            beast_syncthing.servers."${config.codyos.site.hosts.beast.tailscale}:8384" = { };
+            nas_syncthing.servers."${config.services.syncthing.guiAddress}" = { };
+            beast_syncthing.servers."${config.codyos.site.hosts.beast.tailscale}:${toString guiPort}" = { };
           };
           virtualHosts =
             mkNginxVhost {

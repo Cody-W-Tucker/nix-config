@@ -111,7 +111,8 @@ in
           ];
         };
 
-      forward-to-nas.nixos = { lib, ... }: forwardJournal loki.host loki.port lib;
+      forward-to-nas.nixos =
+        { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale loki.port lib;
       forward-local.nixos =
         { config, lib, ... }:
         forwardJournal "127.0.0.1" config.services.loki.configuration.server.http_listen_port lib;
