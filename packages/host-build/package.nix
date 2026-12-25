@@ -92,11 +92,23 @@ writeShellApplication {
     repo="$(git rev-parse --show-toplevel)" || exit "$status"
     closure="$(mktemp)"
     trap 'rm -f "$log" "$closure"' EXIT
+    closure_complete=0
     for ref in "$@" origin/main main; do
       base_rev="$(git merge-base HEAD "$ref" 2>/dev/null)" || continue
+      closure_complete=1
       for host in "''${hosts[@]}"; do
-        base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$(toplevel "$host").drvPath" 2>/dev/null)" || continue
-        nix-store --query --requisites "$base_drv" >> "$closure" || true
+        if ! base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$(toplevel "$host").drvPath" 2>/dev/null)"; then
+          closure_complete=0
+          continue
+        fi
+        nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
+      done
+      for check in "''${checks[@]}"; do
+        if ! base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#checks.x86_64-linux.$check.drvPath" 2>/dev/null)"; then
+          closure_complete=0
+          continue
+        fi
+        nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
       done
       break
     done
@@ -108,7 +120,7 @@ writeShellApplication {
       matches="$(awk -v exact="$name.drv" -v p="$pname-" '
         { n = $0; sub(/^\/nix\/store\/[a-z0-9]+-/, "", n) }
         n == exact { print 0, $0; next }
-        index(n, p) == 1 && substr(n, length(p) + 1) ~ /^[0-9][^-]*\.drv$/ { print 1, $0 }
+        index(n, p) == 1 && substr(n, length(p) + 1) ~ /^[0-9].*\.drv$/ { print 1, $0 }
       ' "$closure" | sort -u)"
       base=""
       ambiguous=()
@@ -125,7 +137,11 @@ writeShellApplication {
           echo "     $(basename "$cand" .drv)"
         done
       elif [ -z "$base" ]; then
-        echo "   not in the base closure: new in this change"
+        if [ "$closure_complete" -eq 1 ]; then
+          echo "   not in the base closure: new in this change"
+        else
+          echo "   not found in the base closure (incomplete)"
+        fi
       elif [ "$base" = "$drv" ]; then
         echo "   unchanged from the base: it fails there too"
       else
