@@ -13,7 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+        raise HTTPError(req.full_url, code, msg, headers, fp)
 
 
 def refresh(credentials, destination, group):

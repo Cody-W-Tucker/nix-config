@@ -10,7 +10,7 @@
     let
       cfg = config.services.hermes-agent;
       minifluxPort = lib.toInt (
-        lib.last (lib.splitString ":" config.services.miniflux.config.LISTEN_ADDR)
+        builtins.head (builtins.match ".*:([0-9]+)" config.services.miniflux.config.LISTEN_ADDR)
       );
       calibreImportPort = 7008;
       readingShelfPort = 7009;
