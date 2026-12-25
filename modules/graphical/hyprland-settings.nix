@@ -204,7 +204,11 @@
             rounding = 10;
             active_opacity = 1;
             inactive_opacity = 1;
-            blur.enabled = false;
+            blur = {
+              enabled = true;
+              size = 6;
+              passes = 2;
+            };
             shadow = {
               enabled = true;
               render_power = 3;
@@ -234,6 +238,11 @@
           "^(Zen — Sharing Indicator)$"
           "^(.*is sharing (your screen|a window).)$"
         ];
+
+        layer_rule = rule "namespace" "^waybar$" {
+          blur = true;
+          ignore_alpha = 0.3;
+        };
 
         workspace_rule = host.hardwareConfig.workspace;
         inherit (host.hardwareConfig) monitor;
