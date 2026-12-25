@@ -735,6 +735,27 @@
         "type": "github"
       }
     },
+    "nixperf": {
+      "inputs": {
+        "nixpkgs": [
+          "playbook",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798158692,
+        "narHash": "sha256-oXewKlQPGgs6/yqCOSromZJhrx2lss7VXCDirdQKipg=",
+        "owner": "ryantm",
+        "repo": "nixperf",
+        "rev": "591eda563032cfd0839b94c36bfc2656322a06f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryantm",
+        "repo": "nixperf",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1783224372,
@@ -906,16 +927,17 @@
         "llm-agents": [
           "llm-agents"
         ],
+        "nixperf": "nixperf",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798154958,
-        "narHash": "sha256-VhC8K/nSlcJcHaPX87dCQ1X/z1+SlgXnpgr9SP9bFsA=",
+        "lastModified": 1798160821,
+        "narHash": "sha256-Bh13iZUJ75x53+iFPAFeeAveWZaz8n/tZU6ZXsgSmd8=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "87f31bde9bc56b3dc4a6cd0728d210a066dd38be",
+        "rev": "8194721bf280661538f5f12c4b9bfefd97b23596",
         "type": "github"
       },
       "original": {
