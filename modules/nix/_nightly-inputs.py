@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import traceback
@@ -74,6 +75,16 @@ def gate_findings(report):
     return ids
 
 
+def warm():
+    """Fetch and build every host and check before No Mistakes, so its host-build
+    gate and any fix round rebuild only what changed. Failures are left for the gate;
+    a timeout escalates through main()."""
+    status = subprocess.run(
+        ["nix", "run", ".#host-build"], check=False, timeout=2 * 3600
+    ).returncode
+    print(f"Warm build finished with exit code {status}", flush=True)
+
+
 def drive():
     axi = ("no-mistakes", "axi")
     report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
@@ -134,6 +145,7 @@ def usable(tree, branch):
 
 
 def escalate(tree, branch, stamp, state, helper, web, password):
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     scratch = state / "scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -199,6 +211,7 @@ def update(branch, tree):
         "credential.https://github.com.helper",
         "!gh auth git-credential",
     )
+    warm()
     run("no-mistakes", "init", "--skip-user-skill")
     report = drive()
     pulls = api(f"?state=open&head=Cody-W-Tucker:{branch}&base=main")
@@ -236,7 +249,12 @@ def update(branch, tree):
     return number
 
 
+def _stopped_by_systemd(signum, frame):
+    raise RuntimeError("nightly-inputs stopped by systemd (RuntimeMaxSec)")
+
+
 def main(helper, web):
+    signal.signal(signal.SIGTERM, _stopped_by_systemd)
     password = os.environ.pop("OPENCODE_SERVER_PASSWORD")
     stamp = datetime.date.today().strftime("%Y%m%d")
     branch = f"{PREFIX}{stamp}"
@@ -287,6 +305,7 @@ def main(helper, web):
             traceback.print_exc()
             escalate(tree, branch, stamp, state, helper, web, password)
             return
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     if number:
         run(
             "inbox",
