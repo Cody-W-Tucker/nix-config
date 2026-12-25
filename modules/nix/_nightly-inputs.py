@@ -74,6 +74,18 @@ def gate_findings(report):
     return ids
 
 
+def warm():
+    """Fetch and build every host and check before No Mistakes, so its host-build
+    gate and any fix round rebuild only what changed. Failures are left for the gate."""
+    try:
+        status = subprocess.run(
+            ["nix", "run", ".#host-build"], check=False, timeout=3 * 3600
+        ).returncode
+        print(f"Warm build finished with exit code {status}", flush=True)
+    except subprocess.TimeoutExpired:
+        print("Warm build timed out; No Mistakes continues from the partial store", flush=True)
+
+
 def drive():
     axi = ("no-mistakes", "axi")
     report = run(*axi, "run", "--wait", "3h", "--intent", INTENT, timeout=4 * 3600)
@@ -199,6 +211,7 @@ def update(branch, tree):
         "credential.https://github.com.helper",
         "!gh auth git-credential",
     )
+    warm()
     run("no-mistakes", "init", "--skip-user-skill")
     report = drive()
     pulls = api(f"?state=open&head=Cody-W-Tucker:{branch}&base=main")

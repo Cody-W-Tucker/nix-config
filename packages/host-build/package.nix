@@ -4,6 +4,8 @@
   nix-diff,
   git,
   coreutils,
+  gawk,
+  gnused,
   python3,
 }:
 
@@ -14,6 +16,8 @@ writeShellApplication {
     nix-diff
     git
     coreutils
+    gawk
+    gnused
   ];
   text = ''
     set -euo pipefail
@@ -44,7 +48,9 @@ writeShellApplication {
       targets+=(".#$(toplevel "$host")")
     done
 
-    if nix build --no-link "''${targets[@]}"; then
+    log="$(mktemp)"
+    trap 'rm -f "$log"' EXIT
+    if nix build --no-link --keep-going "''${targets[@]}" 2> >(tee "$log" >&2); then
       first_system=$(nix eval --raw ".#$(toplevel "''${hosts[0]}").outPath")
       ${python3}/bin/python3 ${../../modules/observability/_runtime-test.py} ${../../modules/observability/runtime-truth.py} "$first_system/sw/bin/runtime-truth"
       for host in "''${hosts[@]}"; do
@@ -58,18 +64,60 @@ writeShellApplication {
       status=$?
     fi
 
+    q="'"
+    failed=()
+    drv=""
+    while IFS= read -r line; do
+      case "$line" in
+        *"error: builder for $q"*)
+          d="''${line#*builder for "$q"}"
+          failed+=("''${d%%"$q"*}")
+          ;;
+        *"error: Cannot build $q"*)
+          d="''${line#*Cannot build "$q"}"
+          drv="''${d%%"$q"*}"
+          ;;
+        *"Reason: builder failed"*)
+          [ -z "$drv" ] || failed+=("$drv")
+          drv=""
+          ;;
+        *"Reason:"*) drv="" ;;
+      esac
+    done < "$log"
+    [ "''${#failed[@]}" -gt 0 ] || exit "$status"
+
+    echo
+    echo "Failed builds: ''${#failed[@]}"
     repo="$(git rev-parse --show-toplevel)" || exit "$status"
+    closure="$(mktemp)"
+    trap 'rm -f "$log" "$closure"' EXIT
     for ref in "$@" origin/main main; do
       base_rev="$(git merge-base HEAD "$ref" 2>/dev/null)" || continue
       for host in "''${hosts[@]}"; do
-        attr="$(toplevel "$host").drvPath"
-        head_drv="$(nix eval --raw ".#$attr")" || continue
-        base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$attr")" || continue
-        [ "$head_drv" != "$base_drv" ] || continue
-        echo "$host: changed from ''${base_rev:0:8}"
-        nix-diff "$base_drv" "$head_drv" 2>/dev/null | head -n 40 || true
+        base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$(toplevel "$host").drvPath" 2>/dev/null)" || continue
+        nix-store --query --requisites "$base_drv" >> "$closure" || true
       done
       break
+    done
+    mapfile -t failed < <(printf '%s\n' "''${failed[@]}" | sort -u)
+    for drv in "''${failed[@]}"; do
+      name="$(basename "$drv" .drv)"
+      name="''${name#*-}"
+      pname="$(sed -E 's/-[0-9].*$//' <<< "$name")"
+      echo "== $name"
+      base="$(awk -v exact="$name.drv" -v p="$pname-" '
+        { n = $0; sub(/^\/nix\/store\/[a-z0-9]+-/, "", n) }
+        n == exact { print 0, $0; next }
+        index(n, p) == 1 && substr(n, length(p) + 1) ~ /^[0-9][^-]*\.drv$/ { print 1, $0 }
+      ' "$closure" | sort -u | head -n 1 | cut -d" " -f2)"
+      if [ -z "$base" ]; then
+        echo "   not in the base closure: new in this change"
+      elif [ "$base" = "$drv" ]; then
+        echo "   unchanged from the base: it fails there too"
+      else
+        echo "   changed from $(basename "$base" .drv | cut -d- -f2-):"
+        timeout 120 nix-diff "$base" "$drv" 2>/dev/null | head -n 40 || true
+      fi
     done
     exit "$status"
   '';
