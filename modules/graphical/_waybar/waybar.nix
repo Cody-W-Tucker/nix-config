@@ -55,7 +55,10 @@ in
     ];
   };
 
-  imports = [ ./indicators.nix ];
+  imports = [
+    ./indicators.nix
+    ./update.nix
+  ];
 
   programs.waybar = {
     enable = true;
