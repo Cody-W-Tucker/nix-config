@@ -70,7 +70,7 @@ def gate_findings(report):
     for line in report[header.end() :].splitlines():
         if not line.startswith("    "):
             break
-        ids.append(line.strip().split(',', 1)[0].strip('"'))
+        ids.append(line.strip().split(",", 1)[0].strip('"'))
     return ids
 
 
