@@ -4,7 +4,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "never activate (nixos-rebuild switch/test/boot) without the user's authorization."
+      quote: "You cannot activate a host: system activation needs the user's sudo password."
     level: enforce
     match:
       program: [nixos-rebuild, switch-to-configuration]
@@ -29,7 +29,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "Either way the user runs `update` afterwards. Do not run it"
+      quote: "Do not run `update` (it pulls `/etc/nixos` before asking for the password)"
     level: enforce
     match:
       program: [update, upgrade, gcCleanup, nightly-build]
@@ -51,7 +51,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "never activate (nixos-rebuild switch/test/boot) without the user's authorization."
+      quote: "You cannot activate a host: system activation needs the user's sudo password."
     level: enforce
     match:
       program: [systemctl]
@@ -72,7 +72,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "Commit in the worktree and run project ship with the user's request as the intent"
+      quote: "It says how a change is delivered, what the checks expect, where decisions go and how work is reported."
     level: enforce
     match:
       program: [git]
@@ -94,7 +94,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "Commit in the worktree and run project ship"
+      quote: "It says how a change is delivered, what the checks expect, where decisions go and how work is reported."
     level: enforce
     match:
       program: [git]
@@ -114,8 +114,8 @@ checks:
   - id: no-pipeline-checks
     kind: action
     from:
-      source: AGENTS.md
-      quote: "Before `project ship`, run nothing the pipeline runs"
+      source: .agents/skills/codyos-verify/SKILL.md
+      quote: "Do not run `nix fmt`, `nix flake check`, a linter or a host build yourself"
     level: ask
     match:
       program: [nix, nixos-rebuild, treefmt, ruff, statix, deadnix, shfmt, nixfmt, rtk, project]

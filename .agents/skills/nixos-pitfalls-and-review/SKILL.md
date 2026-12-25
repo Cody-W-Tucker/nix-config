@@ -90,7 +90,7 @@ When reviewing a NixOS change, ask:
 - Is the host file still only machine facts?
 - Is the change using module-system helpers where merge semantics matter?
 - Is every new file tracked, so the flake sees it?
-- Was it checked as root `AGENTS.md` "Change Validation" describes?
+- Was it checked as the `codyos-verify` skill describes?
 
 ## Network reachability diagnosis
 
