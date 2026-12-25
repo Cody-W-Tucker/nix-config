@@ -211,14 +211,12 @@ def main(helper, web):
         return
     open_pulls = pending()
     if open_pulls:
+        unrecognised = []
         for pr in open_pulls:
             old_branch = pr["head"]["ref"]
             old_stamp = old_branch[len(PREFIX) :]
             if not re.fullmatch(r"[0-9]{8}", old_stamp):
-                print(
-                    f"Update PR #{pr['number']} has an unrecognised branch; skipping",
-                    flush=True,
-                )
+                unrecognised.append(f"#{pr['number']} ({old_branch})")
                 continue
             old_state = Path.home() / ".local/state/nightly-inputs" / old_stamp
             if (old_state / "handed-off").exists():
@@ -231,6 +229,10 @@ def main(helper, web):
                 flush=True,
             )
             escalate(old_tree, old_branch, old_stamp, old_state, helper, web, password)
+        if unrecognised:
+            raise RuntimeError(
+                "Open update PR(s) with unrecognised branch: " + ", ".join(unrecognised)
+            )
         return
     tree = Path.home() / "worktrees/codyos" / f"inputs-{stamp}"
     tree.parent.mkdir(parents=True, exist_ok=True)
