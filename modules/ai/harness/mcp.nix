@@ -35,8 +35,31 @@
             --header "Authorization:''${HISTER_AUTH}" "$@"
         '';
       };
+      upstreamFastmcp = lib.findFirst (
+        dep: lib.getName dep == "fastmcp"
+      ) null pkgs.mcp-nixos.dependencies;
+      mcpNixos = pkgs.mcp-nixos.overridePythonAttrs (old: {
+        dependencies = map (
+          dep:
+          if dep == upstreamFastmcp then
+            dep.overridePythonAttrs (o: {
+              disabledTests = (o.disabledTests or [ ]) ++ [ "test_storage_data_structure" ];
+            })
+          else
+            dep
+        ) old.dependencies;
+      });
     in
     {
+      playbook.workarounds.mcp-nixos-fastmcp-snapshot = {
+        reason = "fastmcp 3.4.7's test_storage_data_structure snapshots the stored OAuth client dict, and the newer mcp library adds an allowed-redirect field, so the test fails; mcpNixos disables that one test in the fastmcp that mcp-nixos depends on. mcp-nixos does not use fastmcp's OAuth proxy.";
+        upstream = "https://github.com/NixOS/nixpkgs/pull/563493";
+        reviewBy = "2027-01-25";
+        breaks = "Beast's Home Manager generation fails to build because fastmcp, which mcp-nixos (the nixos-option-search MCP server) depends on, fails its test suite.";
+        undo = "In modules/ai/harness/mcp.nix, delete the upstreamFastmcp and mcpNixos bindings and this entry, and set nixos-option-search.command back to lib.getExe pkgs.mcp-nixos.";
+        obsolete = upstreamFastmcp == null || upstreamFastmcp.version != "3.4.7";
+      };
+
       sops.secrets.karakeep-api-key = { };
       sops.secrets.hister-access-token = { };
 
@@ -66,7 +89,7 @@
           exa.url = "https://mcp.exa.ai/mcp";
           context7.command = lib.getExe pkgs.context7-mcp;
           gh_grep.url = "https://mcp.grep.app";
-          nixos-option-search.command = lib.getExe pkgs.mcp-nixos;
+          nixos-option-search.command = lib.getExe mcpNixos;
         };
       };
     };
