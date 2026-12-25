@@ -32,14 +32,13 @@ checks:
       quote: "Do not run `update` (it pulls `/etc/nixos` before asking for the password)"
     level: enforce
     match:
-      program: [update, upgrade, gcCleanup, nightly-build]
-    message: "Do not run `update`, `upgrade`, `gcCleanup` or `nightly-build` yourself; each switches the system, so the user runs activation after merge."
+      program: [update, gcCleanup, nightly-build]
+    message: "Do not run `update`, `gcCleanup` or `nightly-build` yourself: `update` switches a host, `gcCleanup` deletes every rollback generation, and `nightly-build` belongs to its timer."
     tests:
       match:
         - "update"
         - "update --nas"
         - "sudo update --nas"
-        - "upgrade"
         - "gcCleanup"
         - "nightly-build"
       no_match:
@@ -56,7 +55,7 @@ checks:
     match:
       program: [systemctl]
       pattern: "\\s(start|restart)\\b[^\\n]*\\bnightly-build\\b"
-    message: "Do not start `nightly-build`; its script switches the NAS, so activation stays with the user."
+    message: "Do not start `nightly-build`; its timer runs it, and the NAS switch at 04:00 waits for it."
     tests:
       match:
         - "systemctl start nightly-build"

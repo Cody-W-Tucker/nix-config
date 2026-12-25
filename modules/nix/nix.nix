@@ -64,11 +64,6 @@
         };
 
       homeManager.programs.zsh.shellAliases = {
-        upgrade = ''
-          cd /etc/nixos &&
-          sudo nix flake update &&
-          sudo nixos-rebuild switch
-        '';
         gcCleanup = "sudo nix-collect-garbage -d && nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
       };
 

@@ -31,7 +31,7 @@ A new machine joins CodyOS as a Den host: a host file and hardware file in `modu
    ```
 
 2. The user adds the recipient to `.sops.yaml` in `nixos-secrets`, runs `sops updatekeys` on each file the host reads, adds host-only secrets, and commits/pushes `nixos-secrets`.
-3. Update the `nixos-secrets` lock in `/etc/nixos` (`nix flake update nixos-secrets`), commit/merge, run `update`, then pull on the new machine.
+3. Update the `nixos-secrets` lock in a worktree (`nix flake update nixos-secrets`), merge it as a pull request, run `update`, then pull on the new machine.
 
 ## 4. First build
 
