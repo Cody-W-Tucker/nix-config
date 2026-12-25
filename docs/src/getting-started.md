@@ -6,12 +6,11 @@ Tell an agent what you want changed. It works in an isolated worktree, runs revi
 
 | Command | Result |
 | --- | --- |
-| `update` | Pulls `main`, switches beast and pushes a local commit if there is one. |
+| `update` | Fast-forwards `main` and switches this host. |
 | `update --nas` | Switches beast, then deploys to the NAS over SSH. |
-| `upgrade` | Updates all flake inputs and switches this host. |
 | `gcCleanup` | Frees disk by deleting every old generation (leaves nothing to roll back to). |
 
-`update` refuses when `/etc/nixos` has uncommitted changes or is not on `main`. If a switch fails or detects a boot-ordering cycle, nothing is pushed. Updating No Mistakes restarts its background daemon, which interrupts any pipeline run in flight.
+`update` refuses, before switching, when `/etc/nixos` has uncommitted changes, is not on `main`, or has commits that are not on GitHub's `main` — it lists those commits and tells you to ship them as a pull request first. The same checks run on the NAS for `update --nas`. Updating No Mistakes restarts its background daemon, which interrupts any pipeline run in flight.
 
 ## What runs without you
 

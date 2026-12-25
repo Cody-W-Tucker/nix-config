@@ -60,6 +60,18 @@ writeShellApplication {
           git status --short >&2
           exit 1
         fi &&
+        branch=$(git symbolic-ref --short HEAD) &&
+        if [ "$branch" != main ]; then
+          echo "NAS /etc/nixos is on $branch, not main; not deploying." >&2
+          exit 1
+        fi &&
+        git fetch &&
+        ahead=$(git log --oneline @{upstream}..HEAD) &&
+        if [ -n "$ahead" ]; then
+          echo "NAS /etc/nixos has commits that are not on GitHub main; not deploying:" >&2
+          echo "$ahead" >&2
+          exit 1
+        fi &&
         git pull --ff-only && sudo nixos-rebuild switch'
     fi
   '';
