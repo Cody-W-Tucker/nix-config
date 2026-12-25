@@ -42,13 +42,18 @@ Special workspaces toggle over your current view and launch their app on first p
 The bar is a flat, translucent strip blurred over the desktop.
 
 - **Left:** workspaces with window icons, next Google Calendar meeting (click to join) and AI usage.
-- **Center:** notification bell (left-click for history), clock and weather.
+- **Center:** stay-awake, Tailscale and remote-session indicators, then the notification bell (left-click for history), clock and weather.
 - **Right:** privacy indicators, media, volume, temperature, CPU, memory and disk.
+- Stay awake stays hidden until hovered while off. It turns yellow while it keeps the screen from locking, and clicking it toggles it.
+- Tailscale stays hidden while connected until hovered. It turns blue through an exit node and red when stopped or not answering.
+- The Tailscale tooltip names the host, its Tailscale IP and the online peer count. Left-click opens the status in Kitty; right-click refreshes it.
+- A red remote-session icon appears only while an inbound SSH connection is open. Its tooltip names each peer.
 - Volume, CPU, memory, disk and temperature show only an icon; hover one for its number.
 - CPU, memory and disk turn yellow at 80% and red at 90%.
 - Temperature shows its number only when it reaches critical.
-- Clicks follow one pattern: left is the main action, right is the quick toggle, middle is the secondary action, and scroll adjusts a value.
-- Hovering volume, media, the next meeting, the clock, the bell or temperature shows its clicks in a small line under the tooltip.
+- Clicks follow one pattern: left is the main action, right is the quick toggle or a refresh, and middle is the secondary action. Scroll adjusts a value.
+- Right-click refreshes weather, AI usage and Tailscale. Middle-click refreshes the next meeting.
+- Hovering volume, media, the next meeting, the clock, the bell, temperature, stay awake or Tailscale shows its clicks in a small line under the tooltip.
 
 Notifications dismiss after 10 seconds (5 seconds for low priority); critical alerts stay until closed. Hovering a card swaps its relative timestamp for a close button. Notifications carrying a two-factor code offer a one-click copy button.
 
