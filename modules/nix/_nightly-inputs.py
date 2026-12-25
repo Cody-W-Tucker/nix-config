@@ -98,6 +98,26 @@ def usable(tree, branch):
         return False
 
 
+def escalate(tree, branch, stamp, state, helper, web, password):
+    scratch = state / "scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            sys.executable,
+            helper,
+            tree if usable(tree, branch) else scratch,
+            branch,
+            stamp,
+            state / "pipeline.log",
+            web,
+        ],
+        env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
+        check=True,
+        timeout=300,
+    )
+    (state / "handed-off").touch()
+
+
 def pending():
     return [
         pr
@@ -191,7 +211,26 @@ def main(helper, web):
         return
     open_pulls = pending()
     if open_pulls:
-        print(f"Update PR #{open_pulls[0]['number']} is still open; skipping", flush=True)
+        for pr in open_pulls:
+            old_branch = pr["head"]["ref"]
+            old_stamp = old_branch[len(PREFIX) :]
+            if not re.fullmatch(r"[0-9]{8}", old_stamp):
+                print(
+                    f"Update PR #{pr['number']} has an unrecognised branch; skipping",
+                    flush=True,
+                )
+                continue
+            old_state = Path.home() / ".local/state/nightly-inputs" / old_stamp
+            if (old_state / "handed-off").exists():
+                print(f"Update PR #{pr['number']} is still open; skipping", flush=True)
+                continue
+            old_state.mkdir(parents=True, exist_ok=True)
+            old_tree = Path.home() / "worktrees/codyos" / f"inputs-{old_stamp}"
+            print(
+                f"Update PR #{pr['number']} is open without a repair hand-off; escalating",
+                flush=True,
+            )
+            escalate(old_tree, old_branch, old_stamp, old_state, helper, web, password)
         return
     tree = Path.home() / "worktrees/codyos" / f"inputs-{stamp}"
     tree.parent.mkdir(parents=True, exist_ok=True)
@@ -209,23 +248,7 @@ def main(helper, web):
             subprocess.SubprocessError,
         ):
             traceback.print_exc()
-            scratch = state / "scratch"
-            scratch.mkdir(parents=True, exist_ok=True)
-            subprocess.run(
-                [
-                    sys.executable,
-                    helper,
-                    tree if usable(tree, branch) else scratch,
-                    branch,
-                    stamp,
-                    log,
-                    web,
-                ],
-                env=dict(os.environ, OPENCODE_SERVER_PASSWORD=password),
-                check=True,
-                timeout=300,
-            )
-            (state / "handed-off").touch()
+            escalate(tree, branch, stamp, state, helper, web, password)
             return
     if number:
         run(
