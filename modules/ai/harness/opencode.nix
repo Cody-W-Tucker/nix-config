@@ -2,20 +2,7 @@
 let
   webPort = 4096;
 
-  missingCargoGitHashes = {
-    "https://github.com/anomalyco/rune#4742921e0157d2570791a668f265fe8e48da3707" =
-      "sha256-Ry1hDlkA+g+4djcqRYZZ0dQJL3pAiTK7hPyLhha4iAE=";
-  };
-  upstreamDesktopHashes =
-    (builtins.fromJSON (builtins.readFile "${inputs.opencode}/nix/hashes.json")).desktop;
-  upstreamDesktop = system: inputs.opencode.packages.${system}.desktop;
-  desktop =
-    system:
-    (upstreamDesktop system).override {
-      desktopHashes = upstreamDesktopHashes // {
-        cargoGit = upstreamDesktopHashes.cargoGit // missingCargoGitHashes;
-      };
-    };
+  desktop = system: inputs.opencode.packages.${system}.desktop;
 in
 {
   den.aspects = {
@@ -172,38 +159,8 @@ in
           { pkgs, ... }:
           let
             inherit (pkgs.stdenv.hostPlatform) system;
-            upstreamCargoGitIds = map (spec: spec.id) (upstreamDesktop system).passthru.updaters.cargoGitMeta;
           in
           {
-            playbook.workarounds.opencode-desktop-rune-hash = {
-              reason = "anomalyco/opencode's nix/hashes.json can lack a desktop.cargoGit hash for a Rune or Psychoscript revision packages/desktop/Cargo.lock locks, currently Rune 4742921 (missingCargoGitHashes), so desktop.nix falls back to lib.fakeHash; the opencode harness module overrides the desktop package's desktopHashes argument to add it. When an update moves to another unlisted revision, replace the entry with the hash the failed build reports.";
-              upstream = "https://github.com/anomalyco/opencode/blob/dev/nix/hashes.json";
-              reviewBy = "2027-01-15";
-              breaks = "The OpenCode desktop package fails to build with a hash mismatch in the fixed-output derivations for the locked Rune and Psychoscript revisions, so Beast cannot install the OpenCode desktop window.";
-              undo = "In modules/ai/harness/opencode.nix, delete missingCargoGitHashes, upstreamDesktopHashes and the desktop override in the top-level let, rename upstreamDesktop to desktop, and delete upstreamCargoGitIds and this entry.";
-              keeps = "opencode/desktop";
-              obsolete = builtins.all (id: upstreamDesktopHashes.cargoGit ? ${id}) upstreamCargoGitIds;
-              probe = pkgs.writeShellApplication {
-                name = "opencode-desktop-rune-hash-probe";
-                runtimeInputs = [
-                  pkgs.gnugrep
-                  pkgs.jq
-                ];
-                text = ''
-                  specs=$(grep -o 'anomalyco/\(rune\|psychoscript\)?rev=[0-9a-f]*' ${inputs.opencode}/packages/desktop/Cargo.lock | sort -u || true)
-                  for spec in $specs; do
-                    repo=$(printf '%s' "$spec" | cut -d/ -f2 | cut -d? -f1)
-                    rev=$(printf '%s' "$spec" | cut -d= -f2)
-                    if ! jq -e --arg id "https://github.com/anomalyco/$repo#$rev" '.desktop.cargoGit[$id]' ${inputs.opencode}/nix/hashes.json >/dev/null; then
-                      echo "nix/hashes.json has no hash for $repo $rev"
-                      exit 0
-                    fi
-                  done
-                  exit 1
-                '';
-              };
-            };
-
             programs.nix-ld = {
               enable = true;
               libraries = (desktop system).passthru.nixLdLibraries;
