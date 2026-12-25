@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import traceback
@@ -79,7 +80,7 @@ def warm():
     gate and any fix round rebuild only what changed. Failures are left for the gate."""
     try:
         status = subprocess.run(
-            ["nix", "run", ".#host-build"], check=False, timeout=3 * 3600
+            ["nix", "run", ".#host-build"], check=False, timeout=2 * 3600
         ).returncode
         print(f"Warm build finished with exit code {status}", flush=True)
     except subprocess.TimeoutExpired:
@@ -249,7 +250,12 @@ def update(branch, tree):
     return number
 
 
+def _stopped_by_systemd(signum, frame):
+    raise RuntimeError("nightly-inputs stopped by systemd (RuntimeMaxSec)")
+
+
 def main(helper, web):
+    signal.signal(signal.SIGTERM, _stopped_by_systemd)
     password = os.environ.pop("OPENCODE_SERVER_PASSWORD")
     stamp = datetime.date.today().strftime("%Y%m%d")
     branch = f"{PREFIX}{stamp}"

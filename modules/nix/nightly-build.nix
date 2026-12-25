@@ -44,7 +44,7 @@
             systemd-run --user --machine=${config.codyos.site.user.name}@.host \
               --unit=nightly-inputs --collect --wait \
               --property=EnvironmentFile=${config.sops.templates."opencode-env".path} \
-              --property=RuntimeMaxSec=8h --property=UMask=0077 \
+              --property=RuntimeMaxSec=8h --property=TimeoutStopSec=5min --property=UMask=0077 \
               ${pkgs.python3}/bin/python ${./_nightly-inputs.py} \
               ${./_nightly-escalate.py} https://opencode.${config.codyos.site.domain} || status=1
           fi
