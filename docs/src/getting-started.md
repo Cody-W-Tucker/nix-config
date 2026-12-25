@@ -18,7 +18,7 @@ Tell an agent what you want changed. It works in an isolated worktree, runs revi
 | --- | --- |
 | ~03:00 daily | The NAS prebuilds both hosts from `main` so your next `update` downloads instead of compiling. Ordinary nightly host-build failures instead record a marker visible via `runtime-truth failed`. |
 | 04:00 daily | The NAS switches itself to `main`, skipping automatically if `/etc/nixos` has uncommitted or unpushed work. |
-| Friday | The NAS itself updates the flake inputs and refreshes external package pins, validates the change by building both hosts, and merges it that night. If the update needs attention, it posts to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode session link. If an earlier update still awaits repair, the NAS skips that Friday instead of stacking a second update. |
+| Friday 02:00 | The NAS updates flake inputs and external package pins, validates by building both hosts, and merges that night. Successful updates stay silent. If the update fails or times out, it posts to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode repair-session link. If an earlier update branch stays unfinished, the NAS skips that Friday and sends an Inbox reminder instead of stacking a second update. |
 | Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |
 | Weekly | Old generations beyond 7 days and unused NAS Docker data are pruned automatically. |
 
