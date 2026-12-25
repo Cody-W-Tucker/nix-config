@@ -70,9 +70,7 @@
           breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
           undo = "In modules/apps/apps.nix, delete the `hermesPackage` binding with its pmPackages override (patchelf = pkgs.unstable.patchelfUnstable // ...) and take `hermesDesktop` from `inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default` directly.";
           obsolete =
-            !pkgs.lib.hasInfix "patchelfFixed" (
-              builtins.readFile "${inputs.hermes-agent}/nix/pm-packages.nix"
-            );
+            !pkgs.lib.hasInfix "patchelfFixed" (builtins.readFile "${inputs.hermes-agent}/nix/pm-packages.nix");
         };
 
         imports = [
