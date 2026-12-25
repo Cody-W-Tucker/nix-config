@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den = {
     aspects.nix = {
@@ -54,6 +54,7 @@
             };
           };
 
+          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
           environment.systemPackages = [ pkgs.update ];
           playbook.needs.update = {
             experience = "I bring a machine up to the latest main with one command, when I choose.";
