@@ -104,10 +104,7 @@
 
           timers."nightly-inputs@all" = {
             wantedBy = [ "timers.target" ];
-            timerConfig = {
-              OnCalendar = "Fri 02:00";
-              Persistent = true;
-            };
+            timerConfig.OnCalendar = "Fri 02:00";
           };
 
           services.nightly-build.after = [ "nightly-inputs@all.service" ];
