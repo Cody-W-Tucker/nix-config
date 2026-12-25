@@ -8,7 +8,7 @@
 let
   bar = import ./signals.nix;
   repo = "/etc/nixos";
-  fetchMain = "git -C ${repo} fetch --quiet origin main";
+  fetchMain = "timeout 10 git -C ${repo} fetch --quiet origin main";
 
   updateStatus = pkgs.writeShellApplication {
     name = "waybar-update";
@@ -32,11 +32,12 @@ let
 
       fetch_head="$(git -C "$repo" rev-parse --absolute-git-dir)/FETCH_HEAD"
       if [ -z "$(find "$fetch_head" -mmin -15 2>/dev/null)" ]; then
-        timeout 10 ${fetchMain} 2>/dev/null || true
+        ${fetchMain} 2>/dev/null || true
       fi
 
       target=$(git -C "$repo" rev-parse --verify --quiet origin/main) || hidden
       running=$(nixos-version --configuration-revision 2>/dev/null) || running=""
+      running=''${running%-dirty}
 
       if [ -z "$running" ]; then
         badge "This system does not record which commit it runs."
