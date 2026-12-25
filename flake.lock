@@ -961,11 +961,11 @@
         "vision": "vision"
       },
       "locked": {
-        "lastModified": 1798140322,
-        "narHash": "sha256-ncyRmoO/CK9PL1tqxRcDO+k8IixhEiDEfdeMwcX8xVs=",
+        "lastModified": 1798233478,
+        "narHash": "sha256-kGg7v+BZ0oMazlqwgFSllh+oKH12tH9V0h9fPU1YVR4=",
         "owner": "Cody-W-Tucker",
         "repo": "prompts",
-        "rev": "c3512bbfaeb7cdcbf232e64aea2ccaad3a53fa8c",
+        "rev": "39f5eeaaed9a3e0225698a1f864e0a6907de20db",
         "type": "github"
       },
       "original": {
