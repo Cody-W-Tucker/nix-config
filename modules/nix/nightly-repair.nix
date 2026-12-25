@@ -18,7 +18,8 @@
               --format='%(refname:short)' "refs/heads/update/flake-inputs-$scope-*")
             directory="$HOME/worktrees/codyos/$branch"
             if [ -z "$branch" ] || [ ! -d "$directory" ]; then
-              directory=/etc/nixos
+              directory="$HOME/.local/state/nightly-inputs/$scope/scratch"
+              mkdir -p "$directory"
             fi
             title="Repair flake update ''${branch:-($scope)}"
             prompt="The overnight flake update failed. Unit: nightly-inputs@$scope. Branch: ''${branch:-none was created}.

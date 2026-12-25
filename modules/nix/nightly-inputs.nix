@@ -16,6 +16,7 @@
           ];
           text = ''
             scope=$1
+            started=$(date +%s)
             prefix="update/flake-inputs-$scope-"
             branch="$prefix$(date +%Y%m%d)"
             tree="$HOME/worktrees/codyos/$branch"
@@ -45,7 +46,12 @@
 
             nix run .#host-build || echo "The warm build failed; the host-build gate reports it"
 
-            report=$(no-mistakes axi run --wait 3h --intent "Update the flake inputs and external packages, keeping the intended upgrades and both host builds. Never activate." | tee /dev/stderr)
+            remaining=$((10800 - ($(date +%s) - started) - 60))
+            if [ "$remaining" -le 0 ]; then
+              echo "No time remains in the 3h service budget for No Mistakes" >&2
+              exit 1
+            fi
+            report=$(no-mistakes axi run --wait "''${remaining}s" --intent "Update the flake inputs and external packages, keeping the intended upgrades and both host builds. Never activate." | tee /dev/stderr)
             if ! grep -qx 'outcome: checks-passed' <<<"$report"; then
               echo "No Mistakes stopped at: $(sed -nE 's/^ *step: //p; s/^(outcome: .*)/\1/p' <<<"$report" | tail -n 1)" >&2
               exit 1
@@ -57,6 +63,12 @@
             fi
             head=$(sed -nE 's/^  head_sha: "?([0-9a-f]{40})"?$/\1/p' <<<"$report")
             number=$(sed -nE 's#^  pr: "?https://github\.com/.*/pull/([0-9]+)"?$#\1#p' <<<"$report")
+
+            if [ -z "$head" ] || [ -z "$number" ] || [[ "$head" == *$'\n'* ]] || [[ "$number" == *$'\n'* ]] ||
+              ! grep -qxE '[0-9a-f]{40}' <<<"$head" || ! grep -qxE '[0-9]+' <<<"$number"; then
+              echo "No Mistakes report lacks exactly one PR number and head SHA" >&2
+              exit 1
+            fi
 
             project finish "$number" "$head"
             cd /etc/nixos
@@ -92,7 +104,10 @@
 
           timers."nightly-inputs@all" = {
             wantedBy = [ "timers.target" ];
-            timerConfig.OnCalendar = "Fri 02:00";
+            timerConfig = {
+              OnCalendar = "Fri 02:00";
+              Persistent = true;
+            };
           };
 
           services.nightly-build.after = [ "nightly-inputs@all.service" ];
