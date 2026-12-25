@@ -2,7 +2,10 @@
 {
   den.aspects.nightly-build = {
     meta.need = "Updates are already built when I run update, and the NAS follows main by itself.";
-    includes = [ den.aspects.nightly-inputs ];
+    includes = [
+      den.aspects.nightly-inputs
+      den.aspects.upgrade-health
+    ];
     nixos =
       {
         config,
@@ -89,7 +92,7 @@
           services = {
             nixos-upgrade = {
               after = [ "nightly-build.service" ];
-              serviceConfig.ExecCondition = "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed";
+              serviceConfig.ExecCondition = [ "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed" ];
             };
 
             nightly-build = {
