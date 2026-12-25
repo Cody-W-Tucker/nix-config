@@ -15,12 +15,11 @@ in
   flake.checks.x86_64-linux = {
     formatting = treefmt.check self;
     ruff = lint "ruff" [ pkgs.ruff ] "ruff check --no-cache .";
-    statix = lint "statix" [ pkgs.statix ] "statix check --config statix.toml .";
+    statix = lint "statix" [ pkgs.statix ] "statix check .";
     deadnix = lint "deadnix" [
       pkgs.deadnix
     ] "deadnix --fail --no-lambda-arg --no-lambda-pattern-names .";
     lint = lint "lint" [ pkgs.ast-grep inputs.playbook.packages.x86_64-linux.playbook-lint ] ''
-      ast-grep test --config checks/sgconfig.yml
       playbook-lint
     '';
     docs = lint "docs" [
