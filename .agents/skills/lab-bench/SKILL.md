@@ -27,12 +27,12 @@ Write the experience before building anything, in the PR draft or notes:
 
 ## Build the smallest lab
 
-All builds and VMs run on the NAS (`ssh nas`), as Cody's user, never on beast. Keep a VM to 8 GB and 4 cores and never use the NAS GPU. Work under `/tmp/lab/<branch>/` on the NAS.
+All builds and VMs run on the NAS (`ssh nas`), as Cody's user, never on beast. Keep a VM to 8 GB and 4 cores and never use the NAS GPU. Work under `/tmp/lab/<name>/` on the NAS, where `<name>` is `$b` below: the branch name, or the short HEAD sha in a detached-HEAD worktree.
 
 Run this from the change's worktree:
 
 ```bash
-b=$(git branch --show-current); w=$(git rev-parse --show-toplevel); s=$w/.agents/skills/lab-bench
+b=$(git branch --show-current); b=${b:-$(git rev-parse --short HEAD)}; [ -n "$b" ] || { echo "lab-bench: cannot derive lab name" >&2; exit 1; }; w=$(git rev-parse --show-toplevel); s=$w/.agents/skills/lab-bench
 ssh nas mkdir -p /tmp/lab/$b/bench
 rsync -a --delete --exclude .git $w/ nas:/tmp/lab/$b/src/
 rsync -a $s/flake.nix $s/examples/<example>/ nas:/tmp/lab/$b/bench/
@@ -119,4 +119,4 @@ Cody connects the same way, with a VNC viewer on `localhost:5901`. Untested: bea
 - **deja** (mode `remember`, naming each changed feature's file): every surprise, failed attempt and stand-in a later lab will need.
 - **This skill**: a new stand-in or pitfall that will recur goes into the tables above in the same PR.
 
-Remove `/tmp/lab/<branch>` on the NAS when the PR merges, and check `pgrep -a qemu` is clean after every run.
+Remove `/tmp/lab/<name>` on the NAS when the PR merges, and check `pgrep -a qemu` is clean after every run.
