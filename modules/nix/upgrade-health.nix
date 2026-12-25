@@ -27,12 +27,12 @@ in
               systemctl $scope list-units --state=failed,auto-restart --plain --no-legend |
                 while read -r unit _; do
                   [ "$unit" != nixos-upgrade.service ] || continue
-                  case "$(systemctl $scope show --property=TriggeredBy --value "$unit")" in
+                  case "$(systemctl $scope show --property=TriggeredBy --value "$unit" || true)" in
                     *.timer*) ;;
                     *) echo "''${scope:+user/}$unit" ;;
                   esac
-                done
-            done | sort -u
+                done || true
+            done | sort -u || true
           }
         '';
         notRejected = pkgs.writeShellApplication {
@@ -51,8 +51,11 @@ in
           inherit runtimeInputs;
           text = common + ''
             mkdir -p "$state" "$(dirname "$rejected")"
-            unhealthy > "$state/units"
-            readlink "$profile" > "$state/generation"
+            unhealthy > "$state/units-first" || true
+            sleep 1m
+            unhealthy > "$state/units-second" || true
+            comm -12 "$state/units-first" "$state/units-second" > "$state/units" || true
+            readlink "$profile" > "$state/generation" || rm -f "$state/generation"
           '';
         };
         check = pkgs.writeShellApplication {
@@ -111,7 +114,10 @@ in
               "$(readlink -f "$profile")/bin/switch-to-configuration" switch ||
               echo "The rollback switch reported an error"
             sleep 1m
-            left=$(unhealthy | comm -23 - "$state/units" | paste -sd ' ')
+            unhealthy > "$state/rollback-first" || true
+            sleep 1m
+            unhealthy > "$state/rollback-second" || true
+            left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
             fi
@@ -128,7 +134,7 @@ in
             };
             serviceConfig = {
               ExecCondition = [ "${notRejected}/bin/${health}-not-rejected" ];
-              ExecStartPre = [ "${snapshot}/bin/${health}-snapshot" ];
+              ExecStartPre = [ "-${snapshot}/bin/${health}-snapshot" ];
             };
           };
 
