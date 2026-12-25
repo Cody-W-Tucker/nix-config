@@ -32,7 +32,7 @@ class ShelfError(Exception):
 
 class KeepRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
 
 
 cookies = http.cookiejar.CookieJar()

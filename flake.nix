@@ -74,7 +74,10 @@
     # nixperf: ignore[PERF078]
     prompts = {
       url = "github:Cody-W-Tucker/prompts";
-      inputs.library.follows = "cognitive-assistant";
+      inputs = {
+        library.follows = "cognitive-assistant";
+        playbook.follows = "playbook";
+      };
     };
     miniflux-curator = {
       url = "github:Cody-W-Tucker/miniflux-curator";
