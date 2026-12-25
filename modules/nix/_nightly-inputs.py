@@ -35,7 +35,7 @@ def verify(pr, branch, sha):
     if not (
         pr["state"] == "open"
         and not pr["draft"]
-        and pr["head"]["repo"]["full_name"] == REPO
+        and (pr["head"]["repo"] or {}).get("full_name") == REPO
         and pr["head"]["ref"] == branch
         and pr["head"]["sha"] == sha
         and pr["base"]["ref"] == "main"
@@ -123,7 +123,7 @@ def pending():
         pr
         for pr in api("?state=open&base=main&per_page=100")
         if pr["head"]["ref"].startswith(PREFIX)
-        and pr["head"]["repo"]["full_name"] == REPO
+        and (pr["head"]["repo"] or {}).get("full_name") == REPO
     ]
 
 
