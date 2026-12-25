@@ -22,7 +22,7 @@ Tell an agent what you want changed. It works in an isolated worktree, runs revi
 | Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |
 | Weekly | Old generations beyond 7 days and unused NAS Docker data are pruned automatically. |
 
-After the 04:00 switch, the NAS checks system and user services. A service already failing before the switch does not trigger a rollback. If a service is newly failing, the NAS rolls back to the previous generation. It opens a repair session and posts its link to the Discord [Inbox](harness.md#memory-browse-and-inbox). Rollback cannot undo a database change a service made before it, so the repair session stops and asks before touching data. The rolled-back version stays held until `main` builds something different. If the upgrade fails before switching, the NAS stays on its current version and posts to the Inbox instead.
+After the 04:00 switch, the NAS checks system and user services. A service already failing before the switch does not trigger a rollback. If a service is newly failing or the new version did not activate, the NAS rolls back to the previous generation. It opens a repair session and posts its link to the Discord [Inbox](harness.md#memory-browse-and-inbox). Rollback cannot undo a database change a service made before it, so the repair session stops and asks before touching data. The rolled-back version stays held until `main` builds something different. If the upgrade fails before switching, the NAS stays on its current version and posts to the Inbox instead. The check covers only unattended upgrades, not a switch you run yourself.
 
 ## Secrets and adding a machine
 
@@ -36,5 +36,5 @@ Adding a new machine to CodyOS is handled through the `new-machine` skill.
 - [Nightly build and NAS auto-upgrade](../../modules/nix/nightly-build.nix)
 - [Flake checks and host-build gate](../../modules/flake/checks.nix)
 - [Secrets module](../../modules/secrets.nix)
-- [Boot-order and failure guard](../../modules/observability/runtime-truth.nix)
+- [Post-upgrade health check and rollback](../../modules/nix/upgrade-health.nix)
 - [New machine skill](../../.agents/skills/new-machine/SKILL.md)
