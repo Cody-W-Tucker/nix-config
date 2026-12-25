@@ -11,7 +11,7 @@ A lab is a throwaway QEMU VM built from the worktree's own Den aspects plus stan
 
 | The change | Check |
 | --- | --- |
-| A setting, package, keybind label, docs | Eval or build ([Change Validation](../../../AGENTS.md)); no lab |
+| A setting, package, keybind label, docs | Eval or build (the `codyos-verify` skill); no lab |
 | A service flow, sandbox, mount, permission, timer, listener, user-side surprise | Lab, aspects mode |
 | The desktop: binds, launcher, Waybar, idle, a redesign of how Cody works | Lab, host mode |
 | A bookmarked or planned candidate Cody might adopt | Lab: package it, run it, show it |
@@ -29,8 +29,10 @@ Write the experience before building anything, in the PR draft or notes:
 
 All builds and VMs run on the NAS (`ssh nas`), as Cody's user, never on beast. Keep a VM to 8 GB and 4 cores and never use the NAS GPU. Work under `/tmp/lab/<branch>/` on the NAS.
 
+Run this from the change's worktree:
+
 ```bash
-b=<branch>; w=~/worktrees/codyos/$b; s=$w/.agents/skills/lab-bench
+b=$(git branch --show-current); w=$(git rev-parse --show-toplevel); s=$w/.agents/skills/lab-bench
 ssh nas mkdir -p /tmp/lab/$b/bench
 rsync -a --delete --exclude .git $w/ nas:/tmp/lab/$b/src/
 rsync -a $s/flake.nix $s/examples/<example>/ nas:/tmp/lab/$b/bench/
