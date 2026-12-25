@@ -42,11 +42,13 @@ Special workspaces toggle over your current view and launch their app on first p
 The bar is a flat, translucent strip blurred over the desktop.
 
 - **Left:** workspaces with window icons, next Google Calendar meeting (click to join) and AI usage.
-- **Center:** notification bell (click for history and Do Not Disturb), clock and weather.
+- **Center:** notification bell (left-click for history), clock and weather.
 - **Right:** privacy indicators, media, volume, temperature, CPU, memory and disk.
 - Volume, CPU, memory, disk and temperature show only an icon; hover one for its number.
 - CPU, memory and disk turn yellow at 80% and red at 90%.
 - Temperature shows its number only when it reaches critical.
+- Clicks follow one pattern: left is the main action, right is the quick toggle, middle is the secondary action, and scroll adjusts a value.
+- Hovering volume, media, the next meeting, the clock, the bell or temperature shows its clicks in a small line under the tooltip.
 
 Notifications dismiss after 10 seconds (5 seconds for low priority); critical alerts stay until closed. Hovering a card swaps its relative timestamp for a close button. Notifications carrying a two-factor code offer a one-click copy button.
 
