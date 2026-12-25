@@ -13,6 +13,7 @@
             pkgs.coreutils
             pkgs.gnugrep
             pkgs.gnused
+            pkgs.jq
           ];
           text = ''
             scope=$1
@@ -30,14 +31,28 @@
 
             project start "$branch" "$tree"
             cd "$tree"
-            nix flake update
-            nix run .#update-external-packages
+            mapfile -t inputs < <(jq -r --arg scope "$scope" '
+              .nodes as $nodes | $nodes.root.inputs | to_entries[] |
+              select((.value | type) == "string") |
+              select((($nodes[.value].original.owner // "") == "Cody-W-Tucker") == ($scope == "own")) |
+              .key' flake.lock)
+            if [ "''${#inputs[@]}" -eq 0 ]; then
+              echo "flake.lock lists no $scope inputs" >&2
+              exit 1
+            fi
+            echo "Updating: ''${inputs[*]}"
+            nix flake update "''${inputs[@]}"
+            what="Cody's own project inputs"
+            if [ "$scope" = upstream ]; then
+              what="the upstream flake inputs and external packages"
+              nix run .#update-external-packages
+            fi
             if [ -z "$(git status --porcelain)" ]; then
               echo "Already current"
               project remove "$branch" "$(git rev-parse HEAD)"
               exit 0
             fi
-            git commit --message "chore(flake): update inputs and external packages" -- flake.lock packages
+            git commit --message "chore(flake): update $what" -- flake.lock packages
             if [ -n "$(git status --porcelain)" ]; then
               echo "The update changed files outside flake.lock and packages:" >&2
               git status --short >&2
@@ -51,7 +66,7 @@
               echo "No time remains in the 3h service budget for No Mistakes" >&2
               exit 1
             fi
-            report=$(no-mistakes axi run --wait "''${remaining}s" --intent "Update the flake inputs and external packages, keeping the intended upgrades and both host builds. Never activate." | tee /dev/stderr)
+            report=$(no-mistakes axi run --wait "''${remaining}s" --intent "Update $what, keeping the intended upgrades and both host builds. Never activate." | tee /dev/stderr)
             if ! grep -qx 'outcome: checks-passed' <<<"$report"; then
               echo "No Mistakes stopped at: $(sed -nE 's/^ *step: //p; s/^(outcome: .*)/\1/p' <<<"$report" | tail -n 1)" >&2
               exit 1
@@ -80,7 +95,10 @@
         systemd = {
           services."nightly-inputs@" = {
             description = "Update, validate and merge flake inputs (%i)";
-            after = [ "network-online.target" ];
+            after = [
+              "network-online.target"
+              "nightly-inputs@own.service"
+            ];
             wants = [ "network-online.target" ];
             restartIfChanged = false;
             unitConfig = {
@@ -102,12 +120,21 @@
             };
           };
 
-          timers."nightly-inputs@all" = {
-            wantedBy = [ "timers.target" ];
-            timerConfig.OnCalendar = "Fri 02:00";
+          timers = {
+            "nightly-inputs@own" = {
+              wantedBy = [ "timers.target" ];
+              timerConfig.OnCalendar = "01:00";
+            };
+            "nightly-inputs@upstream" = {
+              wantedBy = [ "timers.target" ];
+              timerConfig.OnCalendar = "Fri 02:00";
+            };
           };
 
-          services.nightly-build.after = [ "nightly-inputs@all.service" ];
+          services.nightly-build.after = [
+            "nightly-inputs@own.service"
+            "nightly-inputs@upstream.service"
+          ];
         };
       };
   };
