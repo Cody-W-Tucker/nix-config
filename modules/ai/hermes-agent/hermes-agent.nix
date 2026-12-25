@@ -43,14 +43,23 @@
         restartHermes = [ "hermes-agent.service" ];
       in
       {
-        imports = [ inputs.hermes-agent.nixosModules.default ];
+        imports = [
+          inputs.hermes-agent.nixosModules.default
+          {
+            options.codyos.hermes-agent.extraPythonPackages = lib.mkOption {
+              type = lib.types.listOf lib.types.package;
+              default = [ ];
+              description = "Python packages added to the Hermes venv through services.hermes-agent.package, so every consumer shares one package evaluation.";
+            };
+          }
+        ];
 
         playbook.workarounds.hermes-patchelf = {
           reason = "Hermes's pm-packages backport a patch onto patchelf 0.15.2; services.hermes-agent.package swaps in patchelfUnstable, which already has the fix.";
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
           reviewBy = "2027-01-15";
           breaks = "Building the Hermes agent package fails because the patch Hermes backports onto patchelf 0.15.2 does not apply.";
-          undo = "In modules/ai/hermes-agent/hermes-agent.nix, replace the `package = inputs.hermes-agent.packages.${system}.default.override { pmPackages = ...; };` expression in services.hermes-agent with `inputs.hermes-agent.packages.${system}.default`, dropping the pmPackages override that passes patchelfUnstable into pm-packages.nix.";
+          undo = "In modules/ai/hermes-agent/hermes-agent.nix, delete the `pmPackages = ...;` argument from the `inputs.hermes-agent.packages.${system}.default.override { ... }` expression in services.hermes-agent.package, dropping the override that passes patchelfUnstable into pm-packages.nix and keeping extraDependencyGroups and extraPythonPackages.";
           obsolete =
             lib.versionAtLeast inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${system}.patchelf.version
               "0.19.2";
@@ -67,6 +76,12 @@
                   };
                 }
               );
+              extraDependencyGroups = [
+                "edge-tts"
+                "firecrawl"
+                "messaging"
+              ];
+              inherit (config.codyos.hermes-agent) extraPythonPackages;
             };
             workingDirectory = "${cfg.stateDir}/workspace";
             settings = {
@@ -77,11 +92,6 @@
                 lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
               );
             };
-            extraDependencyGroups = [
-              "edge-tts"
-              "firecrawl"
-              "messaging"
-            ];
             extraPackages = with pkgs; [
               binutils
               chromium

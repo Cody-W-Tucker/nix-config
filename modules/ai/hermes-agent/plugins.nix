@@ -165,16 +165,17 @@
         };
       };
 
+      codyos.hermes-agent.extraPythonPackages = [
+        hindsightPython
+        langfuse415
+      ];
+
       services.hermes-agent = {
         extraPlugins = [
           homeassistant
           langfuse
           agenda
           advancedDelegation
-        ];
-        extraPythonPackages = [
-          hindsightPython
-          langfuse415
         ];
         environment = {
           HASS_URL = "http://127.0.0.1:8123";
