@@ -96,20 +96,6 @@ writeShellApplication {
     for ref in "$@" origin/main main; do
       base_rev="$(git merge-base HEAD "$ref" 2>/dev/null)" || continue
       closure_complete=1
-      for host in "''${hosts[@]}"; do
-        if ! base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#$(toplevel "$host").drvPath" 2>/dev/null)"; then
-          closure_complete=0
-          continue
-        fi
-        nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
-      done
-      for check in "''${checks[@]}"; do
-        if ! base_drv="$(nix eval --raw "git+file://$repo?rev=$base_rev#checks.x86_64-linux.$check.drvPath" 2>/dev/null)"; then
-          closure_complete=0
-          continue
-        fi
-        nix-store --query --requisites "$base_drv" >> "$closure" || closure_complete=0
-      done
       if ! base_hosts_raw="$(nix eval --raw "git+file://$repo?rev=$base_rev#nixosConfigurations" --apply 'hosts: builtins.concatStringsSep "\n" (builtins.attrNames hosts)' 2>/dev/null)"; then
         closure_complete=0
         base_hosts_raw=""
