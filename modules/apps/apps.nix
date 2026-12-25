@@ -32,7 +32,7 @@
             ];
           };
           pixel-buds = {
-            experience = "My Pixel Buds pair with the desktop, I set their noise cancelling and EQ, and their buttons control playback.";
+            experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
             servedBy = [ "services.mpris-proxy" ];
           };
           navidrome = {
@@ -64,15 +64,13 @@
         };
 
         playbook.workarounds.hermes-desktop-patchelf = {
-          reason = "Hermes's pm-packages backport a patch onto patchelf 0.15.2; hermesPackage swaps in patchelfUnstable, which already has the fix.";
+          reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. hermesPackage swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix stops defining patchelfFixed.";
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
           reviewBy = "2027-01-15";
-          breaks = "Building Hermes Desktop fails because the patch Hermes backports onto patchelf 0.15.2 does not apply.";
+          breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
           undo = "In modules/apps/apps.nix, delete the `hermesPackage` binding with its pmPackages override (patchelf = pkgs.unstable.patchelfUnstable // ...) and take `hermesDesktop` from `inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default` directly.";
           obsolete =
-            pkgs.lib.versionAtLeast
-              inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.patchelf.version
-              "0.19.2";
+            !pkgs.lib.hasInfix "patchelfFixed" (builtins.readFile "${inputs.hermes-agent}/nix/pm-packages.nix");
         };
 
         imports = [

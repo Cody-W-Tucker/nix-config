@@ -108,12 +108,12 @@
           obsolete = lib.versionOlder sdk.version pyPkgs.langfuse.version;
         };
         hermes-langfuse-venv-deps = {
-          reason = "`codyos.hermes-agent.extraPythonPackages` join Hermes's sealed venv, and nixpkgs' pydantic brings annotated-types 0.7.0, which collides with the lock's 0.8.0. langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv.";
+          reason = "`codyos.hermes-agent.extraPythonPackages` join Hermes's sealed venv, and nixpkgs' pydantic brings its own annotated-types build, which collides with the lock's even at the same version (0.8.0 on 2026-12-25). langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv. No evaluation-time signal shows when the collision stops, so obsolete stays false; at review, retry building langfuse415 with pyPkgs.langfuse's dependencies.";
           upstream = "https://github.com/NousResearch/hermes-agent/commit/8b11f47bc7";
           reviewBy = "2027-01-15";
-          breaks = "The Hermes Python environment fails to build because annotated-types 0.7.0 from nixpkgs' pydantic collides with the 0.8.0 in Hermes's lock.";
+          breaks = "The Hermes Python environment fails to build because the annotated-types from nixpkgs' pydantic collides with the one in Hermes's lock.";
           undo = "In modules/ai/hermes-agent/plugins.nix, delete langfuse415's `dependencies = [ pyPkgs.backoff ]` override together with `dontCheckRuntimeDeps`, and let `codyos.hermes-agent.extraPythonPackages` use the nixpkgs langfuse with its regular dependencies; delete langfuse415 entirely only once both hermes-langfuse-uv-build and hermes-langfuse-venv-deps read obsolete.";
-          obsolete = lib.versionAtLeast pyPkgs.annotated-types.version "0.8.0";
+          obsolete = false;
         };
       };
 

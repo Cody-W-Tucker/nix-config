@@ -3,70 +3,64 @@
   den.aspects.beast.includes = [ den.aspects.audio ];
 
   den.aspects.audio = {
-    nixos =
-      { pkgs, ... }:
-      {
-        services.pipewire = {
+    nixos = _: {
+      services.pipewire = {
+        enable = true;
+        alsa = {
           enable = true;
-          alsa = {
-            enable = true;
-            support32Bit = true;
-          };
-          pulse.enable = true;
-          wireplumber = {
-            extraConfig = {
-              "bluetooth" = {
-                "wireplumber.settings" = {
-                  "bluetooth.autoswitch-to-headset-profile" = false;
-                };
-                "monitor.bluez.properties" = {
-                  "bluez5.roles" = [
-                    "a2dp_sink"
-                    "a2dp_source"
-                  ];
-                  "bluez5.codecs" = [ "aac" ];
-                  "bluez5.hfphsp-backend" = "native";
-                  "bluez5.a2dp.aac.bitratemode" = "hq";
-                };
+          support32Bit = true;
+        };
+        pulse.enable = true;
+        wireplumber = {
+          extraConfig = {
+            "bluetooth" = {
+              "wireplumber.settings" = {
+                "bluetooth.autoswitch-to-headset-profile" = false;
               };
-              "bluetooth-seat-monitoring" = {
-                "wireplumber.profiles".main."monitor.bluez.seat-monitoring" = "disabled";
-              };
-              "bluetooth-device-profile" = {
-                "monitor.bluez.rules" = [
-                  {
-                    matches = [ { "device.name" = "~bluez_card.*"; } ];
-                    actions.update-props."device.profile" = "a2dp-sink";
-                  }
+              "monitor.bluez.properties" = {
+                "bluez5.roles" = [
+                  "a2dp_sink"
+                  "a2dp_source"
                 ];
+                "bluez5.codecs" = [ "aac" ];
+                "bluez5.hfphsp-backend" = "native";
+                "bluez5.a2dp.aac.bitratemode" = "hq";
               };
+            };
+            "bluetooth-seat-monitoring" = {
+              "wireplumber.profiles".main."monitor.bluez.seat-monitoring" = "disabled";
+            };
+            "bluetooth-device-profile" = {
+              "monitor.bluez.rules" = [
+                {
+                  matches = [ { "device.name" = "~bluez_card.*"; } ];
+                  actions.update-props."device.profile" = "a2dp-sink";
+                }
+              ];
             };
           };
         };
+      };
 
-        security.rtkit.enable = true;
+      security.rtkit.enable = true;
 
-        hardware.bluetooth = {
-          enable = true;
-          settings.General = {
-            ControllerMode = "bredr";
-            FastConnectable = true;
-            JustWorksRepairing = "always";
-            MultiProfile = "multiple";
-          };
-        };
-
-        services.blueman.enable = true;
-
-        environment.systemPackages = [ pkgs.pbpctrl ];
-        playbook.needs.pixel-buds = {
-          experience = "My Pixel Buds pair with the desktop, I set their noise cancelling and EQ, and their buttons control playback.";
-          servedBy = [
-            "services.blueman"
-            "environment.systemPackages.pbpctrl"
-          ];
+      hardware.bluetooth = {
+        enable = true;
+        settings.General = {
+          ControllerMode = "bredr";
+          FastConnectable = true;
+          JustWorksRepairing = "always";
+          MultiProfile = "multiple";
         };
       };
+
+      services.blueman.enable = true;
+
+      playbook.needs.pixel-buds = {
+        experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
+        servedBy = [ "services.blueman" ];
+      };
+    };
     provides.to-users.homeManager =
       { pkgs, ... }:
       let
