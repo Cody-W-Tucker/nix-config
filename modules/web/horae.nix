@@ -18,13 +18,6 @@
       port = 3040;
       autheliaUser = config.services.authelia.instances.main.user;
       emailDomain = builtins.elemAt (builtins.split "@" user.email) 2;
-      horaePackage = (pkgs.extend (pkgs.lib.composeExtensions inputs.horae.overlays.shared-nixpkgs (
-        _final: prev: {
-          dioxus-cli = prev.dioxus-cli.override {
-            wasm-bindgen-cli_0_2_127 = prev.wasm-bindgen-cli_0_2_126;
-          };
-        }
-      ))).horae;
     in
     {
       imports = [ inputs.horae.nixosModules.horae ];
@@ -75,7 +68,7 @@
         };
         horae = {
           enable = true;
-          package = horaePackage;
+          package = inputs.horae.packages.${pkgs.stdenv.hostPlatform.system}.default;
           inherit port;
           database = {
             createLocally = true;
