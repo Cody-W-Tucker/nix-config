@@ -72,7 +72,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "Commit in the worktree and run project ship with the user's request as the intent"
+      quote: "It says how a change is delivered, what the checks expect, where decisions go and how work is reported."
     level: enforce
     match:
       program: [git]
@@ -94,7 +94,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "Commit in the worktree and run project ship"
+      quote: "It says how a change is delivered, what the checks expect, where decisions go and how work is reported."
     level: enforce
     match:
       program: [git]
