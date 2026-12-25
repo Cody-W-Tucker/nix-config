@@ -50,7 +50,7 @@ writeShellApplication {
 
     log="$(mktemp)"
     trap 'rm -f "$log"' EXIT
-    if nix build --no-link --keep-going "''${targets[@]}" 2> >(tee "$log" >&2); then
+    if nix build --no-link --keep-going "''${targets[@]}" 2>&1 | tee "$log" >&2; then
       first_system=$(nix eval --raw ".#$(toplevel "''${hosts[0]}").outPath")
       ${python3}/bin/python3 ${../../modules/observability/_runtime-test.py} ${../../modules/observability/runtime-truth.py} "$first_system/sw/bin/runtime-truth"
       for host in "''${hosts[@]}"; do
@@ -67,7 +67,7 @@ writeShellApplication {
     q="'"
     failed=()
     drv=""
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do
       case "$line" in
         *"error: builder for $q"*)
           d="''${line#*builder for "$q"}"
@@ -86,8 +86,9 @@ writeShellApplication {
     done < "$log"
     [ "''${#failed[@]}" -gt 0 ] || exit "$status"
 
+    mapfile -t failed < <(printf '%s\n' "''${failed[@]}" | sort -u)
     echo
-    echo "Failed builds: ''${#failed[@]}"
+    echo "Failed builds: ''${#failed[@]} (unique)"
     repo="$(git rev-parse --show-toplevel)" || exit "$status"
     closure="$(mktemp)"
     trap 'rm -f "$log" "$closure"' EXIT
@@ -99,18 +100,31 @@ writeShellApplication {
       done
       break
     done
-    mapfile -t failed < <(printf '%s\n' "''${failed[@]}" | sort -u)
     for drv in "''${failed[@]}"; do
       name="$(basename "$drv" .drv)"
       name="''${name#*-}"
       pname="$(sed -E 's/-[0-9].*$//' <<< "$name")"
       echo "== $name"
-      base="$(awk -v exact="$name.drv" -v p="$pname-" '
+      matches="$(awk -v exact="$name.drv" -v p="$pname-" '
         { n = $0; sub(/^\/nix\/store\/[a-z0-9]+-/, "", n) }
         n == exact { print 0, $0; next }
         index(n, p) == 1 && substr(n, length(p) + 1) ~ /^[0-9][^-]*\.drv$/ { print 1, $0 }
-      ' "$closure" | sort -u | head -n 1 | cut -d" " -f2)"
-      if [ -z "$base" ]; then
+      ' "$closure" | sort -u)"
+      base=""
+      ambiguous=()
+      if [ -n "$matches" ]; then
+        best_pri="$(head -n 1 <<< "$matches" | cut -d" " -f1)"
+        while IFS= read -r cand; do
+          [ "$(cut -d" " -f1 <<< "$cand")" = "$best_pri" ] && ambiguous+=("$(cut -d" " -f2- <<< "$cand")")
+        done <<< "$matches"
+        [ "''${#ambiguous[@]}" -eq 1 ] && base="''${ambiguous[0]}"
+      fi
+      if [ "''${#ambiguous[@]}" -gt 1 ]; then
+        echo "   ambiguous base match: ''${#ambiguous[@]} candidates"
+        for cand in "''${ambiguous[@]}"; do
+          echo "     $(basename "$cand" .drv)"
+        done
+      elif [ -z "$base" ]; then
         echo "   not in the base closure: new in this change"
       elif [ "$base" = "$drv" ]; then
         echo "   unchanged from the base: it fails there too"
