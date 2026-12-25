@@ -34,8 +34,7 @@ in
           hardware.nvidia = {
             open = true;
             powerManagement.enable = true;
-            nvidiaPersistenced = true;
-            package = config.boot.kernelPackages.nvidiaPackages.production;
+            nvidiaPersistenced = host ? nvidiaPowerLimit;
             nvidiaSettings = false;
             moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
           };
@@ -56,10 +55,7 @@ in
             nvidia-power-limit = {
               description = "Cap NVIDIA GPU board power (nvidia-smi -pl)";
               wantedBy = [ "multi-user.target" ];
-              after = [
-                "nvidia-persistenced.service"
-                "systemd-udev-settle.service"
-              ];
+              after = [ "nvidia-persistenced.service" ];
               wants = [ "nvidia-persistenced.service" ];
               serviceConfig = {
                 Type = "oneshot";

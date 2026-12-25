@@ -21,8 +21,6 @@
         };
       };
 
-      systemd.services.jellyfin.environment.LIBVA_DRIVER_NAME = "nvidia";
-
       users.users.jellyfin.extraGroups = [
         "render"
         "video"

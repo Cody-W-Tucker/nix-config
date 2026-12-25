@@ -5,11 +5,7 @@
     xserver.videoDrivers = lib.mkForce [ "modesetting" ];
     prometheus.exporters.nvidia-gpu.enable = lib.mkForce false;
   };
-  hardware.nvidia.nvidiaPersistenced = lib.mkForce false;
   environment.sessionVariables = {
-    LIBVA_DRIVER_NAME = lib.mkForce null;
-    NVD_BACKEND = lib.mkForce null;
-    GBM_BACKEND = lib.mkForce null;
     __GLX_VENDOR_LIBRARY_NAME = lib.mkForce null;
   };
   systemd = {
