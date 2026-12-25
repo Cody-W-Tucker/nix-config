@@ -66,9 +66,11 @@
           };
         };
 
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = lib.optional (
-          !lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress
-        ) 8384;
+        networking.firewall.extraInputRules =
+          lib.optionalString (!lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress)
+            ''
+              iifname "tailscale0" ip saddr ${config.codyos.site.hosts.nas.tailscale} tcp dport 8384 accept
+            '';
         systemd.tmpfiles.rules = [
           "d /mnt 0755 root root - -"
           "d /mnt/backup 0755 root root - -"

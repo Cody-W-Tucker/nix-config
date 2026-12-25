@@ -18,7 +18,6 @@ in
       nixos =
         {
           config,
-          host,
           lib,
           mkNginxVhost,
           prometheus-targets,
@@ -342,15 +341,9 @@ in
             prometheus-zfs-exporter.serviceConfig.DynamicUser = false;
           };
 
-          networking.firewall.interfaces =
-            lib.genAttrs
-              [
-                host.lanInterface
-                "tailscale0"
-              ]
-              (_: {
-                allowedTCPPorts = [ config.services.loki.configuration.server.http_listen_port ];
-              });
+          networking.firewall.extraInputRules = ''
+            iifname "tailscale0" ip saddr ${config.codyos.site.hosts.beast.tailscale} tcp dport ${toString config.services.loki.configuration.server.http_listen_port} accept
+          '';
         };
     };
   };
