@@ -74,7 +74,10 @@
     # nixperf: ignore[PERF078]
     prompts = {
       url = "github:Cody-W-Tucker/prompts";
-      inputs.library.follows = "cognitive-assistant";
+      inputs = {
+        library.follows = "cognitive-assistant";
+        playbook.follows = "playbook";
+      };
     };
     miniflux-curator = {
       url = "github:Cody-W-Tucker/miniflux-curator";
@@ -93,8 +96,10 @@
       url = "github:zzzubair/hermes-agenda";
       flake = false;
     };
-    # nixperf: ignore[PERF078]
-    horae.url = "github:numtide/horae";
+    horae = {
+      url = "github:numtide/horae";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     neovim-99 = {
       url = "github:ThePrimeagen/99";
       flake = false;
