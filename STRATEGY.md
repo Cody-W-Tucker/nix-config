@@ -24,12 +24,15 @@ Recurring personal work such as mail, calendar, CRM or a monthly budget is a Her
 A coding agent asked for recurring personal work offers to hand it to Hermes instead of writing a declared service for it.
 Coding harnesses carry coding skills only; personal-assistant skills ship to Hermes.
 
-### The human is the gate
+### Cody sets the direction
 
-Cody's `update` is the gate: it is the only path from `main` to a machine.
+Cody sets the direction.
+Changes that carry his intent and pass their checks reach the machines on their own, and a machine that comes up unhealthy goes back to its last good version.
+The NAS follows `main` every night and rolls itself back when a switch breaks a service; beast changes only when Cody runs `update`.
+New features, open review questions and changes to this strategy still come to Cody.
 Agents merge their own pull requests once every check passes, and stop for Cody when the review raises a question.
 An agent works on a branch in its own worktree, writes the commit message, and opens a pull request through the no-mistakes pipeline.
-A mechanical input update that passes both host builds may merge on its own, because `update` still decides when it reaches a machine.
+A mechanical input update that passes both host builds may merge on its own: Cody's own projects every night, because he already decided on those changes in their repositories, and everything else on Fridays.
 Agents run without root, so no agent switches, tests or boots a configuration on a host, and none pushes to `main` outside a checked pull request.
 A throwaway lab VM that an agent boots as Cody's user is not a host; it is where a change is tried before it becomes a pull request.
 Every change stays reversible through NixOS generations and nightly backups.
@@ -71,9 +74,9 @@ Styling aims at perfect, but code spent managing it is a poor use of the system:
 
 ### Scope
 
-CodyOS is not an autonomous system that rewrites itself; nothing reaches a host without a merged pull request and `update`.
+CodyOS does not choose its own direction; nothing reaches a host without a merged pull request that carries Cody's intent.
 It is not a store for personal knowledge; that stays in the vault, Hindsight and deja.
 Generalizing for other people's hosts is welcome when Cody's hosts keep the same experience.
 
 A change aligns when it carries a request or recorded evidence as intent, lives in the aspect that owns the feature, is checked by evidence that fits it, and leaves the system declared, reversible and easier to change next time.
-A change should be resisted when it acts on a host without Cody running `update`, puts stateful personal workflows into Nix, adds a capability outside Nix, claims an improvement it cannot show, patches a symptom where the cause is known, or hides a hard decision in a comment instead of memory.
+A change should be resisted when it acts on a host outside a merged pull request, switches beast without Cody running `update`, puts stateful personal workflows into Nix, adds a capability outside Nix, claims an improvement it cannot show, patches a symptom where the cause is known, or hides a hard decision in a comment instead of memory.
