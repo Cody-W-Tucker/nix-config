@@ -75,7 +75,10 @@ in
         "privacy"
         "mpris"
         "pulseaudio"
-        "group/hardware"
+        "temperature"
+        "cpu"
+        "memory"
+        "disk"
       ];
       "hyprland/workspaces" = {
         show-special = true;
@@ -96,9 +99,9 @@ in
       };
       pulseaudio = {
         format = "{icon}";
-        format-bluetooth = "{icon} ";
+        format-bluetooth = "{icon}";
         format-muted = "󰖁";
-        format-bluetooth-muted = "󰖁 ";
+        format-bluetooth-muted = "󰖁";
         tooltip-format = "{volume}% on {desc}";
         format-icons = {
           headphone = "";
@@ -223,19 +226,6 @@ in
         on-click-right = "swaync-client -C";
         on-click-middle = "sleep 0.1 && swaync-client -d -sw";
         escape = true;
-      };
-      "group/hardware" = {
-        orientation = "horizontal";
-        drawer = {
-          transition-duration = 500;
-          transition-left-to-right = false;
-        };
-        modules = [
-          "temperature"
-          "cpu"
-          "memory"
-          "disk"
-        ];
       };
       cpu = {
         format = "󰻠";
