@@ -22,6 +22,8 @@ Tell an agent what you want changed. It works in an isolated worktree, runs revi
 | Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |
 | Weekly | Old generations beyond 7 days and unused NAS Docker data are pruned automatically. |
 
+After the 04:00 switch, the NAS checks system and user services. A service already failing before the switch does not trigger a rollback. If a service is newly failing, the NAS rolls back to the previous generation. It opens a repair session and posts its link to the Discord [Inbox](harness.md#memory-browse-and-inbox). Rollback cannot undo a database change a service made before it, so the repair session stops and asks before touching data. The rolled-back version stays held until `main` builds something different. If the upgrade fails before switching, the NAS stays on its current version and posts to the Inbox instead.
+
 ## Secrets and adding a machine
 
 Secrets live in the private `nixos-secrets` repository encrypted with SOPS. You edit and push secrets yourself, then tell your agent to update the lock before you run `update`.
