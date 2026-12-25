@@ -96,7 +96,9 @@ in
       };
       pulseaudio = {
         format = "{icon}";
+        format-bluetooth = "{icon} ";
         format-muted = "󰖁";
+        format-bluetooth-muted = "󰖁 ";
         tooltip-format = "{volume}% on {desc}";
         format-icons = {
           headphone = "";
