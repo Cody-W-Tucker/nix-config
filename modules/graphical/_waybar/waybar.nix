@@ -7,6 +7,7 @@
 }:
 
 let
+  bar = import ./signals.nix;
   nextmeeting = lib.getExe inputs.nextmeeting.packages.${pkgs.stdenv.hostPlatform.system}.default;
   upstreamAiUsagebar = inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default;
   aiUsagebar = upstreamAiUsagebar.overrideAttrs (old: {
@@ -53,6 +54,8 @@ in
       "home.packages.wttrbar"
     ];
   };
+
+  imports = [ ./indicators.nix ];
 
   programs.waybar = {
     enable = true;
@@ -162,7 +165,7 @@ in
           let
             nextmeetingWithClass = pkgs.writeShellScript "nextmeeting-with-class" ''
               ${nextmeeting} --skip-all-day-meeting --waybar --gcalcli-cmdline "gcalcli --nocolor agenda today --nodeclined --details=end --details=url --tsv" |
-                ${lib.getExe pkgs.jq} -c --arg hint ${lib.escapeShellArg (hint "Left: join · Right: calendar")} 'if (.text | startswith("No meeting")) then .text = "" else .tooltip += $hint | .text = ("󰃶 " + .text) end'
+                ${lib.getExe pkgs.jq} -c --arg hint ${lib.escapeShellArg (hint "Left: join · Right: calendar · Middle: refresh")} 'if (.text | startswith("No meeting")) then .text = "" else .tooltip += $hint | .text = ("󰃶 " + .text) end'
             '';
           in
           toString nextmeetingWithClass;
@@ -171,6 +174,8 @@ in
         format = "{}";
         return-type = "json";
         interval = 59;
+        signal = bar.signal.agenda;
+        on-click-middle = bar.refresh "agenda";
         tooltip = true;
       };
       clock = {
@@ -203,6 +208,8 @@ in
         format = "{}";
         tooltip = true;
         interval = 3600;
+        signal = bar.signal.weather;
+        on-click-right = bar.refresh "weather";
         exec = ''wttrbar --date-format "%m/%d" --location kearney+nebraska --nerd --fahrenheit --mph --observation-time --hide-conditions'';
         return-type = "json";
         on-click = "${pkgs.lib.getExe pkgs.mousam}";
@@ -211,7 +218,8 @@ in
         exec = aiUsagebarCmd;
         return-type = "json";
         interval = 300;
-        signal = 13;
+        signal = bar.signal.ai-usage;
+        on-click-right = bar.refresh "ai-usage";
         tooltip = true;
         on-click = "${lib.getExe pkgs.kitty} -e ${lib.getExe' aiUsagebar "ai-usagebar-tui"}";
         on-scroll-up = "${aiUsagebarCmd} --cycle-next";
