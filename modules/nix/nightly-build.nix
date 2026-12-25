@@ -1,6 +1,8 @@
+{ den, ... }:
 {
   den.aspects.nightly-build.meta.need =
     "Updates are already built when I run update, and the NAS follows main by itself.";
+  den.aspects.nightly-build.includes = [ den.aspects.nightly-inputs ];
   den.aspects.nightly-build.nixos =
     {
       config,
@@ -38,16 +40,6 @@
             nix build --keep-going --out-link "$roots/$root" \
               "$ref#nixosConfigurations.$host.config.system.build.toplevel"
           }
-
-          # Fridays: update the inputs, then ship and merge them before main is built.
-          if [ "$(date +%u)" = 5 ]; then
-            systemd-run --user --machine=${config.codyos.site.user.name}@.host \
-              --unit=nightly-inputs --collect --wait \
-              --property=EnvironmentFile=${config.sops.templates."opencode-env".path} \
-              --property=RuntimeMaxSec=8h --property=TimeoutStopSec=5min --property=UMask=0077 \
-              ${pkgs.python3}/bin/python ${./_nightly-inputs.py} \
-              ${./_nightly-escalate.py} https://opencode.${config.codyos.site.domain} || status=1
-          fi
 
           main=$(locked_ref "$repo")
           build beast "$main" beast || status=1
