@@ -19,6 +19,10 @@
 
         cfg = config.nas.backups;
 
+        failedExports = "/run/backup-exports-failed";
+
+        backupUnits = "(restic-backups-nas-files|postgresqlBackup|langfuse-(postgres|clickhouse)-backup)[.]service";
+
         fixedHostData = [
           "/mnt/projects"
           "/mnt/knowledge"
@@ -30,37 +34,50 @@
 
         sqlitePrepare = pkgs.writeShellScript "restic-sqlite-prepare" (
           ''
-            set -eu
+            set -u
             umask 077
+            rm -f ${failedExports}
+
+            # One database that cannot be exported must not cost every other app its backup.
+            # Its last good export stays in place, and backup-exports reports it afterwards.
+            export_database() {
+              local source=$1 directory=$2 file=$3
+              ${pkgs.coreutils}/bin/install -d -m 0700 "$directory" "$(${pkgs.coreutils}/bin/dirname "$file")" || return 1
+              if [ ! -f "$source" ]; then
+                echo "$source is missing" >&2
+                return 1
+              fi
+              ${pkgs.sqlite}/bin/sqlite3 "$source" ".backup '$(printf %s "$file.in-progress" | ${pkgs.gnused}/bin/sed "s/'/'''/g")'" || return 1
+              ${pkgs.coreutils}/bin/mv -f "$file.in-progress" "$file" || return 1
+              ${pkgs.coreutils}/bin/chmod 0600 "$file"
+            }
           ''
           + lib.concatMapStringsSep "\n" (
             s:
             let
-              destDir = "/mnt/backup/backups/${s.name}";
-              dest = "${destDir}/${s.filename}";
-              destTmp = "${dest}.in-progress";
-              sqliteFileArg = "'${lib.replaceStrings [ "'" ] [ "''" ] destTmp}'";
-              dotCommand = ".backup ${sqliteFileArg}";
+              directory = "/mnt/backup/backups/${s.name}";
             in
             ''
-              ${pkgs.coreutils}/bin/install -d -m 0700 ${lib.escapeShellArg destDir} ${lib.escapeShellArg (dirOf dest)}
-              if [ ! -f ${lib.escapeShellArg s.source} ]; then
-                printf 'restic-sqlite-prepare: error: %s missing, refusing to back up %s/%s\n' ${lib.escapeShellArg s.source} ${lib.escapeShellArg s.name} ${lib.escapeShellArg s.filename} >&2
-                exit 1
-              fi
-              ${pkgs.sqlite}/bin/sqlite3 ${lib.escapeShellArg s.source} ${lib.escapeShellArg dotCommand}
-              ${pkgs.coreutils}/bin/mv -f ${lib.escapeShellArg destTmp} ${lib.escapeShellArg dest}
-              ${pkgs.coreutils}/bin/chmod 0600 ${lib.escapeShellArg dest}
+              export_database ${
+                lib.escapeShellArgs [
+                  s.source
+                  directory
+                  "${directory}/${s.filename}"
+                ]
+              } || echo ${lib.escapeShellArg "${s.name}: ${s.source}"} >> ${failedExports}
             ''
           ) cfg.sqlite
         );
       in
       {
         codyos.escalate = {
-          handledUnits = [ "(restic-backups-nas-files|postgresqlBackup)[.]service" ];
+          handledUnits = [
+            backupUnits
+            "backup-exports[.]service"
+          ];
           problems =
             let
-              failed = ''node_systemd_unit_state{state="failed", name=~"(restic-backups-nas-files|postgresqlBackup)[.]service"} == 1'';
+              failed = ''node_systemd_unit_state{state="failed", name=~"${backupUnits}"} == 1'';
               task = "If the backup needs rerunning after the fix, give me the command.";
             in
             {
@@ -68,6 +85,11 @@
                 when = "max by (host) (${failed})";
                 message = ''Last night's NAS backup failed. No new snapshot was saved{{ with query "(time() - max(restic_backup_timestamp)) / 3600" }}, so the latest one is {{ . | first | value | printf "%.0f" }} hours old{{ end }}.'';
                 inherit task;
+              };
+              backup-incomplete = {
+                when = ''max by (host) (node_systemd_unit_state{state="failed", name="backup-exports.service"}) == 1'';
+                message = "Last night's NAS backup left something out. The snapshot was saved, but at least one app's database could not be copied. The backup holds an older copy of it, if there was one.";
+                task = "The skipped databases are listed in the backup-exports log. ${task}";
               };
               backup-overdue = {
                 when = "(time() - max by (host) (restic_backup_timestamp)) / 3600 > 30 unless on (host) ${failed}";
@@ -135,6 +157,7 @@
 
         systemd.services = {
           restic-backups-nas-files.unitConfig = {
+            OnSuccess = [ "backup-exports.service" ];
             After = [ "postgresqlBackup.service" ];
             Requires = [ "postgresqlBackup.service" ];
             ConditionPathIsMountPoint = [
@@ -149,6 +172,18 @@
               "/mnt/appdata"
               repository
             ];
+          };
+
+          backup-exports = {
+            description = "Check that every app database made it into the backup";
+            serviceConfig.Type = "oneshot";
+            script = ''
+              if [ -s ${failedExports} ]; then
+                echo "Databases that could not be exported:" >&2
+                cat ${failedExports} >&2
+                exit 1
+              fi
+            '';
           };
 
           postgresqlBackup = {
