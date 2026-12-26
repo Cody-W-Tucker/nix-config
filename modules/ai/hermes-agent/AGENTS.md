@@ -25,6 +25,9 @@ Keep `den.aspects.hermes-agent` together. `hermes-agent.nix` owns the pinned mod
   `~/.hermes/skills`, what it learns or installs there, and every skill's
   enable/disable state: do not copy skills into that library or set
   `skills.disabled` from Nix.
+- `extraPythonPackages` join Hermes's venv, which rejects a package its lock already
+  ships. Keep `dependencies` to what the lock lacks (only `backoff` for Langfuse) with
+  `dontCheckRuntimeDeps`; do not restore nixpkgs' full dependency list.
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
 - Hermes is a trusted personal assistant. Its terminal runs on the host
   backend inside the gateway's systemd unit; do not add a per-tool sandbox.

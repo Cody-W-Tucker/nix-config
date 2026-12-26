@@ -48,12 +48,14 @@
           }
         );
         playbook.workarounds.opensnitch-ebpf-llvm22 = {
-          reason = "nixpkgs' opensnitch-ebpf compiles its BPF programs with host-target clang and then llc -march=bpf, which LLVM 23 rejects with a Target-incompatible DataLayout error; boot.kernelPackages extends linuxPackages_latest so opensnitch-ebpf builds with llvmPackages_22. No evaluation-time signal shows when the package switches to clang -target bpf, so obsolete stays false; at review, drop the extend and build config.boot.kernelPackages.opensnitch-ebpf.";
+          reason = "nixpkgs' opensnitch-ebpf compiles its BPF programs with host-target clang and then llc -march=bpf, which LLVM 23 rejects with a Target-incompatible DataLayout error; boot.kernelPackages extends linuxPackages_latest so opensnitch-ebpf builds with llvmPackages_22. The probe builds the package without the override, so obsolete stays false.";
           upstream = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/os-specific/linux/opensnitch-ebpf/default.nix";
           reviewBy = "2027-01-15";
           breaks = "Beast's system fails to build because opensnitch-ebpf (the eBPF process monitor services.opensnitch uses) aborts in llc with \"Can't create a MachineFunction using a Module with a Target-incompatible DataLayout\".";
-          undo = "In modules/hosts/beast.nix, set boot.kernelPackages back to pkgs.linuxPackages_latest and delete this entry.";
-          obsolete = false;
+          undo = "In modules/hosts/beast.nix, set boot.kernelPackages back to pkgs.linuxPackages_latest and delete this entry and modules/hosts/_opensnitch-ebpf-probe.nix.";
+          probe = pkgs.callPackage ./_opensnitch-ebpf-probe.nix {
+            inherit (pkgs.linuxPackages_latest) opensnitch-ebpf;
+          };
         };
         networking = {
           hostName = "beast";

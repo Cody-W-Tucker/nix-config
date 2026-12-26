@@ -55,13 +55,16 @@
         ];
 
         playbook.workarounds.hermes-patchelf = {
-          reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. services.hermes-agent.package swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix stops defining patchelfFixed.";
+          reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. services.hermes-agent.package swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix, given nixpkgs' own patchelf, no longer adds that patch.";
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
           reviewBy = "2027-01-15";
           breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
           undo = "In modules/ai/hermes-agent/hermes-agent.nix, delete the `pmPackages = ...;` argument from the `inputs.hermes-agent.packages.${system}.default.override { ... }` expression in services.hermes-agent.package, dropping the override that passes patchelfUnstable into pm-packages.nix and keeping extraDependencyGroups and extraPythonPackages.";
           obsolete =
-            !lib.hasInfix "patchelfFixed" (builtins.readFile "${inputs.hermes-agent}/nix/pm-packages.nix");
+            !lib.any
+              (dep: lib.any (patch: lib.hasInfix "header-load-overlap" (patch.name or "")) (dep.patches or [ ]))
+              (pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" { })
+              .python.nativeBuildInputs;
         };
 
         services = {
