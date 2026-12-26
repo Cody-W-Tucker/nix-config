@@ -70,7 +70,8 @@
               echo "No time remains in the 3h service budget for No Mistakes" >&2
               exit 1
             fi
-            report=$(no-mistakes axi run --wait "''${remaining}s" --intent "Update $what, keeping the intended upgrades and both host builds. Never activate." | tee /dev/stderr)
+            report=$(no-mistakes axi run --wait "''${remaining}s" --intent "Update $what, keeping the intended upgrades and both host builds. Never activate.") || true
+            printf '%s\n' "$report" >&2
             if ! grep -qx 'outcome: checks-passed' <<<"$report"; then
               echo "No Mistakes stopped at: $(sed -nE 's/^ *step: //p; s/^(outcome: .*)/\1/p' <<<"$report" | tail -n 1)" >&2
               exit 1
