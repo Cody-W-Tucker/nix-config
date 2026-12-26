@@ -1,6 +1,6 @@
 # Building and updating
 
-Tell an agent what you want changed. It works in an isolated worktree, runs review, checks and full host builds, and merges once every check passes unless review asks for your decision.
+Tell an agent what you want changed. It works in an isolated worktree and runs review and checks. Parts of a larger goal merge into a sprint branch without full host builds. A pull request into `main` builds every host locally before it merges, unless review asks for your decision.
 
 ## Commands
 
@@ -37,7 +37,7 @@ Adding a new machine to CodyOS is handled through the `new-machine` skill.
 
 - [NixOS update commands and flake wiring](../../modules/nix/nix.nix)
 - [Nightly build and NAS auto-upgrade](../../modules/nix/nightly-build.nix)
-- [Flake checks and host-build gate](../../modules/flake/checks.nix)
+- [Flake checks](../../modules/flake/checks.nix)
 - [Secrets module](../../modules/secrets.nix)
 - [Post-upgrade health check and rollback](../../modules/nix/upgrade-health.nix)
 - [New machine skill](../../.agents/skills/new-machine/SKILL.md)

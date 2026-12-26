@@ -63,7 +63,7 @@
               exit 1
             fi
 
-            nix run .#host-build || echo "The warm build failed; the host-build gate reports it"
+            nix run .#host-build || echo "The warm build failed; the pipeline's lint step reports it"
 
             remaining=$((10800 - ($(date +%s) - started) - 60))
             if [ "$remaining" -le 0 ]; then
@@ -76,7 +76,7 @@
               echo "No Mistakes stopped at: $(sed -nE 's/^ *step: //p; s/^(outcome: .*)/\1/p' <<<"$report" | tail -n 1)" >&2
               exit 1
             fi
-            if ! grep -qE '^ +gate\.lint\.host-build,completed,0,' <<<"$report" ||
+            if ! grep -qE '^ +lint,completed,0,' <<<"$report" ||
               grep -qE 'automatic_skips|override_reason:' <<<"$report"; then
               echo "No Mistakes passed without a complete host build" >&2
               exit 1
