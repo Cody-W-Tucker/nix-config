@@ -98,10 +98,7 @@
         systemd = {
           services."nightly-inputs@" = {
             description = "Update, validate and merge flake inputs (%i)";
-            after = [
-              "network-online.target"
-              "nightly-inputs@own.service"
-            ];
+            after = [ "network-online.target" ];
             wants = [ "network-online.target" ];
             restartIfChanged = false;
             unitConfig = {
@@ -121,6 +118,12 @@
               Nice = 19;
               IOSchedulingClass = "idle";
             };
+          };
+
+          services."nightly-inputs@upstream" = {
+            overrideStrategy = "asDropin";
+            enableDefaultPath = false;
+            after = [ "nightly-inputs@own.service" ];
           };
 
           timers = {
