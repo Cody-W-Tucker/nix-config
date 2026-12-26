@@ -59,18 +59,6 @@ let
   kokoroAssets = pkgs.kokoro-assets;
 in
 {
-  playbook.workarounds.kokoro-local-voices = {
-    reason = "kokoro offers no way to load its model, config and voices from local files, so kokoro-openai-server.py replaces hf_hub_download in huggingface_hub and the kokoro modules with a lookup in the pre-fetched kokoro assets. No release reports offline support, so obsolete stays false.";
-    upstream = "https://github.com/hexgrad/kokoro/issues/279";
-    reviewBy = "2027-03-06";
-    breaks = "Kokoro speech requests fail because the server tries to download the model and voices from Hugging Face instead of using the pre-fetched local files.";
-    undo = "In modules/ai/llama-swap/kokoro-openai-server.py, delete `_install_local_voice_provider` and its call, the `--model-path` and `--config-path` arguments with the KModel block that loads them (KPipeline then fetches its own model), and make the voices endpoint list voices without `--voices-dir`; in modules/ai/llama-swap/_audio.nix, delete the `kokoroAssets` binding and the `--voices-dir`, `--model-path` and `--config-path` flags of the kokoro-82m command, then delete packages/kokoro-assets.";
-    files = [
-      ./kokoro-openai-server.py
-      ../../../packages/kokoro-assets
-    ];
-  };
-
   services.llama-swap.settings.models = {
     "fluid-speech-pro-clean" = {
       ttl = 0;

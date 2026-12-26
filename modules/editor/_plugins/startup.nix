@@ -10,6 +10,15 @@ let
   };
 in
 {
+  playbook.workarounds.startup-nvim-cursor-guard = {
+    reason = "startup.nvim restores the cursor 1ms after drawing without checking that its buffer is still current, so programs.nixvim.plugins.startup.package adds a patch that checks first. No evaluation-time signal shows a fix, so obsolete stays false; the patch stops applying once upstream changes those lines.";
+    upstream = "https://github.com/max397574/startup.nvim/blob/master/lua/startup/init.lua";
+    reviewBy = "2027-03-25";
+    breaks = "Pressing a key as Neovim's start screen appears can open a picker and fail with \"Invalid cursor line: out of range\".";
+    undo = "In modules/editor/_plugins/startup.nix, delete the `package` override and this entry, then delete startup-cursor-guard.patch.";
+    files = [ ./startup-cursor-guard.patch ];
+  };
+
   programs.nixvim.plugins.startup = {
     enable = true;
     package = pkgs.vimPlugins.startup-nvim.overrideAttrs (old: {

@@ -1,7 +1,5 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 {
-  lib.nixvim = lib.mkForce { };
-
   imports = [
     ./_keymaps.nix
     ./_plugins/lsp.nix
