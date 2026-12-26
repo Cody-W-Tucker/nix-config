@@ -3,7 +3,7 @@
   den.aspects.nas.includes = [ den.aspects.github-runner ];
 
   den.aspects.github-runner = {
-    meta.need = "Every host is built on my NAS before a pull request can merge.";
+    meta.need = "Pull requests into main from my own branches build every host on my NAS, and code from forks never runs there.";
 
     nixos =
       { config, pkgs, ... }:
