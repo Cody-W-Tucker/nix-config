@@ -68,6 +68,7 @@
           hermes-agent = {
             enable = true;
             package = inputs.hermes-agent.packages.${system}.default.override {
+              version = (lib.importTOML "${inputs.hermes-agent}/pyproject.toml").project.version;
               pmPackages = lib.filterAttrs (_: lib.isDerivation) (
                 pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" {
                   patchelf = pkgs.unstable.patchelfUnstable // {

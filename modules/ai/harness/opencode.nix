@@ -1,18 +1,6 @@
 { den, inputs, ... }:
 let
   webPort = 4096;
-
-  upstreamDesktop = system: inputs.opencode.packages.${system}.desktop;
-  desktop =
-    system:
-    (upstreamDesktop system).overrideAttrs (old: {
-      preInstall = (old.preInstall or "") + ''
-        profile="target/${(upstreamDesktop system).stdenv.hostPlatform.rust.cargoShortTarget}/$cargoBuildType"
-        if [ ! -d "$profile/i18n" ] && [ -d "$profile/build/i18n" ]; then
-          mv "$profile/build/i18n" "$profile/i18n"
-        fi
-      '';
-    });
 in
 {
   den.aspects = {
@@ -175,27 +163,11 @@ in
         };
 
         nixos =
-          { lib, pkgs, ... }:
-          let
-            inherit (pkgs.stdenv.hostPlatform) system;
-          in
+          { pkgs, ... }:
           {
-            playbook.workarounds.opencode-desktop-i18n-dir = {
-              reason = "Cargo 1.100 adds a directory level to build-script OUT_DIRs (target/<triple>/<profile>/build/<crate>/<hash>/out), so opencode-i18n's build.rs, which takes OUT_DIR's third ancestor as the profile directory, writes the externalized locales to <profile>/build/i18n while nix/desktop.nix's postInstall requires <profile>/i18n. The desktop binding's preInstall moves the directory into place.";
-              upstream = "https://github.com/anomalyco/opencode/blob/dev/packages/desktop/crates/opencode-i18n/build.rs";
-              reviewBy = "2027-01-15";
-              breaks = "The OpenCode desktop package compiles, then fails at install with \"missing required i18n directory target/x86_64-unknown-linux-gnu/release/i18n\", so Beast cannot install the OpenCode desktop window.";
-              undo = "In modules/ai/harness/opencode.nix, delete the overrideAttrs preInstall from the desktop binding in the top-level let, rename upstreamDesktop to desktop, and delete this entry.";
-              keeps = "opencode/desktop";
-              obsolete =
-                !lib.hasInfix "ancestors().nth(3)" (
-                  builtins.readFile "${inputs.opencode}/packages/desktop/crates/opencode-i18n/build.rs"
-                );
-            };
-
             programs.nix-ld = {
               enable = true;
-              libraries = (desktop system).passthru.nixLdLibraries;
+              libraries = pkgs.opencode-desktop.passthru.nixLdLibraries;
             };
           };
 
@@ -205,7 +177,7 @@ in
             inherit (pkgs.stdenv.hostPlatform) system;
           in
           {
-            home.packages = [ (desktop system) ];
+            home.packages = [ inputs.llm-agents.packages.${system}.opencode-desktop ];
           };
       };
 
