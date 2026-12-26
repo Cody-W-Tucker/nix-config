@@ -3,7 +3,7 @@
   den.aspects = {
     nas.includes = [ den.aspects.paperless-gpt ];
     paperless-gpt.meta.need = {
-      experience = "My documents get titles and tags without me typing them.";
+      experience = "I pick a poor scan and approve the text and title a local model suggests for it.";
       partOf = "paperless";
     };
   };

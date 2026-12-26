@@ -3,7 +3,7 @@
   den.aspects = {
     nas.includes = [ den.aspects.karakeep-triage ];
     karakeep-triage.meta.need = {
-      experience = "Links I save are sorted into my lists for me.";
+      experience = "Links I save are filed under the agency service they fit or as candidates for CodyOS.";
       partOf = "karakeep";
     };
   };

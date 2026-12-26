@@ -3,7 +3,7 @@
   den.aspects = {
     nas.includes = [ den.aspects.hindsight ];
     hindsight.meta.need = {
-      experience = "My agents remember across sessions, and I can inspect what they keep.";
+      experience = "Cody's and Jordan's Hermes remember past conversations, and I can browse what they keep.";
       partOf = "local-ai";
     };
   };

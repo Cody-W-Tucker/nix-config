@@ -3,7 +3,7 @@ let
   guiPort = 8384;
 in
 {
-  den.aspects.syncthing.meta.need = "My files stay in sync across my devices.";
+  den.aspects.syncthing.meta.need = "My documents, music, pictures and videos are the same on beast and the NAS.";
   den.aspects = {
     beast.includes = [ den.aspects.syncthing ];
     nas.includes = [

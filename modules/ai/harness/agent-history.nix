@@ -36,12 +36,12 @@ in
         {
           playbook.needs = {
             agent-history = {
-              experience = "My agent sessions from both machines are in last night's backup.";
+              experience = "My agent sessions from beast and the NAS are in last night's backup.";
               partOf = "backups";
               servedBy = [ "environment.systemPackages.rsync" ];
             };
             session-search = {
-              experience = "I search Beast and Hermes sessions after the nightly backup.";
+              experience = "I and my agents can search beast's and Hermes's past sessions from the NAS the next morning.";
               partOf = "backups";
               servedBy = [ "systemd.services.deja-import-backups" ];
             };
@@ -133,7 +133,7 @@ in
         in
         {
           playbook.needs.agent-history = {
-            experience = "My agent sessions from both machines are in last night's backup.";
+            experience = "My agent sessions from beast and the NAS are in last night's backup.";
             partOf = "backups";
             servedBy = [
               "systemd.user.services.agent-history-push"

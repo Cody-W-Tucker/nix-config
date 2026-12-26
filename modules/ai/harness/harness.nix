@@ -22,7 +22,7 @@
       playbook.needs = {
         agents.experience = "Coding agents work on my system and my projects with me.";
         agents-anywhere = {
-          experience = "I code with agents at the desk, or from my phone through the OpenCode app, on whichever subscription has usage left.";
+          experience = "I code with agents at the desk, from my phone through the OpenCode app or overnight while I sleep, on whichever subscription has usage left.";
           partOf = "agents";
           servedBy = [
             "programs.opencode"
@@ -38,7 +38,7 @@
           ];
         };
         agents-checked = {
-          experience = "Agents change my system and projects, and nothing reaches main or a machine unchecked.";
+          experience = "Agents follow the same rules in every project and deliver each change as a pull request.";
           partOf = "agents";
           servedBy = [
             "programs.playbook"
@@ -49,7 +49,7 @@
           ];
         };
         agents-verified = {
-          experience = "Every change an agent makes is verified automatically, so problems get caught before they reach me.";
+          experience = "Every change is reviewed and tested in the background before it can merge, so problems get caught before they reach me.";
           partOf = "agents";
           servedBy = [
             "systemd.user.services.no-mistakes-daemon"

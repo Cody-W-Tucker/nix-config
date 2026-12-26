@@ -36,12 +36,12 @@
             servedBy = [ "services.mpris-proxy" ];
           };
           navidrome = {
-            experience = "I play my music library.";
+            experience = "I play my music library in Feishin.";
             partOf = "media";
             servedBy = [ "home.packages.feishin" ];
           };
           hermes-agent = {
-            experience = "Hermes works for me across my Google Workspace, notes and past sessions.";
+            experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
             partOf = "local-ai";
             servedBy = [ "home.packages.hermes-desktop" ];
           };

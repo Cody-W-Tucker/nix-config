@@ -8,7 +8,7 @@
 
   den.aspects.hermes-agent = {
     meta.need = {
-      experience = "Hermes works for me across my Google Workspace, notes and past sessions.";
+      experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
       partOf = "local-ai";
       servedBy = [
         "services.hermes-agent"

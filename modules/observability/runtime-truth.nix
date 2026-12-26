@@ -6,7 +6,7 @@
       beast.includes = [ den.aspects.stale-apps ];
 
       runtime-truth = {
-        meta.need = "Check candidate boot ordering and see unresolved job failures after a reboot.";
+        meta.need = "An update that would break boot ordering is stopped, and I can still see which jobs failed after a reboot.";
         nixos =
           { config, pkgs, ... }:
           let
@@ -32,7 +32,7 @@
       };
 
       stale-apps = {
-        meta.need = "Tell me which running desktop apps need a restart after an update.";
+        meta.need = "I am told which open desktop apps need a restart after an update.";
         provides.to-users.homeManager =
           { pkgs, ... }:
           {
