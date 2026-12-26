@@ -26,7 +26,7 @@ Install the Hister browser extension by hand in each browser you use so pages en
 
 - [Karakeep bookmarks](../../modules/web/karakeep.nix)
 - [Hourly bookmark triage](../../modules/feeds/karakeep-triage.nix)
-- [Miniflux and feed curator](../../modules/feeds/miniflux.nix)
+- [Miniflux feed curator](../../modules/feeds/miniflux-curator.nix)
 - [Hister browsing history](../../modules/web/hister.nix)
 - [Shared agent MCP access](../../modules/ai/harness/harness.nix)
 - [Local NAS models and classifiers](../../modules/ai/llama-swap/llama-swap.nix)
