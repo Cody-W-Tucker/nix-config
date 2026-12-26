@@ -25,9 +25,11 @@ OPENAI_TO_KOKORO_VOICE = {
 def _normalize_voice(v: str | None) -> str:
     if not v:
         return v or ""
-    v = v.lower()
-    v = v.removesuffix(".pt")
-    return OPENAI_TO_KOKORO_VOICE.get(v, v)
+    parts = []
+    for part in v.split(","):
+        part = part.strip().lower().removesuffix(".pt")
+        parts.append(OPENAI_TO_KOKORO_VOICE.get(part, part))
+    return ",".join(parts)
 
 
 def _shipped_voices(voices_dir: str | None) -> dict[str, str]:
