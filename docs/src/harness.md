@@ -12,7 +12,7 @@ On beast, launch **OpenCode (Rune)** from the app launcher, or start any client 
 | `op` / `op-` | Local OpenCode / OpenCode attached to the NAS server |
 | `project new <template> <dir>` | Scaffold a new flake project from a Playbook template |
 
-Agent commands run inside each project's flake dev shell and shorten noisy output automatically. OpenCode never self-updates; new releases arrive with the next switch — overnight on the NAS and when you run `update` on beast.
+Agent commands run inside each project's flake dev shell and shorten noisy output automatically. OpenCode never self-updates; new releases arrive with the next switch — overnight on the NAS and when you run `update` on beast. The beast desktop app follows releases and may be English only.
 
 ## Shared tools and skills
 
