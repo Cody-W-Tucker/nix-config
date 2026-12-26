@@ -56,8 +56,6 @@
         );
       in
       {
-        imports = [ ./_backup-options.nix ];
-
         sops.secrets."restic-nas-password" = { };
 
         services = {

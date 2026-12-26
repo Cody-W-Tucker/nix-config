@@ -6,9 +6,9 @@ Local model serving on the NAS, the only host that runs shared models. Write it 
 | --- | --- |
 | `llama-swap.nix` | The aspect: service, llama-server command rendering, routing sets, systemd, firewall, backups, Homepage card |
 | `_models.nix` | GGUF models: download pin and llama-server flags per model |
-| `_audio.nix` | Speech models on helper servers, and the speech-history service |
-| `_laya.nix` | Laya gateway, Vega worker, training timer, and the `services.laya` options Karakeep triage reads |
-| `_classifiers.nix` | Laya classifier definitions |
+| `audio.nix` | Speech models on helper servers, and the speech-history service |
+| `laya.nix` | Laya gateway, Vega worker, training timer, and the `services.laya` options Karakeep triage reads |
+| `classifiers.nix` | Laya classifier definitions |
 | `_endpoint.nix` | Host and ports, also read by beast's clients |
 
 - Select models explicitly; no hidden mutable defaults.

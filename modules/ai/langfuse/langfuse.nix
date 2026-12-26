@@ -33,7 +33,6 @@
       in
       {
         imports = [
-          ./_backups.nix
           (inputs.cognitive-assistant.lib.harness.otel {
             endpoint = "http://127.0.0.1:3030";
           })

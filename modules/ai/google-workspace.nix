@@ -71,8 +71,6 @@ in
     hermes.nixos =
       { lib, pkgs, ... }:
       {
-        imports = [ ./_gws-token ];
-
         codyos.hermes-agent.services.google-workspace = {
           use = "Cody's Gmail, Calendar, Drive, Docs and Sheets.";
           via = "the `gws` command and its `gws-*` skills";

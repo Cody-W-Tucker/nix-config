@@ -51,4 +51,4 @@ After this activation, `update` works without a token.
 1. Run `sudo tailscale up` and record its Tailscale address in `modules/hosts/<host>.nix`.
 2. Run `gh auth login` and `deja embed`.
 3. To sync `home/codyt`, add the Syncthing device ID in `modules/file-sharing/syncthing.nix`.
-4. To include the host in nightly cache builds and `nixd` completion, add it to `modules/nix/nightly-build.nix` and `modules/editor/_plugins/lsp.nix`.
+4. To include the host in nightly cache builds and `nixd` completion, add it to `modules/nix/nightly-build.nix` and `modules/editor/lsp.nix`.

@@ -24,10 +24,7 @@
         inherit (hermesPackage) hermesDesktop;
       in
       {
-        imports = [
-          inputs.zen-browser.homeModules.beta
-          ./_obsidian
-        ];
+        imports = [ inputs.zen-browser.homeModules.beta ];
 
         playbook.needs = {
           phone-and-desktop = {

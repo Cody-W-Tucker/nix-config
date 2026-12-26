@@ -90,12 +90,6 @@
         };
       in
       {
-        imports = [
-          ./_audio.nix
-          ./_laya.nix
-          ./_classifiers.nix
-        ];
-
         codyos.homepage.cards.LlamaSwap = {
           group = "Business";
           order = 30;

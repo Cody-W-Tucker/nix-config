@@ -72,6 +72,6 @@ Notifications dismiss after 10 seconds (5 seconds for low priority); critical al
 - [Hyprland session and idle/lock](../../modules/graphical/hyprland.nix)
 - [Keybinds and special workspaces](../../modules/graphical/hyprland-settings.nix)
 - [Stylix theme and fonts](../../modules/graphical/theming.nix)
-- [Waybar status bar](../../modules/graphical/_waybar/waybar.nix)
+- [Waybar status bar](../../modules/graphical/waybar/waybar.nix)
 - [Notification center and cards](../../modules/graphical/notifications.nix)
 - [App launcher](../../modules/graphical/launcher.nix)
