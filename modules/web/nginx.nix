@@ -2,7 +2,8 @@
 {
   den = {
     default.includes = [ den.aspects.nginx ];
-    aspects.nginx.server.meta.need = "I open home apps by name with a valid certificate, at home or over Tailscale.";
+    aspects.nginx.server.meta.need =
+      "I open home apps by name with a valid certificate, at home or over Tailscale.";
   };
 
   den.aspects = {
