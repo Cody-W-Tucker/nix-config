@@ -2,7 +2,7 @@
 {
   den.aspects = {
     nas.includes = [ den.aspects.dns ];
-    dns.meta.need = "Ad and malware domains are blocked for every device at home.";
+    dns.meta.need = "Every device at home gets its DNS from the NAS, with ad and malware domains blocked.";
   };
 
   den.aspects.dns.nixos =

@@ -1,5 +1,5 @@
 {
-  den.aspects.navidrome.meta.need = "I play my music library.";
+  den.aspects.navidrome.meta.need = "I play my music library in Feishin.";
   den.aspects.navidrome.nixos =
     {
       config,

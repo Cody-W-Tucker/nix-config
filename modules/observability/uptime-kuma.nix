@@ -3,7 +3,7 @@
   den.aspects = {
     nas.includes = [ den.aspects.uptime-kuma ];
     uptime-kuma.meta.need = {
-      experience = "I find out when an app goes down.";
+      experience = "I find out when a customer's website goes down.";
       partOf = "monitoring";
     };
   };
