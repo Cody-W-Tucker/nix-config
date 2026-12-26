@@ -32,9 +32,12 @@
             project start "$branch" "$tree"
             cd "$tree"
             mapfile -t inputs < <(jq -r --arg scope "$scope" '
+              def isOwn($o):
+                (if ($o.owner | type) == "string" then ($o.owner | ascii_downcase) else "" end) == "cody-w-tucker"
+                or (if ($o.url | type) == "string" then (($o.url | ascii_downcase) | test("(^|[@/])github\\.com[/:]cody-w-tucker/")) else false end);
               .nodes as $nodes | $nodes.root.inputs | to_entries[] |
               select((.value | type) == "string") |
-              select((($nodes[.value].original.owner // "") == "Cody-W-Tucker") == ($scope == "own")) |
+              select(isOwn(($nodes[.value].original // {})) == ($scope == "own")) |
               .key' flake.lock)
             if [ "''${#inputs[@]}" -eq 0 ]; then
               echo "flake.lock lists no $scope inputs" >&2
