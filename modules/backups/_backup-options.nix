@@ -2,12 +2,6 @@
 
 {
   options.nas.backups = {
-    dataDirectories = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      description = "Service data directories and payload files backed up directly by Restic. Live SQLite database files must NOT be listed here; register them under nas.backups.sqlite instead so they are consistently exported before Restic runs.";
-    };
-
     sqlite = lib.mkOption {
       type = lib.types.listOf (
         lib.types.submodule {

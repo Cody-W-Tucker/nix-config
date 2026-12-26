@@ -85,15 +85,16 @@ in
             };
           };
 
-          nas.backups = {
-            sqlite = [
-              {
-                name = "agent-history";
-                source = home ".local/share/opencode/opencode.db";
-                filename = "opencode.db";
-              }
-            ];
-            dataDirectories = [
+          nas.backups.sqlite = [
+            {
+              name = "agent-history";
+              source = home ".local/share/opencode/opencode.db";
+              filename = "opencode.db";
+            }
+          ];
+
+          services.restic.backups.nas-files = {
+            paths = [
               beastCopy
             ]
             ++ map home [
@@ -105,12 +106,11 @@ in
               ".local/share/opencode/storage"
               ".local/share/deja"
             ];
+            exclude = map home [
+              ".grok/sessions/**/*.lock"
+              ".grok/sessions/session_search.sqlite*"
+            ];
           };
-
-          services.restic.backups.nas-files.exclude = [
-            (home ".grok/sessions/**/*.lock")
-            (home ".grok/sessions/session_search.sqlite*")
-          ];
         };
 
       client.provides.to-users.homeManager =

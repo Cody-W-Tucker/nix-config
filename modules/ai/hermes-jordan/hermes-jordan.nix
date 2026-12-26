@@ -287,19 +287,27 @@
 
         codyos.hermes-agent.egressUsers = [ user ];
 
-        services.nginx.virtualHosts = mkNginxVhost {
-          host = "hermes-jordan.${domain}";
-          port = webappPort;
-          proxyWebsockets = true;
-        };
+        services = {
+          nginx.virtualHosts = mkNginxVhost {
+            host = "hermes-jordan.${domain}";
+            port = webappPort;
+            proxyWebsockets = true;
+          };
 
-        services.restic.backups.nas-files.exclude = map (suffix: "${hermesHome}/${suffix}") [
-          "audio_cache"
-          "cache"
-          "**/*.db"
-          "**/*.db-wal"
-          "**/*.db-shm"
-        ];
+          restic.backups.nas-files = {
+            paths = [
+              hermesHome
+              cfg.workingDirectory
+            ];
+            exclude = map (suffix: "${hermesHome}/${suffix}") [
+              "audio_cache"
+              "cache"
+              "**/*.db"
+              "**/*.db-wal"
+              "**/*.db-shm"
+            ];
+          };
+        };
 
         nas.backups.sqlite =
           map
@@ -315,10 +323,6 @@
               "cron/executions.db"
             ];
 
-        nas.backups.dataDirectories = [
-          hermesHome
-          cfg.workingDirectory
-        ];
       };
   };
 }

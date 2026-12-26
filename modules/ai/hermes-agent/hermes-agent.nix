@@ -276,7 +276,7 @@
               "cron/notepad.db"
             ];
 
-        nas.backups.dataDirectories = [
+        services.restic.backups.nas-files.paths = [
           hermesHome
           "${cfg.stateDir}/cognitive-assistant"
           cfg.workingDirectory

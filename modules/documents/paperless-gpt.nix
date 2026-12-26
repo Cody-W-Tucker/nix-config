@@ -76,7 +76,7 @@
           sso = true;
         };
 
-        nas.backups.dataDirectories = dataDirs;
+        services.restic.backups.nas-files.paths = dataDirs;
       };
   };
 }

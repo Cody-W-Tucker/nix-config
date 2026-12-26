@@ -71,25 +71,25 @@
             };
           };
 
-          restic.backups.nas-files.exclude = map (suffix: "${dataDir}/${suffix}") [
-            "db.sqlite3"
-            "db.sqlite3-wal"
-            "db.sqlite3-shm"
-            "icon_cache"
-            "tmp"
-          ];
+          restic.backups.nas-files = {
+            paths = [ dataDir ];
+            exclude = map (suffix: "${dataDir}/${suffix}") [
+              "db.sqlite3"
+              "db.sqlite3-wal"
+              "db.sqlite3-shm"
+              "icon_cache"
+              "tmp"
+            ];
+          };
         };
 
-        nas.backups = {
-          sqlite = [
-            {
-              name = "vaultwarden";
-              source = "${dataDir}/db.sqlite3";
-              filename = "db.sqlite3";
-            }
-          ];
-          dataDirectories = [ dataDir ];
-        };
+        nas.backups.sqlite = [
+          {
+            name = "vaultwarden";
+            source = "${dataDir}/db.sqlite3";
+            filename = "db.sqlite3";
+          }
+        ];
       };
   };
 }

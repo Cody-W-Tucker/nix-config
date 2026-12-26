@@ -76,11 +76,7 @@
             enable = true;
             vpnNamespace = "wg";
           };
-          after = [
-            "mnt-media.device"
-            "mnt-media.mount"
-          ];
-          requires = [ "mnt-media.mount" ];
+          unitConfig.RequiresMountsFor = [ "/mnt/media" ];
         };
 
         networking.nftables.tables.wg-nas-only = {

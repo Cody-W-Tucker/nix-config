@@ -30,13 +30,9 @@
           secrets = {
             "miniflux/ADMIN_PASSWORD" = { };
             "miniflux/ADMIN_USERNAME" = { };
-            "miniflux/API_KEY" = {
-              group = config.users.groups.miniflux-curator.name;
-              owner = config.users.users.miniflux-curator.name;
-            };
+            "miniflux/API_KEY" = { };
             "karakeep-api-key" = {
               group = "users";
-              owner = config.users.users.miniflux-curator.name;
               mode = "0440";
             };
           };
@@ -57,22 +53,6 @@
               INTEGRATION_ALLOW_PRIVATE_NETWORKS = "1";
             };
             adminCredentialsFile = config.sops.templates."miniflux-credentials".path;
-          };
-
-          miniflux-curator = {
-            minifluxUrl = "http://127.0.0.1:7777";
-            apiKeyFile = config.sops.secrets."miniflux/API_KEY".path;
-            karakeepUrl = "https://karakeep.${domain}";
-            karakeepApiKeyFile = config.sops.secrets."karakeep-api-key".path;
-            openaiHost = "http://127.0.0.1:8081";
-            embedModel = "qwen3-embedding-0.6b";
-            autoMarkReadBelow = 4.5;
-            limitUnread = 400;
-            karakeepFetchLimit = 100;
-            referenceLimit = 50;
-            batchSize = 64;
-            dryRun = false;
-            schedule = "*-*-* 07:15,23:15";
           };
 
           nginx.virtualHosts = mkNginxVhost {

@@ -13,22 +13,19 @@
               host ? null,
               port ? null,
               service ? null,
-              baseHost ? null,
               useACMEHost ? config.codyos.site.domain,
               forceSSL ? true,
               kTLS ? true,
               proxyHost ? "127.0.0.1",
               proxyWebsockets ? false,
-              locationPath ? "/",
               locationExtraConfig ? "",
               locations ? null,
-              listen ? null,
+              listen ? [ ],
               sso ? false,
               ssoBypass ? [ ],
             }:
             let
-              resolvedBaseHost = if baseHost != null then baseHost else useACMEHost;
-              resolvedHost = if service != null then "${service}.${resolvedBaseHost}" else host;
+              resolvedHost = if service != null then "${service}.${useACMEHost}" else host;
               resolvedPort = if service != null then config.services.${service}.settings.server.port else port;
               hasCustomLocations = locations != null;
               proxyLocation = {
@@ -36,7 +33,7 @@
                 inherit proxyWebsockets;
               }
               // lib.optionalAttrs (locationExtraConfig != "") { extraConfig = locationExtraConfig; };
-              appLocations = if hasCustomLocations then locations else { ${locationPath} = proxyLocation; };
+              appLocations = if hasCustomLocations then locations else { "/" = proxyLocation; };
               authelia = config.services.authelia.instances.main or null;
               autheliaAddress = lib.removeSuffix "/" (lib.removePrefix "tcp://" authelia.settings.server.address);
               ssoGuard = ''
@@ -99,15 +96,15 @@
               ssoBypass == [ ] || (sso && !hasCustomLocations)
             ) "mkNginxVhost: `ssoBypass` needs `sso` and a `port`/`service` upstream";
             {
-              ${resolvedHost} = lib.filterAttrs (_: v: v != null) (
-                {
-                  locations = finalLocations;
-                }
-                // lib.optionalAttrs forceSSL { inherit forceSSL; }
-                // lib.optionalAttrs kTLS { inherit kTLS; }
-                // lib.optionalAttrs (useACMEHost != null) { inherit useACMEHost; }
-                // lib.optionalAttrs (listen != null) { inherit listen; }
-              );
+              ${resolvedHost} = {
+                inherit
+                  forceSSL
+                  kTLS
+                  listen
+                  useACMEHost
+                  ;
+                locations = finalLocations;
+              };
             };
         };
 
