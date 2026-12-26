@@ -44,7 +44,7 @@ Opening from the launcher lands in `Personal`, and closing the window exits Obsi
 ## How it's built
 
 - [Desktop applications](../../modules/apps/apps.nix)
-- [Obsidian vaults and plugins](../../modules/apps/_obsidian/default.nix)
+- [Obsidian vaults and plugins](../../modules/apps/obsidian/obsidian.nix)
 - [Neovim configuration](../../modules/editor/nixvim.nix)
 - [Zsh and Git shell setup](../../modules/shell/shell.nix)
 - [Audio, gaming and Razer hardware](../../modules/audio.nix)

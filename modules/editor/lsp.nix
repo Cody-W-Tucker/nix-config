@@ -9,7 +9,7 @@ let
   '';
 in
 {
-  programs.nixvim.plugins.lsp = {
+  den.aspects.nixvim.homeManager.programs.nixvim.plugins.lsp = {
     enable = true;
     inlayHints = true;
     servers = {

@@ -31,6 +31,6 @@ If the vocabulary service is down, transcription still succeeds without custom r
 
 - [Hex dictation, meetings and Annotate](../../modules/apps/hex.nix)
 - [Speech shortcuts](../../modules/graphical/hyprland-settings.nix)
-- [NAS speech models](../../modules/ai/llama-swap/_audio.nix)
+- [NAS speech models](../../modules/ai/llama-swap/audio.nix)
 - [NAS transcription history and vocabulary](../../modules/ai/llama-swap/speech-history.py)
 - [OpenCode Annotate integration](../../modules/ai/harness/opencode.nix)

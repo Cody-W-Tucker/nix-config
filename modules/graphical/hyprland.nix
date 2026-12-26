@@ -44,8 +44,6 @@
         dpms = action: ''hyprctl dispatch 'hl.dsp.dpms({action = "${action}"})''\''';
       in
       {
-        imports = [ ./_waybar/waybar.nix ];
-
         home.packages = with pkgs; [
           wttrbar
           playerctl
