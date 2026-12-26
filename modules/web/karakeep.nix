@@ -63,7 +63,7 @@
           }
         ];
 
-        nas.backups.dataDirectories = [
+        services.restic.backups.nas-files.paths = [
           "/var/lib/karakeep/assets"
           "/var/lib/karakeep/settings.env"
         ];

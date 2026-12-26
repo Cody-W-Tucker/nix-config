@@ -64,7 +64,7 @@
           restic.backups.nas-files = {
             initialize = true;
             inherit passwordFile repository;
-            paths = fixedHostData ++ cfg.dataDirectories ++ stagedDirs;
+            paths = fixedHostData ++ stagedDirs;
             exclude = [ "*.in-progress" ];
             backupPrepareCommand = "${sqlitePrepare}";
             timerConfig.OnCalendar = "*-*-* 05:00:00";

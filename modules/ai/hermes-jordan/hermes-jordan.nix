@@ -315,7 +315,7 @@
               "cron/executions.db"
             ];
 
-        nas.backups.dataDirectories = [
+        services.restic.backups.nas-files.paths = [
           hermesHome
           cfg.workingDirectory
         ];

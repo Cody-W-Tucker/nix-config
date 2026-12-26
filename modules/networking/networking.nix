@@ -38,7 +38,6 @@
         { config, ... }:
         {
           services.fail2ban = {
-            enable = true;
             maxretry = 5;
             ignoreIP = [ config.codyos.site.lan.subnet ];
             bantime = "24h";

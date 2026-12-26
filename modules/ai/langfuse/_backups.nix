@@ -39,10 +39,8 @@ in
         { };
   };
 
-  nas.backups = {
-    dataDirectories = [
-      "/mnt/appdata/langfuse/minio"
-      "/mnt/backup/backups/langfuse"
-    ];
-  };
+  services.restic.backups.nas-files.paths = [
+    "/mnt/appdata/langfuse/minio"
+    "/mnt/backup/backups/langfuse"
+  ];
 }

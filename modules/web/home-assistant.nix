@@ -11,7 +11,6 @@
         host,
         lib,
         mkNginxVhost,
-        pkgs,
         ...
       }:
 
@@ -83,44 +82,42 @@
               "androidtv_remote"
               "cast"
             ];
-            package = pkgs.home-assistant.override {
-              extraPackages = ps: [
-                ps.aiohue
-                ps."starlink-grpc-core"
-                ps."ha-philipsjs"
-                ps.androidtvremote2
-                ps.pychromecast
-                ps.pymetno
-                ps.gtts
-                ps."kegtron-ble"
-                ps."ibeacon-ble"
+            extraPackages = ps: [
+              ps.aiohue
+              ps."starlink-grpc-core"
+              ps."ha-philipsjs"
+              ps.androidtvremote2
+              ps.pychromecast
+              ps.pymetno
+              ps.gtts
+              ps."kegtron-ble"
+              ps."ibeacon-ble"
 
-                ps."jellyfin-apiclient-python"
-                ps.aiopyarr
-                ps."transmission-rpc"
-                ps.aioimmich
-                ps.adguardhome
-                ps.aiosyncthing
-                ps."python-overseerr"
-                ps.tailscale
+              ps."jellyfin-apiclient-python"
+              ps.aiopyarr
+              ps."transmission-rpc"
+              ps.aioimmich
+              ps.adguardhome
+              ps.aiosyncthing
+              ps."python-overseerr"
+              ps.tailscale
 
-                ps.aiodhcpwatcher
-                ps.aiodiscover
-                ps."cached-ipaddress"
-                ps."async-upnp-client"
-                ps.aiousbwatcher
-                ps.serialx
-                ps.zeroconf
+              ps.aiodhcpwatcher
+              ps.aiodiscover
+              ps."cached-ipaddress"
+              ps."async-upnp-client"
+              ps.aiousbwatcher
+              ps.serialx
+              ps.zeroconf
 
-                ps.bleak
-                ps."bleak-retry-connector"
-                ps."bluetooth-adapters"
-                ps."bluetooth-auto-recovery"
-                ps."bluetooth-data-tools"
-                ps."dbus-fast"
-                ps.habluetooth
-              ];
-            };
+              ps.bleak
+              ps."bleak-retry-connector"
+              ps."bluetooth-adapters"
+              ps."bluetooth-auto-recovery"
+              ps."bluetooth-data-tools"
+              ps."dbus-fast"
+              ps.habluetooth
+            ];
             config = {
               default_config = { };
               automation = "!include automations.yaml";

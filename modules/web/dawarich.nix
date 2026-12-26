@@ -9,7 +9,6 @@
       {
         config,
         mkNginxVhost,
-        pkgs,
         ...
       }:
 
@@ -31,24 +30,13 @@
 
         services.dawarich = {
           enable = true;
-          webPort = 3004;
           localDomain = "tracker.${domain}";
-          configureNginx = false;
           secretKeyBaseFile = config.sops.secrets."dawarich-secret-key-base".path;
         };
 
         services.nginx.virtualHosts = mkNginxVhost {
           host = "tracker.${domain}";
-          locations = {
-            "/" = {
-              root = "${pkgs.dawarich}/public";
-              tryFiles = "$uri @dawarich";
-            };
-            "@dawarich" = {
-              proxyPass = "http://127.0.0.1:3004";
-              proxyWebsockets = true;
-            };
-          };
+          locations = { };
         };
       };
   };

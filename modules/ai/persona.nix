@@ -10,7 +10,7 @@ in
       nixos =
         { config, ... }:
         {
-          nas.backups.dataDirectories = [ (stateHome config.codyos.site.user) ];
+          services.restic.backups.nas-files.paths = [ (stateHome config.codyos.site.user) ];
         };
 
       provides.to-users.homeManager =
