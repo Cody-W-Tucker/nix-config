@@ -65,8 +65,7 @@ in
             };
           };
 
-          nixpkgs.config.cudaSupport = true;
-          nix.settings = {
+          nix.settings = lib.mkIf host.localAi {
             extra-substituters = [
               "https://cache.nixos-cuda.org"
               "https://cache.flox.dev"

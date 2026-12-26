@@ -26,7 +26,7 @@
       endpoint = import ./_endpoint.nix;
       user = config.codyos.site.user.name;
       group = "users";
-      llamaCpp = pkgs.unstable.llama-cpp;
+      llamaCpp = pkgs.unstable.pkgsCuda.llama-cpp;
 
       llamaServerCommand =
         name: model:

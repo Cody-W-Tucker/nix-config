@@ -33,6 +33,7 @@
         );
       immichPython = pkgs.python3.override {
         packageOverrides = final: prev: {
+          onnxruntime = prev.onnxruntime.override { inherit (pkgs.pkgsCuda) onnxruntime; };
           openexr =
             let
               build =
@@ -85,11 +86,9 @@
 
       services.immich = {
         enable = true;
-        package = lib.mkIf needsOpenexrBuildTools (
-          pkgs.immich.override {
-            immich-ml = pkgs.immich-ml.override { python3 = immichPython; };
-          }
-        );
+        package = pkgs.immich.override {
+          immich-ml = pkgs.immich-ml.override { python3 = immichPython; };
+        };
         host = "127.0.0.1";
         mediaLocation = "/mnt/backup/photos";
         group = "media";
@@ -105,11 +104,11 @@
       };
 
       playbook.workarounds.immich-openexr-build-tools = {
-        reason = "services.immich.package uses newer PyPA build tools only for the OpenEXR Python bindings: the pinned nixpkgs tools do not meet OpenEXR 3.5.4's build requirements.";
+        reason = "immichPython uses newer PyPA build tools only for the OpenEXR Python bindings: the pinned nixpkgs tools do not meet OpenEXR 3.5.4's build requirements.";
         upstream = "https://github.com/NixOS/nixpkgs/pull/601466";
         reviewBy = "2027-01-15";
         breaks = "The NAS rebuild stops at OpenEXR, a test dependency of the JPEG XL plugin used by Immich machine learning.";
-        undo = "In modules/web/photos.nix, remove the services.immich.package override, its build-tool bindings, and this workaround entry.";
+        undo = "In modules/web/photos.nix, remove the openexr entry from immichPython's packageOverrides, its build-tool bindings, and this workaround entry.";
         keeps = "photos";
         obsolete = config.services.immich.enable && !needsOpenexrBuildTools;
       };

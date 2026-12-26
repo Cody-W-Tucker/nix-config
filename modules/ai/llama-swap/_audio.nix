@@ -37,7 +37,7 @@ let
       }
     );
 
-  sherpaPython = pkgs.python313.withPackages (
+  sherpaPython = pkgs.pkgsCuda.python313.withPackages (
     ps: with ps; [
       fastapi
       numpy
@@ -46,7 +46,7 @@ let
       uvicorn
     ]
   );
-  kokoroPython = pkgs.python313.withPackages (
+  kokoroPython = pkgs.pkgsCuda.python313.withPackages (
     ps: with ps; [
       spacy-models.en_core_web_sm
       fastapi
