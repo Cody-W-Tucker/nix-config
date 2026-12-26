@@ -5,7 +5,7 @@ description: Check a CodyOS change by hand where turn-check and the No Mistakes 
 
 # Verify a CodyOS change
 
-The checks that run on their own already cover formatting, lint, evaluation and every host closure: turn-check when a turn ends, and `nix flake check` plus the `host-build` gate in the pipeline. Before you ship a change for the person, run `nix fmt && nix flake check` and commit the fixes, so the pipeline's lint step does not hold the run up; a pipeline step leaves both to the lint step. Do not run a host build yourself, and never activate anything (`nixos-rebuild switch`, `test`, `boot`, `update`, or a Home Manager `activate` script).
+The checks that run on their own already cover formatting, lint, evaluation and every host closure: turn-check when a turn ends, and `nix flake check` plus the `host-build` gate in the pipeline. Do not run a host build yourself, and never activate anything (`nixos-rebuild switch`, `test`, `boot`, `update`, or a Home Manager `activate` script).
 
 Check by hand only what those cannot see:
 
