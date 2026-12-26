@@ -59,13 +59,6 @@ in
             sort -u "$state/units-first" "$state/units-second" > "$state/units"
           '';
         };
-        repairScript =
-          let
-            execStart = config.systemd.services."nightly-repair@".serviceConfig.ExecStart;
-          in
-          builtins.head (
-            builtins.split " " (if builtins.isList execStart then builtins.head execStart else execStart)
-          );
         check = pkgs.writeShellApplication {
           name = health;
           inherit runtimeInputs;
@@ -80,12 +73,6 @@ in
 
             report() {
               echo "$1" | tee "$state/summary"
-              systemd-run --collect --wait --quiet --service-type=exec \
-                --unit=${health}-repair \
-                --property=User=${config.codyos.site.user.name} \
-                --property=TimeoutStartSec=5min \
-                --setenv=PATH=/etc/profiles/per-user/${config.codyos.site.user.name}/bin:/run/current-system/sw \
-                ${repairScript} switch && exit 0
               exit 1
             }
 
