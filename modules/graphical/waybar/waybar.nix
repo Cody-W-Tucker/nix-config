@@ -33,6 +33,10 @@
         "code" = "󰨞";
         "kitty" = "";
         "obsidian" = "";
+        "feishin" = "";
+        "class<chrome-www\\.youtube\\.com__.*>" = "";
+        "class<chrome-audiobooks\\..*__library_[^_]*>" = "";
+        "class<chrome-audiobooks\\..*__library_.*_latest-.*>" = "";
         "class<zen-beta> title<.*[Gg]it[Hh]ub.*>" = "";
         "class<zen-beta> title<.*[Rr]eddit.*>" = "";
         "class<zen-beta> title<.*[Ff]acebook.*>" = "";
