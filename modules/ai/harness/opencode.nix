@@ -9,6 +9,7 @@ in
       den.aspects.opencode.remote
       den.aspects.opencode.browse
     ];
+
     nas.includes = [
       den.aspects.opencode.web
       den.aspects.opencode.browse
@@ -102,9 +103,9 @@ in
 
         provides.to-users.homeManager =
           {
-            osConfig,
             config,
             lib,
+            osConfig,
             pkgs,
             ...
           }:
@@ -146,7 +147,7 @@ in
       };
 
       remote.provides.to-users.homeManager =
-        { osConfig, config, ... }:
+        { config, osConfig, ... }:
         {
           sops.secrets."opencode-password" = { };
 
@@ -195,6 +196,7 @@ in
           in
           {
             home.packages = [ browse ];
+
             programs.opencode.settings.mcp.servers.browse = {
               type = "local";
               command = [

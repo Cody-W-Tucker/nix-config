@@ -1,11 +1,10 @@
 { den, ... }:
 {
-  den.aspects = {
-    beast.includes = [ den.aspects.openrazer ];
-    openrazer.meta.need = "My Razer mouse and keyboard lighting stay in sync.";
-  };
+  den.aspects.beast.includes = [ den.aspects.openrazer ];
 
   den.aspects.openrazer = {
+    meta.need = "My Razer mouse and keyboard lighting stay in sync.";
+
     nixos =
       { config, pkgs, ... }:
       {

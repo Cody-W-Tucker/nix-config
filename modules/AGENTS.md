@@ -3,6 +3,8 @@
 Every `.nix` file here is a Den module defining `den.aspects.*`. Each feature aspect owns its `nixos` and `provides.to-users.homeManager` sides in one file, included by each host that needs it. Use the `den-trace` skill to see how an aspect reaches a host.
 
 - **Add a feature** as `modules/<area>/<feature>.nix` defining `den.aspects.<feature>`. Group its `includes`, `nixos` and `provides.to-users.homeManager` (the host's users' Home Manager side) under one definition. To add a host, use the `new-machine` skill.
+- **Order a module the way a person scans it,** skipping what it lacks. File: which hosts include it, then the aspect with `meta.need`, `includes`, `nixos` and `provides`. Inside `nixos` or `homeManager`: `imports` and options, `playbook` needs and workarounds, Homepage card, secrets, users, the service and its units, nginx vhost, firewall, backups.
+- **Write a need as what the person gets from the service as they use it,** in their words. Do not promise what the config leaves off, and when two files declare the same need, change both.
 - **Inclusion is the on switch, declared in the feature's own file:** `den.aspects.<host>.includes = [ den.aspects.<feature> ];` for one host, `den.default.includes` for every host. `den.schema` is for typed facts and global policies.
 - **A cross-host feature is one file with one aspect per side:** `nfs.server` / `nfs.client`, `paperless` / `paperless.scanner`, `opencode.web` / `opencode.remote`. Including a parent does not include its children.
 - **A `_` path is not a Den module.** import-tree skips it; it holds plain NixOS/Home Manager modules, hardware files, scripts and data that the aspect imports.

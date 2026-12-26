@@ -3,6 +3,7 @@
   den.aspects.nightly-inputs = {
     meta.need = "Flake inputs update, validate and merge by themselves, and I only hear about it when one breaks.";
     includes = [ den.aspects.nightly-repair ];
+
     nixos =
       { config, pkgs, ... }:
       let

@@ -1,11 +1,11 @@
 { den, ... }:
 {
-  den.aspects.backups.meta.need =
-    "If I delete something, or a disk or database dies, last night's copies on the NAS bring back everything but the media library.";
-  den.aspects = {
-    nas.includes = [ den.aspects.backups ];
+  den.aspects.nas.includes = [ den.aspects.backups ];
 
-    backups.nixos =
+  den.aspects.backups = {
+    meta.need = "If I delete something, or a disk or database dies, last night's copies on the NAS bring back everything but the media library.";
+
+    nixos =
       {
         config,
         lib,

@@ -3,8 +3,8 @@
     {
       config,
       lib,
-      pkgs,
       mkNginxVhost,
+      pkgs,
       ...
     }:
     let
@@ -20,11 +20,6 @@
       importer = "http://127.0.0.1:${toString calibreImportPort}";
     in
     {
-      codyos.hermes-agent.services.reading = {
-        use = "Cody's Miniflux feeds, and importing EPUBs onto his Kobo-synced Reading shelf.";
-        via = "the `reading` skill, not Calibre or Calibre-Web directly";
-      };
-
       sops.templates."hermes-miniflux-header" = {
         owner = cfg.user;
         inherit (cfg) group;
@@ -33,6 +28,11 @@
 
       sops.secrets."calibre-web" = {
         restartUnits = [ "hermes-reading-shelf.service" ];
+      };
+
+      codyos.hermes-agent.services.reading = {
+        use = "Cody's Miniflux feeds, and importing EPUBs onto his Kobo-synced Reading shelf.";
+        via = "the `reading` skill, not Calibre or Calibre-Web directly";
       };
 
       systemd.services.hermes-reading-shelf = {
@@ -63,36 +63,6 @@
           ];
           IPAddressDeny = "any";
           IPAddressAllow = "localhost";
-        };
-      };
-
-      services.nginx.virtualHosts = mkNginxVhost {
-        host = "calibre-import.${config.codyos.site.domain}";
-        forceSSL = false;
-        kTLS = false;
-        useACMEHost = null;
-        listen = [
-          {
-            addr = "127.0.0.1";
-            port = calibreImportPort;
-          }
-        ];
-        locations = {
-          "/".return = "404";
-          "= /epub" = {
-            proxyPass = "http://127.0.0.1:${toString config.services.calibre-server.port}/cdb/add-book/hermes/n/book.epub";
-            extraConfig = ''
-              if ($request_method != POST) { return 405; }
-              client_max_body_size 100m;
-            '';
-          };
-          "= /reading" = {
-            proxyPass = "http://127.0.0.1:${toString readingShelfPort}";
-            extraConfig = ''
-              if ($request_method != POST) { return 405; }
-              client_max_body_size 4k;
-            '';
-          };
         };
       };
 
@@ -130,6 +100,36 @@
           `book_id`; do not import the EPUB again. Report a book as on the shelf
           only after step 2 returns `"on_shelf": true`.
         '';
+      };
+
+      services.nginx.virtualHosts = mkNginxVhost {
+        host = "calibre-import.${config.codyos.site.domain}";
+        forceSSL = false;
+        kTLS = false;
+        useACMEHost = null;
+        listen = [
+          {
+            addr = "127.0.0.1";
+            port = calibreImportPort;
+          }
+        ];
+        locations = {
+          "/".return = "404";
+          "= /epub" = {
+            proxyPass = "http://127.0.0.1:${toString config.services.calibre-server.port}/cdb/add-book/hermes/n/book.epub";
+            extraConfig = ''
+              if ($request_method != POST) { return 405; }
+              client_max_body_size 100m;
+            '';
+          };
+          "= /reading" = {
+            proxyPass = "http://127.0.0.1:${toString readingShelfPort}";
+            extraConfig = ''
+              if ($request_method != POST) { return 405; }
+              client_max_body_size 4k;
+            '';
+          };
+        };
       };
     };
 }

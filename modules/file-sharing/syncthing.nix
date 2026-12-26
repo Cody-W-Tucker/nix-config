@@ -3,16 +3,17 @@ let
   guiPort = 8384;
 in
 {
-  den.aspects.syncthing.meta.need =
-    "My documents, music, pictures and videos are the same on beast and the NAS.";
-  den.aspects = {
-    beast.includes = [ den.aspects.syncthing ];
-    nas.includes = [
-      den.aspects.syncthing
-      den.aspects.syncthing.nginx
-    ];
+  den.aspects.beast.includes = [ den.aspects.syncthing ];
 
-    syncthing.nixos =
+  den.aspects.nas.includes = [
+    den.aspects.syncthing
+    den.aspects.syncthing.nginx
+  ];
+
+  den.aspects.syncthing = {
+    meta.need = "My documents, music, pictures and videos are the same on beast and the NAS.";
+
+    nixos =
       { config, lib, ... }:
 
       let
@@ -70,11 +71,6 @@ in
           };
         };
 
-        networking.firewall.extraInputRules =
-          lib.optionalString (!lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress)
-            ''
-              iifname "tailscale0" ip saddr ${config.codyos.site.hosts.nas.tailscale} tcp dport ${toString guiPort} accept
-            '';
         systemd.tmpfiles.rules = [
           "d /mnt 0755 root root - -"
           "d /mnt/backup 0755 root root - -"
@@ -96,9 +92,15 @@ in
             ];
           }
         );
+
+        networking.firewall.extraInputRules =
+          lib.optionalString (!lib.hasPrefix "127.0.0.1:" config.services.syncthing.guiAddress)
+            ''
+              iifname "tailscale0" ip saddr ${config.codyos.site.hosts.nas.tailscale} tcp dport ${toString guiPort} accept
+            '';
       };
 
-    syncthing.nginx.nixos =
+    nginx.nixos =
       { config, mkNginxVhost, ... }:
 
       let

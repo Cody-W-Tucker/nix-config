@@ -10,6 +10,20 @@
       actual = config.services.actual;
     in
     {
+      sops = {
+        secrets = lib.genAttrs [
+          "actual-budget-mcp-password"
+          "actual-budget-mcp-sync-id"
+        ] (_: { });
+        templates."hermes-budget-env" = {
+          content = ''
+            ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
+            ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
+          '';
+          restartUnits = [ "hermes-agent.service" ];
+        };
+      };
+
       codyos.hermes-agent.services.budget = {
         use = "Cody's budget, accounts and spending in Actual.";
         via = "the `actual` command (see the `budget` skill)";
@@ -25,24 +39,7 @@
           })
         ];
         environment.ACTUAL_SERVER_URL = "http://${actual.settings.hostname}:${toString actual.settings.port}";
-      };
-
-      services.hermes-agent.environmentFiles = [
-        config.sops.templates."hermes-budget-env".path
-      ];
-
-      sops = {
-        secrets = lib.genAttrs [
-          "actual-budget-mcp-password"
-          "actual-budget-mcp-sync-id"
-        ] (_: { });
-        templates."hermes-budget-env" = {
-          content = ''
-            ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
-            ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
-          '';
-          restartUnits = [ "hermes-agent.service" ];
-        };
+        environmentFiles = [ config.sops.templates."hermes-budget-env".path ];
       };
 
       environment.etc."hermes/skills/budget".source = pkgs.linkFarm "hermes-budget-skills" {

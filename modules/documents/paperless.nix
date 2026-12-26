@@ -1,18 +1,16 @@
 { den, ... }:
 {
+  den.aspects.nas.includes = [ den.aspects.paperless ];
+  den.aspects.beast.includes = [ den.aspects.paperless.scanner ];
+
   den.aspects.paperless = {
     meta.need = "I find and read my documents in Paperless.";
-    scanner.meta.need = "A document I scan lands in Paperless.";
-  };
-  den.aspects = {
-    nas.includes = [ den.aspects.paperless ];
-    beast.includes = [ den.aspects.paperless.scanner ];
 
-    paperless.nixos =
+    nixos =
       {
-        mkNginxVhost,
         config,
         host,
+        mkNginxVhost,
         ...
       }:
 
@@ -32,8 +30,6 @@
         };
 
         sops.secrets."paperless-password" = { };
-
-        networking.firewall.interfaces.${host.lanInterface}.allowedTCPPorts = [ 2049 ];
 
         services = {
           nfs.server = {
@@ -82,6 +78,8 @@
           };
         };
 
+        networking.firewall.interfaces.${host.lanInterface}.allowedTCPPorts = [ 2049 ];
+
         nas.backups.sqlite = [
           {
             name = "paperless";
@@ -90,7 +88,9 @@
         ];
       };
 
-    paperless.scanner.nixos =
+    scanner.meta.need = "A document I scan lands in Paperless.";
+
+    scanner.nixos =
       {
         config,
         lib,
@@ -188,7 +188,15 @@
         '';
       in
       {
+        users.users.scanner = {
+          isSystemUser = true;
+          uid = config.ids.uids.scanner;
+          group = "scanner";
+          extraGroups = [ "lp" ];
+        };
+
         system.fsPackages = [ pkgs.nfs-utils ];
+
         systemd = {
           mounts = [
             {
@@ -245,13 +253,6 @@
         };
 
         hardware.sane.enable = true;
-
-        users.users.scanner = {
-          isSystemUser = true;
-          uid = config.ids.uids.scanner;
-          group = "scanner";
-          extraGroups = [ "lp" ];
-        };
 
         environment.etc."scanbd/scanbd.conf".source = scanbdConf;
         environment.etc."scanbd/scripts/scan.script".source = scan;

@@ -16,6 +16,7 @@
       {
         imports = [ inputs.stylix.homeModules.stylix ];
         programs.zsh.autosuggestion.highlight = "fg=#${config.lib.stylix.colors.base04}";
+
         dconf.settings."org/gnome/desktop/interface".color-scheme =
           if config.stylix.polarity == "dark" then "prefer-dark" else "default";
 

@@ -26,13 +26,6 @@ let
   };
 in
 {
-  nas.backups = {
-    dataDirectories = [
-      "/mnt/appdata/langfuse/minio"
-      "/mnt/backup/backups/langfuse"
-    ];
-  };
-
   systemd.services = {
     restic-backups-nas-files.unitConfig = rec {
       After = map (job: "${job}.service") jobs;
@@ -44,5 +37,12 @@ in
     langfuse-clickhouse-backup =
       backup "clickhouse" "Create a consistent Langfuse ClickHouse backup"
         { };
+  };
+
+  nas.backups = {
+    dataDirectories = [
+      "/mnt/appdata/langfuse/minio"
+      "/mnt/backup/backups/langfuse"
+    ];
   };
 }

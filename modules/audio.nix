@@ -4,6 +4,11 @@
 
   den.aspects.audio = {
     nixos = _: {
+      playbook.needs.pixel-buds = {
+        experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
+        servedBy = [ "services.blueman" ];
+      };
+
       services.pipewire = {
         enable = true;
         alsa = {
@@ -55,12 +60,8 @@
       };
 
       services.blueman.enable = true;
-
-      playbook.needs.pixel-buds = {
-        experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
-        servedBy = [ "services.blueman" ];
-      };
     };
+
     provides.to-users.homeManager =
       { pkgs, ... }:
       let

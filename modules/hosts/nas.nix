@@ -24,6 +24,7 @@
       in
       {
         imports = [ ./_nas-hardware.nix ];
+
         boot = {
           kernelParams = [ "zfs.zfs_arc_max=8589934592" ];
           supportedFilesystems = [ "zfs" ];
@@ -80,6 +81,7 @@
             ipv6.method = "auto";
           };
         };
+
         hardware = {
           bluetooth.enable = true;
         };

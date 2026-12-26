@@ -58,6 +58,7 @@ in
       { config, pkgs, ... }:
       {
         services.hermes-agent.extraPackages = [ (devPort pkgs config.codyos.site.domain) ];
+
         environment.etc."hermes/skills/dev-server".source = pkgs.linkFarm "hermes-dev-server-skills" {
           "tools/dev-server/SKILL.md" = ./dev-ports/SKILL.md;
         };

@@ -6,6 +6,8 @@
 }:
 {
   den = {
+    default.includes = [ den.aspects.home-manager ];
+
     aspects.home-manager.nixos.home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
@@ -14,9 +16,9 @@
       extraSpecialArgs = { inherit inputs; };
     };
 
-    default.includes = [ den.aspects.home-manager ];
     migrations.user-host-content.acknowledged = true;
     schema.host.includes = [ den.batteries.mutual-provider ];
+
     schema.user.classes = lib.mkDefault [
       "user"
       "homeManager"

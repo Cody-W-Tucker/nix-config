@@ -10,38 +10,13 @@ let
   ];
 in
 {
-  den = {
-    default.includes = [ den.aspects.homepage.cards ];
-    aspects.homepage.meta.need = "I open one page that links every app and shows the NAS's status.";
-  };
+  den.default.includes = [ den.aspects.homepage.cards ];
+  den.aspects.nas.includes = [ den.aspects.homepage ];
 
-  den.aspects = {
-    nas.includes = [ den.aspects.homepage ];
-    homepage.cards.nixos =
-      { lib, ... }:
-      let
-        inherit (lib) mkOption types;
-      in
-      {
-        options.codyos.homepage.cards = mkOption {
-          default = { };
-          description = "Dashboard cards contributed by included service aspects.";
-          type = types.attrsOf (
-            types.submodule {
-              options = {
-                group = mkOption { type = types.enum groups; };
-                order = mkOption {
-                  type = types.int;
-                  default = 100;
-                };
-                card = mkOption { type = types.attrsOf types.str; };
-              };
-            }
-          );
-        };
-      };
+  den.aspects.homepage = {
+    meta.need = "I open one page that links every app and shows the NAS's status.";
 
-    homepage.nixos =
+    nixos =
       {
         config,
         lib,
@@ -129,6 +104,30 @@ in
             ];
             services = sections;
           };
+        };
+      };
+
+    cards.nixos =
+      { lib, ... }:
+      let
+        inherit (lib) mkOption types;
+      in
+      {
+        options.codyos.homepage.cards = mkOption {
+          default = { };
+          description = "Dashboard cards contributed by included service aspects.";
+          type = types.attrsOf (
+            types.submodule {
+              options = {
+                group = mkOption { type = types.enum groups; };
+                order = mkOption {
+                  type = types.int;
+                  default = 100;
+                };
+                card = mkOption { type = types.attrsOf types.str; };
+              };
+            }
+          );
         };
       };
   };

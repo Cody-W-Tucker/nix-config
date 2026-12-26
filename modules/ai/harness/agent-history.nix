@@ -47,8 +47,9 @@ in
             };
           };
 
-          environment.systemPackages = [ pkgs.rsync ];
           users.groups.${readerGroup} = { };
+          environment.systemPackages = [ pkgs.rsync ];
+
           systemd = {
             tmpfiles.rules = [
               "d ${beastCopy} 0700 ${user.name} users - -"

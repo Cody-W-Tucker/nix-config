@@ -20,8 +20,8 @@
       {
         config,
         lib,
-        pkgs,
         mkNginxVhost,
+        pkgs,
         ...
       }:
       let
@@ -181,10 +181,20 @@
         restartJordan = [ "${user}.service" ];
       in
       {
-        services.nginx.virtualHosts = mkNginxVhost {
-          host = "hermes-jordan.${domain}";
-          port = webappPort;
-          proxyWebsockets = true;
+        sops = {
+          secrets."hermes-jordan" = { };
+          secrets."hermes-peer-cody-key" = { };
+          templates."hermes-jordan-env" = {
+            content = ''
+              ${config.sops.placeholder."hermes-jordan"}
+              HERMES_PEER_CODY_KEY=${config.sops.placeholder."hermes-peer-cody-key"}
+              ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
+              ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
+              FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl-api-key}
+              HERMES_DASHBOARD_BASIC_AUTH_USERNAME=jordan
+            '';
+            restartUnits = restartJordan;
+          };
         };
 
         users.groups.${user} = { };
@@ -277,20 +287,10 @@
 
         codyos.hermes-agent.egressUsers = [ user ];
 
-        sops = {
-          secrets."hermes-jordan" = { };
-          secrets."hermes-peer-cody-key" = { };
-          templates."hermes-jordan-env" = {
-            content = ''
-              ${config.sops.placeholder."hermes-jordan"}
-              HERMES_PEER_CODY_KEY=${config.sops.placeholder."hermes-peer-cody-key"}
-              ACTUAL_PASSWORD=${config.sops.placeholder."actual-budget-mcp-password"}
-              ACTUAL_SYNC_ID=${config.sops.placeholder."actual-budget-mcp-sync-id"}
-              FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl-api-key}
-              HERMES_DASHBOARD_BASIC_AUTH_USERNAME=jordan
-            '';
-            restartUnits = restartJordan;
-          };
+        services.nginx.virtualHosts = mkNginxVhost {
+          host = "hermes-jordan.${domain}";
+          port = webappPort;
+          proxyWebsockets = true;
         };
 
         services.restic.backups.nas-files.exclude = map (suffix: "${hermesHome}/${suffix}") [
@@ -314,6 +314,7 @@
               "projects.db"
               "cron/executions.db"
             ];
+
         nas.backups.dataDirectories = [
           hermesHome
           cfg.workingDirectory

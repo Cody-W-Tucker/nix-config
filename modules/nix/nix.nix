@@ -1,6 +1,9 @@
 { den, inputs, ... }:
 {
   den = {
+    default.includes = [ den.aspects.nix ];
+    schema.host.includes = [ den.aspects.nix.overlay ];
+
     aspects.nix = {
       nixos =
         {
@@ -10,7 +13,11 @@
           ...
         }:
         {
-          nixpkgs.config.allowUnfree = true;
+          playbook.needs.update = {
+            experience = "I bring a machine up to the latest main with one command, when I choose.";
+            partOf = "nightly-build";
+            servedBy = [ "environment.systemPackages.update" ];
+          };
 
           sops = {
             secrets."github-nix-secrets-read" = { };
@@ -23,6 +30,8 @@
               mode = "0440";
             };
           };
+
+          nixpkgs.config.allowUnfree = true;
 
           nix = {
             channel.enable = false;
@@ -56,11 +65,6 @@
 
           system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
           environment.systemPackages = [ pkgs.update ];
-          playbook.needs.update = {
-            experience = "I bring a machine up to the latest main with one command, when I choose.";
-            partOf = "nightly-build";
-            servedBy = [ "environment.systemPackages.update" ];
-          };
         };
 
       homeManager.programs.zsh.shellAliases = {
@@ -72,7 +76,5 @@
       };
     };
 
-    default.includes = [ den.aspects.nix ];
-    schema.host.includes = [ den.aspects.nix.overlay ];
   };
 }

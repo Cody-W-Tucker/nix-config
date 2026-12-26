@@ -1,9 +1,11 @@
 { den, ... }:
 {
-  den = {
-    aspects.hardware-baseline.meta.need = "Firmware updates install on their own and take effect the next time a machine reboots.";
+  den.default.includes = [ den.aspects.hardware-baseline ];
 
-    aspects.hardware-baseline.nixos =
+  den.aspects.hardware-baseline = {
+    meta.need = "Firmware updates install on their own and take effect the next time a machine reboots.";
+
+    nixos =
       { config, lib, ... }:
       {
         boot.loader = {
@@ -13,8 +15,18 @@
           };
           efi.canTouchEfiVariables = true;
         };
+
+        swapDevices = [
+          {
+            device = "/swapfile";
+            size = 32768;
+          }
+        ];
+
         hardware.enableRedistributableFirmware = true;
+        hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
         services.fwupd.enable = true;
+
         systemd = {
           services.fwupd-update = {
             description = "Install pending firmware updates without rebooting";
@@ -41,15 +53,7 @@
             };
           };
         };
-        hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
-        swapDevices = [
-          {
-            device = "/swapfile";
-            size = 32768;
-          }
-        ];
       };
 
-    default.includes = [ den.aspects.hardware-baseline ];
   };
 }
