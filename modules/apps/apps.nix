@@ -64,13 +64,21 @@
         };
 
         playbook.workarounds.hermes-desktop-patchelf = {
-          reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. hermesPackage swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix stops defining patchelfFixed.";
+          reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. hermesPackage swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix, given nixpkgs' own patchelf, no longer adds that patch.";
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
           reviewBy = "2027-01-15";
           breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
           undo = "In modules/apps/apps.nix, delete the `hermesPackage` binding with its pmPackages override (patchelf = pkgs.unstable.patchelfUnstable // ...) and take `hermesDesktop` from `inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default` directly.";
           obsolete =
-            !pkgs.lib.hasInfix "patchelfFixed" (builtins.readFile "${inputs.hermes-agent}/nix/pm-packages.nix");
+            !pkgs.lib.any
+              (
+                dep:
+                pkgs.lib.any (patch: pkgs.lib.hasInfix "header-load-overlap" (patch.name or "")) (
+                  dep.patches or [ ]
+                )
+              )
+              (pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" { })
+              .python.nativeBuildInputs;
         };
 
         imports = [
