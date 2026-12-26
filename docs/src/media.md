@@ -13,6 +13,17 @@ The NAS hosts movies, TV, music, books and audiobooks. Open any app at home or o
 | Request a movie or series | [Seerr](https://request.homehub.tv) |
 | Find a book | [Shelfmark](https://shelfmark.homehub.tv) |
 
+## Pick media from the keyboard on beast
+
+Press `SUPER + Shift + Tab` on beast to pick Books, Podcasts, Music or YouTube. The source you pick most often rises to the top.
+
+- Books opens the Audiobookshelf books library, and Podcasts opens its latest episodes.
+- Music opens Feishin, and YouTube opens its home page.
+
+Your pick opens on the media workspace, where each source fills the screen. Web sources open as Chromium web apps. Picking a source that is already open returns to its window. Opening a new source pauses what is playing.
+
+Type text that matches no entry and the switcher searches YouTube for it.
+
 When YouTube plays on a Cast TV on the home network, CastSponsorSkip automatically skips sponsor segments.
 
 If media downloads stop while the apps still open, check the [media VPN](networking.md#media-vpn-kill-switch).
@@ -24,3 +35,4 @@ If media downloads stop while the apps still open, check the [media VPN](network
 - [Indexers, automation and subtitles](../../modules/media/arr-stack.nix)
 - [CastSponsorSkip](../../modules/media/castsponsorskip.nix)
 - [Other media apps](../../modules/media/)
+- [Media switcher and app launcher](../../modules/graphical/launcher.nix)

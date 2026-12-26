@@ -1,12 +1,17 @@
 {
   den.aspects.graphical = {
     provides.to-users.homeManager =
-      { config, pkgs, ... }:
       {
-        home.packages = map (script: pkgs.callPackage script { }) [
-          ./_scripts/focus-or-run.nix
-          ./_scripts/rofi-launcher.nix
-          ./_scripts/rofi-web-launcher.nix
+        config,
+        osConfig,
+        pkgs,
+        ...
+      }:
+      {
+        home.packages = [
+          (pkgs.callPackage ./_scripts/focus-or-run.nix { })
+          (pkgs.callPackage ./_scripts/media-switcher.nix { inherit (osConfig.codyos.site) domain; })
+          (pkgs.callPackage ./_scripts/rofi-launcher.nix { })
         ];
 
         programs.rofi = {
