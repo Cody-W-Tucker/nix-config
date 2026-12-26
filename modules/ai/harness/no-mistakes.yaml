@@ -1,0 +1,33 @@
+agent: pi
+forgejo_axi_path: forgejo-axi
+ci_timeout: "168h"
+step_quiet_warning: "10m"
+agent_timeout: "30m"
+review_agent_timeout: "30m"
+test_agent_timeout: "30m"
+daemon_connect_timeout: "3s"
+branch_sync_remote_timeout: "60s"
+gate_reconcile_interval: "2m"
+gate_reconcile_timeout: "30s"
+session_reuse: true
+log_level: info
+max_concurrent_runs: 3
+auto_fix:
+  rebase: 3
+  lint: 3
+  test: 3
+  review: 3
+  document: 3
+  ci: 3
+ci:
+  rerun_transient: 0
+  revalidate_repairs: false
+intent:
+  enabled: true
+  threshold: 0.2
+  slack_days: 3
+eval:
+  capture_provenance: true
+  auto_capture: true
+  max_cases: 200
+  diversified_size: 32

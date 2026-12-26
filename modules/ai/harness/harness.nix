@@ -89,6 +89,7 @@
       };
 
       xdg.configFile."tuicr/config.toml".source = ./tuicr.toml;
+      home.file.".no-mistakes/config.yaml".source = ./no-mistakes.yaml;
 
       programs = {
         opencode.context = prompts.opencode;
