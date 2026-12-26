@@ -28,14 +28,11 @@
         {
           name,
           src,
-          requiresHermes,
           patch ? "",
         }:
         pkgs.runCommand name { } ''
           cp -R ${src} "$out"
           chmod -R u+w "$out"
-          substituteInPlace "$out/plugin.yaml" \
-            --replace-fail 'requires_hermes: ">=${requiresHermes}"' 'requires_hermes: ">=0.0.0"'
           ${patch}
         '';
       homeassistant = buildPlugin {
@@ -43,14 +40,12 @@
         src =
           officialPlugin "homeassistant" "de573b2d884606d8e00895e3ce347a6e52e38959"
             "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
-        requiresHermes = "0.21.5";
       };
       langfuse = buildPlugin {
         name = "langfuse";
         src =
           officialPlugin "langfuse" "a4e311e433f1470b1fec15434deea6a05e8644eb"
             "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
-        requiresHermes = "0.21.7";
         patch = ''
           ${pkgs.python3}/bin/python ${inputs.cognitive-assistant}/langfuse/patch-hermes.py "$out"
         '';
@@ -60,12 +55,10 @@
         src =
           officialPlugin "advanced-delegation" "bedc9e74ef792864cd7198a8e43cedd5b585ace7"
             "sha256-Dp9707nwpbsOe0N1hDuzvl7oHyP97G8puiNRQZz3bWs=";
-        requiresHermes = "0.22.5";
       };
       agenda = buildPlugin {
         name = "agenda";
         src = inputs.hermes-agenda;
-        requiresHermes = "0.23.0";
       };
       hindsight = pkgs.runCommand "hermes-plugin-hindsight" { } ''
         cp -R ${llmAgents.hindsight.src}/hindsight-integrations/hermes "$out"
@@ -83,44 +76,21 @@
           ''
       );
       langfuse415 = pyPkgs.buildPythonPackage {
-        inherit (sdk) pname version;
-        format = "pyproject";
+        inherit (sdk) pname version format;
         src = sdk.src pkgs.fetchPypi;
-        build-system = [ pyPkgs.uv-build ];
-        postPatch = ''
-          substituteInPlace pyproject.toml \
-            --replace-fail 'uv_build>=0.11.2,<0.12.0' 'uv_build>=0.11.2'
-        '';
         dependencies = [ pyPkgs.backoff ];
         dontCheckRuntimeDeps = true;
-        doCheck = false;
         pythonImportsCheck = [ ];
       };
     in
     {
       playbook.workarounds = {
-        hermes-plugin-version-gate = {
-          reason = "Hermes's Nix package stamps its version as 0.0.0, so its requires_hermes check rejects every plugin that names a minimum; buildPlugin rewrites requires_hermes to >=0.0.0. Its --replace-fail breaks the build once a plugin changes its minimum.";
-          upstream = "https://github.com/NousResearch/hermes-agent/pull/147100";
-          reviewBy = "2027-03-25";
-          breaks = "Hermes refuses to load its Home Assistant, Langfuse, agenda and advanced-delegation plugins with \"requires hermes >=X, running 0.0.0\".";
-          undo = "In modules/ai/hermes-agent/plugins.nix, delete the substituteInPlace on plugin.yaml from buildPlugin, its requiresHermes argument and every requiresHermes value.";
-          obsolete = lib.versionAtLeast cfg.package.version "0.23.0";
-        };
-        hermes-langfuse-uv-build = {
-          reason = "Langfuse ${sdk.version} caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
-          upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
-          reviewBy = "2027-01-15";
-          breaks = "The Hermes Langfuse plugin package fails to build because its uv_build requirement is capped below the 0.12 that Hermes's Python set ships.";
-          undo = "In modules/ai/hermes-agent/plugins.nix, delete the `postPatch` that runs substituteInPlace on pyproject.toml from langfuse415; delete langfuse415 entirely and put pyPkgs.langfuse in `codyos.hermes-agent.extraPythonPackages` only once both hermes-langfuse-uv-build and hermes-langfuse-venv-deps read obsolete.";
-          obsolete = lib.versionOlder sdk.version pyPkgs.langfuse.version;
-        };
         hermes-langfuse-venv-deps = {
           reason = "`codyos.hermes-agent.extraPythonPackages` join Hermes's sealed venv, and nixpkgs' pydantic brings its own annotated-types build, which collides with the lock's even at the same version (0.8.0 on 2026-12-25). langfuse415 lists only backoff, the one dependency Hermes's lock lacks, and skips the runtime-deps check; the rest come from the venv. No evaluation-time signal shows when the collision stops, so obsolete stays false; at review, retry building langfuse415 with pyPkgs.langfuse's dependencies.";
           upstream = "https://github.com/NousResearch/hermes-agent/commit/8b11f47bc7";
           reviewBy = "2027-01-15";
           breaks = "The Hermes Python environment fails to build because the annotated-types from nixpkgs' pydantic collides with the one in Hermes's lock.";
-          undo = "In modules/ai/hermes-agent/plugins.nix, delete langfuse415's `dependencies = [ pyPkgs.backoff ]` override together with `dontCheckRuntimeDeps`, and let `codyos.hermes-agent.extraPythonPackages` use the nixpkgs langfuse with its regular dependencies; delete langfuse415 entirely only once both hermes-langfuse-uv-build and hermes-langfuse-venv-deps read obsolete.";
+          undo = "In modules/ai/hermes-agent/plugins.nix, delete langfuse415's `dependencies = [ pyPkgs.backoff ]` override together with `dontCheckRuntimeDeps`, and let `codyos.hermes-agent.extraPythonPackages` use the nixpkgs langfuse with its regular dependencies.";
           obsolete = false;
         };
       };

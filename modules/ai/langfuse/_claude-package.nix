@@ -1,7 +1,6 @@
 {
   lib,
   src,
-  fetchPypi,
   python3,
   runCommand,
   writers,
@@ -10,24 +9,14 @@
 let
   inherit (lib.importJSON "${src}/.claude-plugin/plugin.json") version;
   sdk = import ./_sdk.nix;
-  python = python3.override {
-    self = python;
-    packageOverrides = _: prev: {
-      langfuse = prev.langfuse.overridePythonAttrs (old: {
-        inherit (sdk) pname version;
-        src = sdk.src fetchPypi;
-        build-system = [ prev.uv-build ];
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace pyproject.toml \
-            --replace-fail 'uv_build>=0.11.2,<0.12.0' 'uv_build>=0.11.2'
-        '';
-        dependencies = old.dependencies ++ [ prev.typing-extensions ];
-        doCheck = false;
-      });
-    };
-  };
-
-  pythonEnv = python.withPackages (ps: [ ps.langfuse ]);
+  pythonEnv = python3.withPackages (ps: [
+    (ps.buildPythonPackage {
+      inherit (sdk) pname version format;
+      src = sdk.src ps.fetchPypi;
+      dependencies = ps.langfuse.dependencies ++ [ ps.typing-extensions ];
+      pythonImportsCheck = [ "langfuse" ];
+    })
+  ]);
 
   hooksJson =
     let

@@ -904,27 +904,6 @@
         "type": "github"
       }
     },
-    "opencode": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798205364,
-        "narHash": "sha256-TH0TRFo8YgB2CY+/H6/sFfqCCtduqiKEXHFqdo68dOA=",
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "990ce89a6a615c017e76714a9612e4e5ae9bcf53",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anomalyco",
-        "ref": "dev",
-        "repo": "opencode",
-        "type": "github"
-      }
-    },
     "playbook": {
       "inputs": {
         "iets": "iets",
@@ -1048,7 +1027,6 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
         "nixvim-stable": "nixvim-stable",
-        "opencode": "opencode",
         "playbook": "playbook",
         "prompts": "prompts",
         "sops-nix": "sops-nix",

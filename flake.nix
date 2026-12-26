@@ -46,10 +46,6 @@
     };
     # nixperf: ignore[PERF078]
     llm-agents.url = "github:numtide/llm-agents.nix";
-    opencode = {
-      url = "github:anomalyco/opencode/dev";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     hex = {
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
