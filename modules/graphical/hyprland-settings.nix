@@ -51,7 +51,7 @@
         (execBind "${mainMod} + SHIFT + Return" "[workspace special:ai] ${webApp}=https://grok.com/")
         (execBind "${mainMod} + Tab" "rofi-launcher")
         (execBind "${mainMod} + V" "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
-        (execBind "${mainMod} + SHIFT + Tab" "web-search")
+        (execBind "${mainMod} + SHIFT + Tab" "media-switcher")
         (execBind "${mainMod} + BackSpace" "rofi -show calc -modi calc -no-show-match -no-sort -calc-command 'echo -n \"{result}\" | wl-copy'")
         (execBind "${mainMod} + S" "PATH=${lib.makeBinPath [ pkgs.grim ]}:$PATH ${lib.getExe pkgs.normcap}")
         (execBind "${mainMod} + SHIFT + S" "${lib.getExe pkgs.grimblast} copy area")
@@ -71,7 +71,15 @@
         (actionBind "${mainMod} + Return" (lua ''hl.dsp.workspace.toggle_special("ai")''))
         (actionBind "${mainMod} + D" (lua ''hl.dsp.workspace.toggle_special("dev")''))
         (actionBind "${mainMod} + E" (lua ''hl.dsp.workspace.toggle_special("think")''))
-        (actionBind "${mainMod} + Y" (lua ''hl.dsp.workspace.toggle_special("media")''))
+        (actionBind "${mainMod} + Y" (lua ''
+          function()
+            local media = hl.get_workspace("special:media")
+            if media and (media.windows > 0 or media.visible) then
+              hl.dispatch(hl.dsp.workspace.toggle_special("media"))
+            else
+              hl.exec_cmd("media-switcher")
+            end
+          end''))
         (execBind "${mainMod} + P" "pkill -SIGUSR1 waybar")
         (execBind "${mainMod} + Escape" "hex dictation toggle")
         (execBind "${mainMod} + SHIFT + Escape" "hex paste-last")
@@ -140,7 +148,6 @@
         local workspace_programs = {
           ["special:ai"] = ${builtins.toJSON "${webApp}=https://www.perplexity.ai/"},
           ["special:dev"] = ${builtins.toJSON terminal},
-          ["special:media"] = ${builtins.toJSON "${webApp}=https://www.youtube.com/"},
           ["special:think"] = ${builtins.toJSON "${webApp}=https://draw.${domain}/"},
         }
 
@@ -231,6 +238,11 @@
           (rule "class" "^(kitty)$" { no_blur = true; })
           (rule "class" "^(kitty)$" { opacity = "1.0 1.0 1.0 override"; })
           (rule "initial_class" "^(Chromium-browser)$" { tile = true; })
+          (rule "class" "^(feishin|chrome-(www\\.youtube\\.com|audiobooks\\.${lib.escapeRegex domain})__.*)$"
+            {
+              workspace = "special:media";
+            }
+          )
           (rule "title" "^(Picture-in-Picture)$" { float = true; })
           (rule "title" "^(Picture-in-Picture)$" { pin = true; })
         ]
@@ -245,7 +257,12 @@
           ignore_alpha = 0.3;
         };
 
-        workspace_rule = host.hardwareConfig.workspace;
+        workspace_rule = host.hardwareConfig.workspace ++ [
+          {
+            workspace = "special:media";
+            layout = "monocle";
+          }
+        ];
         inherit (host.hardwareConfig) monitor;
 
         curve = [
