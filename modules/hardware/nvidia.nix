@@ -31,6 +31,8 @@ in
             };
           };
 
+          hardware.graphics.enable = true;
+
           hardware.nvidia = {
             open = true;
             powerManagement.enable = true;
