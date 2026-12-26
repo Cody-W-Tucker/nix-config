@@ -7,7 +7,7 @@ NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server). Each
 - Write commit messages yourself.
 - Do not edit `/etc/nixos` or anything under `~/Projects`: `/etc/nixos` is the live checkout and `~/Projects` is synced between hosts.
 - You cannot activate a host: system activation needs the user's sudo password. Do not run `update` (it pulls `/etc/nixos` before asking for the password) or a Home Manager `activate` script. After a merge, tell the user the NAS picks the change up overnight and beast changes only when they run `update`.
-- When you deliver a change for the person, run `nix fmt && nix flake check` before `project ship` and commit the fixes. Otherwise do not evaluate or build hosts to check your work; act on what turn-check and the pipeline report. For what they cannot see, use the `codyos-verify` skill. In a harness other than Claude Code, OpenCode, Codex, Pi or Antigravity, run `nix run .#turn-check` yourself before you finish.
+- Do not evaluate or build hosts to check your work; act on what turn-check and the pipeline report. For what they cannot see, use the `codyos-verify` skill. In a harness other than Claude Code, OpenCode, Codex, Pi or Antigravity, run `nix run .#turn-check` yourself before you finish.
 - Before changing a file, run deja blame on it: Nix has no comments, so the reasons for a value live there.
 
 ## Rules

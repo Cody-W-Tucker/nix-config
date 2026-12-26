@@ -1,7 +1,7 @@
 agent: pi
 
 commands:
-  lint: nix fmt && nix flake check
+  lint: nix flake check
   format: nix fmt
 
 gates:
@@ -21,7 +21,7 @@ test:
     merged option on each affected host, or build the changed package, script or generated
     file. The host-build gate requests every host closure after lint, so do not build host
     closures here. Do not run `nix fmt`, `nix flake check` or any formatter or linter: the
-    lint step formats and runs every check once, and the gate reuses those results.
+    lint step runs every check once, and the gate reuses those results.
     Never activate anything: no `nixos-rebuild switch`, `test` or `boot`, no `update`, and
     no Home Manager `activate` script.
 
