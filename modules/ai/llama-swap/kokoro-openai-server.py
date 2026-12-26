@@ -1,8 +1,8 @@
 import argparse
-import contextlib
 import io
 import wave
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -30,51 +30,10 @@ def _normalize_voice(v: str | None) -> str:
     return OPENAI_TO_KOKORO_VOICE.get(v, v)
 
 
-def _install_local_voice_provider(voices_dir: str) -> None:
-    """Patch so that kokoro's hf_hub_download calls for voices/*.pt are served
-    from the pre-fetched pkgs.kokoro directory. This must be done after
-    the top-level `from kokoro import ...` because kokoro.pipeline binds
-    hf_hub_download into its module globals at import time.
-    Unknown / unshipped voices fall through to the real hf_hub_download.
-    """
-    import sys
-    from pathlib import Path
-
-    import huggingface_hub as hfh
-
-    orig = hfh.hf_hub_download
-    vdir = Path(voices_dir)
-
-    def local_or_orig(repo_id: str, filename: str, **kw):
-        if filename.startswith("voices/"):
-            name = filename.split("/", 1)[1]
-            p = vdir / name
-            if p.exists():
-                return str(p)
-        return orig(repo_id=repo_id, filename=filename, **kw)
-
-    hfh.hf_hub_download = local_or_orig
-
-    with contextlib.suppress(ImportError):
-        import huggingface_hub.file_download as _fd
-
-        if hasattr(_fd, "hf_hub_download"):
-            _fd.hf_hub_download = local_or_orig
-
-    for mod_name in ("kokoro.pipeline", "kokoro.model"):
-        mod = sys.modules.get(mod_name)
-        if mod is not None and hasattr(mod, "hf_hub_download"):
-            mod.hf_hub_download = local_or_orig
-
-    with contextlib.suppress(ImportError):
-        import kokoro.pipeline as kp
-
-        kp.hf_hub_download = local_or_orig
-
-    with contextlib.suppress(ImportError):
-        import kokoro.model as km
-
-        km.hf_hub_download = local_or_orig
+def _shipped_voices(voices_dir: str | None) -> dict[str, str]:
+    if not voices_dir:
+        return {}
+    return {p.stem: str(p) for p in Path(voices_dir).glob("*.pt") if p.is_file()}
 
 
 def _audio_to_wav_bytes(audio: np.ndarray, sample_rate: int = 24000) -> bytes:
@@ -135,9 +94,6 @@ def create_app(args: argparse.Namespace) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         repo_id = args.repo_id
-        voices_dir = args.voices_dir
-        if voices_dir:
-            _install_local_voice_provider(voices_dir)
 
         if not torch.cuda.is_available():
             raise RuntimeError("Kokoro requires CUDA")
@@ -165,7 +121,7 @@ def create_app(args: argparse.Namespace) -> FastAPI:
         )
         app.state.model_id = args.model_id
         app.state.default_voice = args.default_voice
-        app.state.voices_dir = voices_dir
+        app.state.voices = _shipped_voices(args.voices_dir)
         yield
 
     app = FastAPI(lifespan=lifespan)
@@ -193,15 +149,12 @@ def create_app(args: argparse.Namespace) -> FastAPI:
     @app.get("/audio/voices")
     @app.get("/v1/audio/voices")
     async def voices():
-        vdir = getattr(app.state, "voices_dir", None)
-        if vdir:
-            from pathlib import Path
-
-            p = Path(vdir)
-            names = sorted(x.stem for x in p.glob("*.pt") if x.is_file())
+        if app.state.voices:
             return {
                 "object": "list",
-                "data": [{"id": n, "object": "voice"} for n in names],
+                "data": [
+                    {"id": n, "object": "voice"} for n in sorted(app.state.voices)
+                ],
             }
         dv = getattr(app.state, "default_voice", None)
         return {
@@ -217,6 +170,7 @@ def create_app(args: argparse.Namespace) -> FastAPI:
             raise HTTPException(status_code=400, detail="Missing input text")
 
         voice = _normalize_voice(payload.voice or app.state.default_voice)
+        voice = ",".join(app.state.voices.get(v, v) for v in voice.split(","))
         speed = float(payload.speed) if payload.speed else 1.0
 
         try:

@@ -99,6 +99,14 @@
     in
     {
       playbook.workarounds = {
+        hermes-plugin-version-gate = {
+          reason = "Hermes's Nix package stamps its version as 0.0.0, so its requires_hermes check rejects every plugin that names a minimum; buildPlugin rewrites requires_hermes to >=0.0.0. Its --replace-fail breaks the build once a plugin changes its minimum.";
+          upstream = "https://github.com/NousResearch/hermes-agent/pull/147100";
+          reviewBy = "2027-03-25";
+          breaks = "Hermes refuses to load its Home Assistant, Langfuse, agenda and advanced-delegation plugins with \"requires hermes >=X, running 0.0.0\".";
+          undo = "In modules/ai/hermes-agent/plugins.nix, delete the substituteInPlace on plugin.yaml from buildPlugin, its requiresHermes argument and every requiresHermes value.";
+          obsolete = lib.versionAtLeast cfg.package.version "0.23.0";
+        };
         hermes-langfuse-uv-build = {
           reason = "Langfuse ${sdk.version} caps uv_build below 0.12 while Hermes's Python set has 0.12.x, so langfuse415 relaxes the bound. Its --replace-fail breaks the build once a newer Langfuse drops the cap.";
           upstream = "https://github.com/NousResearch/hermes-agent/issues/48576";
