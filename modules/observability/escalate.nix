@@ -104,20 +104,35 @@
                 echo "''${description:-$2}"
               }
 
-              firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors \
+              prometheus_up=1
+              if ! firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors \
                 http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/alerts |
-                jq -c '[.data.alerts[] | select(.state == "firing")]') ||
+                jq -c '[.data.alerts[] | select(.state == "firing")]'); then
                 firing='[{"labels":{"alertname":"monitoring","host":"${config.networking.hostName}"},"annotations":{
                   "message":"Monitoring on ${config.networking.hostName} has stopped answering. Other problems will go unnoticed until it is back."}}]'
+                prometheus_up=0
+              fi
 
-              # Forget a problem that has sent no message for 36 hours; one that is still firing repeats daily.
-              find "$STATE_DIRECTORY" -type f -mmin +2160 -delete
+              if [ "$prometheus_up" = 1 ]; then
+                current_keys=""
+                while read -r labels; do
+                  key=$(jq -cS . <<<"$labels" | sha256sum | cut -c1-16)
+                  current_keys+=" $(jq -r .host <<<"$labels")/$key"
+                done < <(jq -c '.[].labels' <<<"$firing")
+                while read -r record; do
+                  rel=''${record#"$STATE_DIRECTORY"/}
+                  case "$current_keys" in
+                    *" $rel"*) ;;
+                    *) rm -f "$record" ;;
+                  esac
+                done < <(find "$STATE_DIRECTORY" -mindepth 2 -maxdepth 2 -type f)
+              fi
 
               mapfile -t hosts < <(jq -r '[.[].labels.host] | unique[]' <<<"$firing")
               for host in "''${hosts[@]}"; do
                 seen="$STATE_DIRECTORY/$host"
                 mkdir -p "$seen"
-                session=$(find "$seen" -type f -mmin -1440 -size +0 -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2- | xargs -r cat)
+                session=$(find "$seen" -type f -size +0 -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2- | xargs -r cat)
                 new=() notes="" problems="" tasks="" title=""
 
                 while read -r alert; do
@@ -148,7 +163,7 @@
 
                 [ "''${#new[@]}" -gt 0 ] || continue
                 prompt="$problems$tasks"$'\n'${lib.escapeShellArg cfg.protocol}
-                if [ -z "$session" ] || ! prompt_session "$session" "$prompt"; then
+                if [ -z "$session" ] || ! retry prompt_session "$session" "$prompt"; then
                   session=$(open_session "$title" /etc/nixos "$prompt") || session=""
                 fi
                 for key in "''${new[@]}"; do
