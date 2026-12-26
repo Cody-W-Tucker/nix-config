@@ -55,10 +55,12 @@
                 xargs -0 opencode-web-api api session.prompt --param "sessionID=$1" --data >/dev/null
             }
 
-            # Prints the session ID, or fails when no session could be opened.
+            # Prints the session ID as soon as it is created, then prompts it; the exit status says whether the prompt landed.
             open_session() {
               local id
-              id=$(retry create_session "$1" "$2") && retry prompt_session "$id" "$3" && echo "$id"
+              id=$(retry create_session "$1" "$2") || return 1
+              echo "$id"
+              retry prompt_session "$id" "$3"
             }
 
             handoff() {
@@ -115,18 +117,31 @@
               firing=$(jq -c '[.[] | select(.state == "firing")]' <<<"$alerts")
 
               if [ "$prometheus_up" = 1 ]; then
-                current_keys=""
-                while read -r labels; do
-                  key=$(jq -cS . <<<"$labels" | sha256sum | cut -c1-16)
-                  current_keys+=" $(jq -r .host <<<"$labels")/$key"
-                done < <(jq -c '.[].labels' <<<"$alerts")
-                while read -r record; do
-                  rel=''${record#"$STATE_DIRECTORY"/}
-                  case "$current_keys" in
-                    *" $rel"*) ;;
-                    *) rm -f "$record" ;;
-                  esac
-                done < <(find "$STATE_DIRECTORY" -mindepth 2 -maxdepth 2 -type f)
+                if steady_hosts=$(curl -fsS --max-time 30 -G \
+                  --data-urlencode 'query=count_over_time(node_load1[10m]) >= 9' \
+                  "http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/query" |
+                  jq -r '[.data.result[].metric.host] | unique | join(" ")') &&
+                  present_keys=$(curl -fsS --max-time 30 -G \
+                  --data-urlencode 'query=last_over_time(ALERTS[10m])' \
+                  "http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/query" |
+                  jq -c '.data.result[].metric | del(.__name__, .alertstate)' |
+                  while read -r metric; do
+                    printf ' %s/%s' "$(jq -r .host <<<"$metric")" "$(jq -cS . <<<"$metric" | sha256sum | cut -c1-16)"
+                  done); then
+                  monitoring_key=$(jq -cnS --arg host "${config.networking.hostName}" '{alertname: "monitoring", host: $host}' | sha256sum | cut -c1-16)
+                  rm -f "$STATE_DIRECTORY/${config.networking.hostName}/$monitoring_key"
+                  while read -r record; do
+                    rel=''${record#"$STATE_DIRECTORY"/}
+                    case " $steady_hosts " in
+                      *" ''${rel%%/*} "*)
+                        case "$present_keys" in
+                          *" $rel"*) ;;
+                          *) rm -f "$record" ;;
+                        esac
+                        ;;
+                    esac
+                  done < <(find "$STATE_DIRECTORY" -mindepth 2 -maxdepth 2 -type f)
+                fi
               fi
 
               mapfile -t hosts < <(jq -r '[.[].labels.host] | unique[]' <<<"$firing")
@@ -145,7 +160,7 @@
                     message=''${message//UNIT_DESCRIPTION/$(describe_unit "$host" "$unit")}
                   fi
 
-                  if [ -s "$seen/$key" ]; then
+                  if [ -n "$(tail -c 1 "$seen/$key" 2>/dev/null)" ]; then
                     if [ -n "$(find "$seen/$key" -mmin +1440)" ]; then
                       if retry inbox "Still broken: $(bold_first_sentence "$message")"$'\n'"$(handoff "$(cat "$seen/$key")")"; then
                         touch "$seen/$key"
@@ -157,7 +172,9 @@
                   fi
 
                   new+=("$key")
-                  [ -e "$seen/$key" ] || fresh=1
+                  if [ ! -e "$seen/$key" ] || [ -n "$(find "$seen/$key" -mmin +1440 2>/dev/null)" ]; then
+                    fresh=1
+                  fi
                   title=''${title:-''${message%%. *}}
                   notes+="$(bold_first_sentence "$message")"$'\n'
                   problems+="$message"$'\n'
@@ -169,11 +186,18 @@
 
                 [ "''${#new[@]}" -gt 0 ] || continue
                 prompt="$problems$tasks"$'\n'${lib.escapeShellArg cfg.protocol}
+                prompted=1
                 if [ -z "$session" ] || ! retry prompt_session "$session" "$prompt"; then
-                  session=$(open_session "$title" /etc/nixos "$prompt") || session=""
+                  prompted=0
+                  if session=$(open_session "$title" /etc/nixos "$prompt"); then
+                    prompted=1
+                  fi
                 fi
                 for key in "''${new[@]}"; do
                   printf %s "$session" > "$seen/$key"
+                  if [ "$prompted" = 0 ] && [ -n "$session" ]; then
+                    printf '\n' >> "$seen/$key"
+                  fi
                 done
                 if { [ -n "$session" ] || [ "$fresh" = 1 ]; } && ! retry inbox "$notes$(handoff "$session")"; then
                   # Age the records so the next run sends the message again without a second session.
@@ -202,6 +226,11 @@
                 for = "1h";
                 message = "{{ $labels.host }} reports a degraded system. It has done so for over an hour with no failed service to explain it.";
                 task = "No unit may show as failed. Check for startup ordering loops.";
+              };
+              reporting-stopped = {
+                when = ''up{job="server"} == 0'';
+                for = "15m";
+                message = "{{ $labels.host }} has stopped reporting its health. Failed services and disk problems there will go unnoticed until it is back.";
               };
             };
           };
