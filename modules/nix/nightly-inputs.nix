@@ -96,34 +96,41 @@
       in
       {
         systemd = {
-          services."nightly-inputs@" = {
-            description = "Update, validate and merge flake inputs (%i)";
-            after = [ "network-online.target" ];
-            wants = [ "network-online.target" ];
-            restartIfChanged = false;
-            unitConfig = {
-              X-StopOnRemoval = false;
-              OnFailure = "nightly-repair@%i.service";
+          services = {
+            "nightly-inputs@" = {
+              description = "Update, validate and merge flake inputs (%i)";
+              after = [ "network-online.target" ];
+              wants = [ "network-online.target" ];
+              restartIfChanged = false;
+              unitConfig = {
+                X-StopOnRemoval = false;
+                OnFailure = "nightly-repair@%i.service";
+              };
+              path = [
+                "/etc/profiles/per-user/${user.name}"
+                "/run/current-system/sw"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                User = user.name;
+                ExecStart = "${nightlyInputs}/bin/nightly-inputs %i";
+                TimeoutStartSec = "3h";
+                UMask = "0077";
+                Nice = 19;
+                IOSchedulingClass = "idle";
+              };
             };
-            path = [
-              "/etc/profiles/per-user/${user.name}"
-              "/run/current-system/sw"
-            ];
-            serviceConfig = {
-              Type = "oneshot";
-              User = user.name;
-              ExecStart = "${nightlyInputs}/bin/nightly-inputs %i";
-              TimeoutStartSec = "3h";
-              UMask = "0077";
-              Nice = 19;
-              IOSchedulingClass = "idle";
-            };
-          };
 
-          services."nightly-inputs@upstream" = {
-            overrideStrategy = "asDropin";
-            enableDefaultPath = false;
-            after = [ "nightly-inputs@own.service" ];
+            "nightly-inputs@upstream" = {
+              overrideStrategy = "asDropin";
+              enableDefaultPath = false;
+              after = [ "nightly-inputs@own.service" ];
+            };
+
+            nightly-build.after = [
+              "nightly-inputs@own.service"
+              "nightly-inputs@upstream.service"
+            ];
           };
 
           timers = {
@@ -136,11 +143,6 @@
               timerConfig.OnCalendar = "Fri 02:00";
             };
           };
-
-          services.nightly-build.after = [
-            "nightly-inputs@own.service"
-            "nightly-inputs@upstream.service"
-          ];
         };
       };
   };
