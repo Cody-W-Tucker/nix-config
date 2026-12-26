@@ -63,7 +63,7 @@
               exit 1
             fi
 
-            nix run .#host-build || echo "The warm build failed; the host-build gate reports it"
+            nix run .#host-build || echo "The warm build failed; the pipeline's lint step reports it"
 
             remaining=$((10800 - ($(date +%s) - started) - 60))
             if [ "$remaining" -le 0 ]; then
