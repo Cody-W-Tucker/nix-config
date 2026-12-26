@@ -105,20 +105,21 @@
               }
 
               prometheus_up=1
-              if ! firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors \
+              if ! alerts=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors \
                 http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/alerts |
-                jq -c '[.data.alerts[] | select(.state == "firing")]'); then
-                firing='[{"labels":{"alertname":"monitoring","host":"${config.networking.hostName}"},"annotations":{
+                jq -c .data.alerts); then
+                alerts='[{"state":"firing","labels":{"alertname":"monitoring","host":"${config.networking.hostName}"},"annotations":{
                   "message":"Monitoring on ${config.networking.hostName} has stopped answering. Other problems will go unnoticed until it is back."}}]'
                 prometheus_up=0
               fi
+              firing=$(jq -c '[.[] | select(.state == "firing")]' <<<"$alerts")
 
               if [ "$prometheus_up" = 1 ]; then
                 current_keys=""
                 while read -r labels; do
                   key=$(jq -cS . <<<"$labels" | sha256sum | cut -c1-16)
                   current_keys+=" $(jq -r .host <<<"$labels")/$key"
-                done < <(jq -c '.[].labels' <<<"$firing")
+                done < <(jq -c '.[].labels' <<<"$alerts")
                 while read -r record; do
                   rel=''${record#"$STATE_DIRECTORY"/}
                   case "$current_keys" in
