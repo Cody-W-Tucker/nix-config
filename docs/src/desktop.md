@@ -12,7 +12,7 @@ A dark Catppuccin Mocha theme applies across the desktop, browsers, terminals an
 | `SUPER + Q` | Kitty terminal |
 | `SUPER + 0` | Zen browser (focuses if already open) |
 | `SUPER + V` | Clipboard history; picking an entry copies it |
-| `SUPER + Shift + Tab` | Web search for NixOS options |
+| `SUPER + Shift + Tab` | Media switcher; see [Movies, music and books](media.md#pick-media-from-the-keyboard-on-beast) |
 | `SUPER + Backspace` | Calculator; copies the result to the clipboard |
 
 ## Windows and workspaces
@@ -26,7 +26,7 @@ A dark Catppuccin Mocha theme applies across the desktop, browsers, terminals an
 | `SUPER + Shift + H` / `L` | Move window to previous or next workspace and follow it |
 | `SUPER` + LMB / RMB drag | Move or resize window |
 
-Special workspaces toggle over your current view and launch their app on first press: `SUPER + Return` (Perplexity), `SUPER + D` (Kitty), `SUPER + E` (Excalidraw) and `SUPER + Y` (YouTube).
+Special workspaces toggle over your current view. `SUPER + Return` (Perplexity), `SUPER + D` (Kitty) and `SUPER + E` (Excalidraw) launch their app on first press. `SUPER + Y` shows or hides the media workspace when it is open or visible, and opens the media switcher when nothing is open there. Opening the media workspace no longer starts YouTube by itself.
 
 ## Capture and utilities
 
