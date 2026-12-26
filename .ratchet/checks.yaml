@@ -110,35 +110,32 @@ checks:
         - "git commit -m 'feat: add check'"
         - "git commit --amend --no-edit"
 
-  - id: no-pipeline-checks
+  - id: no-host-build
     kind: action
     from:
       source: .agents/skills/codyos-verify/SKILL.md
-      quote: "Do not run `nix fmt`, `nix flake check`, a linter or a host build yourself"
+      quote: "Do not run a host build yourself"
     level: ask
     match:
-      program: [nix, nixos-rebuild, treefmt, ruff, statix, deadnix, shfmt, nixfmt, rtk, project]
-      pattern: "(^|\\s)(project\\s+check\\s+--flake|nix\\s+(?:\\S+\\s+){0,2}?(fmt\\b|flake\\s+check\\b|run\\s+\\S*#host-build|build\\b.*(toplevel|nixosConfigurations|#checks\\.|#host-build))|nixos-rebuild\\s.*\\b(build|dry-build)\\b|(treefmt|ruff|statix|deadnix|shfmt|nixfmt)(\\s|$))"
-    message: "The No Mistakes pipeline formats, lints and builds the shipped head once. Check by hand only what it cannot see; ask Cody before running this yourself."
+      program: [nix, nixos-rebuild, rtk, project]
+      pattern: "(^|\\s)(nix\\s+(?:\\S+\\s+){0,2}?(run\\s+\\S*#host-build|build\\b.*(toplevel|nixosConfigurations|#host-build))|nixos-rebuild\\s.*\\b(build|dry-build)\\b)"
+    message: "The No Mistakes pipeline builds every host closure once. Check by hand only what it cannot see; ask Cody before building a host yourself."
     tests:
       match:
-        - "nix fmt"
-        - "nix --extra-experimental-features nix-command fmt"
-        - "nix flake check"
         - "nix run .#host-build"
         - "nix build --no-link .#nixosConfigurations.nas.config.system.build.toplevel"
-        - "nix build --no-link .#checks.x86_64-linux.ruff"
-        - "nix build .#checks.x86_64-linux.docs"
-        - "nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}"
         - "nix build --no-link .#host-build"
-        - "rtk nix build --no-link .#checks.x86_64-linux.ruff"
+        - "rtk nix build --no-link .#host-build"
         - "nixos-rebuild build --flake .#beast"
-        - "ruff check ."
+        - "project check -- nix run .#host-build"
+      no_match:
+        - "nix fmt"
+        - "nix flake check"
+        - "nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}"
         - "statix check ."
         - "rtk nix fmt"
         - "project check -- nix flake check"
         - "project check --flake formatting"
-      no_match:
         - "nix build --no-link .#den-routing"
         - "nix eval --json .#nixosConfigurations.nas.config.services.foo.enable"
         - "nix flake update nixos-secrets"
