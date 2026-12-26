@@ -29,7 +29,7 @@ After the 04:00 switch, the NAS checks system and user services. A service alrea
 
 ## Secrets and adding a machine
 
-Secrets live in the private `nixos-secrets` repository encrypted with SOPS. You edit and push secrets yourself, then tell your agent to update the lock before you run `update`.
+Secrets live in the private `nixos-secrets` repository encrypted with SOPS. You edit and push secrets yourself, then tell your agent to update the lock. The NAS picks the new lock up overnight; beast gets it when you run `update`.
 
 Adding a new machine to CodyOS is handled through the `new-machine` skill.
 
