@@ -45,7 +45,7 @@
               EMBEDDING_ENABLE_AUTO_INDEXING = "true";
               EMBEDDING_TEXT_MODEL = "qwen3-embedding-0.6b";
               EMBEDDING_DIMENSIONS = "1024";
-              EMBEDDING_CONTEXT_LENGTH = "8192";
+              EMBEDDING_CONTEXT_LENGTH = "4096";
               MAX_ASSET_SIZE_MB = "100";
             };
           };

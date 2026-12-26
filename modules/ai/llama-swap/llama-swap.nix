@@ -118,7 +118,7 @@
                 vars = matrixModels;
                 sets = {
                   summarization = "summary & embed & rerank";
-                  chat = "text";
+                  chat = "text & embed";
                   audio = "stt & tts & embed & rerank";
                   classify = "vega & embed & rerank";
                 };
