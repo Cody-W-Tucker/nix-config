@@ -130,11 +130,12 @@
               fi
 
               mapfile -t hosts < <(jq -r '[.[].labels.host] | unique[]' <<<"$firing")
+              failed=0
               for host in "''${hosts[@]}"; do
                 seen="$STATE_DIRECTORY/$host"
                 mkdir -p "$seen"
                 session=$(find "$seen" -type f -size +0 -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2- | xargs -r cat)
-                new=() notes="" problems="" tasks="" title=""
+                new=() notes="" problems="" tasks="" title="" fresh=0
 
                 while read -r alert; do
                   key=$(jq -cS .labels <<<"$alert" | sha256sum | cut -c1-16)
@@ -144,15 +145,19 @@
                     message=''${message//UNIT_DESCRIPTION/$(describe_unit "$host" "$unit")}
                   fi
 
-                  if [ -e "$seen/$key" ]; then
+                  if [ -s "$seen/$key" ]; then
                     if [ -n "$(find "$seen/$key" -mmin +1440)" ]; then
-                      inbox "Still broken: $(bold_first_sentence "$message")"$'\n'"$(handoff "$(cat "$seen/$key")")"
-                      touch "$seen/$key"
+                      if retry inbox "Still broken: $(bold_first_sentence "$message")"$'\n'"$(handoff "$(cat "$seen/$key")")"; then
+                        touch "$seen/$key"
+                      else
+                        failed=1
+                      fi
                     fi
                     continue
                   fi
 
                   new+=("$key")
+                  [ -e "$seen/$key" ] || fresh=1
                   title=''${title:-''${message%%. *}}
                   notes+="$(bold_first_sentence "$message")"$'\n'
                   problems+="$message"$'\n'
@@ -170,14 +175,15 @@
                 for key in "''${new[@]}"; do
                   printf %s "$session" > "$seen/$key"
                 done
-                if ! retry inbox "$notes$(handoff "$session")"; then
+                if { [ -n "$session" ] || [ "$fresh" = 1 ]; } && ! retry inbox "$notes$(handoff "$session")"; then
                   # Age the records so the next run sends the message again without a second session.
                   for key in "''${new[@]}"; do
                     touch --date="25 hours ago" "$seen/$key"
                   done
-                  exit 1
+                  failed=1
                 fi
               done
+              [ "$failed" = 0 ]
             '';
           };
         in
