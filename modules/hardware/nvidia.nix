@@ -51,14 +51,19 @@ in
 
           systemd.services = lib.optionalAttrs (host ? nvidiaPowerLimit) {
             nvidia-power-limit = {
-              description = "Cap NVIDIA GPU board power (nvidia-smi -pl)";
+              description = "Cap NVIDIA GPU board power and clock speed";
               wantedBy = [ "multi-user.target" ];
               after = [ "nvidia-persistenced.service" ];
               wants = [ "nvidia-persistenced.service" ];
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStart = "${lib.getExe' config.hardware.nvidia.package "nvidia-smi"} -pl ${toString host.nvidiaPowerLimit}";
+                ExecStart = [
+                  "${lib.getExe' config.hardware.nvidia.package "nvidia-smi"} -pl ${toString host.nvidiaPowerLimit}"
+                ]
+                ++
+                  lib.optional (host ? nvidiaMaxClock)
+                    "${lib.getExe' config.hardware.nvidia.package "nvidia-smi"} -lgc 210,${toString host.nvidiaMaxClock}";
               };
             };
           };
