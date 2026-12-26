@@ -1,0 +1,1477 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 14,
+      "title": "Database dumps",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "FAILED OR STALE"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "HEALTHY"
+                }
+              }
+            }
+          ],
+          "noValue": "NOT REPORTING",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "id": 30,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"postgresqlBackup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "PostgreSQL",
+      "type": "stat",
+      "description": "GREEN when the PostgreSQL dump did not fail and the newest snapshot is under 26 hours old. Restic only runs after every database dump succeeds."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "FAILED OR STALE"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "HEALTHY"
+                }
+              }
+            }
+          ],
+          "noValue": "NOT REPORTING",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "id": 31,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"langfuse-postgres-backup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Langfuse · Postgres",
+      "type": "stat",
+      "description": "GREEN when the Langfuse PostgreSQL dump did not fail and the newest snapshot is under 26 hours old. Restic only runs after every database dump succeeds."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "FAILED OR STALE"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "HEALTHY"
+                }
+              }
+            }
+          ],
+          "noValue": "NOT REPORTING",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "id": 32,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"langfuse-clickhouse-backup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Langfuse · ClickHouse",
+      "type": "stat",
+      "description": "GREEN when the Langfuse ClickHouse dump did not fail and the newest snapshot is under 26 hours old. Restic only runs after every database dump succeeds."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "FAILED OR STALE"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "HEALTHY"
+                }
+              }
+            }
+          ],
+          "noValue": "NOT REPORTING",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "id": 33,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"backup-exports.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "App databases",
+      "type": "stat",
+      "description": "GREEN when every app's SQLite database was copied and the newest snapshot is under 26 hours old."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 15,
+      "title": "ZFS local snapshots",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "green",
+                  "text": "REPORTING"
+                },
+                "-2": {
+                  "color": "red",
+                  "text": "NOT REPORTING"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "NOT REPORTING",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 7
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector(-2 + 2 * (scalar(min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) or vector(0)) == bool 1) * (scalar(min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) or vector(0)) == bool 1))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Snapshot inventory reporting",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Snapshots"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Newest age (h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "-1": {
+                        "color": "red",
+                        "text": "NO SNAPSHOT"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "yellow",
+                        "text": "PENDING FIRST MONTHLY RUN"
+                      },
+                      "1": {
+                        "color": "red",
+                        "text": "MISSING"
+                      },
+                      "2": {
+                        "color": "orange",
+                        "text": "STALE"
+                      },
+                      "3": {
+                        "color": "green",
+                        "text": "HEALTHY"
+                      },
+                      "-1": {
+                        "color": "orange",
+                        "text": "INVENTORY STALE"
+                      },
+                      "-2": {
+                        "color": "red",
+                        "text": "NOT REPORTING"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      },
+      "id": 11,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(count by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_daily$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) or on(dataset) (label_replace(vector(0),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "((time() - (max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_daily$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > 0)) / 3600 or on(dataset) (label_replace(vector(-1),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(((max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_daily$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > time()-93600) and on(dataset) (max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_daily$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) <= time())) * 0 + 3 or on(dataset) ((max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_daily$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > 0) * 0 + 2) or on(dataset) (label_replace(vector(1),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(1),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(1),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(1),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1)) or on(dataset) ((label_replace(vector(-2),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/backups\",\"__name__\",\".*\")) unless on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1)))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Daily snapshots · fresh <26h",
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "dataset",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true
+            },
+            "indexByName": {
+              "Value # A": 1,
+              "Value # B": 2,
+              "Value # C": 3,
+              "dataset": 0
+            },
+            "renameByName": {
+              "Value # A": "Snapshots",
+              "Value # B": "Newest age (h)",
+              "Value # C": "Health",
+              "dataset": "Dataset"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Snapshots"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Newest age (h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "-1": {
+                        "color": "red",
+                        "text": "NO SNAPSHOT"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "yellow",
+                        "text": "PENDING FIRST MONTHLY RUN"
+                      },
+                      "1": {
+                        "color": "red",
+                        "text": "MISSING"
+                      },
+                      "2": {
+                        "color": "orange",
+                        "text": "STALE"
+                      },
+                      "3": {
+                        "color": "green",
+                        "text": "HEALTHY"
+                      },
+                      "-1": {
+                        "color": "orange",
+                        "text": "INVENTORY STALE"
+                      },
+                      "-2": {
+                        "color": "red",
+                        "text": "NOT REPORTING"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "id": 12,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(count by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_weekly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) or on(dataset) (label_replace(vector(0),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "((time() - (max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_weekly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > 0)) / 3600 or on(dataset) (label_replace(vector(-1),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(((max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_weekly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > time()-691200) and on(dataset) (max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_weekly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) <= time())) * 0 + 3 or on(dataset) ((max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_weekly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > 0) * 0 + 2) or on(dataset) (label_replace(vector(1),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(1),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(1),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(1),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1)) or on(dataset) ((label_replace(vector(-2),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/backups\",\"__name__\",\".*\")) unless on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1)))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Weekly snapshots · fresh <8d",
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "dataset",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true
+            },
+            "indexByName": {
+              "Value # A": 1,
+              "Value # B": 2,
+              "Value # C": 3,
+              "dataset": 0
+            },
+            "renameByName": {
+              "Value # A": "Snapshots",
+              "Value # B": "Newest age (h)",
+              "Value # C": "Health",
+              "dataset": "Dataset"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Snapshots"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Newest age (h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "-1": {
+                        "color": "yellow",
+                        "text": "NO SNAPSHOT"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "yellow",
+                        "text": "PENDING FIRST MONTHLY RUN"
+                      },
+                      "1": {
+                        "color": "red",
+                        "text": "MISSING"
+                      },
+                      "2": {
+                        "color": "orange",
+                        "text": "STALE"
+                      },
+                      "3": {
+                        "color": "green",
+                        "text": "HEALTHY"
+                      },
+                      "-1": {
+                        "color": "orange",
+                        "text": "INVENTORY STALE"
+                      },
+                      "-2": {
+                        "color": "red",
+                        "text": "NOT REPORTING"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "id": 13,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "pluginVersion": "13.0.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(count by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_monthly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) or on(dataset) (label_replace(vector(0),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "((time() - (max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_monthly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > 0)) / 3600 or on(dataset) (label_replace(vector(-1),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(-1),\"dataset\",\"backup/backups\",\"__name__\",\".*\"))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(((max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_monthly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > time()-3024000) and on(dataset) (max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_monthly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) <= time())) * 0 + 3 or on(dataset) ((max by(dataset) (label_replace(zfs_dataset_creation_timestamp{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",pool=\"backup\",type=\"snapshot\",name=~\"^backup/(photos|documents|Share|backups)@autosnap_.*_monthly$\"},\"dataset\",\"$1\",\"name\",\"^([^@]+)@.*$\")) > 0) * 0 + 2) or on(dataset) ((label_replace(vector(0),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(0),\"dataset\",\"backup/backups\",\"__name__\",\".*\")) + (time() >= bool 1790812800))) and on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1)) or on(dataset) ((label_replace(vector(-2),\"dataset\",\"backup/photos\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/documents\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/Share\",\"__name__\",\".*\") or label_replace(vector(-2),\"dataset\",\"backup/backups\",\"__name__\",\".*\")) unless on() ((min(up{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\"}) == 1) and (min(zfs_scrape_collector_success{job=\"zfs-backup\",host=\"nas\",instance=\"127.0.0.1:9134\",collector=\"dataset-snapshot\"}) == 1)))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Monthly snapshots · fresh <35d",
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "dataset",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true
+            },
+            "indexByName": {
+              "Value # A": 1,
+              "Value # B": 2,
+              "Value # C": 3,
+              "dataset": 0
+            },
+            "renameByName": {
+              "Value # A": "Snapshots",
+              "Value # B": "Newest age (h)",
+              "Value # C": "Health",
+              "dataset": "Dataset"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 20,
+      "title": "Restic repository · NAS files",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "description": "RED if exporter target is absent/down, restic check fails or is missing, newest snapshot is missing, older than 26h or future-dated, or the NAS backup unit reports failed or its unit-state series is missing.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "RED"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "GREEN"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "RED",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 0,
+        "y": 36
+      },
+      "id": 21,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector((scalar(min(restic_check_success{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) == bool 1) * (scalar(min(up{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) == bool 1) * (scalar(max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) > bool time()-93600) * (scalar(max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) <= bool time()) * (scalar(max(node_systemd_unit_state{host=\"nas\",job=\"server\",name=\"restic-backups-nas-files.service\",state=\"failed\"}) or vector(1)) == bool 0))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Repository health",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "FAILED / NO DATA"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "SUCCEEDED"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "FAILED / NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 5,
+        "y": 36
+      },
+      "id": 22,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "vector(scalar(min(restic_check_success{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Repository check",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "mappings": [
+            {
+              "options": {
+                "-1": {
+                  "color": "red",
+                  "text": "NO DATA"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red"
+              },
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 26
+              }
+            ]
+          },
+          "unit": "h"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 10,
+        "y": 36
+      },
+      "id": 23,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "(time() - max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"})) / 3600 or vector(-1)",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Newest snapshot age",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "-1": {
+                  "color": "red",
+                  "text": "NO DATA"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 15,
+        "y": 36
+      },
+      "id": 24,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "max(restic_snapshots_total{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(-1)",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Snapshots",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 19,
+        "y": 36
+      },
+      "id": 25,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "restic_backup_size_total{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"} and on(snapshot_hash) topk(1, restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"})",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Latest backup size",
+      "type": "stat"
+    }
+  ],
+  "preload": false,
+  "refresh": "5m",
+  "schemaVersion": 42,
+  "tags": [
+    "nas",
+    "backups"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "timezone": "browser",
+  "title": "NAS Backups",
+  "uid": "nas-backups",
+  "weekStart": ""
+}
