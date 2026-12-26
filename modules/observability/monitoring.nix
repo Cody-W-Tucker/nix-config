@@ -4,17 +4,21 @@ let
   inherit (den.lib.policy) pipe;
 in
 {
-  den.aspects.monitoring.meta.need = "I see both hosts' metrics, logs and traces in Grafana.";
   den = {
     quirks.prometheus-targets.description = "Scrape endpoints advertised by selected exporter aspects.";
+
     policies.collect-prometheus-targets = { host, ... }: [
       (pipe.from "prometheus-targets" [ (pipe.collect ({ host, ... }: true)) ])
     ];
+
     schema.host.includes = [ den.policies.collect-prometheus-targets ];
     aspects.nas.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
+      meta.need = "I see both hosts' metrics, logs and traces in Grafana.";
+
       includes = [ den.aspects.logging.forward-local ];
+
       nixos =
         {
           config,

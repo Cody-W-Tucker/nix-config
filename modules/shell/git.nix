@@ -1,5 +1,7 @@
 { den, ... }:
 {
+  den.default.includes = [ den.aspects.git ];
+
   den.aspects.git = {
     nixos =
       { pkgs, ... }:
@@ -43,6 +45,4 @@
         };
       };
   };
-
-  den.default.includes = [ den.aspects.git ];
 }

@@ -99,39 +99,6 @@
         };
       };
 
-      systemd = {
-        services.hermes-agent.preStart = ''
-          ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight
-        '';
-        services.hermes-langfuse-versions = {
-          description = "Share published Langfuse versions with Hermes";
-          before = [ "hermes-agent.service" ];
-          wantedBy = [ "multi-user.target" ];
-          path = [ pkgs.coreutils ];
-          serviceConfig = {
-            Type = "oneshot";
-            User = config.codyos.site.user.name;
-            Group = cfg.group;
-            RuntimeDirectory = "hermes-langfuse-versions";
-            RuntimeDirectoryMode = "0750";
-            RuntimeDirectoryPreserve = "yes";
-          };
-          script = ''
-            if [ -r "${publishedLangfuseManifest}" ]; then
-              install -m 0440 "${publishedLangfuseManifest}" "${langfuseManifest}.new"
-              mv -f "${langfuseManifest}.new" "${langfuseManifest}"
-            else
-              rm -f "${langfuseManifest}"
-            fi
-          '';
-        };
-        paths.hermes-langfuse-versions = {
-          description = "Watch the published Langfuse version manifest";
-          wantedBy = [ "multi-user.target" ];
-          pathConfig.PathChanged = publishedLangfuseManifest;
-        };
-      };
-
       codyos.hermes-agent.extraPythonPackages = [
         hindsightPython
         langfuse415
@@ -194,6 +161,39 @@
               }
             ];
           };
+        };
+      };
+
+      systemd = {
+        services.hermes-agent.preStart = ''
+          ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight
+        '';
+        services.hermes-langfuse-versions = {
+          description = "Share published Langfuse versions with Hermes";
+          before = [ "hermes-agent.service" ];
+          wantedBy = [ "multi-user.target" ];
+          path = [ pkgs.coreutils ];
+          serviceConfig = {
+            Type = "oneshot";
+            User = config.codyos.site.user.name;
+            Group = cfg.group;
+            RuntimeDirectory = "hermes-langfuse-versions";
+            RuntimeDirectoryMode = "0750";
+            RuntimeDirectoryPreserve = "yes";
+          };
+          script = ''
+            if [ -r "${publishedLangfuseManifest}" ]; then
+              install -m 0440 "${publishedLangfuseManifest}" "${langfuseManifest}.new"
+              mv -f "${langfuseManifest}.new" "${langfuseManifest}"
+            else
+              rm -f "${langfuseManifest}"
+            fi
+          '';
+        };
+        paths.hermes-langfuse-versions = {
+          description = "Watch the published Langfuse version manifest";
+          wantedBy = [ "multi-user.target" ];
+          pathConfig.PathChanged = publishedLangfuseManifest;
         };
       };
     };

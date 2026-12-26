@@ -1,10 +1,13 @@
 { den, ... }:
 {
+  den.default.includes = [ den.aspects.networking ];
+
   den.aspects = {
     nas.includes = [ den.aspects.networking.strict-fail2ban ];
 
     networking = {
       meta.need = "I reach each machine from my phone or my desk over Tailscale and SSH, and repeated bad logins get blocked.";
+
       nixos =
         { config, ... }:
         {
@@ -23,6 +26,7 @@
             fail2ban.enable = true;
             tailscale.enable = true;
           };
+
           networking = {
             nftables.enable = true;
             networkmanager.enable = true;
@@ -48,6 +52,4 @@
         };
     };
   };
-
-  den.default.includes = [ den.aspects.networking ];
 }

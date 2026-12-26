@@ -6,6 +6,7 @@ in
   den.aspects.upgrade-health = {
     meta.need = "If the NAS switches itself overnight and something breaks, it goes back to the last good version.";
     includes = [ den.aspects.nightly-repair ];
+
     nixos =
       { config, pkgs, ... }:
       let

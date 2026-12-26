@@ -1,5 +1,7 @@
 { den, inputs, ... }:
 {
+  den.default.includes = [ den.aspects.shell ];
+
   den.aspects.shell = {
     nixos =
       { pkgs, ... }:
@@ -21,8 +23,8 @@
     homeManager =
       {
         config,
-        pkgs,
         lib,
+        pkgs,
         ...
       }:
       let
@@ -251,6 +253,4 @@
         };
       };
   };
-
-  den.default.includes = [ den.aspects.shell ];
 }

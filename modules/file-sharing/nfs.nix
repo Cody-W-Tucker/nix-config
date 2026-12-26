@@ -34,6 +34,7 @@
       in
       {
         system.fsPackages = lib.mkBefore [ pkgs.nfs-utils ];
+
         systemd = {
           mounts = map (folder: {
             what = "${hosts.nas.lan}:/mnt/${lib.toLower folder}";

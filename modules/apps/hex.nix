@@ -5,13 +5,14 @@
       den.aspects.hex
       den.aspects.hex.agent-tools
     ];
+
     nas.includes = [ den.aspects.hex.agent-tools ];
 
     hex = {
       meta.need = "I dictate into any app on the desktop and a local model on this machine pastes it.";
 
       provides.to-users.homeManager =
-        { lib, config, ... }:
+        { config, lib, ... }:
         {
           programs.hex = {
             autostart = true;

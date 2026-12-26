@@ -1,44 +1,47 @@
 {
-  den.aspects.navidrome.meta.need = "I play my music library in Feishin.";
-  den.aspects.navidrome.nixos =
-    {
-      config,
-      mkNginxVhost,
-      ...
-    }:
+  den.aspects.navidrome = {
+    meta.need = "I play my music library in Feishin.";
 
-    let
-      inherit (config.codyos.site) domain;
-    in
-    {
-      codyos.homepage.cards.Navidrome = {
-        group = "Consume";
-        order = 20;
-        card = {
-          href = "https://music.${domain}";
-          icon = "navidrome";
-          description = "Music Server";
+    nixos =
+      {
+        config,
+        mkNginxVhost,
+        ...
+      }:
+
+      let
+        inherit (config.codyos.site) domain;
+      in
+      {
+        codyos.homepage.cards.Navidrome = {
+          group = "Consume";
+          order = 20;
+          card = {
+            href = "https://music.${domain}";
+            icon = "navidrome";
+            description = "Music Server";
+          };
         };
-      };
 
-      services.navidrome = {
-        enable = true;
-        group = "media";
-        settings = {
-          MusicFolder = "/mnt/media/Music";
+        services.navidrome = {
+          enable = true;
+          group = "media";
+          settings = {
+            MusicFolder = "/mnt/media/Music";
+          };
         };
-      };
 
-      services.nginx.virtualHosts = mkNginxVhost {
-        host = "music.${domain}";
-        port = config.services.navidrome.settings.Port;
-      };
+        services.nginx.virtualHosts = mkNginxVhost {
+          host = "music.${domain}";
+          port = config.services.navidrome.settings.Port;
+        };
 
-      nas.backups.sqlite = [
-        {
-          name = "navidrome";
-          source = "/var/lib/navidrome/navidrome.db";
-        }
-      ];
-    };
+        nas.backups.sqlite = [
+          {
+            name = "navidrome";
+            source = "/var/lib/navidrome/navidrome.db";
+          }
+        ];
+      };
+  };
 }

@@ -1,10 +1,10 @@
 {
   den.aspects.graphical.provides.to-users.homeManager =
     {
-      host,
-      osConfig,
       config,
+      host,
       lib,
+      osConfig,
       pkgs,
       ...
     }:
@@ -152,6 +152,7 @@
           end
         end)
       '';
+
       wayland.windowManager.hyprland.settings = {
         mainMod._var = mainMod;
 

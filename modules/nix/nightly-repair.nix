@@ -1,6 +1,7 @@
 {
   den.aspects.nightly-repair = {
     meta.need = "When overnight automation fails, an agent starts on it and I get a link to follow along.";
+
     nixos =
       { config, pkgs, ... }:
       let

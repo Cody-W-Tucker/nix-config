@@ -30,7 +30,15 @@ let
   '';
 in
 {
+  sops.secrets."hermes-gws-oauth" = lib.mkIf enrolled {
+    sopsFile = encryptedCredentials;
+    format = "yaml";
+    key = "oauth";
+    restartUnits = [ "hermes-gws-token.service" ];
+  };
+
   services.hermes-agent.extraPackages = [ wrapper ];
+
   systemd = {
     tmpfiles.rules = [
       "d ${tokenDir} 0750 root ${cfg.group} - -"
@@ -68,12 +76,5 @@ in
         OnCalendar = "*:0/20";
       };
     };
-  };
-
-  sops.secrets."hermes-gws-oauth" = lib.mkIf enrolled {
-    sopsFile = encryptedCredentials;
-    format = "yaml";
-    key = "oauth";
-    restartUnits = [ "hermes-gws-token.service" ];
   };
 }

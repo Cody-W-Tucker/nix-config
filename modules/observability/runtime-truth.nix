@@ -2,11 +2,13 @@
 {
   den = {
     default.includes = [ den.aspects.runtime-truth ];
+
     aspects = {
       beast.includes = [ den.aspects.stale-apps ];
 
       runtime-truth = {
         meta.need = "An update that would break boot ordering is stopped, and I can still see which jobs failed after a reboot.";
+
         nixos =
           { config, pkgs, ... }:
           let
@@ -25,6 +27,7 @@
           in
           {
             environment.systemPackages = [ tool ];
+
             system.preSwitchChecks.boot-order = ''
               SYSTEMD_UNIT_PATH=${units} ${tool}/bin/runtime-truth verify default.target
             '';
@@ -33,6 +36,7 @@
 
       stale-apps = {
         meta.need = "I am told which open desktop apps need a restart after an update.";
+
         provides.to-users.homeManager =
           { pkgs, ... }:
           {
@@ -44,6 +48,7 @@
                 ExecStart = "/run/current-system/sw/bin/runtime-truth notify";
               };
             };
+
             systemd.user.timers.stale-apps = {
               Unit = {
                 Description = "Look for stale desktop apps during the graphical session";

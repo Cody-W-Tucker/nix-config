@@ -128,6 +128,14 @@ in
   };
 
   config = {
+    sops.secrets."opencode-api-key" = { };
+    sops.templates."laya-env" = {
+      content = ''
+        OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
+      '';
+      restartUnits = [ "laya.service" ];
+    };
+
     users = {
       users.laya = {
         isSystemUser = true;
@@ -138,14 +146,6 @@ in
       groups.laya-feedback = { };
     };
     environment.systemPackages = [ feedback ];
-
-    sops.secrets."opencode-api-key" = { };
-    sops.templates."laya-env" = {
-      content = ''
-        OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
-      '';
-      restartUnits = [ "laya.service" ];
-    };
 
     services.llama-swap.settings.models.vega = {
       ttl = 600;

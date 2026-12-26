@@ -1,5 +1,7 @@
 { den, ... }:
 {
+  den.default.includes = [ den.aspects.nixvim ];
+
   den.aspects = {
     beast.includes = [ den.aspects.nixvim.desktop ];
 
@@ -16,6 +18,4 @@
       desktop.provides.to-users.homeManager.imports = [ ./_plugins/desktop.nix ];
     };
   };
-
-  den.default.includes = [ den.aspects.nixvim ];
 }

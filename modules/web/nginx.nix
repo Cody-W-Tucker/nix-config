@@ -1,17 +1,12 @@
 { den, ... }:
 {
-  den = {
-    default.includes = [ den.aspects.nginx ];
-    aspects.nginx.server.meta.need =
-      "I open home apps by name with a valid certificate, at home or over Tailscale.";
-  };
-
+  den.default.includes = [ den.aspects.nginx ];
   den.aspects = {
     nas.includes = [ den.aspects.nginx.server ];
 
     nginx = {
       nixos =
-        { lib, config, ... }:
+        { config, lib, ... }:
         {
           _module.args.mkNginxVhost =
             {
@@ -116,6 +111,8 @@
             };
         };
 
+      server.meta.need = "I open home apps by name with a valid certificate, at home or over Tailscale.";
+
       server.nixos =
         {
           config,
@@ -131,6 +128,9 @@
             cloudflare-api-email = { };
             cloudflare-api-key = { };
           };
+
+          users.users.nginx.extraGroups = [ "acme" ];
+
           security.acme = {
             acceptTerms = true;
             defaults = {
@@ -177,8 +177,6 @@
               '';
             };
           };
-
-          users.users.nginx.extraGroups = [ "acme" ];
 
           networking.firewall = {
             allowedTCPPorts = [

@@ -18,6 +18,7 @@
           }
         ))
       ];
+
       sops = {
         secrets."opencode-langfuse-env".mode = "0400";
         templates."opencode-langfuse-env" = {

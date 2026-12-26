@@ -1,14 +1,11 @@
 { den, ... }:
 {
-  den.aspects.egress-audit.meta.need = {
-    experience = "I see which programs on either host connect out, and to where.";
-    partOf = "monitoring";
-  };
   den.aspects = {
     beast.includes = [
       den.aspects.egress-audit
       den.aspects.egress-audit.opensnitch
     ];
+
     nas.includes = [
       den.aspects.egress-audit
       den.aspects.egress-audit.opensnitch
@@ -16,6 +13,11 @@
     ];
 
     egress-audit = {
+      meta.need = {
+        experience = "I see which programs on either host connect out, and to where.";
+        partOf = "monitoring";
+      };
+
       nixos =
         {
           config,
@@ -78,6 +80,7 @@
               }
             '';
           };
+
           networking.nftables.preCheckRuleset = lib.mkIf (logHostTraffic && config.services.unbound.enable) ''
             sed 's/skuid unbound/skuid root/g' -i ruleset.conf
           '';
@@ -115,10 +118,12 @@
 
       opensnitch.nixos.services.opensnitch = {
         enable = true;
+
         settings = {
           DefaultAction = "allow";
           InterceptUnknown = false;
           Internal.FlushConnsOnStart = false;
+
           Server.Loggers = [
             {
               Name = "syslog";

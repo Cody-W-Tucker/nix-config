@@ -33,10 +33,10 @@
 
     provides.to-users.homeManager =
       {
-        host,
-        pkgs,
-        lib,
         config,
+        host,
+        lib,
+        pkgs,
         ...
       }:
       let

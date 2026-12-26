@@ -67,14 +67,17 @@ in
       };
 
     hermes.includes = [ den.aspects.google-workspace.desktop ];
+
     hermes.nixos =
-      { pkgs, lib, ... }:
+      { lib, pkgs, ... }:
       {
         imports = [ ./_gws-token ];
+
         codyos.hermes-agent.services.google-workspace = {
           use = "Cody's Gmail, Calendar, Drive, Docs and Sheets.";
           via = "the `gws` command and its `gws-*` skills";
         };
+
         environment.etc."hermes/skills/google-workspace".source =
           pkgs.linkFarm "hermes-google-workspace-skills"
             (

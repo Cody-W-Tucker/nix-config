@@ -66,10 +66,12 @@ in
             '';
             restartUnits = [ "hermes-agent.service" ];
           };
+
           services.hermes-agent = {
             environment.FIRECRAWL_API_URL = apiUrl;
             environmentFiles = [ config.sops.templates.hermes-firecrawl-env.path ];
           };
+
           codyos.hermes-agent.services.firecrawl = {
             use = "Extract public web pages and crawl sites locally, with Firecrawl Cloud fallback.";
             via = "the built-in web extraction and crawl tools";
@@ -98,6 +100,7 @@ in
         {
           sops.secrets.firecrawl-api-key = lib.mkIf host.localAi { mode = "0400"; };
           home.packages = lib.optional host.localAi mcp;
+
           programs.mcp.servers.firecrawl =
             if host.localAi then
               {

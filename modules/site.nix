@@ -27,6 +27,8 @@ let
       throw "codyos.site.user.name: den hosts declare users ${toString userNames}; set it explicitly.";
 in
 {
+  den.default.includes = [ den.aspects.site ];
+
   den.aspects.site.nixos =
     { config, ... }:
     let
@@ -115,6 +117,4 @@ in
 
       config.codyos.site.hosts = lib.mkOptionDefault hostFacts;
     };
-
-  den.default.includes = [ den.aspects.site ];
 }

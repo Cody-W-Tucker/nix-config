@@ -26,13 +26,7 @@ let
   };
 in
 {
-  den = {
-    default.includes = [ den.aspects.logging ];
-    aspects.logging.meta.need = {
-      experience = "Both hosts send their logs to one place I can search.";
-      partOf = "monitoring";
-    };
-  };
+  den.default.includes = [ den.aspects.logging ];
 
   den.aspects = {
     beast.includes = [
@@ -41,6 +35,11 @@ in
     ];
 
     logging = {
+      meta.need = {
+        experience = "Both hosts send their logs to one place I can search.";
+        partOf = "monitoring";
+      };
+
       nixos =
         {
           config,
@@ -113,6 +112,7 @@ in
 
       forward-to-nas.nixos =
         { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale loki.port lib;
+
       forward-local.nixos =
         { config, lib, ... }:
         forwardJournal "127.0.0.1" config.services.loki.configuration.server.http_listen_port lib;
@@ -127,6 +127,7 @@ in
               smartctl = diskPort;
             };
           };
+
         nixos =
           { config, ... }:
           {

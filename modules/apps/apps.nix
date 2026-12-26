@@ -8,6 +8,7 @@
 
   den.aspects.apps = {
     nixos.programs.kdeconnect.openFirewall = true;
+
     provides.to-users.homeManager =
       { pkgs, ... }:
       let
@@ -23,6 +24,11 @@
         inherit (hermesPackage) hermesDesktop;
       in
       {
+        imports = [
+          inputs.zen-browser.homeModules.beta
+          ./_obsidian
+        ];
+
         playbook.needs = {
           phone-and-desktop = {
             experience = "My phone pairs with the desktop and its contacts show up there.";
@@ -80,11 +86,6 @@
               (pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" { })
               .python.nativeBuildInputs;
         };
-
-        imports = [
-          inputs.zen-browser.homeModules.beta
-          ./_obsidian
-        ];
 
         home.sessionVariables.TERMINAL = "kitty";
 

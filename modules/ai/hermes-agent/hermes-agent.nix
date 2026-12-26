@@ -28,8 +28,8 @@
       {
         config,
         lib,
-        pkgs,
         mkNginxVhost,
+        pkgs,
         ...
       }:
       let
@@ -65,6 +65,58 @@
               (dep: lib.any (patch: lib.hasInfix "header-load-overlap" (patch.name or "")) (dep.patches or [ ]))
               (pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" { })
               .python.nativeBuildInputs;
+        };
+
+        sops = {
+          secrets = lib.genAttrs [
+            "hermes"
+            "hermes-github-token"
+            "opencode-api-key"
+            "karakeep-api-key"
+            "paperless-ai-env"
+            "mealie-api-key"
+            "hass-token"
+            "hermes-dashboard"
+            "hermes-peer-jordan-key"
+          ] (_: { });
+
+          templates = {
+            "hermes-github-hosts" = {
+              path = "${githubConfigDir}/hosts.yml";
+              owner = "root";
+              inherit (cfg) group;
+              mode = "0440";
+              content = ''
+                github.com:
+                  user: Cody-W-Tucker
+                  oauth_token: "${config.sops.placeholder."hermes-github-token"}"
+              '';
+              restartUnits = restartHermes;
+            };
+            "hermes-env" = {
+              content = ''
+                OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
+                OPENCODE_PASSWORD=${config.sops.placeholder."opencode-password"}
+                OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}
+                KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
+                MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
+                HASS_TOKEN=${config.sops.placeholder."hass-token"}
+                ${config.sops.placeholder."paperless-ai-env"}
+              '';
+              restartUnits = restartHermes;
+            };
+            "hermes-agent-env" = {
+              content = ''
+                ${config.sops.placeholder."hermes"}
+                HERMES_PEER_JORDAN_KEY=${config.sops.placeholder."hermes-peer-jordan-key"}
+              '';
+              restartUnits = restartHermes;
+            };
+            "hermes-dashboard-env" = {
+              content = config.sops.placeholder."hermes-dashboard";
+              restartUnits = restartHermes;
+            };
+          };
         };
 
         services = {
@@ -197,58 +249,6 @@
           serviceConfig.TimeoutStopSec = lib.mkDefault 210;
         };
 
-        sops = {
-          secrets = lib.genAttrs [
-            "hermes"
-            "hermes-github-token"
-            "opencode-api-key"
-            "karakeep-api-key"
-            "paperless-ai-env"
-            "mealie-api-key"
-            "hass-token"
-            "hermes-dashboard"
-            "hermes-peer-jordan-key"
-          ] (_: { });
-
-          templates = {
-            "hermes-github-hosts" = {
-              path = "${githubConfigDir}/hosts.yml";
-              owner = "root";
-              inherit (cfg) group;
-              mode = "0440";
-              content = ''
-                github.com:
-                  user: Cody-W-Tucker
-                  oauth_token: "${config.sops.placeholder."hermes-github-token"}"
-              '';
-              restartUnits = restartHermes;
-            };
-            "hermes-env" = {
-              content = ''
-                OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
-                OPENCODE_PASSWORD=${config.sops.placeholder."opencode-password"}
-                OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}
-                KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
-                MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
-                HASS_TOKEN=${config.sops.placeholder."hass-token"}
-                ${config.sops.placeholder."paperless-ai-env"}
-              '';
-              restartUnits = restartHermes;
-            };
-            "hermes-agent-env" = {
-              content = ''
-                ${config.sops.placeholder."hermes"}
-                HERMES_PEER_JORDAN_KEY=${config.sops.placeholder."hermes-peer-jordan-key"}
-              '';
-              restartUnits = restartHermes;
-            };
-            "hermes-dashboard-env" = {
-              content = config.sops.placeholder."hermes-dashboard";
-              restartUnits = restartHermes;
-            };
-          };
-        };
-
         nas.backups.sqlite = [
           {
             name = "hermes";
@@ -275,6 +275,7 @@
               "cron/executions.db"
               "cron/notepad.db"
             ];
+
         nas.backups.dataDirectories = [
           hermesHome
           "${cfg.stateDir}/cognitive-assistant"

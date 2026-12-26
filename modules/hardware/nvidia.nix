@@ -23,6 +23,14 @@ in
           ...
         }:
         {
+          playbook.needs = lib.optionalAttrs (host ? nvidiaPowerLimit) {
+            gpu-cooling = {
+              experience = "The graphics card runs local models all day without overheating in its small case.";
+              partOf = "local-ai";
+              servedBy = [ "systemd.services.nvidia-power-limit" ];
+            };
+          };
+
           services = {
             xserver.videoDrivers = [ "nvidia" ];
             prometheus.exporters.nvidia-gpu = {
@@ -39,18 +47,6 @@ in
             nvidiaPersistenced = host ? nvidiaPowerLimit;
             nvidiaSettings = false;
             moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
-          };
-
-          networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
-            config.services.prometheus.exporters.nvidia-gpu.port
-          ];
-
-          playbook.needs = lib.optionalAttrs (host ? nvidiaPowerLimit) {
-            gpu-cooling = {
-              experience = "The graphics card runs local models all day without overheating in its small case.";
-              partOf = "local-ai";
-              servedBy = [ "systemd.services.nvidia-power-limit" ];
-            };
           };
 
           systemd.services = lib.optionalAttrs (host ? nvidiaPowerLimit) {
@@ -77,6 +73,10 @@ in
               "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
             ];
           };
+
+          networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
+            config.services.prometheus.exporters.nvidia-gpu.port
+          ];
         };
     };
   };
