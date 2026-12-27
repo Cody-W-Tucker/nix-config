@@ -58,11 +58,29 @@
       {
         codyos.escalate = {
           handledUnits = [ "(restic-backups-nas-files|postgresqlBackup)[.]service" ];
-          problems.backup-failed = {
-            when = ''max by (host) (node_systemd_unit_state{state="failed", name=~"(restic-backups-nas-files|postgresqlBackup)[.]service"}) == 1'';
-            message = ''Last night's NAS backup failed. No new snapshot was saved{{ with query "(time() - max(restic_backup_timestamp)) / 3600" }}, so the latest one is {{ . | first | value | printf "%.0f" }} hours old{{ end }}.'';
-            task = "If the backup needs rerunning after the fix, give me the command.";
-          };
+          problems =
+            let
+              failed = ''node_systemd_unit_state{state="failed", name=~"(restic-backups-nas-files|postgresqlBackup)[.]service"} == 1'';
+              task = "If the backup needs rerunning after the fix, give me the command.";
+            in
+            {
+              backup-failed = {
+                when = "max by (host) (${failed})";
+                message = ''Last night's NAS backup failed. No new snapshot was saved{{ with query "(time() - max(restic_backup_timestamp)) / 3600" }}, so the latest one is {{ . | first | value | printf "%.0f" }} hours old{{ end }}.'';
+                inherit task;
+              };
+              backup-overdue = {
+                when = "(time() - max by (host) (restic_backup_timestamp)) / 3600 > 30 unless on (host) ${failed}";
+                message = ''The NAS has not backed up lately. The latest snapshot is {{ $value | printf "%.0f" }} hours old, and no backup job reported a failure.'';
+                inherit task;
+              };
+              backup-unknown = {
+                when = ''absent(restic_backup_timestamp{host="${config.networking.hostName}"})'';
+                for = "3h";
+                message = "NAS backups have stopped reporting. Nobody can tell whether last night's snapshot exists.";
+                inherit task;
+              };
+            };
         };
 
         sops.secrets."restic-nas-password" = { };
