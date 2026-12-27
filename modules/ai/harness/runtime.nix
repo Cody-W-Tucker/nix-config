@@ -50,7 +50,7 @@
         xdg.configFile."opencode/plugins/rtk.ts".source = "${rtk}/libexec/rtk/hooks/opencode/rtk.ts";
 
         programs = {
-          opencode.package = withAgentEnv pkgs.unstable.opencode;
+          opencode.package = withAgentEnv llmPkgs.opencode;
           claude-code = {
             package = withAgentEnv llmPkgs.claude-code;
             settings.hooks.PreToolUse = [
