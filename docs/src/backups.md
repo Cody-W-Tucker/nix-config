@@ -12,7 +12,7 @@ The NAS runs nightly Restic backups and automatic ZFS snapshots onto its local b
 | Photos, documents and synced files | Automatic ZFS snapshots (7 daily, 4 weekly, 3 monthly) |
 | Media library (`/mnt/media`) | Not backed up |
 
-If the backup pool is unmounted, the 05:00 job skips cleanly and the [backup panels](monitoring.md) stay empty until it is mounted again.
+If the backup pool is unmounted, the 05:00 job skips cleanly and the [backup panels](monitoring.md) stay empty until it is mounted again. If a nightly backup itself fails, an agent starts on it and you get one Inbox message with a link to follow along; see [System health and unresolved failures](monitoring.md#system-health-and-unresolved-failures).
 
 ## Recovering data or a host
 
@@ -24,6 +24,7 @@ Step-by-step restore commands live in skills so an agent can guide you safely du
 ## How it's built
 
 - [Restic and ZFS backup schedule](../../modules/backups/backups.nix)
+- [Agent escalation for a failed backup](../../modules/observability/escalate.nix)
 - [Backup conventions for aspects](../../modules/backups/AGENTS.md)
 - [Backup recovery skill](../../.agents/skills/backup-recovery/SKILL.md)
 - [New machine skill](../../.agents/skills/new-machine/SKILL.md)

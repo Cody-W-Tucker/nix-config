@@ -6,13 +6,15 @@ Grafana, Uptime Kuma and Langfuse on the NAS give you live visibility into host 
 
 | Tool | URL | Shows |
 | --- | --- | --- |
-| Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) | Host metrics, 5-day centralized journals and 30-day outbound egress records (no push alerts; check the dashboards or ask an agent to build one). |
+| Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) | Host metrics, 5-day centralized journals and 30-day outbound egress records. Host problems reach you by Inbox push message instead; see below. |
 | Uptime Kuma | [uptime.homehub.tv](https://uptime.homehub.tv) | Tracks whether your customers' websites are up or down, with monitors managed in its web UI. |
 | Langfuse | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Coding-agent and Hermes traces, prompt and skill versions, tool latency and nightly alignment scores. |
 
 Backup panels stay empty whenever the NAS backup disk is unmounted.
 
 ## System health and unresolved failures
+
+When something breaks, an agent starts on it and you get one Inbox message with a link to follow along. A failed NAS backup raises that message straight away; another failed service or a degraded system waits an hour first. A host that stops reporting raises it after 15 minutes. If Prometheus itself does not answer for five minutes, you get the same kind of message, since nothing else could be detected until it returns. One session serves a host at a time, so a further problem there joins it instead of opening another. A problem still there a day later is announced again as “Still broken.” If no agent can be reached, the message says so and the link follows once one starts. If the same problem keeps coming back after an agent has tried it, the message says it needs you.
 
 `runtime-truth` watches system state across three touchpoints so broken updates and silent failures do not slip past you:
 
@@ -33,4 +35,4 @@ Both hosts record every new non-local outbound connection and every NAS DNS quer
 - [Langfuse trace server](../../modules/ai/langfuse/langfuse.nix)
 - [Outbound egress audit](../../modules/observability/egress-audit.nix)
 - [System health and failure tracking](../../modules/observability/runtime-truth.nix)
-- [Journal log shipping](../../modules/observability/logging.nix)
+- [Agent escalation for host problems](../../modules/observability/escalate.nix)
