@@ -22,6 +22,53 @@
         group = "users";
         llamaCpp = pkgs.unstable.pkgsCuda.llama-cpp;
         args = lib.splitString " ";
+        speechHistoryUrl = "http://127.0.0.1:${toString endpoint.speechHistoryPort}";
+
+        fluidSpeechProClean =
+          let
+            rev = "fa588e9f87f1b9ad0ca2e2d8f7eaf84dc3803581";
+            fetch =
+              name: sha256:
+              pkgs.fetchurl {
+                url = "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-onnx/resolve/${rev}/${name}";
+                inherit sha256;
+              };
+          in
+          pkgs.linkFarm "fluid-speech-pro-clean-int8" (
+            lib.mapAttrs fetch {
+              "encoder-model.clean.int8.onnx" =
+                "cc9ffaba4d01f3ba4ca276aa7d8b38719266522b426ee093d7f60513823f5b2b";
+              "encoder-model.int8.onnx.data" = "d2f8bfbb1fa399f207cde85aa3fabee0d67f6730cb31cbf31832c10de69f9c3c";
+              "decoder.clean.int8.onnx" = "38b69847defd184b0b4924d161b70cf9b454a2ba2cdf776226f74acc519a7d84";
+              "decoder.int8.onnx.data" = "632c3cbf59d3e52d2f7f4dda3bf8e28c045f7a3bb3dbef0f44529ba63926efaa";
+              "joiner.clean.int8.onnx" = "397e03c1de42926dc09a82ad0db3c65de92fb3600141bf5f0ab430a4161962f6";
+              "joiner.int8.onnx.data" = "7473427ab99417fae8cf7025ba11507cb5dcc223194bae2f79064dde0936d0af";
+              "vocab.txt" = "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d";
+              LICENSE = "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411";
+              NOTICE = "fb46bca8b337792a755ec6c77e0e33ebd27d181f46540e4b88382d179942625c";
+            }
+          );
+
+        sherpaPython = pkgs.pkgsCuda.python313.withPackages (
+          ps: with ps; [
+            fastapi
+            numpy
+            python-multipart
+            sherpa-onnx
+            uvicorn
+          ]
+        );
+        kokoroPython = pkgs.pkgsCuda.python313.withPackages (
+          ps: with ps; [
+            spacy-models.en_core_web_sm
+            fastapi
+            kokoro
+            numpy
+            torch
+            uvicorn
+          ]
+        );
+        kokoroAssets = pkgs.kokoro-assets;
 
         llamaServerCommand =
           name: model:
@@ -171,6 +218,75 @@
             vramMb = 9500;
             evictCost = 10;
             extraArgs = lib.splitString " " "--fit off --reasoning off --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
+          };
+
+          codyos.localAi.models = {
+            "fluid-speech-pro-clean" = {
+              ttl = 0;
+              vramMb = 1000;
+              evictCost = 20;
+              cmd = ''
+                ${sherpaPython}/bin/python3 ${./sherpa-onnx-openai-server.py} \
+                  --host 127.0.0.1 \
+                  --port ''${PORT} \
+                  --model-dir ${fluidSpeechProClean} \
+                  --model-id fluid-speech-pro-clean \
+                  --provider cuda \
+                  --num-threads 4 \
+                  --max-chunk-seconds 30 \
+                  --ffmpeg ${lib.getExe pkgs.ffmpeg-headless} \
+                  --history-url ${speechHistoryUrl}
+              '';
+            };
+            "kokoro-82m" = {
+              ttl = 30;
+              vramMb = 600;
+              evictCost = 10;
+              cmd = ''
+                ${kokoroPython}/bin/python3 ${./kokoro-openai-server.py} \
+                  --host 127.0.0.1 \
+                  --port ''${PORT} \
+                  --model-id kokoro-82m \
+                  --lang-code a \
+                  --default-voice af_heart \
+                  --voices-dir ${kokoroAssets} \
+                  --model-path ${kokoroAssets}/kokoro-v1_0.pth \
+                  --config-path ${kokoroAssets}/config.json
+              '';
+            };
+          };
+
+          codyos.localAi.models."qwen-3.5-4b" = {
+            file = pkgs.fetchurl {
+              url = "https://huggingface.co/prithivMLmods/Qwen3.5-4B-NVFP4-GGUF/resolve/061283e5bc6d2f8644c0bdcdeafc8a17ee7a972c/Qwen3.5-4B-NVFP4.gguf";
+              sha256 = "09f3cf81f6940fc900cbbe3bb122eda9509a3f8101dd3177cb06f8c6d9ca991b";
+            };
+            mmprojFile = pkgs.fetchurl {
+              url = "https://huggingface.co/prithivMLmods/Qwen3.5-4B-NVFP4-GGUF/resolve/061283e5bc6d2f8644c0bdcdeafc8a17ee7a972c/Qwen3.5-4B.mmproj.gguf";
+              sha256 = "d207dec2942396890eceb7d3ef8d29a6fd3a361a414fc7d1ca63eeb9ceae963d";
+            };
+            ttl = 300;
+            contextSize = 32768;
+            gpuLayers = 999;
+            vramMb = 5000;
+            evictCost = 10;
+            extraArgs = lib.splitString " " "--fit off --parallel 4 --kv-unified --reasoning off --cache-type-k q8_0 --cache-type-v q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-ubatch 128 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
+          };
+
+          codyos.localAi.models."qwen3-embedding-0.6b" = {
+            file = pkgs.fetchurl {
+              url = "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf";
+              sha256 = "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439";
+            };
+            contextSize = 4096;
+            batchSize = 512;
+            ubatchSize = 512;
+            flashAttention = true;
+            ttl = 0;
+            gpuLayers = 999;
+            vramMb = 1000;
+            evictCost = 100;
+            extraArgs = args "--fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
           };
 
           codyos.localAi.models."inkling-2-mini" = {
