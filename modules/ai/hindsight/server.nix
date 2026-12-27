@@ -41,18 +41,19 @@
         };
       in
       {
-        codyos.localAi.models."qwen-3.5-9b" = {
+        codyos.localAi.models."bge-reranker-v2-m3" = {
           file = pkgs.fetchurl {
-            url = "https://huggingface.co/Freenixi/AxionML-Qwen3.5-9B-NVFP4-GGUF/resolve/cdee5403df67340395261ca79293a33c77e0ace1/AxionML-Qwen3.5-9B-NVFP4.gguf";
-            sha256 = "02fb0dfdb0497e7ac8f3d3691f6cae164ee2c712fae3cfd4f20e7a1dbf39928d";
+            url = "https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF/resolve/3093af03b1a635e67b084b1d8c03c5f5e020fd05/bge-reranker-v2-m3-Q8_0.gguf";
+            sha256 = "a43c7c9b11a4c1517e5bf95151960e1621d1b72f7a493364b01e386cf1aaa1d3";
           };
-          ttl = 300;
-          contextSize = 32768;
-          ubatchSize = 512;
+          contextSize = 4096;
+          batchSize = 4096;
+          ubatchSize = 4096;
+          ttl = 0;
           gpuLayers = 999;
-          vramMb = 9500;
-          evictCost = 10;
-          extraArgs = lib.splitString " " "--fit off --reasoning off --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
+          vramMb = 1000;
+          evictCost = 100;
+          extraArgs = lib.splitString " " "--fit off --reranking --parallel 1";
         };
 
         codyos.homepage.cards.Hindsight = {

@@ -26,7 +26,6 @@
         llamaServerCommand =
           name: model:
           let
-            alias = if model.alias != null then model.alias else name;
             escape = lib.strings.escapeShellArg;
           in
           lib.concatStringsSep " " (
@@ -37,7 +36,7 @@
               "-m"
               (escape "${model.file}")
               "--alias"
-              (escape alias)
+              (escape name)
               "--no-webui"
               "--flash-attn"
               (escape (if model.flashAttention then "on" else "off"))
@@ -87,10 +86,6 @@
                   };
                   mmprojFile = lib.mkOption {
                     type = lib.types.nullOr lib.types.package;
-                    default = null;
-                  };
-                  alias = lib.mkOption {
-                    type = lib.types.nullOr lib.types.str;
                     default = null;
                   };
                   contextSize = lib.mkOption {
@@ -163,6 +158,20 @@
               }
             ]) cfg.models
           );
+
+          codyos.localAi.models."qwen-3.5-9b" = {
+            file = pkgs.fetchurl {
+              url = "https://huggingface.co/Freenixi/AxionML-Qwen3.5-9B-NVFP4-GGUF/resolve/cdee5403df67340395261ca79293a33c77e0ace1/AxionML-Qwen3.5-9B-NVFP4.gguf";
+              sha256 = "02fb0dfdb0497e7ac8f3d3691f6cae164ee2c712fae3cfd4f20e7a1dbf39928d";
+            };
+            ttl = 300;
+            contextSize = 32768;
+            ubatchSize = 512;
+            gpuLayers = 999;
+            vramMb = 9500;
+            evictCost = 10;
+            extraArgs = lib.splitString " " "--fit off --reasoning off --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
+          };
 
           codyos.localAi.models."inkling-2-mini" = {
             file = pkgs.fetchurl {
