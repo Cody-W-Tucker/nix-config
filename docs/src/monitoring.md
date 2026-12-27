@@ -12,7 +12,7 @@ Grafana, Uptime Kuma and Langfuse on the NAS give you live visibility into host 
 
 Backup panels stay empty whenever the NAS backup disk is unmounted.
 
-The Hardware Health & Alerts and NAS Backups dashboards come from this repository, so edits made in Grafana do not survive the next switch. Dashboards you create in Grafana itself remain there.
+The Hardware Health & Alerts, NAS Backups and Network Activity dashboards come from this repository, so edits made in Grafana do not survive the next switch. Dashboards you create in Grafana itself remain there.
 
 ## System health and unresolved failures
 
@@ -29,6 +29,18 @@ When something breaks on either host, an agent starts fixing it and you get one 
 ## Outbound connection audit
 
 Both hosts record every new non-local outbound connection and every NAS DNS query for 30 days, tagged with program, command line and country. Recording is passive and never prompts or blocks; local LAN and Tailscale traffic is excluded, and VPN-confined media apps show only their tunnel endpoint.
+
+Open **Network Activity** in Grafana to see that recording. You get connections by program, who is talking to what, countries reached, and DNS lookups allowed and blocked, with the latest connections and lookups as they happen.
+
+| Filter | What it narrows |
+| --- | --- |
+| **Host** | Connections to the NAS, beast, or both. DNS is only recorded on the NAS. |
+| **Background traffic** | Hides Tailscale and Syncthing by default, as their relay checks dominate recent connections. |
+| **Search** | A program, domain, address or country, matched case-insensitively. |
+
+Selecting a program or destination in a table narrows the whole dashboard to it. Devices that ask the router for DNS all appear as the router, and other devices show as addresses rather than names.
+
+New programs compares against the 7 days before the selected period. It stays reliable only for periods up to 3 weeks, because records are kept for 30 days.
 
 ## How it's built
 
