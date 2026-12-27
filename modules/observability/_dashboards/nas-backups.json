@@ -1309,7 +1309,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "(time() - max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"})) / 3600 or vector(-1)",
+          "expr": "(time() - max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"} <= time())) / 3600 or vector(-1)",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1432,7 +1432,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "restic_backup_size_total{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"} and on(snapshot_hash) topk(1, restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"})",
+          "expr": "restic_backup_size_total{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"} and on(snapshot_hash) topk(1, restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"} <= time())",
           "instant": true,
           "range": false,
           "refId": "A"
