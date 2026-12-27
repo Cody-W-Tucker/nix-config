@@ -310,12 +310,12 @@
 
           codyos.outcomes.local-ai = {
             need = "llama-swap";
-            eval = "llama-swap.service stays active on nas and serves local models within the 12 GB VRAM capacity budget.";
+            eval = "llama-swap.service stays active on ${config.networking.hostName} and serves local models within the 12 GB VRAM capacity budget.";
             target = {
               toward = "Faster local model serving and cold-start swaps with zero VRAM eviction thrash.";
             };
             alert = {
-              when = ''node_systemd_unit_state{host="nas",name="llama-swap.service",state="failed"} == 1'';
+              when = ''node_systemd_unit_state{host="${config.networking.hostName}",name="llama-swap.service",state="failed"} == 1'';
               for = "5m";
               message = "Local AI model serving failed on {{ $labels.host }}. llama-swap.service has been in a failed state for over 5 minutes.";
               task = "Inspect journalctl -u llama-swap and check GPU VRAM usage and capacity router fit.";

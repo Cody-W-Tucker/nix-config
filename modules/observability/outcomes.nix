@@ -74,6 +74,13 @@
         );
       };
 
-      config.codyos.escalate.problems = lib.mapAttrs (_: outcome: outcome.alert) alerted;
+      config = {
+        assertions = lib.mapAttrsToList (name: outcome: {
+          assertion = builtins.hasAttr outcome.need config.playbook.needs;
+          message = "codyos.outcomes.${name}.need '${outcome.need}' does not match any declared need in playbook.needs.";
+        }) config.codyos.outcomes;
+
+        codyos.escalate.problems = lib.mapAttrs (_: outcome: outcome.alert) alerted;
+      };
     };
 }
