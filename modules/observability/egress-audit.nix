@@ -132,6 +132,20 @@
             }
           ];
         };
+
+        rules."000-loopback" = {
+          name = "000-loopback";
+          enabled = true;
+          precedence = true;
+          nolog = true;
+          action = "allow";
+          duration = "always";
+          operator = {
+            type = "simple";
+            operand = "iface.out";
+            data = "lo";
+          };
+        };
       };
 
       server.nixos.services.loki.configuration.limits_config.retention_stream = [
