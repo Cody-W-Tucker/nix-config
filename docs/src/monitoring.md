@@ -35,5 +35,4 @@ Both hosts record every new non-local outbound connection and every NAS DNS quer
 - [Langfuse trace server](../../modules/ai/langfuse/langfuse.nix)
 - [Outbound egress audit](../../modules/observability/egress-audit.nix)
 - [System health and failure tracking](../../modules/observability/runtime-truth.nix)
-- [Journal log shipping](../../modules/observability/logging.nix)
 - [Agent escalation for host problems](../../modules/observability/escalate.nix)
