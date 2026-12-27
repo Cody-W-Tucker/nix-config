@@ -502,7 +502,7 @@
         "x": 16,
         "y": 5
       },
-      "description": "Programs that connected in this period but not in the 7 days before it.",
+      "description": "Programs that connected in this period but not in the 7 days before it. Reliable for periods up to 3 weeks, because records are kept for 30 days.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
