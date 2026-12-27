@@ -46,7 +46,7 @@ New programs compares against the 7 days before the selected period. It stays re
 
 - [Grafana, Prometheus and Loki](../../modules/observability/monitoring.nix)
 - [Uptime Kuma](../../modules/observability/uptime-kuma.nix)
-- [Langfuse trace server](../../modules/ai/langfuse/langfuse.nix)
+- [Langfuse trace server](../../modules/observability/langfuse/langfuse.nix)
 - [Outbound egress audit](../../modules/observability/egress-audit.nix)
 - [System health and failure tracking](../../modules/observability/runtime-truth.nix)
 - [Agent escalation for host problems](../../modules/observability/escalate.nix)

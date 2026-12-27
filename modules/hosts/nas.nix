@@ -1,3 +1,4 @@
+{ den, ... }:
 {
   den.hosts.x86_64-linux.nas = {
     channel = "stable";
@@ -11,8 +12,21 @@
     lanInterface = "enp6s0";
   };
 
-  den.aspects.nas = {
-    provides.to-users.homeManager.home.stateVersion = "25.11";
+  den.aspects = {
+    local-ai.meta.need = "This machine can run local models, quickly and within its card.";
+    context.meta.need = "My tools collect, curate and retrieve the context I need.";
+    agents.meta.need = "Autonomous agents work for me on my own hardware.";
+
+    nas = {
+      includes = with den.aspects; [
+        local-ai
+        laya
+        context
+        agents
+        langfuse
+      ];
+
+      provides.to-users.homeManager.home.stateVersion = "25.11";
 
     nixos =
       {
@@ -91,5 +105,6 @@
         system.stateVersion = "26.05";
 
       };
+    };
   };
 }
