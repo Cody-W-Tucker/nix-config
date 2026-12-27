@@ -386,7 +386,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "clamp_max((sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])) or vector(0)) / (sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) > 0), 1) or vector(0)",
+          "expr": "(sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])) or vector(0)) / sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range]))",
           "queryType": "instant",
           "instant": true
         }
@@ -897,7 +897,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "clamp_min(sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__auto])) - (sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__auto])) or vector(0)), 0)",
+          "expr": "(sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__auto])) - (sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__auto])) or vector(0))) > 0",
           "queryType": "range",
           "legendFormat": "Allowed"
         },
@@ -1146,7 +1146,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(50, sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) unless sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])))",
+          "expr": "topk(50, (sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) - sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range]))) > 0 or (sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) unless sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range]))))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
