@@ -126,7 +126,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__range])) or vector(0)",
           "queryType": "instant",
           "instant": true
         }
@@ -178,7 +178,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__range]))) or vector(0)",
+          "expr": "count(sum by (program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__range]))) or vector(0)",
           "queryType": "instant",
           "instant": true
         }
@@ -230,7 +230,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (country) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | country!=\"\" [$__range]))) or vector(0)",
+          "expr": "count(sum by (country) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | country!=\"\" [$__range]))) or vector(0)",
           "queryType": "instant",
           "instant": true
         }
@@ -282,7 +282,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"\" [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) or vector(0)",
           "queryType": "instant",
           "instant": true
         }
@@ -334,7 +334,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"always_nxdomain\" [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])) or vector(0)",
           "queryType": "instant",
           "instant": true
         }
@@ -386,7 +386,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"always_nxdomain\" [$__range])) / sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"\" [$__range]))",
+          "expr": "clamp_max((sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])) or vector(0)) / (sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) > 0), 1) or vector(0)",
           "queryType": "instant",
           "instant": true
         }
@@ -451,7 +451,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(8, sum by (program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__auto])))",
+          "expr": "topk(8, sum by (program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__auto])))",
           "queryType": "range",
           "legendFormat": "{{program}}"
         }
@@ -514,7 +514,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (host, program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__range])) unless sum by (host, program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [7d] offset $__range))",
+          "expr": "sum by (host, program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [$__range])) unless sum by (host, program) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` [7d] offset $__range))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
@@ -631,7 +631,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(100, sum by (host, program, destination, country_name) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | json remote_host, dst, country_name | label_format destination=`{{ if .remote_host }}{{ .remote_host }}{{ else }}{{ .dst }}{{ end }}` [$__range])))",
+          "expr": "topk(100, sum by (host, program, destination, country_name) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | json remote_host, dst, country_name | label_format destination=`{{ if .remote_host }}{{ .remote_host }}{{ else }}{{ .dst }}{{ end }}` [$__range])))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
@@ -769,7 +769,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (country_name) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | json country_name | country_name!=\"\" [$__range]))",
+          "expr": "sum by (country_name) (count_over_time({job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | json country_name | country_name!=\"\" [$__range]))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
@@ -897,7 +897,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"\" [$__auto])) - (sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"always_nxdomain\" [$__auto])) or vector(0))",
+          "expr": "clamp_min(sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__auto])) - (sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__auto])) or vector(0)), 0)",
           "queryType": "range",
           "legendFormat": "Allowed"
         },
@@ -907,7 +907,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"always_nxdomain\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__auto]))",
           "queryType": "range",
           "legendFormat": "Blocked"
         }
@@ -1001,7 +1001,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (client) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"\" [$__range]))",
+          "expr": "sum by (client) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range]))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
@@ -1146,7 +1146,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(50, sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"\" [$__range])) unless sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"always_nxdomain\" [$__range])))",
+          "expr": "topk(50, sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"\" [$__range])) unless sum by (qname) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
@@ -1261,7 +1261,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(50, sum by (qname, client) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, client, action | action=\"always_nxdomain\" [$__range])))",
+          "expr": "topk(50, sum by (qname, client) (count_over_time({job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, client, action | action=\"always_nxdomain\" [$__range])))",
           "queryType": "instant",
           "instant": true,
           "format": "table"
@@ -1438,7 +1438,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)$search` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | json remote_host, dst, dport, country_name | label_format destination=`{{ if .remote_host }}{{ .remote_host }}{{ else }}{{ .dst }}{{ end }}` | line_format `{{.host}}  {{.program}} → {{.destination}}:{{.dport}}  {{.country_name}}`",
+          "expr": "{job=\"egress\", source=\"opensnitch\", host=~\"$host\"} |~ `(?i)${search:regex}` | regexp `\"path\":\"(?:[^\"]*/)?\\.?(?P<program>[^/\"]+?)(?:-wrapped)?\"` | program!~`$background` | json remote_host, dst, dport, country_name | label_format destination=`{{ if .remote_host }}{{ .remote_host }}{{ else }}{{ .dst }}{{ end }}` | line_format `{{.host}}  {{.program}} → {{.destination}}:{{.dport}}  {{.country_name}}`",
           "queryType": "range",
           "maxLines": 200
         }
@@ -1479,7 +1479,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"egress\", source=\"dns\"} |~ `(?i)$search` | json qname, qtype, client, action | line_format `{{ if .action }}BLOCKED {{ else }}lookup  {{ end }}{{.client}}  {{.qname}}  {{.qtype}}`",
+          "expr": "{job=\"egress\", source=\"dns\"} |~ `(?i)${search:regex}` | json qname, qtype, client, action | line_format `{{ if .action }}BLOCKED {{ else }}lookup  {{ end }}{{.client}}  {{.qname}}  {{.qtype}}`",
           "queryType": "range",
           "maxLines": 200
         }
