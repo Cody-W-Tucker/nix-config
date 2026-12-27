@@ -71,10 +71,14 @@
       programs.waybar = {
         settings.mainBar = {
           "group/center".modules = lib.mkBefore [
-            "custom/remote-session"
             "idle_inhibitor"
             "custom/tailscale"
           ];
+          # Next to `privacy` (mic/screen-share), not in the centre group: an
+          # incoming SSH session belongs with the other "someone/something is
+          # using this machine" indicators. Waybar's privacy module has no
+          # custom type, so this stays a custom module beside it.
+          modules-right = lib.mkBefore [ "custom/remote-session" ];
           idle_inhibitor = {
             format = "";
             tooltip-format-activated = "Staying awake: the screen will not lock" + hint "Left: allow idle lock";
