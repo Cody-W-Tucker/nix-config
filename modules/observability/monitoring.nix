@@ -49,12 +49,6 @@ in
             job_name = job;
             static_configs = targetsFor job;
           };
-          resticBackup = config.services.restic.backups.nas-files;
-          resticPasswordFile =
-            if resticBackup.passwordFile == null then
-              throw "The Restic exporter requires nas-files.passwordFile"
-            else
-              resticBackup.passwordFile;
         in
         {
           codyos.homepage.cards.Grafana = {
@@ -148,15 +142,6 @@ in
                     ];
                   };
                 };
-                restic = {
-                  enable = true;
-                  inherit (resticBackup) repository;
-                  passwordFile = resticPasswordFile;
-                  listenAddress = "127.0.0.1";
-                  refreshInterval = 3600;
-                  user = "root";
-                  group = "root";
-                };
                 zfs = {
                   enable = true;
                   pools = [ "backup" ];
@@ -184,7 +169,6 @@ in
                 (peerJob "nvidia-gpu")
                 (selfJob "nginx" "nginx")
                 (selfJob "nginx-logs" "nginxlog")
-                (selfJob "restic" "restic")
                 (selfJob "zfs-backup" "zfs")
               ];
             };
@@ -322,13 +306,6 @@ in
 
           systemd.services = {
             fluent-bit.serviceConfig.SupplementaryGroups = [ "nginx" ];
-            prometheus-restic-exporter = {
-              unitConfig = {
-                ConditionPathIsMountPoint = [ "/mnt/backup/backups" ];
-                RequiresMountsFor = [ resticBackup.repository ];
-              };
-              serviceConfig.DynamicUser = false;
-            };
             prometheus-zfs-exporter.serviceConfig.DynamicUser = false;
           };
 
