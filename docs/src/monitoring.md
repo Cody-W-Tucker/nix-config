@@ -6,7 +6,7 @@ Grafana, Uptime Kuma and Langfuse on the NAS give you live visibility into host 
 
 | Tool | URL | Shows |
 | --- | --- | --- |
-| Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) | Host metrics, 5-day centralized journals and 30-day outbound egress records. Host problems reach you by Inbox push message instead; see below. |
+| Grafana | [monitoring.homehub.tv](https://monitoring.homehub.tv) | Host metrics kept for a year, 5-day centralized journals and 30-day outbound egress records. Host problems reach you by Inbox push message instead; see below. |
 | Uptime Kuma | [uptime.homehub.tv](https://uptime.homehub.tv) | Tracks whether your customers' websites are up or down, with monitors managed in its web UI. |
 | Langfuse | [langfuse.homehub.tv](https://langfuse.homehub.tv) | Coding-agent and Hermes traces, prompt and skill versions, tool latency and nightly alignment scores. |
 
