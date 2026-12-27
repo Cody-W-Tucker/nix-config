@@ -47,12 +47,12 @@ Special workspaces toggle over your current view. `SUPER + Return` (Perplexity),
 The bar is a flat, translucent strip blurred over the desktop.
 
 - **Left:** workspaces with window icons, next Google Calendar meeting (click to join) and AI usage.
-- **Center:** remote-session, stay-awake and Tailscale indicators, the notification bell (left-click for history), clock, weather and the update badge.
-- **Right:** privacy indicators, media, volume, temperature, CPU, memory and disk.
+- **Center:** stay-awake and Tailscale indicators, the notification bell (left-click for history), clock, weather and the update badge.
+- **Right:** remote-session and privacy indicators, media, volume, temperature, CPU, memory and disk.
 - Stay awake stays visible while it is on and turns yellow. While off, it fades in to the left of the notification bell when the pointer is over the middle of the bar, and clicking it toggles it.
 - Tailscale stays visible while stopped or through an exit node, in red or blue. While connected, it fades in the same way. Both keep their space while hidden, so nothing on the bar moves.
 - The Tailscale tooltip names the host, its Tailscale IP and the online peer count. Left-click opens the status in Kitty; right-click refreshes it.
-- A red remote-session icon appears only while an inbound SSH connection is open. Its tooltip names each peer.
+- A red remote-session icon appears only while an inbound SSH connection is open, beside the privacy indicators. Its tooltip names each peer.
 - An update badge appears in the center when main has commits this system has not run yet. Hovering it says how many commits are waiting and lists the newest five.
 - Left-click the update badge to run update in a floating terminal. Right-click it to check for updates now. The badge stays hidden while this system already runs the latest main.
 - Volume, CPU, memory, disk and temperature show only an icon; hover one for its number.

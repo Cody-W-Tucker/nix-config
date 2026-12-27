@@ -71,10 +71,10 @@
       programs.waybar = {
         settings.mainBar = {
           "group/center".modules = lib.mkBefore [
-            "custom/remote-session"
             "idle_inhibitor"
             "custom/tailscale"
           ];
+          modules-right = lib.mkBefore [ "custom/remote-session" ];
           idle_inhibitor = {
             format = "";
             tooltip-format-activated = "Staying awake: the screen will not lock" + hint "Left: allow idle lock";
