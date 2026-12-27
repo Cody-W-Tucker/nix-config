@@ -16,26 +16,17 @@
         ...
       }:
       let
+        cfg = config.codyos.localAi;
         endpoint = import ./_endpoint.nix;
         user = config.codyos.site.user.name;
         group = "users";
         llamaCpp = pkgs.unstable.pkgsCuda.llama-cpp;
+        args = lib.splitString " ";
 
         llamaServerCommand =
           name: model:
           let
-            m = {
-              alias = name;
-              mmprojFile = null;
-              contextSize = 65536;
-              batchSize = 2048;
-              ubatchSize = 1024;
-              threads = 6;
-              gpuLayers = null;
-              flashAttention = true;
-              extraArgs = [ ];
-            }
-            // model;
+            alias = if model.alias != null then model.alias else name;
             escape = lib.strings.escapeShellArg;
           in
           lib.concatStringsSep " " (
@@ -44,109 +35,218 @@
               "--port"
               (escape "\${PORT}")
               "-m"
-              (escape "${m.file}")
+              (escape "${model.file}")
               "--alias"
-              (escape m.alias)
+              (escape alias)
               "--no-webui"
               "--flash-attn"
-              (escape (if m.flashAttention then "on" else "off"))
+              (escape (if model.flashAttention then "on" else "off"))
             ]
-            ++ lib.optionals (m.gpuLayers != null) [
+            ++ lib.optionals (model.gpuLayers != null) [
               "--n-gpu-layers"
-              (escape (toString m.gpuLayers))
+              (escape (toString model.gpuLayers))
             ]
             ++ [
               "-c"
-              (escape (toString m.contextSize))
+              (escape (toString model.contextSize))
               "-b"
-              (escape (toString m.batchSize))
+              (escape (toString model.batchSize))
               "-ub"
-              (escape (toString m.ubatchSize))
+              (escape (toString model.ubatchSize))
               "-t"
-              (escape (toString m.threads))
+              (escape (toString model.threads))
             ]
-            ++ lib.optionals (m.mmprojFile != null) [
+            ++ lib.optionals (model.mmprojFile != null) [
               "--mmproj"
-              (escape "${m.mmprojFile}")
+              (escape "${model.mmprojFile}")
             ]
-            ++ map escape m.extraArgs
+            ++ map escape model.extraArgs
           );
-
-        matrixModels = {
-          summary = "qwen-3.5-4b";
-          text = "qwen-3.5-9b";
-          embed = "qwen3-embedding-0.6b";
-          rerank = "bge-reranker-v2-m3";
-          stt = "fluid-speech-pro-clean";
-          tts = "kokoro-82m";
-          vega = "vega";
-        };
       in
       {
-        codyos.homepage.cards.LlamaSwap = {
-          group = "Business";
-          order = 30;
-          card = {
-            href = "http://${endpoint.host}:${toString endpoint.port}";
-            icon = "ollama";
-            description = "LLM Model Router";
+        options.codyos.localAi = {
+          vramLimitMb = lib.mkOption {
+            type = lib.types.ints.positive;
+            default = 12000;
+            description = "Total GPU VRAM budget in MB managed by llama-swap's capacity router.";
+          };
+
+          models = lib.mkOption {
+            default = { };
+            description = "Local AI models served by llama-swap.";
+            type = lib.types.attrsOf (
+              lib.types.submodule {
+                options = {
+                  cmd = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                  };
+                  file = lib.mkOption {
+                    type = lib.types.nullOr lib.types.package;
+                    default = null;
+                  };
+                  mmprojFile = lib.mkOption {
+                    type = lib.types.nullOr lib.types.package;
+                    default = null;
+                  };
+                  alias = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                  };
+                  contextSize = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    default = 65536;
+                  };
+                  batchSize = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    default = 2048;
+                  };
+                  ubatchSize = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    default = 1024;
+                  };
+                  threads = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    default = 6;
+                  };
+                  gpuLayers = lib.mkOption {
+                    type = lib.types.nullOr lib.types.ints.unsigned;
+                    default = null;
+                  };
+                  flashAttention = lib.mkOption {
+                    type = lib.types.bool;
+                    default = true;
+                  };
+                  extraArgs = lib.mkOption {
+                    type = lib.types.listOf lib.types.str;
+                    default = [ ];
+                  };
+                  ttl = lib.mkOption {
+                    type = lib.types.ints.unsigned;
+                    default = 600;
+                  };
+                  vramMb = lib.mkOption {
+                    type = lib.types.ints.unsigned;
+                  };
+                  evictCost = lib.mkOption {
+                    type = lib.types.ints.unsigned;
+                    default = 0;
+                  };
+                  env = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.listOf lib.types.str);
+                    default = null;
+                  };
+                  checkEndpoint = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                  };
+                  name = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                  };
+                };
+              }
+            );
           };
         };
 
-        services.llama-swap = {
-          enable = true;
-          package = pkgs.unstable.llama-swap;
-          inherit (endpoint) port;
-          listenAddress = "0.0.0.0";
-          settings = {
-            healthCheckTimeout = 60;
-            logToStdout = "both";
-            models = lib.mapAttrs (name: model: {
-              cmd = llamaServerCommand name model;
-              ttl = model.ttl or 600;
-            }) (import ./_models.nix { inherit pkgs; });
-            routing.router = {
-              use = "matrix";
-              settings.matrix = {
-                vars = matrixModels;
-                sets = {
-                  summarization = "summary & embed & rerank";
-                  chat = "text & embed";
-                  audio = "stt & tts & embed & rerank";
-                  classify = "vega & embed & rerank";
-                };
+        config = {
+          assertions = lib.concatLists (
+            lib.mapAttrsToList (name: model: [
+              {
+                assertion = (model.cmd != null) != (model.file != null);
+                message = "codyos.localAi.models.${name} must set exactly one of `cmd` or `file`.";
+              }
+              {
+                assertion = model.vramMb <= cfg.vramLimitMb;
+                message = "codyos.localAi.models.${name}.vramMb (${toString model.vramMb}) exceeds codyos.localAi.vramLimitMb (${toString cfg.vramLimitMb}).";
+              }
+            ]) cfg.models
+          );
+
+          codyos.localAi.models."inkling-2-mini" = {
+            file = pkgs.fetchurl {
+              url = "https://huggingface.co/oracomputing/Inkling-2-Mini-Ora-GGUF/resolve/bb3f8842fbaa865e000796de404d737b604b2728/Inkling-2-Mini-Ora-2.4bpw.gguf";
+              sha256 = "f81ccaa973398ca861ddbd84b7cfe951730454f3dcdd7febd15b854f7cd35a51";
+            };
+            contextSize = 32768;
+            ttl = 300;
+            batchSize = 512;
+            ubatchSize = 32;
+            gpuLayers = 999;
+            vramMb = 8000;
+            evictCost = 10;
+            extraArgs =
+              args "--fit off --parallel 1 --cache-type-k q4_0 --cache-type-v q4_0 --no-op-offload --load-mode none --cpu-moe --moe-cache-mib 5600 --jinja --chat-template-kwargs"
+              ++ [ "{\"reasoning_effort\":\"none\"}" ]
+              ++ args "--temp 1.0";
+          };
+
+          codyos.homepage.cards.LlamaSwap = {
+            group = "Business";
+            order = 30;
+            card = {
+              href = "http://${endpoint.host}:${toString endpoint.port}";
+              icon = "ollama";
+              description = "LLM Model Router";
+            };
+          };
+
+          services.llama-swap = {
+            enable = true;
+            package = pkgs.unstable.llama-swap;
+            inherit (endpoint) port;
+            listenAddress = "0.0.0.0";
+            settings = {
+              healthCheckTimeout = 60;
+              logToStdout = "both";
+              models = lib.mapAttrs (
+                name: model:
+                {
+                  cmd = if model.cmd != null then model.cmd else llamaServerCommand name model;
+                  inherit (model) ttl;
+                  capacities.vram = model.vramMb;
+                  evict_cost = model.evictCost;
+                }
+                // lib.optionalAttrs (model.env != null) { inherit (model) env; }
+                // lib.optionalAttrs (model.checkEndpoint != null) { inherit (model) checkEndpoint; }
+                // lib.optionalAttrs (model.name != null) { inherit (model) name; }
+              ) cfg.models;
+              routing.router = {
+                use = "capacity";
+                settings.capacity.pools.vram = cfg.vramLimitMb;
               };
             };
           };
-        };
 
-        environment.systemPackages = [ llamaCpp ];
+          environment.systemPackages = [ llamaCpp ];
 
-        systemd.services.llama-swap = {
-          environment = {
-            HF_HOME = "/var/cache/llama-swap/huggingface";
-            XDG_CACHE_HOME = "/var/cache/llama-swap";
-            LD_LIBRARY_PATH = lib.concatStringsSep ":" [
-              "/run/opengl-driver/lib"
-              "/run/current-system/sw/lib"
-            ];
+          systemd.services.llama-swap = {
+            environment = {
+              HF_HOME = "/var/cache/llama-swap/huggingface";
+              XDG_CACHE_HOME = "/var/cache/llama-swap";
+              LD_LIBRARY_PATH = lib.concatStringsSep ":" [
+                "/run/opengl-driver/lib"
+                "/run/current-system/sw/lib"
+              ];
+            };
+            serviceConfig = {
+              CacheDirectory = "llama-swap";
+              ProcSubset = lib.mkForce "all";
+              ProtectProc = lib.mkForce "default";
+              DynamicUser = lib.mkForce false;
+              User = user;
+              Group = group;
+            };
           };
-          serviceConfig = {
-            CacheDirectory = "llama-swap";
-            ProcSubset = lib.mkForce "all";
-            ProtectProc = lib.mkForce "default";
-            DynamicUser = lib.mkForce false;
-            User = user;
-            Group = group;
-          };
+
+          systemd.tmpfiles.rules = [
+            "d /var/cache/llama-swap 0755 ${user} ${group} - -"
+            "d /var/cache/llama-swap/huggingface 0755 ${user} ${group} - -"
+          ];
+
+          networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ endpoint.port ];
         };
-
-        systemd.tmpfiles.rules = [
-          "d /var/cache/llama-swap 0755 ${user} ${group} - -"
-          "d /var/cache/llama-swap/huggingface 0755 ${user} ${group} - -"
-        ];
-
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ endpoint.port ];
       };
   };
 }

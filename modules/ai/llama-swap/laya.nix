@@ -163,8 +163,10 @@
           };
           environment.systemPackages = [ feedback ];
 
-          services.llama-swap.settings.models.vega = {
+          codyos.localAi.models.vega = {
             ttl = 600;
+            vramMb = 1500;
+            evictCost = 20;
             cmd = "${command} worker --device cuda --port \${PORT} --state-dir /run/vega/policies";
             env = lib.mapAttrsToList (key: value: "${key}=${value}") (
               env

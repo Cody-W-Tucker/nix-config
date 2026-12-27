@@ -68,9 +68,11 @@
         kokoroAssets = pkgs.kokoro-assets;
       in
       {
-        services.llama-swap.settings.models = {
+        codyos.localAi.models = {
           "fluid-speech-pro-clean" = {
             ttl = 0;
+            vramMb = 1000;
+            evictCost = 20;
             cmd = ''
               ${sherpaPython}/bin/python3 ${./sherpa-onnx-openai-server.py} \
                 --host 127.0.0.1 \
@@ -86,6 +88,8 @@
           };
           "kokoro-82m" = {
             ttl = 30;
+            vramMb = 600;
+            evictCost = 10;
             cmd = ''
               ${kokoroPython}/bin/python3 ${./kokoro-openai-server.py} \
                 --host 127.0.0.1 \
