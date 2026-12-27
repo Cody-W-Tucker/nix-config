@@ -12,7 +12,7 @@ The NAS runs nightly Restic backups and automatic ZFS snapshots onto its local b
 | Photos, documents and synced files | Automatic ZFS snapshots (7 daily, 4 weekly, 3 monthly) |
 | Media library (`/mnt/media`) | Not backed up |
 
-If the backup pool is unmounted, the 05:00 job skips cleanly and the [backup panels](monitoring.md) stay empty until it is mounted again. If a nightly backup itself fails, is overdue, or stops reporting, an agent starts on it and you get one Inbox message with a link to follow along; see [System health and unresolved failures](monitoring.md#system-health-and-unresolved-failures).
+If the backup pool is unmounted, the 05:00 job skips cleanly and the [backup panels](monitoring.md) stay empty until it is mounted again. If one app SQLite database is missing or cannot be copied, its export is skipped and the previous good export stays in the snapshot. The rest of the backup still runs, and you get one Inbox message saying the snapshot was saved but something was left out. If a nightly backup itself fails, is overdue, or stops reporting, an agent starts on it and you get one Inbox message with a link to follow along; see [System health and unresolved failures](monitoring.md#system-health-and-unresolved-failures).
 
 ## Recovering data or a host
 
