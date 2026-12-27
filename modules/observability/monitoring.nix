@@ -221,6 +221,7 @@ in
                   reject_old_samples = true;
                   reject_old_samples_max_age = "12h";
                   split_queries_by_interval = "24h";
+                  max_query_series = 20000;
                 };
 
                 table_manager = {
