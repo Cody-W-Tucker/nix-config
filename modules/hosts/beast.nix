@@ -2,6 +2,7 @@
   den.hosts.x86_64-linux.beast = {
     channel = "unstable";
     localAi = false;
+    maxPipelineRuns = 2;
     users.codyt = { };
     lan = "192.168.1.3";
     tailscale = "100.108.143.19";
