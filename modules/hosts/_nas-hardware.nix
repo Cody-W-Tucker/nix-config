@@ -15,13 +15,17 @@
     "/" = {
       device = "/dev/disk/by-uuid/0e0786ed-3740-4a19-83af-cf356e55393b";
       fsType = "btrfs";
-      options = [ "noatime" ];
+      options = [
+        "compress=zstd"
+        "noatime"
+      ];
     };
     "/home" = {
       device = "/dev/disk/by-uuid/0e0786ed-3740-4a19-83af-cf356e55393b";
       fsType = "btrfs";
       options = [
         "subvol=home"
+        "compress=zstd"
         "noatime"
       ];
     };
@@ -30,6 +34,7 @@
       fsType = "btrfs";
       options = [
         "subvol=nix"
+        "compress=zstd"
         "noatime"
       ];
     };
