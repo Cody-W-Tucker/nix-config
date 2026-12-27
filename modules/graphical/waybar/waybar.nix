@@ -79,11 +79,15 @@
             "custom/agenda"
             "custom/ai-usage"
           ];
-          modules-center = [
-            "group/notification"
-            "clock"
-            "custom/weather"
-          ];
+          modules-center = [ "group/center" ];
+          "group/center" = {
+            orientation = "horizontal";
+            modules = [
+              "custom/notification"
+              "clock"
+              "custom/weather"
+            ];
+          };
           modules-right = [
             "privacy"
             "mpris"

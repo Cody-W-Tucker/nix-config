@@ -20,11 +20,8 @@
         ];
         text = ''
           hint=${lib.escapeShellArg (hint "Left: status · Right: refresh")}
-          show() {
-            jq -c --arg show "$1" 'if (.class == "connected") == ($show == "connected") then . else {text: ""} end'
-          }
           if ! status=$(tailscale status --json 2>/dev/null); then
-            jq -nc --arg hint "$hint" '{text: "󰖂", class: "stopped", tooltip: ("Tailscale is not answering" + $hint)}' | show "$1"
+            jq -nc --arg hint "$hint" '{text: "󰖂", class: "stopped", tooltip: ("Tailscale is not answering" + $hint)}'
             exit 0
           fi
           jq -c --arg hint "$hint" '
@@ -37,7 +34,7 @@
                 {text: "󰖂", class: "exit-node", tooltip: ("Tailscale through exit node \($exit)\n\($online) peers online" + $hint)}
               else
                 {text: "󰖂", class: "connected", tooltip: ("Tailscale connected as \(.Self.HostName) (\(.Self.TailscaleIPs[0]))\n\($online) peers online" + $hint)}
-              end' <<<"$status" | show "$1"
+              end' <<<"$status"
         '';
       };
 
@@ -69,56 +66,28 @@
             jq -Rsc 'split("\n") | map(select(. != "")) | {text: "󰢹", class: "active", tooltip: ("SSH session from " + join(", "))}'
         '';
       };
-
-      stayAwake = {
-        format = "{icon}";
-        tooltip-format-activated = "Staying awake: the screen will not lock" + hint "Left: allow idle lock";
-        tooltip-format-deactivated = "The screen locks when idle" + hint "Left: stay awake";
-      };
-
-      tailscale = show: {
-        exec = "${lib.getExe tailscaleStatus} ${show}";
-        return-type = "json";
-        interval = 30;
-        signal = bar.signal.tailscale;
-        on-click = "${lib.getExe pkgs.kitty} --hold tailscale status";
-        on-click-right = bar.refresh "tailscale";
-      };
     in
     {
       programs.waybar = {
         settings.mainBar = {
-          modules-center = lib.mkBefore [
-            "idle_inhibitor#alert"
-            "custom/tailscale#alert"
+          "group/center".modules = lib.mkBefore [
             "custom/remote-session"
+            "idle_inhibitor"
+            "custom/tailscale"
           ];
-          "group/notification" = {
-            orientation = "horizontal";
-            drawer = {
-              transition-duration = 300;
-              transition-left-to-right = false;
-            };
-            modules = [
-              "custom/notification"
-              "idle_inhibitor"
-              "custom/tailscale"
-            ];
+          idle_inhibitor = {
+            format = "";
+            tooltip-format-activated = "Staying awake: the screen will not lock" + hint "Left: allow idle lock";
+            tooltip-format-deactivated = "The screen locks when idle" + hint "Left: stay awake";
           };
-          idle_inhibitor = stayAwake // {
-            format-icons = {
-              activated = "";
-              deactivated = "";
-            };
+          "custom/tailscale" = {
+            exec = lib.getExe tailscaleStatus;
+            return-type = "json";
+            interval = 30;
+            signal = bar.signal.tailscale;
+            on-click = "${lib.getExe pkgs.kitty} --hold tailscale status";
+            on-click-right = bar.refresh "tailscale";
           };
-          "idle_inhibitor#alert" = stayAwake // {
-            format-icons = {
-              activated = "";
-              deactivated = "";
-            };
-          };
-          "custom/tailscale" = tailscale "connected";
-          "custom/tailscale#alert" = tailscale "alert";
           "custom/remote-session" = {
             exec = lib.getExe remoteSessions;
             return-type = "json";
@@ -127,11 +96,23 @@
           };
         };
         style = lib.mkAfter ''
-          #idle_inhibitor.activated:not(.alert),
-          #idle_inhibitor.alert.deactivated,
-          #custom-tailscale:not(.connected):not(.stopped):not(.exit-node),
           #custom-remote-session.idle {
             padding: 0;
+          }
+          #idle_inhibitor,
+          #custom-tailscale {
+            transition: color 0.2s, opacity 0.2s;
+          }
+          #idle_inhibitor {
+            padding-right: 11px;
+          }
+          #idle_inhibitor.deactivated,
+          #custom-tailscale.connected {
+            opacity: 0;
+          }
+          #center:hover #idle_inhibitor,
+          #center:hover #custom-tailscale {
+            opacity: 1;
           }
           #idle_inhibitor.activated {
             color: #${colors.base0A};

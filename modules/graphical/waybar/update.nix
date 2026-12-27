@@ -58,7 +58,7 @@
     in
     {
       programs.waybar.settings.mainBar = {
-        modules-center = lib.mkAfter [ "custom/update" ];
+        "group/center".modules = lib.mkAfter [ "custom/update" ];
         "custom/update" = {
           exec = lib.getExe updateStatus;
           return-type = "json";
