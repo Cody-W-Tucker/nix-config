@@ -106,6 +106,35 @@
         sops.secrets."restic-nas-password" = { };
 
         services = {
+          grafana.provision.dashboards.settings.providers = [
+            {
+              name = "backups";
+              options.path = ./_dashboards;
+            }
+          ];
+
+          prometheus = {
+            exporters.restic = {
+              enable = true;
+              inherit passwordFile repository;
+              listenAddress = "127.0.0.1";
+              refreshInterval = 3600;
+              user = "root";
+              group = "root";
+            };
+            scrapeConfigs = [
+              {
+                job_name = "restic";
+                static_configs = [
+                  {
+                    targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.restic.port}" ];
+                    labels.host = config.networking.hostName;
+                  }
+                ];
+              }
+            ];
+          };
+
           restic.backups.nas-files = {
             initialize = true;
             inherit passwordFile repository;
@@ -154,6 +183,14 @@
         };
 
         systemd.services = {
+          prometheus-restic-exporter = {
+            unitConfig = {
+              ConditionPathIsMountPoint = [ "/mnt/backup/backups" ];
+              RequiresMountsFor = [ repository ];
+            };
+            serviceConfig.DynamicUser = false;
+          };
+
           restic-backups-nas-files.unitConfig = {
             OnSuccess = [ "backup-exports.service" ];
             After = [ "postgresqlBackup.service" ];
