@@ -307,7 +307,7 @@
               };
             };
 
-            escalate.handledUnits = [ "llama-swap\\.service" ];
+            escalate.handledUnits = [ "llama-swap[.]service" ];
 
             outcomes.local-ai = {
               need = "llama-swap";
