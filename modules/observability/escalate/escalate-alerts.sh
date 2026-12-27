@@ -7,20 +7,8 @@ directory_for() {
   jq -cS . <<<"$1" | sha256sum | cut -c1-16
 }
 
-handed_to_agent() {
-  [ -e "$1/handed-to-agent" ] || [ -e "$1/handed" ]
-}
-
-told_cody() {
-  [ -e "$1/told-cody" ] || [ -e "$1/told" ]
-}
-
-left_to_cody_marker() {
-  [ -e "$1.left-to-cody" ] || [ -e "$1.stopped" ]
-}
-
 told_cody_today() {
-  [ -n "$(find "$1" \( -name told-cody -o -name told \) -mmin -1440)" ]
+  [ -n "$(find "$1" -name told-cody -mmin -1440)" ]
 }
 
 describe_unit() {
@@ -35,8 +23,8 @@ describe_unit() {
 }
 
 used_up_agent_tries() {
-  ! handed_to_agent "$1" && { left_to_cody_marker "$1" ||
-    [ "$(find "$host" \( -path "$1.agent-try-*" -o -path "$1.try-*" \) -printf . | wc -c)" -ge 3 ]; }
+  [ ! -e "$1/handed-to-agent" ] && { [ -e "$1.left-to-cody" ] ||
+    [ "$(find "$host" -path "$1.agent-try-*" -printf . | wc -c)" -ge 3 ]; }
 }
 
 forget_recovered_problems() {
@@ -62,7 +50,7 @@ session_kept_for_a_day_after_last_use() {
 }
 
 cd "$STATE_DIRECTORY"
-find . \( -name '*.agent-try-*' -o -name '*.try-*' \) -mmin +1440 -delete
+find . -name '*.agent-try-*' -mmin +1440 -delete
 if firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors "$PROMETHEUS_API/alerts" |
   jq -c '[.data.alerts[] | select(.state == "firing")]'); then
   rm -rf ./*/monitoring-*/
@@ -80,13 +68,13 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
   while read -r alert; do
     problem=$(directory_for "$(jq -c .labels <<<"$alert")")
     if [ ! -d "$problem" ]; then
-      find "$host" \( -path "$problem.left-to-cody" -o -path "$problem.stopped" \) -mmin +1440 -delete
+      find "$host" -path "$problem.left-to-cody" -mmin +1440 -delete
       mkdir "$problem"
     fi
-    if handed_to_agent "$problem" && told_cody_today "$problem"; then
+    if [ -e "$problem/handed-to-agent" ] && told_cody_today "$problem"; then
       continue
     fi
-    if used_up_agent_tries "$problem" && [ -n "$(find "$host" \( -path "$problem.left-to-cody" -o -path "$problem.stopped" \) -mmin -1440)" ]; then
+    if used_up_agent_tries "$problem" && [ -n "$(find "$host" -path "$problem.left-to-cody" -mmin -1440)" ]; then
       continue
     fi
 
@@ -97,7 +85,7 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
     fi
     if used_up_agent_tries "$problem"; then
       left_to_cody+=("$problem")
-      if left_to_cody_marker "$problem"; then
+      if [ -e "$problem.left-to-cody" ]; then
         left_to_cody_notes+="$STILL_BROKEN "
       fi
       left_to_cody_notes+="$(bold_first_sentence "$message")"$'\n'
@@ -105,7 +93,7 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
     fi
     open+=("$problem")
     messages+=("$message")
-    if ! handed_to_agent "$problem"; then
+    if [ ! -e "$problem/handed-to-agent" ]; then
       waiting+=("$problem")
       title=${title:-${message%%. *}}
       problems+="$message"$'\n'
@@ -122,7 +110,7 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
       touch "$host/session"
       for problem in "${waiting[@]}"; do
         touch "$problem/handed-to-agent" "$problem.agent-try-$(date +%s)"
-        rm -f "$problem/told-cody" "$problem/told"
+        rm -f "$problem/told-cody"
       done
     else
       status=1
@@ -137,7 +125,7 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
       continue
     fi
     due+=("$problem")
-    if told_cody "$problem"; then
+    if [ -e "$problem/told-cody" ]; then
       notes+="$STILL_BROKEN "
     fi
     notes+="$(bold_first_sentence "${messages[i]}")"$'\n'
