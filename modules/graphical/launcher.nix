@@ -7,10 +7,19 @@
         pkgs,
         ...
       }:
+      let
+        inherit (config.lib.stylix) colors;
+      in
       {
         home.packages = [
+          (pkgs.callPackage ./_scripts/clipboard-history.nix { })
           (pkgs.callPackage ./_scripts/focus-or-run.nix { })
+          (pkgs.callPackage ./_scripts/keybindings.nix {
+            binds = config.wayland.windowManager.hyprland.settings.bind;
+          })
           (pkgs.callPackage ./_scripts/media-switcher.nix { inherit (osConfig.codyos.site) domain; })
+          (pkgs.callPackage ./_scripts/power-menu.nix { })
+          (pkgs.callPackage ./_scripts/reminder.nix { })
           (pkgs.callPackage ./_scripts/rofi-launcher.nix { })
         ];
 
@@ -21,157 +30,67 @@
             modi = "drun";
             show-icons = true;
             icon-theme = "Adwaita";
-            location = 0;
             font = "${config.stylix.fonts.monospace.name} 16";
-            drun-display-format = "{icon} {name}";
-            display-drun = "";
+            drun-display-format = "{name}";
+            display-drun = "󰍉";
+            display-calc = "󰃬";
           };
-          theme =
-            let
-              inherit (config.lib.formats.rasi) mkLiteral;
-            in
-            {
-              "*" = {
-                bg = mkLiteral "#${config.lib.stylix.colors.base00}";
-                bg-alt = mkLiteral "#${config.lib.stylix.colors.base01}";
-                selected = mkLiteral "#${config.lib.stylix.colors.base02}";
-                active = mkLiteral "#${config.lib.stylix.colors.base0D}";
-                text-selected = mkLiteral "#${config.lib.stylix.colors.base01}";
-                text-color = mkLiteral "#${config.lib.stylix.colors.base05}";
-                urgent = mkLiteral "#${config.lib.stylix.colors.base0E}";
-              };
-              "window" = {
-                transparency = "real";
-                width = mkLiteral "900px";
-                height = mkLiteral "650px";
-                location = mkLiteral "center";
-                anchor = mkLiteral "center";
-                fullscreen = false;
-                x-offset = mkLiteral "0px";
-                y-offset = mkLiteral "0px";
-                cursor = "default";
-                enabled = true;
-                border-color = mkLiteral "@border-color";
-                border-radius = mkLiteral "15px";
-              };
-              "mainbox" = {
-                enabled = true;
-                spacing = mkLiteral "0px";
-                orientation = mkLiteral "horizontal";
-                children = map mkLiteral [
-                  "imagebox"
-                  "listbox"
-                ];
-                background-color = mkLiteral "transparent";
-              };
-              "imagebox" = {
-                padding = mkLiteral "20px 10px";
-                width = mkLiteral "10px";
-                expand = false;
-                background-color = mkLiteral "transparent";
-                background-image = mkLiteral ''url("/etc/nixos/wallpapers/puffy-stars.jpg", height)'';
-                orientation = mkLiteral "vertical";
-                children = [ (mkLiteral "dummy") ];
-              };
-              "listbox" = {
-                spacing = mkLiteral "20px";
-                padding = mkLiteral "25px";
-                background-color = mkLiteral "transparent";
-                orientation = mkLiteral "vertical";
-                expand = true;
-                children = map mkLiteral [
-                  "inputbar"
-                  "message"
-                  "listview"
-                ];
-              };
-              "dummy" = {
-                background-color = mkLiteral "transparent";
-              };
-              "inputbar" = {
-                enabled = true;
-                spacing = mkLiteral "15px";
-                padding = mkLiteral "15px";
-                border-radius = mkLiteral "10px";
-                background-color = mkLiteral "@bg-alt";
-                children = map mkLiteral [
-                  "textbox-prompt-colon"
-                  "entry"
-                ];
-              };
-              "textbox-prompt-colon" = {
-                enabled = true;
-                expand = false;
-                str = "";
-                font = mkLiteral "20px";
-                background-color = mkLiteral "inherit";
-                text-color = mkLiteral "inherit";
-              };
-              "entry" = {
-                enabled = true;
-                background-color = mkLiteral "inherit";
-                cursor = mkLiteral "text";
-                font = mkLiteral "18px";
-                expand = true;
-              };
-              "listview" = {
-                enabled = true;
-                columns = 1;
-                lines = 10;
-                cycle = true;
-                dynamic = false;
-                scrollbar = false;
-                layout = mkLiteral "vertical";
-                reverse = false;
-                fixed-height = true;
-                fixed-columns = true;
-                spacing = mkLiteral "10px";
-                background-color = mkLiteral "transparent";
-                text-color = mkLiteral "@foreground";
-                cursor = "default";
-                expand = true;
-              };
-              "element" = {
-                enabled = true;
-                spacing = mkLiteral "15px";
-                padding = mkLiteral "8px";
-                border-radius = mkLiteral "10px";
-                background-color = mkLiteral "transparent";
-                text-color = mkLiteral "@text-color";
-                cursor = mkLiteral "pointer";
-              };
-              "element selected" = {
-                text-color = "@text-color";
-              };
-              "element-icon" = {
-                text-color = mkLiteral "inherit";
-                size = mkLiteral "36px";
-                cursor = mkLiteral "inherit";
-              };
-              "element-text" = {
-                text-color = mkLiteral "inherit";
-                cursor = mkLiteral "inherit";
-                vertical-align = mkLiteral "0.5";
-                horizontal-align = mkLiteral "0.0";
-              };
-              "message" = {
-                background-color = mkLiteral "transparent";
-              };
-              "textbox" = {
-                padding = mkLiteral "20px";
-                border-radius = mkLiteral "10px";
-                background-color = mkLiteral "@bg-alt";
-                vertical-align = mkLiteral "0.5";
-                horizontal-align = mkLiteral "0.0";
-              };
-              "error-message" = {
-                padding = mkLiteral "15px";
-                border-radius = mkLiteral "20px";
-                background-color = mkLiteral "@bg";
-                text-color = mkLiteral "@foreground";
-              };
-            };
+          theme = "spotlight";
         };
+
+        xdg.configFile = {
+          "rofi/colors.rasi".text = ''
+            * {
+              foreground: #${colors.base05};
+              muted: #${colors.base05}99;
+              panel: #${colors.base00}f2;
+              glass: #${colors.base00}d9;
+              raised: #${colors.base01};
+              card: #${colors.base01}66;
+              blue: #${colors.base0D};
+              teal: #${colors.base0C};
+            }
+          '';
+          "rofi/base.rasi".source = ./_rofi/base.rasi;
+          "rofi/spotlight.rasi".source = ./_rofi/spotlight.rasi;
+          "rofi/clipboard.rasi".source = ./_rofi/clipboard.rasi;
+          "rofi/power.rasi".source = ./_rofi/power.rasi;
+        };
+
+        xdg.desktopEntries =
+          let
+            blueIcon =
+              icon:
+              pkgs.runCommand "${icon}.svg" { } ''
+                sed -E 's/fill="#[0-9a-f]{6}"/fill="#${colors.base0D}"/g' \
+                  ${pkgs.adwaita-icon-theme}/share/icons/Adwaita/symbolic/*/${icon}-symbolic.svg > $out
+              '';
+            action = name: exec: icon: keywords: {
+              inherit name;
+              exec = "${exec} --replace";
+              icon = "${blueIcon icon}";
+              settings.Keywords = keywords;
+            };
+            hidden = name: {
+              inherit name;
+              noDisplay = true;
+            };
+          in
+          {
+            clipboard-history = action "Clipboard history" "clipboard-history" "edit-paste" "copy;paste;";
+            keybindings = action "Keybindings" "keybindings" "input-keyboard" "shortcuts;keys;";
+            power-menu =
+              action "Power" "power-menu" "system-shutdown"
+                "lock;suspend;sleep;log out;reboot;restart;shut down;";
+            reminder = action "Reminder" "reminder" "alarm" "timer;alarm;";
+
+            kvantummanager = hidden "Kvantum Manager";
+            "org.kde.kdeconnect.nonplasma" = hidden "KDE Connect Indicator";
+            qt5ct = hidden "Qt5 Settings";
+            qt6ct = hidden "Qt6 Settings";
+            rofi = hidden "Rofi";
+            rofi-theme-selector = hidden "Rofi Theme Selector";
+          };
       };
   };
 }

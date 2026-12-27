@@ -80,7 +80,7 @@
             "custom/ai-usage"
           ];
           modules-center = [
-            "custom/notification"
+            "group/notification"
             "clock"
             "custom/weather"
           ];

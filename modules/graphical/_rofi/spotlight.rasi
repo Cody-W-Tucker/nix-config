@@ -1,0 +1,47 @@
+@import "base"
+
+window {
+  width: 760px;
+  location: north;
+  anchor: north;
+  y-offset: 22%;
+  background-color: @panel;
+  border: 2px;
+  border-color: @blue;
+  border-radius: 10px;
+}
+mainbox {
+  children: [ inputbar, message, listview ];
+}
+inputbar {
+  padding: 20px 24px;
+  spacing: 14px;
+  border: 0 0 1px 0;
+  border-color: @raised;
+  children: [ prompt, entry ];
+}
+prompt {
+  text-color: @blue;
+}
+message {
+  padding: 14px 24px 4px 24px;
+}
+listview {
+  lines: 8;
+  padding: 10px;
+  spacing: 4px;
+}
+element {
+  padding: 10px 14px;
+  spacing: 16px;
+  border: 0 0 0 3px;
+  border-color: transparent;
+  border-radius: 8px;
+}
+element selected {
+  background-color: @raised;
+  border-color: @blue;
+}
+element-icon {
+  size: 32px;
+}

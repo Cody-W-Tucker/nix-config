@@ -1,0 +1,36 @@
+@import "base"
+
+window {
+  width: 1040px;
+  location: center;
+  background-color: @glass;
+  border: 2px;
+  border-color: @teal;
+  border-radius: 24px;
+}
+mainbox {
+  padding: 36px;
+  children: [ listview ];
+}
+listview {
+  columns: 5;
+  lines: 1;
+  spacing: 16px;
+  flow: horizontal;
+  fixed-columns: true;
+}
+element {
+  padding: 30px 0;
+  background-color: @card;
+  border: 2px;
+  border-color: transparent;
+  border-radius: 18px;
+  children: [ element-text ];
+}
+element selected {
+  background-color: @raised;
+  border-color: @teal;
+}
+element-text {
+  horizontal-align: 0.5;
+}
