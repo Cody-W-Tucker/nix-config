@@ -105,6 +105,7 @@ in
                     {
                       name = "Prometheus";
                       type = "prometheus";
+                      uid = "PBFA97CFB590B2093";
                       url = "http://127.0.0.1:${toString config.services.prometheus.port}";
                     }
                     {
