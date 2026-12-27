@@ -55,7 +55,10 @@
                 "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
               ];
             };
-            optimise.automatic = true;
+            optimise = {
+              automatic = true;
+              dates = [ "Mon 03:45" ];
+            };
             gc = {
               automatic = !config.services.harmonia.gc.automatic;
               dates = "weekly";
