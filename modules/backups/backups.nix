@@ -87,7 +87,7 @@
                 inherit task;
               };
               backup-incomplete = {
-                when = ''max by (host) (node_systemd_unit_state{state="failed", name="backup-exports.service"}) == 1'';
+                when = ''max by (host) (node_systemd_unit_state{state="failed", name="backup-exports.service"}) == 1 unless on (host) ${failed}'';
                 message = "Last night's NAS backup left something out. The snapshot was saved, but at least one app's database could not be copied. The backup holds an older copy of it, if there was one.";
                 task = "The skipped databases are listed in the backup-exports log. ${task}";
               };
@@ -181,6 +181,7 @@
               if [ -s ${failedExports} ]; then
                 echo "Databases that could not be exported:" >&2
                 cat ${failedExports} >&2
+                rm -f ${failedExports}
                 exit 1
               fi
             '';
