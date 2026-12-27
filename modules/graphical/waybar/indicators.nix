@@ -128,7 +128,9 @@
         };
         style = lib.mkAfter ''
           #idle_inhibitor.activated:not(.alert),
-          #idle_inhibitor.alert.deactivated {
+          #idle_inhibitor.alert.deactivated,
+          #custom-tailscale:not(.connected):not(.stopped):not(.exit-node),
+          #custom-remote-session.idle {
             padding: 0;
           }
           #idle_inhibitor.activated {

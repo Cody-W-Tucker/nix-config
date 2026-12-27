@@ -32,6 +32,7 @@ pkgs.writeShellApplication {
     row=0
     while true; do
       mapfile -t entries < <(cliphist -preview-width 1000 list)
+      (( ''${#entries[@]} > 0 )) || exit 0
 
       declare -A current=()
       for entry in "''${entries[@]}"; do

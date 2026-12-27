@@ -29,7 +29,7 @@ pkgs.writeShellApplication {
     ) || exit 0
 
     if [[ "$input" == clear ]]; then
-      systemctl --user stop 'reminder-*.timer'
+      systemctl --user stop 'reminder-*.timer' || true
       notify-send -a Reminder 'Reminders cleared'
       exit 0
     fi
@@ -45,10 +45,12 @@ pkgs.writeShellApplication {
 
     due=$(date -d "+$amount $unit" '+%Y-%m-%d %H:%M:%S')
     at=$(date -d "$due" '+%-I:%M %p')
+    systemd_description="''${message//%/%%}"
+    systemd_message="''${systemd_description//\$/\$\$}"
     systemd-run --user --quiet --collect --unit="reminder-$(date +%s%N)" \
-      --description="$at  $message" \
+      --description="$at  $systemd_description" \
       --on-calendar="$due" --timer-property=AccuracySec=1s \
-      -- ${pkgs.lib.getExe pkgs.libnotify} -a Reminder -u critical -- Reminder "''${message//\$/\$\$}"
-    notify-send -a Reminder "Reminder set for $at" "$message"
+      -- ${pkgs.lib.getExe pkgs.libnotify} -a Reminder -u critical -- Reminder "$systemd_message"
+    notify-send -a Reminder -- "Reminder set for $at" "$message"
   '';
 }
