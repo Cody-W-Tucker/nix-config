@@ -54,7 +54,7 @@ in
         };
       };
 
-    hermes-agent.nixos =
+    hermes-cody.nixos =
       { config, pkgs, ... }:
       {
         services.hermes-agent.extraPackages = [ (devPort pkgs config.codyos.site.domain) ];

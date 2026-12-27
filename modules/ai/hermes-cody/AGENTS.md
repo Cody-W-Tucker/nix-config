@@ -1,6 +1,6 @@
 # Hermes on the NAS
 
-Keep `den.aspects.hermes-agent` together. `hermes-agent.nix` owns the pinned module, package, unit, secrets, firewall and backups. Use `settings.nix` for models, platform tools, channels and voice; `plugins.nix` for plugins and Python dependencies; `egress.nix` for nftables and hidden paths.
+Keep `den.aspects.hermes-cody` together. `hermes-cody.nix` owns the pinned module, package, unit, secrets, firewall and backups. Use `settings.nix` for models, platform tools, channels and voice; `plugins.nix` for plugins and Python dependencies; `egress.nix` for nftables and hidden paths.
 
 - Keep procedures and environment facts in skills (`homelab.nix` generates the service directory). Reserve SOUL for personality, role and identity.
 - `context.nix` owns MCP and bridges QMD and deja as Cody without mounting his home into Hermes.

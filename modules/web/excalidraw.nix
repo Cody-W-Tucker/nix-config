@@ -5,6 +5,8 @@
   den.aspects.excalidraw = {
     meta.need = "I sketch on a browser whiteboard.";
 
+    includes = [ den.aspects.docker ];
+
     nixos =
       {
         config,

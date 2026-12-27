@@ -29,4 +29,4 @@ For poor scans or title suggestions, open [paperless-gpt.homehub.tv](https://pap
 - [Paperless, NFS consume share and scanner](../../modules/documents/paperless.nix)
 - [Paperless-GPT local AI helper](../../modules/documents/paperless-gpt.nix)
 - [Office document extraction (Tika)](../../modules/documents/tika.nix)
-- [Hermes Paperless MCP wiring](../../modules/ai/hermes-agent/context.nix)
+- [Hermes Paperless MCP wiring](../../modules/ai/hermes-cody/context.nix)

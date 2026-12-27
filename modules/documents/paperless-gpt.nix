@@ -8,6 +8,8 @@
       partOf = "paperless";
     };
 
+    includes = [ den.aspects.docker ];
+
     nixos =
       {
         config,

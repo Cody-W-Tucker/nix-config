@@ -11,7 +11,7 @@ in
 {
   den.aspects = {
     nas.includes = [ den.aspects.firecrawl-local.server ];
-    hermes-agent.includes = [ den.aspects.firecrawl-local.hermes ];
+    hermes-cody.includes = [ den.aspects.firecrawl-local.hermes ];
     harness.includes = [ den.aspects.firecrawl-local.client ];
 
     firecrawl-local = {

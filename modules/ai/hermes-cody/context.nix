@@ -4,7 +4,7 @@ let
   llmAgents = pkgs: inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
-  den.aspects.hermes-agent = {
+  den.aspects.hermes-cody = {
     nixos =
       {
         config,

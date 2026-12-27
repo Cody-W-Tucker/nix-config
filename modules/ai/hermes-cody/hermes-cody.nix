@@ -4,9 +4,9 @@
   ...
 }:
 {
-  den.aspects.nas.includes = [ den.aspects.hermes-agent ];
+  den.aspects.nas.includes = [ den.aspects.hermes-cody ];
 
-  den.aspects.hermes-agent = {
+  den.aspects.hermes-cody = {
     meta.need = {
       experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
       partOf = "local-ai";
@@ -59,7 +59,7 @@
           upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
           reviewBy = "2027-01-15";
           breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
-          undo = "In modules/ai/hermes-agent/hermes-agent.nix, delete the `pmPackages = ...;` argument from the `inputs.hermes-agent.packages.${system}.default.override { ... }` expression in services.hermes-agent.package, dropping the override that passes patchelfUnstable into pm-packages.nix and keeping extraDependencyGroups and extraPythonPackages.";
+          undo = "In modules/ai/hermes-cody/hermes-cody.nix, delete the `pmPackages = ...;` argument from the `inputs.hermes-agent.packages.${system}.default.override { ... }` expression in services.hermes-agent.package, dropping the override that passes patchelfUnstable into pm-packages.nix and keeping extraDependencyGroups and extraPythonPackages.";
           obsolete =
             !lib.any
               (dep: lib.any (patch: lib.hasInfix "header-load-overlap" (patch.name or "")) (dep.patches or [ ]))
