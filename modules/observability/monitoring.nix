@@ -125,7 +125,6 @@ in
             };
             prometheus = {
               enable = true;
-              extraFlags = [ "--web.enable-remote-write-receiver" ];
               listenAddress = "127.0.0.1";
               port = 9001;
               retentionTime = "365d";
@@ -283,29 +282,6 @@ in
                   wal.path = "/var/lib/tempo/live-store/traces";
                   shutdown_marker_dir = "/var/lib/tempo/live-store/shutdown-marker";
                 };
-                metrics_generator = {
-                  ring = {
-                    kvstore.store = "inmemory";
-                    instance_addr = "127.0.0.1";
-                  };
-                  registry.external_labels = {
-                    source = "tempo";
-                    host = "${config.networking.hostName}";
-                  };
-                  storage = {
-                    path = "/var/lib/tempo/generator/wal";
-                    remote_write = [
-                      {
-                        url = "http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/write";
-                        send_exemplars = true;
-                      }
-                    ];
-                  };
-                };
-                overrides.defaults.metrics_generator.processors = [
-                  "service-graphs"
-                  "span-metrics"
-                ];
                 storage.trace = {
                   backend = "local";
                   wal.path = "/var/lib/tempo/wal";

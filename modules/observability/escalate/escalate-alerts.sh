@@ -1,5 +1,11 @@
+trusted_labels='def trusted_labels:
+  (.host // "" | test("\\A[a-z0-9][a-z0-9-]*\\z"))
+  and (.alertname // "none" | test("\\A[a-z0-9][a-z0-9-]*\\z"))
+  and all(.[]; test("\\A[A-Za-z0-9:_.@/\\\\-]{0,255}\\z"));'
+
 query() {
-  curl -fsS --max-time 30 --get --data-urlencode "query=$1" "$PROMETHEUS_API/query" | jq -c '.data.result[].metric'
+  curl -fsS --max-time 30 --get --data-urlencode "query=$1" "$PROMETHEUS_API/query" |
+    jq -c "$trusted_labels"' .data.result[].metric | select(trusted_labels)'
 }
 
 directory_for() {
@@ -52,7 +58,7 @@ session_kept_for_a_day_after_last_use() {
 cd "$STATE_DIRECTORY"
 find . -name '*.agent-try-*' -mmin +1440 -delete
 if firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors "$PROMETHEUS_API/alerts" |
-  jq -c '[.data.alerts[] | select(.state == "firing")]'); then
+  jq -c "$trusted_labels"' [.data.alerts[] | select(.state == "firing" and (.labels | trusted_labels))]'); then
   rm -rf ./*/monitoring-*/
   forget_recovered_problems
 else

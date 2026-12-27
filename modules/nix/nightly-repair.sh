@@ -5,24 +5,20 @@ upgrade_failed() {
   case "$title" in
     *"was rolled back"* | *"rolling back did not fix it"*)
       meaning=$ROLLED_BACK_MEANING
-      detail=$ROLLED_BACK_DETAIL
       ;;
     *"failed before switching"*)
       meaning=$NOT_SWITCHED_MEANING
-      detail=$NOT_SWITCHED_DETAIL
       ;;
     *"did not change"*)
       meaning=$UNCHANGED_MEANING
-      detail=$UNCHANGED_DETAIL
       ;;
     *)
       meaning=$UNCLEAR_MEANING
-      detail=$UNCLEAR_DETAIL
       ;;
   esac
 
   message="$title. $meaning"
-  instructions="$UPGRADE_LOGS"$'\n'"$detail"$'\n'"$UPGRADE_RULES"
+  instructions=$UPGRADE_INSTRUCTIONS
 }
 
 flake_update_failed() {
@@ -38,9 +34,7 @@ flake_update_failed() {
     message=$OWN_UPDATE_FAILED
   fi
 
-  instructions=${FLAKE_UPDATE_INSTRUCTIONS//UPDATE_SCOPE/"$scope"}
-  instructions=${instructions//UPDATE_BRANCH/"${branch:-$NO_UPDATE_BRANCH_CREATED}"}
-  instructions=${instructions//SESSION_DIRECTORY/"$directory"}
+  instructions=${UPDATE_INSTRUCTIONS//UPDATE_SCOPE/"$scope"}
 }
 
 scope=$1
