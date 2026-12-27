@@ -5,7 +5,7 @@ Local model serving on the NAS, the only host that runs shared models. Consumer 
 | File | Owns |
 | --- | --- |
 | `llama-swap.nix` | The llama-swap aspect (`local-ai`): `codyos.localAi` options, service, llama-server command rendering, capacity router, systemd, firewall, Homepage card |
-| `audio.nix` | The `agent-voice` aspect (`agents`): speech models on helper servers, the speech-history service, its firewall port and backup |
+| `audio.nix` | The `agent-voice` aspect (`agents`): the speech-history service, its firewall port and backup |
 | `laya.nix` | The `laya` aspect: Laya gateway, Vega worker, training timer, label backup, and the `services.laya` options Karakeep triage reads |
 | `classifiers.nix` | Laya classifier definitions |
 | `_endpoint.nix` | Host and ports, also read by beast's clients |
