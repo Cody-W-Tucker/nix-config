@@ -1,12 +1,11 @@
 # llama-swap
 
-Local model serving on the NAS, the only host that runs shared models. Write it as NAS configuration: set llama-swap's own `settings` directly with plain `let` bindings, not new options.
+Local model serving on the NAS, the only host that runs shared models. Consumer aspects declare the models they need through `codyos.localAi.models` with `vramMb` and `evictCost` so the capacity router manages VRAM automatically.
 
 | File | Owns |
 | --- | --- |
-| `llama-swap.nix` | The llama-swap aspect (`local-ai`): service, llama-server command rendering, routing sets, systemd, firewall, Homepage card |
-| `_models.nix` | GGUF models: download pin and llama-server flags per model |
-| `audio.nix` | The `agent-voice` aspect (`agents`): speech models on helper servers, the speech-history service, its firewall port and backup |
+| `llama-swap.nix` | The llama-swap aspect (`local-ai`): `codyos.localAi` options, service, llama-server command rendering, capacity router, systemd, firewall, Homepage card |
+| `audio.nix` | The `agent-voice` aspect (`agents`): the speech-history service, its firewall port and backup |
 | `laya.nix` | The `laya` aspect: Laya gateway, Vega worker, training timer, label backup, and the `services.laya` options Karakeep triage reads |
 | `classifiers.nix` | Laya classifier definitions |
 | `_endpoint.nix` | Host and ports, also read by beast's clients |

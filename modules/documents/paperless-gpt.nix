@@ -13,7 +13,9 @@
     nixos =
       {
         config,
+        lib,
         mkNginxVhost,
+        pkgs,
         ...
       }:
 
@@ -25,6 +27,25 @@
         ];
       in
       {
+        codyos.localAi.models."glm-ocr-f16" = {
+          file = pkgs.fetchurl {
+            url = "https://huggingface.co/ggml-org/GLM-OCR-GGUF/resolve/65a42de1148dbed2297e922b5dbc7d9b70c36578/GLM-OCR-f16.gguf";
+            sha256 = "b06675e983db9593db78603b06f097e48c0cf078b37731c0a09612f4a249cf6f";
+          };
+          mmprojFile = pkgs.fetchurl {
+            url = "https://huggingface.co/ggml-org/GLM-OCR-GGUF/resolve/65a42de1148dbed2297e922b5dbc7d9b70c36578/mmproj-GLM-OCR-Q8_0.gguf";
+            sha256 = "9c4b58e33e316ed142eb5dcb41abec3844d3e6e5dc361ffb782c3fa9d175141f";
+          };
+          contextSize = 12000;
+          batchSize = 1024;
+          ubatchSize = 512;
+          ttl = 5;
+          gpuLayers = 999;
+          vramMb = 3500;
+          evictCost = 5;
+          extraArgs = lib.splitString " " "--samplers top_k --top-k 1 --temp 0 --repeat-penalty 1.1 --repeat-last-n 256 --cache-type-k q8_0 --fit off";
+        };
+
         codyos.homepage.cards.PaperlessGPT = {
           group = "Collect";
           order = 50;
