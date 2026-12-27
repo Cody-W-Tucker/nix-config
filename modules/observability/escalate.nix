@@ -44,31 +44,22 @@
               printf '**%s**%s' "$first" "''${1#"$first"}"
             }
 
-            create_session() {
-              jq -n --arg title "$1" --arg directory "$2" '{$title, location: {$directory}}' |
-                xargs -0 opencode-web-api api session.create --data |
-                jq -er .data.id
+            # Callers choose the IDs, so repeating a call never opens a second session or sends a prompt twice.
+            new_id() {
+              echo "$1_escalate_$(date +%s%N)"
             }
 
+            # shellcheck disable=SC2329 # Called through retry.
             prompt_session() {
-              jq -n --arg text "$2" '{$text, resume: true}' |
+              jq -n --arg id "$1" --arg title "$2" --arg directory "$3" '{$id, $title, location: {$directory}}' |
+                xargs -0 opencode-web-api api session.create --data >/dev/null &&
+                jq -n --arg id "$5" --arg text "$4" '{$id, $text, resume: true}' |
                 xargs -0 opencode-web-api api session.prompt --param "sessionID=$1" --data >/dev/null
             }
 
-            # Prints the session ID as soon as it is created, then prompts it; the exit status says whether the prompt landed.
-            open_session() {
-              local id
-              id=$(retry create_session "$1" "$2") || return 1
-              echo "$id"
-              retry prompt_session "$id" "$3"
-            }
-
-            handoff() {
-              if [ -n "$1" ]; then
-                echo "Escalated to an agent, working on it now: $(link "$1")"
-              else
-                echo "No agent session could be opened, so this one needs you."
-              fi
+            # hand_over <session> <title> <directory> <prompt>
+            hand_over() {
+              retry prompt_session "$@" "$(new_id msg)"
             }
           '';
 
@@ -80,9 +71,15 @@
                 echo "usage: escalate <directory> <message> <instructions>" >&2
                 exit 2
               fi
-              id=$(open_session "''${2%%. *}" "$1" "$2"$'\n\n'"$3") || id=""
-              retry inbox "$(bold_first_sentence "$2")"$'\n'"$(handoff "$id")"
-              [ -n "$id" ]
+              session=$(new_id ses)
+              status=0
+              outcome="Escalated to an agent, working on it now: $(link "$session")"
+              hand_over "$session" "''${2%%. *}" "$1" "$2"$'\n\n'"$3" || {
+                status=1
+                outcome="No agent could be reached, so this one needs you."
+              }
+              retry inbox "$(bold_first_sentence "$2")"$'\n'"$outcome"
+              exit "$status"
             '';
           };
 
@@ -91,13 +88,33 @@
             runtimeInputs = runtimeInputs ++ [
               pkgs.curl
               pkgs.findutils
+              pkgs.gnugrep
               config.programs.ssh.package
               config.systemd.package
             ];
             text = common + ''
+              # Every problem has a directory holding `handed` once the agent has it and `told` once Cody
+              # does. Each run does whatever is still missing. Beside it, `.try-*` marks each time an agent
+              # got the problem and `.stopped` when Cody last heard that agents no longer do.
+              here=${config.networking.hostName}
+              api=http://127.0.0.1:${toString config.services.prometheus.port}/api/v1
+
+              query() {
+                curl -fsS --max-time 30 --get --data-urlencode "query=$1" "$api/query" | jq -c '.data.result[].metric'
+              }
+
+              directory_for() {
+                jq -r '"\(.host)/\(.alertname)"' <<<"$1" | tr '\n' -
+                jq -cS . <<<"$1" | sha256sum | cut -c1-16
+              }
+
+              told_today() {
+                [ -n "$(find "$1" -name told -mmin -1440)" ]
+              }
+
               describe_unit() {
                 local description
-                if [ "$1" = ${config.networking.hostName} ]; then
+                if [ "$1" = "$here" ]; then
                   description=$(systemctl show --property=Description --value -- "$2") || true
                 else
                   description=$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$1" \
@@ -106,108 +123,123 @@
                 echo "''${description:-$2}"
               }
 
-              prometheus_up=1
-              if ! alerts=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors \
-                http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/alerts |
-                jq -c .data.alerts); then
-                alerts='[{"state":"firing","labels":{"alertname":"monitoring","host":"${config.networking.hostName}"},"annotations":{
-                  "message":"Monitoring on ${config.networking.hostName} has stopped answering. Other problems will go unnoticed until it is back."}}]'
-                prometheus_up=0
-              fi
-              firing=$(jq -c '[.[] | select(.state == "firing")]' <<<"$alerts")
+              tried_out() {
+                [ ! -e "$1/handed" ] && { [ -e "$1.stopped" ] ||
+                  [ "$(find "$host" -path "$1.try-*" -printf . | wc -c)" -ge 3 ]; }
+              }
 
-              if [ "$prometheus_up" = 1 ]; then
-                if steady_hosts=$(curl -fsS --max-time 30 -G \
-                  --data-urlencode 'query=count_over_time(node_load1[10m]) >= 9' \
-                  "http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/query" |
-                  jq -r '[.data.result[].metric.host] | unique | join(" ")') &&
-                  present_keys=$(curl -fsS --max-time 30 -G \
-                  --data-urlencode 'query=last_over_time(ALERTS[10m])' \
-                  "http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/query" |
-                  jq -c '.data.result[].metric | del(.__name__, .alertstate)' |
-                  while read -r metric; do
-                    printf ' %s/%s' "$(jq -r .host <<<"$metric")" "$(jq -cS . <<<"$metric" | sha256sum | cut -c1-16)"
-                  done); then
-                  monitoring_key=$(jq -cnS --arg host "${config.networking.hostName}" '{alertname: "monitoring", host: $host}' | sha256sum | cut -c1-16)
-                  rm -f "$STATE_DIRECTORY/${config.networking.hostName}/$monitoring_key"
-                  while read -r record; do
-                    rel=''${record#"$STATE_DIRECTORY"/}
-                    case " $steady_hosts " in
-                      *" ''${rel%%/*} "*)
-                        case "$present_keys" in
-                          *" $rel"*) ;;
-                          *) rm -f "$record" ;;
-                        esac
-                        ;;
-                    esac
-                  done < <(find "$STATE_DIRECTORY" -mindepth 2 -maxdepth 2 -type f)
+              cd "$STATE_DIRECTORY"
+              find . -name '*.try-*' -mmin +1440 -delete
+              if firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors "$api/alerts" |
+                jq -c '[.data.alerts[] | select(.state == "firing")]'); then
+                rm -rf ./*/monitoring-*/
+                # A problem is over once its host has reported steadily without it. A sleeping host or a
+                # Prometheus that just restarted says nothing either way.
+                if steady=$(query 'count_over_time(node_load1[10m]) >= 9' | jq -r .host) &&
+                  present=$(query 'last_over_time(ALERTS[10m])' | jq -c 'del(.__name__, .alertstate)' |
+                    while read -r labels; do directory_for "$labels"; done); then
+                  for host in $steady; do
+                    for problem in "$host"/*/; do
+                      grep -qxF -- "''${problem%/}" <<<"$present" || rm -rf -- "$problem"
+                    done
+                  done
                 fi
+              else
+                firing=$(jq -nc --arg host "$here" '[{labels: {alertname: "monitoring", $host}, annotations: {
+                  message: "Monitoring on \($host) has stopped answering. Other problems will go unnoticed until it is back."}}]')
               fi
 
-              mapfile -t hosts < <(jq -r '[.[].labels.host] | unique[]' <<<"$firing")
-              failed=0
-              for host in "''${hosts[@]}"; do
-                seen="$STATE_DIRECTORY/$host"
-                mkdir -p "$seen"
-                session=$(find "$seen" -type f -size +0 -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2- | xargs -r cat)
-                new=() notes="" problems="" tasks="" title="" fresh=0
+              status=0
+              for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
+                # The session outlives its problems by a day, so one that keeps coming back stays in it.
+                mkdir -p "$host"
+                if [ -z "$(find "$host" -mindepth 1 \( -type d -o -name session -mmin -1440 \))" ]; then
+                  new_id ses > "$host/session"
+                fi
+                session=$(<"$host/session")
+                open=() messages=() waiting=() title="" problems="" tasks="" stopped=() stopped_notes=""
 
                 while read -r alert; do
-                  key=$(jq -cS .labels <<<"$alert" | sha256sum | cut -c1-16)
+                  problem=$(directory_for "$(jq -c .labels <<<"$alert")")
+                  if [ ! -d "$problem" ]; then
+                    find "$host" -path "$problem.stopped" -mmin +1440 -delete
+                    mkdir "$problem"
+                  fi
+                  if [ -e "$problem/handed" ] && told_today "$problem"; then
+                    continue
+                  fi
+                  if tried_out "$problem" && [ -n "$(find "$host" -path "$problem.stopped" -mmin -1440)" ]; then
+                    continue
+                  fi
+
                   message=$(jq -r .annotations.message <<<"$alert")
                   unit=$(jq -r '.labels.name // empty' <<<"$alert")
                   if [ -n "$unit" ]; then
                     message=''${message//UNIT_DESCRIPTION/$(describe_unit "$host" "$unit")}
                   fi
-
-                  if [ -n "$(tail -c 1 "$seen/$key" 2>/dev/null)" ]; then
-                    if [ -n "$(find "$seen/$key" -mmin +1440)" ]; then
-                      if retry inbox "Still broken: $(bold_first_sentence "$message")"$'\n'"$(handoff "$(cat "$seen/$key")")"; then
-                        touch "$seen/$key"
-                      else
-                        failed=1
-                      fi
+                  if tried_out "$problem"; then
+                    stopped+=("$problem")
+                    if [ -e "$problem.stopped" ]; then
+                      stopped_notes+="Still broken: "
                     fi
+                    stopped_notes+="$(bold_first_sentence "$message")"$'\n'
                     continue
                   fi
-
-                  new+=("$key")
-                  if [ ! -e "$seen/$key" ] || [ -n "$(find "$seen/$key" -mmin +1440 2>/dev/null)" ]; then
-                    fresh=1
-                  fi
-                  title=''${title:-''${message%%. *}}
-                  notes+="$(bold_first_sentence "$message")"$'\n'
-                  problems+="$message"$'\n'
-                  task=$(jq -r '.annotations.task // empty' <<<"$alert")
-                  if [ -n "$task" ] && [[ "$tasks" != *"$task"* ]]; then
-                    tasks+="$task"$'\n'
+                  open+=("$problem")
+                  messages+=("$message")
+                  if [ ! -e "$problem/handed" ]; then
+                    waiting+=("$problem")
+                    title=''${title:-''${message%%. *}}
+                    problems+="$message"$'\n'
+                    task=$(jq -r '.annotations.task // empty' <<<"$alert")
+                    if [ -n "$task" ] && [[ "$tasks" != *"$task"* ]]; then
+                      tasks+="$task"$'\n'
+                    fi
                   fi
                 done < <(jq -c --arg host "$host" '.[] | select(.labels.host == $host)' <<<"$firing")
 
-                [ "''${#new[@]}" -gt 0 ] || continue
-                prompt="$problems$tasks"$'\n'${lib.escapeShellArg cfg.protocol}
-                prompted=1
-                if [ -z "$session" ] || ! retry prompt_session "$session" "$prompt"; then
-                  prompted=0
-                  if session=$(open_session "$title" /etc/nixos "$prompt"); then
-                    prompted=1
+                outcome="Escalated to an agent, working on it now: $(link "$session")"
+                if [ "''${#waiting[@]}" -gt 0 ]; then
+                  if hand_over "$session" "$title" /etc/nixos "$problems$tasks"$'\n'${lib.escapeShellArg cfg.protocol}; then
+                    touch "$host/session"
+                    for problem in "''${waiting[@]}"; do
+                      touch "$problem/handed" "$problem.try-$(date +%s)"
+                      rm -f "$problem/told"
+                    done
+                  else
+                    status=1
+                    outcome="No agent could be reached yet. The link follows once one starts."
                   fi
                 fi
-                for key in "''${new[@]}"; do
-                  printf %s "$session" > "$seen/$key"
-                  if [ "$prompted" = 0 ] && [ -n "$session" ]; then
-                    printf '\n' >> "$seen/$key"
+
+                notes="" due=()
+                for i in "''${!open[@]}"; do
+                  problem=''${open[i]}
+                  if told_today "$problem"; then
+                    continue
                   fi
+                  due+=("$problem")
+                  if [ -e "$problem/told" ]; then
+                    notes+="Still broken: "
+                  fi
+                  notes+="$(bold_first_sentence "''${messages[i]}")"$'\n'
                 done
-                if { [ -n "$session" ] || [ "$fresh" = 1 ]; } && ! retry inbox "$notes$(handoff "$session")"; then
-                  # Age the records so the next run sends the message again without a second session.
-                  for key in "''${new[@]}"; do
-                    touch --date="25 hours ago" "$seen/$key"
-                  done
-                  failed=1
+                if [ -n "$notes" ]; then
+                  notes+="$outcome"$'\n'
+                fi
+                if [ -n "$stopped_notes" ]; then
+                  notes+="''${stopped_notes}This keeps coming back after being fixed, so it needs you: $(link "$session")"
+                fi
+                if [ -n "$notes" ]; then
+                  if retry inbox "''${notes%$'\n'}"; then
+                    for problem in "''${due[@]}"; do touch "$problem/told"; done
+                    for problem in "''${stopped[@]}"; do touch "$problem.stopped" "$host/session"; done
+                  else
+                    status=1
+                  fi
                 fi
               done
-              [ "$failed" = 0 ]
+              exit "$status"
             '';
           };
         in
