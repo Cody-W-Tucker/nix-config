@@ -104,7 +104,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"postgresqlBackup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) <= bool time()))",
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"postgresqlBackup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"} <= time()) or vector(0)) > bool time()-93600))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -185,7 +185,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"langfuse-postgres-backup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) <= bool time()))",
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"langfuse-postgres-backup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"} <= time()) or vector(0)) > bool time()-93600))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -266,7 +266,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"langfuse-clickhouse-backup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) <= bool time()))",
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"langfuse-clickhouse-backup.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"} <= time()) or vector(0)) > bool time()-93600))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -347,7 +347,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"backup-exports.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) > bool time()-93600) * (scalar(max(restic_backup_timestamp{host=\"nas\"}) or vector(0)) <= bool time()))",
+          "expr": "vector((scalar(max(node_systemd_unit_state{host=\"nas\",name=\"backup-exports.service\",state=\"failed\"}) or vector(1)) == bool 0) * (scalar(max(restic_backup_timestamp{host=\"nas\"} <= time()) or vector(0)) > bool time()-93600))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -1157,7 +1157,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "vector((scalar(min(restic_check_success{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) == bool 1) * (scalar(min(up{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) == bool 1) * (scalar(max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) > bool time()-93600) * (scalar(max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) <= bool time()) * (scalar(max(node_systemd_unit_state{host=\"nas\",job=\"server\",name=\"restic-backups-nas-files.service\",state=\"failed\"}) or vector(1)) == bool 0))",
+          "expr": "vector((scalar(min(restic_check_success{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) == bool 1) * (scalar(min(up{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"}) or vector(0)) == bool 1) * (scalar(max(restic_backup_timestamp{host=\"nas\",job=\"restic\",instance=\"127.0.0.1:9753\"} <= time()) or vector(0)) > bool time()-93600) * (scalar(max(node_systemd_unit_state{host=\"nas\",job=\"server\",name=\"restic-backups-nas-files.service\",state=\"failed\"}) or vector(1)) == bool 0))",
           "instant": true,
           "range": false,
           "refId": "A"
