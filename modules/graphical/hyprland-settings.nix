@@ -247,7 +247,7 @@
           (rule "class" "^(kitty)$" { no_blur = true; })
           (rule "class" "^(kitty)$" { opacity = "1.0 1.0 1.0 override"; })
           (rule "initial_class" "^(Chromium-browser)$" { tile = true; })
-          (rule "class" "^(feishin|chrome-(www\\.youtube\\.com|audiobooks\\.${lib.escapeRegex domain})__.*)$"
+          (rule "class" "^(feishin|chrome-(www\\.youtube\\.com|(audiobooks|media)\\.${lib.escapeRegex domain})__.*)$"
             {
               workspace = "special:media";
             }

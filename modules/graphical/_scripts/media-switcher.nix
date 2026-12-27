@@ -6,6 +6,7 @@
 
 let
   audiobooks = "audiobooks.${domain}";
+  jellyfin = "media.${domain}";
   books = "library/3c19c26d-a72b-4f81-a49e-f361ca3c1b5b";
   podcasts = "library/408d3173-5ea0-4998-9dd0-dcf1fc80c360/latest";
 
@@ -38,18 +39,21 @@ pkgs.writeShellApplication {
         "📚 Books"
         "🎙️ Podcasts"
         "🎵 Music"
+        "🎬 Movies & TV"
         "📺 YouTube"
       ];
       classes = {
         "📚 Books" = webClass audiobooks books;
         "🎙️ Podcasts" = webClass audiobooks podcasts;
         "🎵 Music" = "feishin";
+        "🎬 Movies & TV" = "chrome-${jellyfin}__.*";
         "📺 YouTube" = "chrome-www.youtube.com__.*";
       };
       commands = {
         "📚 Books" = "${webApp}https://${audiobooks}/${books}";
         "🎙️ Podcasts" = "${webApp}https://${audiobooks}/${podcasts}";
         "🎵 Music" = "feishin";
+        "🎬 Movies & TV" = "${webApp}https://${jellyfin}";
         "📺 YouTube" = "${webApp}https://www.youtube.com/";
       };
     }}
