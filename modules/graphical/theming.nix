@@ -40,7 +40,7 @@
             waybar.enable = false;
             hyprlock.image.enable = false;
             fzf.enable = false;
-            rofi.fonts.enable = false;
+            rofi.enable = false;
             firefox.profileNames = [ "default" ];
             zen-browser.profileNames = [ "Default Profile" ];
             kitty.fonts.override.size = 16;

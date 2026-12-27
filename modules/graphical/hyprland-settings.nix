@@ -22,56 +22,63 @@
 
       focusOrRun = appClass: cmd: lua ''hl.dsp.exec_cmd("focus-or-run '${appClass}' '${cmd}'")'';
 
-      mkBind = key: action: options: {
+      mkBind = options: key: description: action: {
         _args = [
           key
           action
-        ]
-        ++ lib.optionals (options != null) [ options ];
+          ({ inherit description; } // options)
+        ];
       };
 
       execBindWith =
-        options: key: cmd:
-        mkBind key (exec cmd) options;
-      execBind = execBindWith null;
+        options: key: description: cmd:
+        mkBind options key description (exec cmd);
+      execBind = execBindWith { };
       repeatingBind = execBindWith {
         locked = true;
         repeating = true;
       };
       lockedBind = execBindWith { locked = true; };
-      actionBind = key: action: mkBind key action null;
+      actionBind = mkBind { };
 
-      mouseBind = key: action: mkBind key action { mouse = true; };
+      mouseBind = mkBind { mouse = true; };
 
       binds = [
-        (mouseBind "${mainMod} + mouse:272" (lua "hl.dsp.window.drag()"))
-        (mouseBind "${mainMod} + mouse:273" (lua "hl.dsp.window.resize()"))
-        (execBind "${mainMod} + Q" terminal)
-        (actionBind "${mainMod} + 0" (focusOrRun "zen-beta" browser))
-        (execBind "${mainMod} + SHIFT + Return" "[workspace special:ai] ${webApp}=https://grok.com/")
-        (execBind "${mainMod} + Tab" "rofi-launcher")
-        (execBind "${mainMod} + V" "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
-        (execBind "${mainMod} + SHIFT + Tab" "media-switcher")
-        (execBind "${mainMod} + BackSpace" "rofi -show calc -modi calc -no-show-match -no-sort -calc-command 'echo -n \"{result}\" | wl-copy'")
-        (execBind "${mainMod} + S" "PATH=${lib.makeBinPath [ pkgs.grim ]}:$PATH ${lib.getExe pkgs.normcap}")
-        (execBind "${mainMod} + SHIFT + S" "${lib.getExe pkgs.grimblast} copy area")
-        (execBind "${mainMod} + mouse:274" "${pkgs.lib.getExe pkgs.hyprpicker} -a")
-        (actionBind "${mainMod} + W" (lua "hl.dsp.window.close()"))
-        (actionBind "${mainMod} + F" (
+        (mouseBind "${mainMod} + mouse:272" "Drag window" (lua "hl.dsp.window.drag()"))
+        (mouseBind "${mainMod} + mouse:273" "Resize window" (lua "hl.dsp.window.resize()"))
+        (execBind "${mainMod} + Q" "Terminal" terminal)
+        (actionBind "${mainMod} + 0" "Zen browser" (focusOrRun "zen-beta" browser))
+        (execBind "${mainMod} + SHIFT + Return" "Grok" "[workspace special:ai] ${webApp}=https://grok.com/")
+        (execBind "${mainMod} + Tab" "App launcher" "rofi-launcher")
+        (execBind "${mainMod} + V" "Clipboard history" "clipboard-history")
+        (execBind "${mainMod} + SHIFT + Tab" "Media switcher" "media-switcher")
+        (execBind "${mainMod} + K" "Search keybindings" "keybindings")
+        (execBind "${mainMod} + R" "Set a reminder" "reminder")
+        (execBind "${mainMod} + SHIFT + P" "Power menu" "power-menu")
+        (execBind "${mainMod} + BackSpace" "Calculator"
+          "rofi -show calc -modi calc -no-show-match -no-sort -calc-command 'echo -n \"{result}\" | wl-copy'"
+        )
+        (execBind "${mainMod} + S" "Copy text from the screen (OCR)"
+          "PATH=${lib.makeBinPath [ pkgs.grim ]}:$PATH ${lib.getExe pkgs.normcap}"
+        )
+        (execBind "${mainMod} + SHIFT + S" "Screenshot a region" "${lib.getExe pkgs.grimblast} copy area")
+        (execBind "${mainMod} + mouse:274" "Pick a color" "${pkgs.lib.getExe pkgs.hyprpicker} -a")
+        (actionBind "${mainMod} + W" "Close window" (lua "hl.dsp.window.close()"))
+        (actionBind "${mainMod} + F" "Fullscreen" (
           lua ''hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })''
         ))
-        (actionBind "${mainMod} + H" (lua ''hl.dsp.focus({ direction = "l" })''))
-        (actionBind "${mainMod} + SHIFT + H" (
+        (actionBind "${mainMod} + H" "Focus left" (lua ''hl.dsp.focus({ direction = "l" })''))
+        (actionBind "${mainMod} + SHIFT + H" "Move window to previous workspace" (
           lua ''hl.dsp.window.move({ workspace = "-1", follow = true })''
         ))
-        (actionBind "${mainMod} + L" (lua ''hl.dsp.focus({ direction = "r" })''))
-        (actionBind "${mainMod} + SHIFT + L" (
+        (actionBind "${mainMod} + L" "Focus right" (lua ''hl.dsp.focus({ direction = "r" })''))
+        (actionBind "${mainMod} + SHIFT + L" "Move window to next workspace" (
           lua ''hl.dsp.window.move({ workspace = "+1", follow = true })''
         ))
-        (actionBind "${mainMod} + Return" (lua ''hl.dsp.workspace.toggle_special("ai")''))
-        (actionBind "${mainMod} + D" (lua ''hl.dsp.workspace.toggle_special("dev")''))
-        (actionBind "${mainMod} + E" (lua ''hl.dsp.workspace.toggle_special("think")''))
-        (actionBind "${mainMod} + Y" (lua ''
+        (actionBind "${mainMod} + Return" "AI workspace" (lua ''hl.dsp.workspace.toggle_special("ai")''))
+        (actionBind "${mainMod} + D" "Dev workspace" (lua ''hl.dsp.workspace.toggle_special("dev")''))
+        (actionBind "${mainMod} + E" "Think workspace" (lua ''hl.dsp.workspace.toggle_special("think")''))
+        (actionBind "${mainMod} + Y" "Media workspace" (lua ''
           function()
             local media = hl.get_workspace("special:media")
             if media and (media.windows > 0 or media.visible) then
@@ -80,27 +87,27 @@
               hl.exec_cmd("media-switcher")
             end
           end''))
-        (execBind "${mainMod} + P" "pkill -SIGUSR1 waybar")
-        (execBind "${mainMod} + Escape" "hex dictation toggle")
-        (execBind "${mainMod} + SHIFT + Escape" "hex paste-last")
-        (execBind "${mainMod} + CTRL + Escape" "hex dictation toggle --raw")
-        (execBind "${mainMod} + ALT + Escape" "hex dictation cancel")
-        (actionBind "${mainMod} + A" (lua ''hl.dsp.global("anomaly.hex:capture")''))
-        (execBind "${mainMod} + M" "hex meetings record")
-        (execBind "${mainMod} + SHIFT + M" "hex meetings stop")
+        (execBind "${mainMod} + P" "Hide or show the bar" "pkill -SIGUSR1 waybar")
+        (execBind "${mainMod} + Escape" "Dictate" "hex dictation toggle")
+        (execBind "${mainMod} + SHIFT + Escape" "Paste last dictation" "hex paste-last")
+        (execBind "${mainMod} + CTRL + Escape" "Dictate without cleanup" "hex dictation toggle --raw")
+        (execBind "${mainMod} + ALT + Escape" "Cancel dictation" "hex dictation cancel")
+        (actionBind "${mainMod} + A" "Annotate the screen" (lua ''hl.dsp.global("anomaly.hex:capture")''))
+        (execBind "${mainMod} + M" "Record a meeting" "hex meetings record")
+        (execBind "${mainMod} + SHIFT + M" "Stop recording the meeting" "hex meetings stop")
       ];
 
       mediaBinds = [
-        (repeatingBind "XF86AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")
-        (repeatingBind "XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
-        (repeatingBind "XF86AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
-        (repeatingBind "XF86AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
-        (repeatingBind "XF86MonBrightnessUp" "brightnessctl -e4 -n2 set 5%+")
-        (repeatingBind "XF86MonBrightnessDown" "brightnessctl -e4 -n2 set 5%-")
-        (lockedBind "XF86AudioNext" "playerctl next")
-        (lockedBind "XF86AudioPause" "playerctl play-pause")
-        (lockedBind "XF86AudioPlay" "playerctl play-pause")
-        (lockedBind "XF86AudioPrev" "playerctl previous")
+        (repeatingBind "XF86AudioRaiseVolume" "Volume up" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")
+        (repeatingBind "XF86AudioLowerVolume" "Volume down" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
+        (repeatingBind "XF86AudioMute" "Mute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+        (repeatingBind "XF86AudioMicMute" "Mute microphone" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
+        (repeatingBind "XF86MonBrightnessUp" "Brightness up" "brightnessctl -e4 -n2 set 5%+")
+        (repeatingBind "XF86MonBrightnessDown" "Brightness down" "brightnessctl -e4 -n2 set 5%-")
+        (lockedBind "XF86AudioNext" "Next track" "playerctl next")
+        (lockedBind "XF86AudioPause" "Pause" "playerctl play-pause")
+        (lockedBind "XF86AudioPlay" "Play or pause" "playerctl play-pause")
+        (lockedBind "XF86AudioPrev" "Previous track" "playerctl previous")
       ];
 
       rule =
@@ -135,8 +142,10 @@
             ws = toString (i + 1);
           in
           [
-            (actionBind "${mainMod} + code:1${toString i}" (lua ''hl.dsp.focus({ workspace = "${ws}" })''))
-            (actionBind "${mainMod} + SHIFT + code:1${toString i}" (
+            (actionBind "${mainMod} + code:1${toString i}" "Workspace ${ws}" (
+              lua ''hl.dsp.focus({ workspace = "${ws}" })''
+            ))
+            (actionBind "${mainMod} + SHIFT + code:1${toString i}" "Move window to workspace ${ws}" (
               lua ''hl.dsp.window.move({ workspace = "${ws}" })''
             ))
           ]
@@ -252,7 +261,7 @@
           "^(.*is sharing (your screen|a window).)$"
         ];
 
-        layer_rule = rule "namespace" "^waybar$" {
+        layer_rule = rule "namespace" "^(waybar|rofi)$" {
           blur = true;
           ignore_alpha = 0.3;
         };

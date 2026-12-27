@@ -63,7 +63,7 @@ pkgs.writeShellApplication {
         | awk 'FILENAME != "-" { picks[$0]++; next } { print picks[$0] + 0 "\t" $0 }' "$history" - \
         | sort -s -t $'\t' -k1,1nr \
         | cut -f2- \
-        | rofi -dmenu -i -p 'Media' -theme-str 'imagebox { enabled: false; width: 0px; } window { height: 420px; }'
+        | rofi -dmenu -i -p 'Media' -theme-str 'element-icon { enabled: false; }'
     ) || exit 0
     [[ -n "$choice" ]] || exit 0
 

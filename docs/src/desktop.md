@@ -6,13 +6,18 @@ A dark Catppuccin Mocha theme applies across the desktop, browsers, terminals an
 
 ## Launch
 
+The app launcher is a compact Spotlight-style panel in the upper third of the screen with a blue accent. The calculator, media switcher, keybinding search and reminders use the same panel. Rofi's own entries, Qt settings, Kvantum and the KDE Connect Indicator are hidden from it.
+
 | Keys | Action |
 | --- | --- |
 | `SUPER + Tab` | App launcher (focuses an already open app instead of starting a second copy) |
 | `SUPER + Q` | Kitty terminal |
 | `SUPER + 0` | Zen browser (focuses if already open) |
-| `SUPER + V` | Clipboard history; picking an entry copies it |
+| `SUPER + V` | Clipboard history with a large preview of the selected text or image; Enter copies it, Shift+Enter pastes it into the focused window, and Shift+Delete removes it |
 | `SUPER + Shift + Tab` | Media switcher; see [Movies, music and books](media.md#pick-media-from-the-keyboard-on-beast) |
+| `SUPER + K` | Search keybindings generated from the Hyprland binds; Enter runs the selected one |
+| `SUPER + R` | Quick reminder: enter "30 check the oven" or "2h call back" for a notification then, or "clear" to cancel all; pending reminders are listed |
+| `SUPER + Shift + P` | Power menu with big icons for lock, suspend, log out, reboot and shut down; also in the launcher, for example by typing "reboot" |
 | `SUPER + Backspace` | Calculator; copies the result to the clipboard |
 
 ## Windows and workspaces
@@ -44,8 +49,9 @@ The bar is a flat, translucent strip blurred over the desktop.
 - **Left:** workspaces with window icons, next Google Calendar meeting (click to join) and AI usage.
 - **Center:** stay-awake, Tailscale and remote-session indicators, the update badge, then the notification bell (left-click for history), clock and weather.
 - **Right:** privacy indicators, media, volume, temperature, CPU, memory and disk.
-- Stay awake stays hidden until hovered while off. It turns yellow while it keeps the screen from locking, and clicking it toggles it.
-- Tailscale stays hidden while connected until hovered. It turns blue through an exit node and red when stopped or not answering.
+- Stay awake stays visible while it is on and turns yellow. While off, it appears only in the notification bell drawer, and clicking it toggles it.
+- Hovering the notification bell slides stay awake and Tailscale out to the left of the bell.
+- Tailscale stays visible while stopped or through an exit node, in red or blue. While connected, it appears only in the bell drawer.
 - The Tailscale tooltip names the host, its Tailscale IP and the online peer count. Left-click opens the status in Kitty; right-click refreshes it.
 - A red remote-session icon appears only while an inbound SSH connection is open. Its tooltip names each peer.
 - An update badge appears in the center when main has commits this system has not run yet. Hovering it says how many commits are waiting and lists the newest five.

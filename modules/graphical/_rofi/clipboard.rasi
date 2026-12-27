@@ -1,0 +1,76 @@
+@import "base"
+
+window {
+  width: 1200px;
+  location: center;
+  background-color: @glass;
+  border: 2px;
+  border-color: @teal;
+  border-radius: 24px;
+}
+mainbox {
+  padding: 36px;
+  spacing: 26px;
+  children: [ inputbar, split, message ];
+}
+inputbar {
+  margin: 0 200px;
+  padding: 16px 28px;
+  spacing: 14px;
+  background-color: @raised;
+  border-radius: 100px;
+  children: [ prompt, entry ];
+}
+prompt {
+  text-color: @teal;
+}
+split {
+  orientation: horizontal;
+  spacing: 22px;
+  children: [ listview, preview ];
+}
+listview {
+  columns: 1;
+  lines: 7;
+  spacing: 6px;
+  fixed-height: true;
+}
+element {
+  padding: 10px 16px;
+  background-color: @card;
+  border: 2px;
+  border-color: transparent;
+  border-radius: 12px;
+  children: [ element-text ];
+}
+element-text {
+  vertical-align: 0;
+}
+element selected {
+  background-color: @raised;
+  border-color: @teal;
+}
+preview {
+  orientation: vertical;
+  width: 540px;
+  expand: false;
+  padding: 22px;
+  spacing: -490px;
+  background-color: @card;
+  border-radius: 12px;
+  children: [ textbox-current-entry, icon-current-entry ];
+}
+textbox-current-entry {
+  expand: true;
+  text-color: @foreground;
+  vertical-align: 0;
+}
+icon-current-entry {
+  size: 490px;
+  expand: false;
+  horizontal-align: 0.5;
+  vertical-align: 0;
+}
+textbox {
+  horizontal-align: 0.5;
+}

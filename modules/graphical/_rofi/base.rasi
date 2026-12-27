@@ -1,0 +1,39 @@
+@import "colors"
+
+* {
+  background-color: transparent;
+  text-color: @foreground;
+  margin: 0;
+  padding: 0;
+  spacing: 0;
+}
+prompt {
+  vertical-align: 0.5;
+}
+entry {
+  cursor: text;
+  placeholder: "Search";
+  placeholder-color: @muted;
+  vertical-align: 0.5;
+}
+textbox {
+  text-color: @muted;
+}
+listview {
+  cycle: true;
+  dynamic: true;
+  fixed-height: false;
+  scrollbar: false;
+}
+element {
+  cursor: pointer;
+}
+element-icon {
+  cursor: inherit;
+}
+element-text {
+  cursor: inherit;
+  highlight: none;
+  text-color: inherit;
+  vertical-align: 0.5;
+}
