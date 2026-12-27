@@ -47,7 +47,7 @@ Special workspaces toggle over your current view. `SUPER + Return` (Perplexity),
 The bar is a flat, translucent strip blurred over the desktop.
 
 - **Left:** workspaces with window icons, next Google Calendar meeting (click to join) and AI usage.
-- **Center:** stay-awake, Tailscale and remote-session indicators, the update badge, then the notification bell (left-click for history), clock and weather.
+- **Center:** remote-session, stay-awake and Tailscale indicators, the notification bell (left-click for history), clock, weather and the update badge.
 - **Right:** privacy indicators, media, volume, temperature, CPU, memory and disk.
 - Stay awake stays visible while it is on and turns yellow. While off, it fades in to the left of the notification bell when the pointer is over the middle of the bar, and clicking it toggles it.
 - Tailscale stays visible while stopped or through an exit node, in red or blue. While connected, it fades in the same way. Both keep their space while hidden, so nothing on the bar moves.
