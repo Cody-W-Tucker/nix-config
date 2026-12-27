@@ -56,6 +56,15 @@
         );
       in
       {
+        codyos.escalate = {
+          handledUnits = [ "(restic-backups-nas-files|postgresqlBackup)[.]service" ];
+          problems.backup-failed = {
+            when = ''max by (host) (node_systemd_unit_state{state="failed", name=~"(restic-backups-nas-files|postgresqlBackup)[.]service"}) == 1'';
+            message = ''Last night's NAS backup failed. No new snapshot was saved{{ with query "(time() - max(restic_backup_timestamp)) / 3600" }}, so the latest one is {{ . | first | value | printf "%.0f" }} hours old{{ end }}.'';
+            task = "If the backup needs rerunning after the fix, give me the command.";
+          };
+        };
+
         sops.secrets."restic-nas-password" = { };
 
         services = {
