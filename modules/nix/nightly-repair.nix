@@ -47,6 +47,7 @@
               ${config.codyos.escalate.protocol}
             '';
 
+            NO_UPDATE_BRANCH_CREATED = "none was created";
             OWN_UPDATE_FAILED = updateFailed "your own projects";
             UPSTREAM_UPDATE_FAILED = updateFailed "upstream packages";
             FLAKE_UPDATE_INSTRUCTIONS = lib.trim ''

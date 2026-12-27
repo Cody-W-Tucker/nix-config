@@ -39,7 +39,7 @@ flake_update_failed() {
   fi
 
   instructions=${FLAKE_UPDATE_INSTRUCTIONS//UPDATE_SCOPE/"$scope"}
-  instructions=${instructions//UPDATE_BRANCH/"${branch:-none was created}"}
+  instructions=${instructions//UPDATE_BRANCH/"${branch:-$NO_UPDATE_BRANCH_CREATED}"}
   instructions=${instructions//SESSION_DIRECTORY/"$directory"}
 }
 
