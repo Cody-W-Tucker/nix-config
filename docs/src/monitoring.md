@@ -14,7 +14,7 @@ Backup panels stay empty whenever the NAS backup disk is unmounted.
 
 ## System health and unresolved failures
 
-When something breaks, an agent starts on it and you get one Inbox message with a link to follow along. A failed NAS backup raises that message straight away; another failed service or a degraded system waits an hour first. A host that stops reporting raises it after 15 minutes. If Prometheus itself does not answer for five minutes, you get the same kind of message, since nothing else could be detected until it returns. One session serves a host at a time, so a further problem there joins it instead of opening another. A problem still there a day later is announced again as “Still broken.” If no agent can be reached, the message says so and the link follows once one starts. If the same problem keeps coming back after an agent has tried it, the message says it needs you.
+When something breaks, an agent starts on it and you get one Inbox message with a link to follow along. A failed NAS backup raises that message straight away; another failed service or a degraded system waits an hour first. If the NAS stops reporting its health, you hear after 15 minutes; `beast` going quiet is ignored because it is often just off. If Prometheus itself does not answer for five minutes, you get the same kind of message, since nothing else could be detected until it returns. One session serves a host at a time, so a further problem there joins it instead of opening another. A problem still there a day later is announced again as “Still broken.” If the same problem returns after three tries in a day, the agent is not asked again and the message says it needs you. If no agent can be reached, the message says so and the link follows once one starts.
 
 `runtime-truth` watches system state across three touchpoints so broken updates and silent failures do not slip past you:
 
@@ -35,4 +35,5 @@ Both hosts record every new non-local outbound connection and every NAS DNS quer
 - [Langfuse trace server](../../modules/ai/langfuse/langfuse.nix)
 - [Outbound egress audit](../../modules/observability/egress-audit.nix)
 - [System health and failure tracking](../../modules/observability/runtime-truth.nix)
+- [Journal log shipping](../../modules/observability/logging.nix)
 - [Agent escalation for host problems](../../modules/observability/escalate.nix)
