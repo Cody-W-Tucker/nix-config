@@ -34,13 +34,10 @@ listview {
 element {
   padding: 10px 14px;
   spacing: 16px;
-  border: 0 0 0 3px;
-  border-color: transparent;
   border-radius: 8px;
 }
 element selected {
   background-color: @raised;
-  border-color: @blue;
 }
 element-icon {
   size: 32px;
