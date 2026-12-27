@@ -20,10 +20,10 @@
       ];
 
       playbook.needs = {
-        agents.experience = "Coding agents work on my system and my projects with me.";
+        harness.experience = "Coding agents work on my system and my projects with me.";
         agents-anywhere = {
           experience = "I code with agents at the desk, from my phone through the OpenCode app or overnight while I sleep, on whichever subscription has usage left.";
-          partOf = "agents";
+          partOf = "harness";
           servedBy = [
             "programs.opencode"
             "programs.claude-code"
@@ -39,7 +39,7 @@
         };
         agents-checked = {
           experience = "Agents follow the same rules in every project and deliver each change as a pull request.";
-          partOf = "agents";
+          partOf = "harness";
           servedBy = [
             "programs.playbook"
             "home.packages.playbook-harness"
@@ -50,14 +50,14 @@
         };
         agents-verified = {
           experience = "Every change is reviewed and tested in the background before it can merge, so problems get caught before they reach me.";
-          partOf = "agents";
+          partOf = "harness";
           servedBy = [
             "systemd.user.services.no-mistakes-daemon"
           ];
         };
         agents-learn = {
           experience = "What agents learned in past sessions comes back in later ones, and they tell me when the system gets in their way.";
-          partOf = "agents";
+          partOf = "harness";
           servedBy = [
             "home.packages.deja-vu"
             "home.packages.sqlite"
@@ -68,7 +68,7 @@
         };
         agents-vision = {
           experience = "I draft and refine a project's vision with an agent on an interactive review board.";
-          partOf = "agents";
+          partOf = "harness";
           servedBy = [
             "home.packages.acpx"
             "home.packages.lavish-axi"

@@ -5,7 +5,7 @@
   den.aspects.hindsight = {
     meta.need = {
       experience = "Cody's and Jordan's Hermes remember past conversations, and I can browse what they keep.";
-      partOf = "local-ai";
+      partOf = "context";
     };
 
     nixos =

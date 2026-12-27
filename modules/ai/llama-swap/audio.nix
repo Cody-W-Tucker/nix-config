@@ -1,5 +1,12 @@
 {
-  den.aspects.llama-swap.nixos =
+  den.aspects.agent-voice = {
+    meta.need = {
+      experience = "Agents transcribe voice notes and speak back on my own hardware.";
+      partOf = "agents";
+      servedBy = [ "systemd.services.speech-history" ];
+    };
+
+    nixos =
     {
       config,
       lib,
@@ -129,5 +136,14 @@
           };
         };
       };
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ endpoint.speechHistoryPort ];
+
+      nas.backups.sqlite = [
+        {
+          name = "speech-history";
+          source = "/var/lib/llama-swap/speech-history/history.sqlite";
+        }
+      ];
     };
+  };
 }

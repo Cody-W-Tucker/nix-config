@@ -23,7 +23,7 @@
     {
       playbook.needs.hermes-cody = {
         experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
-        partOf = "local-ai";
+        partOf = "agents";
         servedBy = [ "home.packages.hermes-desktop" ];
       };
 

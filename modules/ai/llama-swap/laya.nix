@@ -1,5 +1,19 @@
+{ den, ... }:
 {
-  den.aspects.llama-swap.nixos =
+  den.aspects.nas.includes = [ den.aspects.laya ];
+
+  den.aspects.laya = {
+    meta.need = {
+      experience = "Local classifiers route and score items without sending everything to a cloud model.";
+      servedBy = [
+        "systemd.services.laya"
+        "systemd.services.laya-train"
+        "systemd.timers.laya-train"
+        "environment.systemPackages.laya-feedback"
+      ];
+    };
+
+    nixos =
     {
       config,
       lib,
@@ -242,6 +256,13 @@
             };
           };
         };
+        nas.backups.sqlite = [
+          {
+            name = "laya-labels";
+            source = "/var/lib/laya/labels.sqlite";
+          }
+        ];
       };
     };
+  };
 }

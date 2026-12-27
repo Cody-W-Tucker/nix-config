@@ -3,7 +3,10 @@
   den.aspects.nas.includes = [ den.aspects.karakeep ];
 
   den.aspects.karakeep = {
-    meta.need = "I save links in Karakeep, find them again and take ideas for CodyOS from them.";
+    meta.need = {
+      experience = "I save links in Karakeep, find them again and take ideas for CodyOS from them.";
+      partOf = "context";
+    };
 
     nixos =
       {

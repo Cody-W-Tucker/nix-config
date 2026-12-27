@@ -3,7 +3,10 @@
   den.aspects.nas.includes = [ den.aspects.hister ];
 
   den.aspects.hister = {
-    meta.need = "Agents search every page I have visited, and so can I.";
+    meta.need = {
+      experience = "Agents search every page I have visited, and so can I.";
+      partOf = "context";
+    };
 
     nixos =
       {

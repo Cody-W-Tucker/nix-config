@@ -6,13 +6,6 @@
     meta.need = {
       experience = "Local models answer my apps, my agents and my voice notes.";
       partOf = "local-ai";
-      servedBy = [
-        "systemd.services.speech-history"
-        "systemd.services.laya"
-        "systemd.services.laya-train"
-        "systemd.timers.laya-train"
-        "environment.systemPackages.laya-feedback"
-      ];
     };
 
     nixos =
@@ -153,21 +146,7 @@
           "d /var/cache/llama-swap/huggingface 0755 ${user} ${group} - -"
         ];
 
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
-          endpoint.port
-          endpoint.speechHistoryPort
-        ];
-
-        nas.backups.sqlite = [
-          {
-            name = "speech-history";
-            source = "/var/lib/llama-swap/speech-history/history.sqlite";
-          }
-          {
-            name = "laya-labels";
-            source = "/var/lib/laya/labels.sqlite";
-          }
-        ];
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ endpoint.port ];
       };
   };
 }

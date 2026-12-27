@@ -1,5 +1,5 @@
 {
-  den.aspects.llama-swap.nixos =
+  den.aspects.laya.nixos =
     { inputs, ... }:
     let
       services = {

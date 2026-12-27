@@ -3,7 +3,10 @@
   den.aspects.nas.includes = [ den.aspects.miniflux ];
 
   den.aspects.miniflux = {
-    meta.need = "I catch up on my RSS feeds in Miniflux.";
+    meta.need = {
+      experience = "I catch up on my RSS feeds in Miniflux.";
+      partOf = "context";
+    };
 
     nixos =
       {

@@ -9,7 +9,7 @@
   den.aspects.hermes-cody = {
     meta.need = {
       experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
-      partOf = "local-ai";
+      partOf = "agents";
       servedBy = [
         "services.hermes-agent"
         "systemd.services.hermes-deja-mcp"
