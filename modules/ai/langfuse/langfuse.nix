@@ -5,7 +5,7 @@
   den.aspects.langfuse = {
     meta.need = {
       experience = "I can inspect every call my agents make.";
-      partOf = "local-ai";
+      partOf = "monitoring";
       servedBy = [
         "systemd.services.langfuse-clickhouse-backup"
         "systemd.services.langfuse-postgres-backup"

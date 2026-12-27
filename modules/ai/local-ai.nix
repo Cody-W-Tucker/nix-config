@@ -3,13 +3,8 @@
   den.aspects.nas.includes = [ den.aspects.local-ai ];
 
   den.aspects.local-ai = {
-    meta.need = "Local models and agents work for me on my own hardware.";
+    meta.need = "This machine can run local models, quickly and within its card.";
 
-    includes = with den.aspects; [
-      hermes-cody
-      hindsight
-      langfuse
-      llama-swap
-    ];
+    includes = [ den.aspects.llama-swap ];
   };
 }
