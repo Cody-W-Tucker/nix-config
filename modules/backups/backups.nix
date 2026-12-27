@@ -38,9 +38,7 @@
             umask 077
             rm -f ${failedExports}
 
-            # One database that cannot be exported must not cost every other app its backup.
-            # Its last good export stays in place, and backup-exports reports it afterwards.
-            export_database() {
+            export_or_keep_last_good_copy() {
               local source=$1 directory=$2 file=$3
               ${pkgs.coreutils}/bin/install -d -m 0700 "$directory" "$(${pkgs.coreutils}/bin/dirname "$file")" || return 1
               if [ ! -f "$source" ]; then
@@ -58,7 +56,7 @@
               directory = "/mnt/backup/backups/${s.name}";
             in
             ''
-              export_database ${
+              export_or_keep_last_good_copy ${
                 lib.escapeShellArgs [
                   s.source
                   directory
