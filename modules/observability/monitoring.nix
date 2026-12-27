@@ -95,7 +95,6 @@ in
                 dashboards.settings.providers = [
                   {
                     name = "codyos";
-                    disableDeletion = true;
                     options.path = ./_dashboards;
                   }
                 ];
