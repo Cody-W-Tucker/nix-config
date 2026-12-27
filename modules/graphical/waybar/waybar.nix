@@ -123,8 +123,8 @@
               "{volume}% on {desc}" + hint "Left: mixer · Right: mute · Middle: mute mic · Scroll: volume";
             format-icons = {
               headphone = "";
-              hands-free = "";
-              headset = "";
+              hands-free = "󰋍";
+              headset = "󰋍";
               phone = "";
               portable = "";
               car = "";
