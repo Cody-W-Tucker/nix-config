@@ -4,10 +4,10 @@ Local model serving on the NAS, the only host that runs shared models. Write it 
 
 | File | Owns |
 | --- | --- |
-| `llama-swap.nix` | The aspect: service, llama-server command rendering, routing sets, systemd, firewall, backups, Homepage card |
+| `llama-swap.nix` | The llama-swap aspect (`local-ai`): service, llama-server command rendering, routing sets, systemd, firewall, Homepage card |
 | `_models.nix` | GGUF models: download pin and llama-server flags per model |
-| `audio.nix` | Speech models on helper servers, and the speech-history service |
-| `laya.nix` | Laya gateway, Vega worker, training timer, and the `services.laya` options Karakeep triage reads |
+| `audio.nix` | The `agent-voice` aspect (`agents`): speech models on helper servers, the speech-history service, its firewall port and backup |
+| `laya.nix` | The `laya` aspect: Laya gateway, Vega worker, training timer, label backup, and the `services.laya` options Karakeep triage reads |
 | `classifiers.nix` | Laya classifier definitions |
 | `_endpoint.nix` | Host and ports, also read by beast's clients |
 
