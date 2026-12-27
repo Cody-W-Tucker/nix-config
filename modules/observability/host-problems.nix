@@ -40,8 +40,6 @@
         task = heat;
       };
 
-      # Overnight builds keep the processor busy until about 6 AM Central, so 06:00-14:00 UTC is
-      # left out. A host must also have reported for the full two hours.
       cpu-busy = {
         when = ''(100 * (1 - avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[2h]))) > 70 and on (host) count_over_time(node_load1[2h]) > 110) unless on () (hour() >= 6 < 14)'';
         message = ''{{ $labels.host }} has been working unusually hard. Its processor has averaged {{ $value | printf "%.0f" }}% over two hours.'';
