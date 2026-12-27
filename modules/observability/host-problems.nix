@@ -77,6 +77,12 @@
         task = "Confirm which drive, check the backups, and tell me what to buy.";
       };
 
+      drive-bad-sectors = {
+        when = ''max by (host, device) (smartctl_device_attribute{attribute_id=~"197|198", attribute_value_type="raw"} > 0 or increase(smartctl_device_attribute{attribute_id=~"5|187", attribute_value_type="raw"}[7d]) > 0)'';
+        message = "A hard drive in {{ $labels.host }} may be starting to fail. {{ $labels.device }} has unreadable sectors or has had new ones in the last week.";
+        task = "Confirm which drive, check the backups, and tell me what to buy.";
+      };
+
       ssd-worn = {
         when = "smartctl_device_percentage_used >= 80";
         message = ''An SSD in {{ $labels.host }} is nearly worn out. {{ $labels.device }} has used {{ $value | printf "%.0f" }}% of its rated life.'';

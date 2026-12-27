@@ -16,7 +16,7 @@ The Hardware Health & Alerts and NAS Backups dashboards come from this repositor
 
 ## System health and unresolved failures
 
-When something breaks on either host, an agent starts fixing it and you get one Inbox message with a link to its session. If the same problem keeps coming back, the message says it needs you. [`escalate.nix`](../../modules/observability/escalate.nix) and `host-problems.nix` beside it list what counts as a problem.
+When something breaks on either host, an agent starts fixing it and you get one Inbox message with a link to its session. A hard drive with unreadable sectors gets the same message, even while its overall health check still passes. If the same problem keeps coming back, the message says it needs you. [`escalate.nix`](../../modules/observability/escalate.nix) and `host-problems.nix` beside it list what counts as a problem.
 
 `runtime-truth` watches system state across three touchpoints so broken updates and silent failures do not slip past you:
 
