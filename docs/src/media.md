@@ -15,10 +15,11 @@ The NAS hosts movies, TV, music, books and audiobooks. Open any app at home or o
 
 ## Pick media from the keyboard on beast
 
-Press `SUPER + Shift + Tab` on beast to pick Books, Podcasts, Music or YouTube. The source you pick most often rises to the top.
+Press `SUPER + Shift + Tab` on beast to pick Books, Podcasts, Music, Movies & TV or YouTube. The source you pick most often rises to the top.
 
 - Books opens the Audiobookshelf books library, and Podcasts opens its latest episodes.
-- Music opens Feishin, and YouTube opens its home page.
+- Music opens Feishin, and Movies & TV opens Jellyfin.
+- YouTube opens its home page.
 
 Your pick opens on the media workspace, where each source fills the screen. The bar shows a different workspace icon for each source. Web sources open as Chromium web apps. Picking a source that is already open returns to its window. Opening a new source pauses what is playing.
 
