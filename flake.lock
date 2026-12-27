@@ -916,11 +916,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798261484,
-        "narHash": "sha256-zcebSoBhkBqJjNpC/qRQyBw1/4OCkz2Unwe9ONyq8sg=",
+        "lastModified": 1798344509,
+        "narHash": "sha256-t3aeQC9pv3y+nrQM2fdQhbGlmzxfRPxO9FcvxCNwNqA=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "05740aa7a7a53c762668adef42acf8a022d99425",
+        "rev": "c978fdd51c774e948ff4df01cb498781c7ff2744",
         "type": "github"
       },
       "original": {
@@ -940,11 +940,11 @@
         "vision": "vision"
       },
       "locked": {
-        "lastModified": 1798236546,
-        "narHash": "sha256-EA7bXzgYvvVCHojuUwLJ1nWqBxhevehqHQ6GubQVnAY=",
+        "lastModified": 1798292903,
+        "narHash": "sha256-WWJgowUXvtfwfyevnLajwRsKiVXoLyGtENW+vLuvsuU=",
         "owner": "Cody-W-Tucker",
         "repo": "prompts",
-        "rev": "bbe3de3d7c5de5267acb70b8a51cc3334d5b890c",
+        "rev": "e23d488a5de8a017a76301d00b7aec7d7e617af9",
         "type": "github"
       },
       "original": {
