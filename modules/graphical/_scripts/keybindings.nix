@@ -38,10 +38,7 @@ let
         lib.fixedWidthString (lib.max 2 (26 - lib.stringLength label)) " " ""
       }${options.description}";
       run =
-        if lib.hasPrefix "function" (lib.trim action) then
-          "(${action})()"
-        else
-          "hl.dispatch(${action})";
+        if lib.hasPrefix "function" (lib.trim action) then "(${action})()" else "hl.dispatch(${action})";
     };
 in
 pkgs.writeShellApplication {
@@ -58,7 +55,13 @@ pkgs.writeShellApplication {
       exit 0
     fi
 
-    binds=${pkgs.writeText "keybindings.json" (builtins.toJSON (map describe (lib.filter (bind: !((lib.elemAt bind._args 2).mouse or false)) binds)))}
+    binds=${
+      pkgs.writeText "keybindings.json" (
+        builtins.toJSON (
+          map describe (lib.filter (bind: !((lib.elemAt bind._args 2).mouse or false)) binds)
+        )
+      )
+    }
     choice=$(
       jq -r '.[].row' "$binds" \
         | rofi -dmenu -i -no-custom -replace -p '󰌌' -format i \

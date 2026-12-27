@@ -6,7 +6,7 @@ A dark Catppuccin Mocha theme applies across the desktop, browsers, terminals an
 
 ## Launch
 
-The app launcher is a compact Spotlight-style panel in the upper third of the screen with a blue accent. The calculator, media switcher, keybinding search and reminders use the same panel. Rofi, Qt settings, Kvantum and KDE Connect no longer clutter the launcher.
+The app launcher is a compact Spotlight-style panel in the upper third of the screen with a blue accent. The calculator, media switcher, keybinding search and reminders use the same panel. Rofi's own entries, Qt settings, Kvantum and the KDE Connect Indicator are hidden from it.
 
 | Keys | Action |
 | --- | --- |
