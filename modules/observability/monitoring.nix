@@ -70,7 +70,6 @@ in
           services = {
             grafana = {
               enable = true;
-              provision.enable = true;
               settings = {
                 analytics.reporting_enabled = false;
                 security.secret_key = "SW2YcwTIb9zpOOhoPsMm";
@@ -91,34 +90,44 @@ in
                 auth.signout_redirect_url = "https://auth.${domain}/logout";
                 users.auto_assign_org_role = "Admin";
               };
-              provision.datasources.settings = {
-                apiVersion = 1;
-                datasources = [
+              provision = {
+                enable = true;
+                dashboards.settings.providers = [
                   {
-                    name = "Prometheus";
-                    type = "prometheus";
-                    url = "http://127.0.0.1:${toString config.services.prometheus.port}";
-                  }
-                  {
-                    name = "Tempo";
-                    type = "tempo";
-                    uid = "tempo";
-                    url = "http://127.0.0.1:${toString config.services.tempo.settings.server.http_listen_port}";
-                  }
-                  {
-                    name = "Loki";
-                    type = "loki";
-                    uid = "loki";
-                    url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
+                    name = "codyos";
+                    options.path = ./_dashboards;
                   }
                 ];
+                datasources.settings = {
+                  apiVersion = 1;
+                  datasources = [
+                    {
+                      name = "Prometheus";
+                      type = "prometheus";
+                      uid = "PBFA97CFB590B2093";
+                      url = "http://127.0.0.1:${toString config.services.prometheus.port}";
+                    }
+                    {
+                      name = "Tempo";
+                      type = "tempo";
+                      uid = "tempo";
+                      url = "http://127.0.0.1:${toString config.services.tempo.settings.server.http_listen_port}";
+                    }
+                    {
+                      name = "Loki";
+                      type = "loki";
+                      uid = "loki";
+                      url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
+                    }
+                  ];
+                };
               };
             };
             prometheus = {
               enable = true;
-              extraFlags = [ "--web.enable-remote-write-receiver" ];
               listenAddress = "127.0.0.1";
               port = 9001;
+              retentionTime = "365d";
               exporters = {
                 nginx = {
                   enable = true;
@@ -273,29 +282,6 @@ in
                   wal.path = "/var/lib/tempo/live-store/traces";
                   shutdown_marker_dir = "/var/lib/tempo/live-store/shutdown-marker";
                 };
-                metrics_generator = {
-                  ring = {
-                    kvstore.store = "inmemory";
-                    instance_addr = "127.0.0.1";
-                  };
-                  registry.external_labels = {
-                    source = "tempo";
-                    host = "${config.networking.hostName}";
-                  };
-                  storage = {
-                    path = "/var/lib/tempo/generator/wal";
-                    remote_write = [
-                      {
-                        url = "http://127.0.0.1:${toString config.services.prometheus.port}/api/v1/write";
-                        send_exemplars = true;
-                      }
-                    ];
-                  };
-                };
-                overrides.defaults.metrics_generator.processors = [
-                  "service-graphs"
-                  "span-metrics"
-                ];
                 storage.trace = {
                   backend = "local";
                   wal.path = "/var/lib/tempo/wal";
