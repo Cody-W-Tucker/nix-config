@@ -4,6 +4,7 @@
 
   den.aspects.harness.homeManager =
     {
+      host,
       inputs,
       osConfig,
       pkgs,
@@ -89,7 +90,10 @@
       };
 
       xdg.configFile."tuicr/config.toml".source = ./tuicr.toml;
-      home.file.".no-mistakes/config.yaml".source = ./no-mistakes.yaml;
+      home.file.".no-mistakes/config.yaml".text = ''
+        ${builtins.readFile ./no-mistakes.yaml}
+        max_concurrent_runs: ${toString host.maxPipelineRuns}
+      '';
 
       programs = {
         opencode.context = prompts.opencode;

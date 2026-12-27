@@ -4,6 +4,7 @@
     localAi = true;
     nvidiaPowerLimit = 123;
     nvidiaMaxClock = 2100;
+    maxPipelineRuns = 8;
     users.codyt = { };
     lan = "192.168.1.2";
     tailscale = "100.81.249.65";
