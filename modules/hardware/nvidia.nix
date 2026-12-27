@@ -26,7 +26,6 @@ in
           playbook.needs = lib.optionalAttrs (host ? nvidiaPowerLimit) {
             gpu-cooling = {
               experience = "The graphics card runs local models all day without overheating in its small case.";
-              partOf = "local-ai";
               servedBy = [ "systemd.services.nvidia-power-limit" ];
             };
           };

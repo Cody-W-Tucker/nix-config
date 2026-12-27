@@ -1,5 +1,5 @@
 {
-  den.aspects.hermes-agent.nixos =
+  den.aspects.hermes-cody.nixos =
     {
       config,
       lib,

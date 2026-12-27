@@ -12,6 +12,8 @@
       ];
     };
 
+    includes = [ den.aspects.docker ];
+
     nixos =
       {
         config,

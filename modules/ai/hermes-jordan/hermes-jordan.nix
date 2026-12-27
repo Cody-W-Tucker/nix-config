@@ -31,7 +31,7 @@
         user = "hermes-jordan";
         stateDir = "/var/lib/${user}";
         hermesHome = "${stateDir}/.hermes";
-        endpoint = import ../hermes-agent/_endpoint.nix;
+        endpoint = import ../hermes-cody/_endpoint.nix;
         webappPort = 9120;
         publicUrl = "https://hermes-jordan.${domain}";
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
