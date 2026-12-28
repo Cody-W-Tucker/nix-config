@@ -41,7 +41,24 @@
               };
             };
           };
-          lazygit.enable = true;
+          lazygit = {
+            enable = true;
+            settings.customCommands = [
+              {
+                key = "<c-n>";
+                context = "global";
+                description = "Start or watch the No Mistakes review";
+                command = ''
+                  if [ "$(git branch --show-current)" = main ]; then
+                    trap 'git switch main' EXIT
+                    trap 'exit 130' INT TERM HUP
+                  fi
+                  no-mistakes
+                '';
+                output = "terminal";
+              }
+            ];
+          };
         };
       };
   };
