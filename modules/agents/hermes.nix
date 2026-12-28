@@ -298,58 +298,56 @@
           )
         ) evaluated;
 
-        systemd.services = lib.mapAttrs (
-          _: e: {
-            inherit (e.inst) description;
-            wantedBy = [ "multi-user.target" ];
-            after = [
-              "network-online.target"
-              "nftables.service"
-              "linger-users.service"
-            ];
-            wants = [
-              "network-online.target"
-              "linger-users.service"
-            ];
-            requires = [ "nftables.service" ];
-            environment = {
-              HOME = e.stateDir;
-              LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-            }
-            // common.processEnvironment { inherit (e) hermesHome; };
-            path = common.processPath {
-              inherit pkgs;
-              inherit (e) cfg;
-            };
-            preStart = ''
-              ${lib.optionalString (e.inst.hindsightBank != null) ''
-                ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
-              ''}
-              for _ in $(seq 1 50); do
-                [ -S "/run/user/$(id -u)/bus" ] && break
-                sleep 0.2
-              done
-            '';
-            serviceConfig = {
-              User = e.user;
-              Group = e.user;
-              WorkingDirectory = e.cfg.workingDirectory;
-              ExecStart = lib.escapeShellArgs [
-                "${e.package}/bin/hermes"
-                "gateway"
-              ];
-              Restart = "always";
-              RestartSec = 5;
-              TimeoutStopSec = 210;
-              UMask = "0077";
-              NoNewPrivileges = true;
-              ProtectSystem = "strict";
-              PrivateTmp = true;
-              ReadWritePaths = [ e.stateDir ];
-              InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
-            };
+        systemd.services = lib.mapAttrs (_: e: {
+          inherit (e.inst) description;
+          wantedBy = [ "multi-user.target" ];
+          after = [
+            "network-online.target"
+            "nftables.service"
+            "linger-users.service"
+          ];
+          wants = [
+            "network-online.target"
+            "linger-users.service"
+          ];
+          requires = [ "nftables.service" ];
+          environment = {
+            HOME = e.stateDir;
+            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
           }
-        ) evaluated;
+          // common.processEnvironment { inherit (e) hermesHome; };
+          path = common.processPath {
+            inherit pkgs;
+            inherit (e) cfg;
+          };
+          preStart = ''
+            ${lib.optionalString (e.inst.hindsightBank != null) ''
+              ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
+            ''}
+            for _ in $(seq 1 50); do
+              [ -S "/run/user/$(id -u)/bus" ] && break
+              sleep 0.2
+            done
+          '';
+          serviceConfig = {
+            User = e.user;
+            Group = e.user;
+            WorkingDirectory = e.cfg.workingDirectory;
+            ExecStart = lib.escapeShellArgs [
+              "${e.package}/bin/hermes"
+              "gateway"
+            ];
+            Restart = "always";
+            RestartSec = 5;
+            TimeoutStopSec = 210;
+            UMask = "0077";
+            NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            PrivateTmp = true;
+            ReadWritePaths = [ e.stateDir ];
+            InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
+          };
+        }) evaluated;
 
         codyos.hermes-agent.egressUsers = map (e: e.user) instList;
 
