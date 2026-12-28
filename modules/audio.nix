@@ -6,8 +6,13 @@
     nixos = { pkgs, ... }: {
       playbook.needs.pixel-buds = {
         experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
-        servedBy = [ "services.blueman" ];
+        servedBy = [
+          "services.blueman"
+          "environment.systemPackages.pbpctrl"
+        ];
       };
+
+      environment.systemPackages = [ pkgs.pbpctrl ];
 
       services.pipewire = {
         enable = true;
