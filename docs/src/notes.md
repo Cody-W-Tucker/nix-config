@@ -21,8 +21,8 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Obsidian | Two vaults, `Personal` and `Base`, under `~/Knowledge` with the linter, daily-task rollover and local Git backup plugins. | [`modules/apps/obsidian/`](../../modules/apps/obsidian) |
-| QMD search | Connects QMD to every harness and your Hermes; an hourly timer on the NAS runs QMD's update and embed against its externally configured index and collections. | [`modules/context/qmd.nix`](../../modules/context/qmd.nix) |
+| Obsidian | Two vaults, `Personal` and `Base`, under `~/Knowledge` with the linter, daily-task rollover and local Git backup plugins. | [`modules/desktop/obsidian/`](../../modules/desktop/obsidian) |
+| QMD search | Connects QMD to every harness and your Hermes; an hourly timer on the NAS runs QMD's update and embed against its externally configured index and collections. | [`modules/services/qmd.nix`](../../modules/services/qmd.nix) |
 
 ## Obsidian
 

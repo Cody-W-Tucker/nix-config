@@ -37,12 +37,12 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Home Assistant | Home automation at home-assistant.homehub.tv; both Hermes control it through the `ha_*` tools. | [`modules/web/home-assistant.nix`](../../modules/web/home-assistant.nix) |
-| Music Assistant | Whole-home audio at music-assistant.homehub.tv; shares Home Assistant's module and is covered on Watch. | [`modules/web/home-assistant.nix`](../../modules/web/home-assistant.nix) |
-| Mealie | Recipes and meal plans at mealie.homehub.tv; both Hermes read them through its API. | [`modules/web/mealie.nix`](../../modules/web/mealie.nix) |
-| Actual Budget | Household budget at budget.homehub.tv; both Hermes use the `actual` CLI and ask before changing it. | [`modules/web/actual-budget.nix`](../../modules/web/actual-budget.nix) |
-| Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration; neither Hermes can reach it. | [`modules/web/photos.nix`](../../modules/web/photos.nix) |
-| Dawarich | Location history at tracker.homehub.tv; neither Hermes can reach it. | [`modules/web/dawarich.nix`](../../modules/web/dawarich.nix) |
+| Home Assistant | Home automation at home-assistant.homehub.tv; both Hermes control it through the `ha_*` tools. | [`modules/services/home-assistant.nix`](../../modules/services/home-assistant.nix) |
+| Music Assistant | Whole-home audio at music-assistant.homehub.tv; shares Home Assistant's module and is covered on Watch. | [`modules/services/home-assistant.nix`](../../modules/services/home-assistant.nix) |
+| Mealie | Recipes and meal plans at mealie.homehub.tv; both Hermes read them through its API. | [`modules/services/mealie.nix`](../../modules/services/mealie.nix) |
+| Actual Budget | Household budget at budget.homehub.tv; both Hermes use the `actual` CLI and ask before changing it. | [`modules/services/actual-budget.nix`](../../modules/services/actual-budget.nix) |
+| Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration; neither Hermes can reach it. | [`modules/services/photos.nix`](../../modules/services/photos.nix) |
+| Dawarich | Location history at tracker.homehub.tv; neither Hermes can reach it. | [`modules/services/dawarich.nix`](../../modules/services/dawarich.nix) |
 
 ## Home Assistant
 

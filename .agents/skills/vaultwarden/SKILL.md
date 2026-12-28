@@ -5,7 +5,7 @@ description: Guide the user through Vaultwarden admin work on the NAS - setting 
 
 # Vaultwarden
 
-Vaultwarden runs on the NAS at `https://vault.homehub.tv`, from `modules/web/vaultwarden.nix`. Sign-ups are closed and nothing sends email. The user edits and pushes `nixos-secrets`; agents never do.
+Vaultwarden runs on the NAS at `https://vault.homehub.tv`, from `modules/services/vaultwarden.nix`. Sign-ups are closed and nothing sends email. The user edits and pushes `nixos-secrets`; agents never do.
 
 ## Set or rotate the admin token
 

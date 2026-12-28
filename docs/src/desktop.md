@@ -37,11 +37,11 @@ flowchart TB
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Desktop session | greetd starts Hyprland through UWSM with no greeter; Stylix themes the session, Waybar shows status and the update badge, and Rofi focuses a running window before launching. | [`modules/graphical/`](../../modules/graphical) |
-| Everyday apps and file defaults | Zen and Chromium cover web windows; terminal viewers replace an office suite, with media, PDF and text defaults. | [`modules/apps/apps.nix`](../../modules/apps/apps.nix), [`modules/graphical/`](../../modules/graphical) |
-| Shell and file browser | Zsh and Yazi are the same on both hosts and take desktop colours where Stylix runs. | [`modules/shell/shell.nix`](../../modules/shell/shell.nix) |
-| Audio | PipeWire adds a noise-canceling microphone; a Bluetooth headset stays in music mode until switched, and Pixel Buds are tuned with `pbpctrl`. | [`modules/audio.nix`](../../modules/audio.nix) |
-| Gaming and Razer lighting | Steam and GameMode run on beast; OpenRazer keeps Razer lighting on while the display blanks. | [`modules/gaming.nix`](../../modules/gaming.nix), [`modules/hardware/openrazer.nix`](../../modules/hardware/openrazer.nix) |
+| Desktop session | greetd starts Hyprland through UWSM with no greeter; Stylix themes the session, Waybar shows status and the update badge, and Rofi focuses a running window before launching. | [`modules/desktop/`](../../modules/desktop) |
+| Everyday apps and file defaults | Zen and Chromium cover web windows; terminal viewers replace an office suite, with media, PDF and text defaults. | [`modules/desktop/apps.nix`](../../modules/desktop/apps.nix), [`modules/desktop/`](../../modules/desktop) |
+| Shell and file browser | Zsh and Yazi are the same on both hosts and take desktop colours where Stylix runs. | [`modules/development/shell.nix`](../../modules/development/shell.nix) |
+| Audio | PipeWire adds a noise-canceling microphone; a Bluetooth headset stays in music mode until switched, and Pixel Buds are tuned with `pbpctrl`. | [`modules/desktop/audio.nix`](../../modules/desktop/audio.nix) |
+| Gaming and Razer lighting | Steam and GameMode run on beast; OpenRazer keeps Razer lighting on while the display blanks. | [`modules/desktop/gaming.nix`](../../modules/desktop/gaming.nix), [`modules/desktop/openrazer.nix`](../../modules/desktop/openrazer.nix) |
 
 ## Desktop session
 

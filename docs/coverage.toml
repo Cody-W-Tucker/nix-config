@@ -1,10 +1,10 @@
 covers = ["modules/**/*.nix"]
 except = [
   "modules/**/_*",
-  "modules/containers/docker.nix",
-  "modules/defaults.nix",
+  "modules/system/docker.nix",
+  "modules/system/defaults.nix",
   "modules/flake/*",
   "modules/hosts/*",
-  "modules/site.nix",
-  "modules/users/*",
+  "modules/system/site.nix",
+  "modules/hosts/users/*",
 ]

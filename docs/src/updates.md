@@ -38,14 +38,14 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/nix/nix.nix), [update package](../../packages/update/package.nix) |
-| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts. | [nightly-inputs.nix](../../modules/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/nix/nightly-repair.nix) |
-| Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/nix/nightly-build.nix), [binary-cache.nix](../../modules/nix/binary-cache.nix) |
-| NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/nix/upgrade-health.nix), [nightly-build.nix](../../modules/nix/nightly-build.nix) |
-| Repair sessions | Failed input updates and broken NAS switches open an agent session and post its link to Inbox. | [nightly-repair.nix](../../modules/nix/nightly-repair.nix), [escalate.nix](../../modules/observability/escalate.nix), [host-problems.nix](../../modules/observability/host-problems.nix) |
-| Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/secrets.nix) |
-| Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/hardware/baseline.nix) |
-| Stated needs and workarounds | Features state what they give you; workarounds carry a probe, review date and flake check. | [needs.nix](../../modules/nix/needs.nix), [workarounds.nix](../../modules/nix/workarounds.nix) |
+| Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/system/nix/nix.nix), [update package](../../packages/update/package.nix) |
+| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
+| Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
+| NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
+| Repair sessions | Failed input updates and broken NAS switches open an agent session and post its link to Inbox. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix), [host-problems.nix](../../modules/system/monitoring/host-problems.nix) |
+| Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
+| Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
+| Stated needs and workarounds | Features state what they give you; workarounds carry a probe, review date and flake check. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
 
 ## Nightly input updates
 
