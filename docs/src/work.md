@@ -1,6 +1,6 @@
 # Work
 
-Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Horae, Excalidraw, Uptime Kuma and Msgboard stay in the browser.
+Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Horae, Excalidraw and Msgboard stay in the browser.
 
 ```mermaid
 flowchart LR
@@ -40,9 +40,9 @@ flowchart LR
   assistants -.- g1
   g1 -.- horae
   uptime -->|"messages Discord when a site goes down"| you
-  g3["GAP: no agent is connected<br/>to the board"]:::gap
-  assistants -.- g3
-  g3 -.- msgboard
+  g2["GAP: no agent is connected<br/>to the board"]:::gap
+  assistants -.- g2
+  g2 -.- msgboard
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -54,7 +54,7 @@ flowchart LR
 | Tika | Extracts text from Office files and email for Paperless. | [`modules/services/tika.nix`](../../modules/services/tika.nix) |
 | Horae | Time and project tracking at time.homehub.tv. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
 | Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
-| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
+| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
 | Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 

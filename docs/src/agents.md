@@ -54,6 +54,7 @@ flowchart LR
 | Past sessions | Searches read-only | No access |
 | Google Workspace | Gmail, Calendar, Drive, Docs and Sheets | No access |
 | Clients | Contacts and commitments | No access |
+| Location history | Looks up and corrects places and visits in Dawarich | No access |
 | Coding work | OpenCode, GitHub and the read-only CodyOS checkout | No access |
 | Memory | `cody` bank | `jordan` bank |
 | Traces | Traced in Langfuse | Not traced |
