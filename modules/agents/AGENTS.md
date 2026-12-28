@@ -1,9 +1,9 @@
 # Hermes on the NAS
 
-`hermes-cody.nix` owns the pinned module, package, unit, secrets, settings, egress policy, firewall, backups, desktop app and homelab skill directory. Feature-specific integrations (MCP servers, plugins, skills and helpers) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `paperless.nix`, `deja.nix`, `mcp.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
+`hermes-cody.nix` owns the pinned module, package, unit, secrets, settings, egress policy, firewall, backups, desktop app and homelab skill directory. Feature-specific integrations (MCP servers, plugins, skills and helpers) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
 
 - Keep procedures and environment facts in skills (`hermes-cody.nix` generates the service directory from `codyos.hermes-agent.services`). Reserve SOUL for personality, role and identity.
-- `deja.nix` and `mcp.nix` bridge deja and QMD as Cody without mounting his home into Hermes.
+- `deja.nix` and `qmd.nix` bridge deja and QMD as Cody without mounting his home into Hermes.
 - `calibre.nix` owns Miniflux feed access and the loopback Calibre importer (`/epub`, `/reading`). Keep the Calibre-Web login in the Reading-shelf helper.
 - `actual-budget.nix` runs `actual` via `npx` at the loopback server's version. Keep its password and sync ID in `hermes-budget-env`.
 - Hermes installs and owns specialist profiles from `prompts/bots/<name>/`, including SOUL and skills. Profiles share the `hermes` user and cannot isolate people or secrets. Use Nix for a separate system user when a bot runs unattended, has terminal, file or browser access, or belongs to another person. `modules/agents/hermes-jordan.nix` is that case: a second gateway under its own user that reuses this package and the upstream `moduleCommon.nix` helpers, joins `codyos.hermes-agent.egressUsers`, and keeps its own SOPS env and Hindsight bank.
