@@ -23,8 +23,8 @@
         in
         {
           codyos.homepage.cards.Miniflux = {
-            group = "Consume";
-            order = 60;
+            group = "Read";
+            order = 10;
             card = {
               href = "https://rss.${domain}";
               icon = "miniflux";

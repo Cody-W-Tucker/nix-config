@@ -108,7 +108,7 @@ in
         {
           codyos.homepage.cards = {
             NASSyncthing = {
-              group = "Network";
+              group = "System";
               order = 20;
               card = {
                 href = "https://nas-syncthing.${domain}";
@@ -117,7 +117,7 @@ in
               };
             };
             BeastSyncthing = {
-              group = "Network";
+              group = "System";
               order = 30;
               card = {
                 href = "https://beast-syncthing.${domain}";

@@ -19,7 +19,7 @@
       in
       {
         codyos.homepage.cards.ExcaliDraw = {
-          group = "Tools";
+          group = "Work";
           order = 40;
           card = {
             href = "https://draw.${domain}";

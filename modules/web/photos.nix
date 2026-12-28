@@ -18,7 +18,7 @@
       in
       {
         codyos.homepage.cards.Photos = {
-          group = "Collect";
+          group = "Home";
           order = 20;
           card = {
             href = "https://photos.${domain}";

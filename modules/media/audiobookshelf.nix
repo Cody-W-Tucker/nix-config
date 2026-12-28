@@ -18,7 +18,7 @@
         in
         {
           codyos.homepage.cards.Audiobookshelf = {
-            group = "Consume";
+            group = "Watch";
             order = 40;
             card = {
               href = "https://audiobooks.${domain}";

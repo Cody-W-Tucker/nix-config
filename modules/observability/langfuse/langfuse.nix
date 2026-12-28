@@ -40,8 +40,8 @@
           ];
 
           codyos.homepage.cards.Langfuse = {
-            group = "Business";
-            order = 20;
+            group = "System";
+            order = 40;
             card = {
               href = "https://langfuse.${domain}";
               icon = "https://langfuse.${domain}/favicon.ico";

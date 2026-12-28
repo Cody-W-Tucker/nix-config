@@ -18,7 +18,7 @@
         in
         {
           codyos.homepage.cards.ActualBudget = {
-            group = "Tools";
+            group = "Home";
             order = 50;
             card = {
               href = "https://budget.${domain}";

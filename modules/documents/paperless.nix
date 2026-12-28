@@ -19,8 +19,8 @@
         in
         {
           codyos.homepage.cards.Paperless = {
-            group = "Collect";
-            order = 40;
+            group = "Work";
+            order = 60;
             card = {
               href = "https://paperless.${domain}";
               icon = "paperless";

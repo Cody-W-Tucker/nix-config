@@ -48,8 +48,8 @@
           };
 
           codyos.homepage.cards.PaperlessGPT = {
-            group = "Collect";
-            order = 50;
+            group = "Work";
+            order = 70;
             card = {
               href = "https://paperless-gpt.${domain}";
               icon = "paperless-gpt";

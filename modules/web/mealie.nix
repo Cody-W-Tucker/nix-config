@@ -21,7 +21,7 @@
         in
         {
           codyos.homepage.cards.Mealie = {
-            group = "Tools";
+            group = "Home";
             order = 56;
             card = {
               href = "https://${host}";

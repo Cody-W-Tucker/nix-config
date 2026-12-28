@@ -25,7 +25,7 @@
         in
         {
           codyos.homepage.cards.Karakeep = {
-            group = "Tools";
+            group = "Read";
             order = 60;
             card = {
               href = "https://karakeep.${domain}";

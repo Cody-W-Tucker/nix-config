@@ -19,7 +19,7 @@
         in
         {
           codyos.homepage.cards.CalibreWeb = {
-            group = "Consume";
+            group = "Watch";
             order = 50;
             card = {
               href = "https://books.${domain}";

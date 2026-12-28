@@ -19,7 +19,7 @@
         in
         {
           codyos.homepage.cards.Navidrome = {
-            group = "Consume";
+            group = "Watch";
             order = 20;
             card = {
               href = "https://music.${domain}";

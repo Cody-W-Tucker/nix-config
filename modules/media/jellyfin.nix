@@ -18,7 +18,7 @@
         in
         {
           codyos.homepage.cards.Jellyfin = {
-            group = "Consume";
+            group = "Watch";
             order = 10;
             card = {
               icon = "jellyfin";

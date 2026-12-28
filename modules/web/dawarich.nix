@@ -17,7 +17,7 @@
       in
       {
         codyos.homepage.cards.Dawarich = {
-          group = "Collect";
+          group = "Home";
           order = 30;
           card = {
             href = "https://tracker.${domain}";
