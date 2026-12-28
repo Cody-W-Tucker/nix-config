@@ -104,12 +104,7 @@
               OPENAI_HOST = "http://127.0.0.1:8081";
               EMBED_MODEL = "qwen3-embedding-0.6b";
               AUTO_MARK_READ_BELOW = "4.5";
-              LIMIT_UNREAD = "400";
               DRY_RUN = "false";
-              BATCH_SIZE = "64";
-              KARAKEEP_FETCH_LIMIT = "100";
-              REFERENCE_LIMIT = "50";
-              STATE_FILE = "/var/lib/miniflux-curator/state.json";
             };
             serviceConfig = {
               Type = "oneshot";

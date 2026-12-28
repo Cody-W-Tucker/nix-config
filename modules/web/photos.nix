@@ -40,9 +40,6 @@
           mediaLocation = "/mnt/backup/photos";
           group = "media";
 
-          machine-learning.environment = {
-            CUDA_VISIBLE_DEVICES = "0";
-          };
           accelerationDevices = [
             "/dev/nvidiactl"
             "/dev/nvidia0"

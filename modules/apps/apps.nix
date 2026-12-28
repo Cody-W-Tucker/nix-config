@@ -44,8 +44,6 @@
           };
         };
 
-        home.sessionVariables.TERMINAL = "kitty";
-
         programs = {
           zsh.shellAliases = {
             ssh- = "kitty +kitten ssh";

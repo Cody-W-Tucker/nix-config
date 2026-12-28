@@ -59,9 +59,7 @@ in
               restic-backups-nas-files.onSuccess = [ "deja-import-backups.service" ];
               deja-import-backups = {
                 description = "Index and embed the nightly Beast and Hermes session copies";
-                environment = import ./_deja-embedding.nix "127.0.0.1" // {
-                  HOME = user.home;
-                };
+                environment = import ./_deja-embedding.nix "127.0.0.1";
                 path = [ pkgs.sqlite ];
                 serviceConfig = {
                   Type = "oneshot";

@@ -92,17 +92,14 @@
           ];
           requires = [ "nftables.service" ];
           path = [ pkgs.sqlite ];
-          environment = {
-            HOME = owner.home;
-            DEJA_POLICY_FILE = pkgs.writeText "hermes-deja-policy.json" (
-              builtins.toJSON {
-                activations = {
-                  mcp.imported = false;
-                  search.imported = false;
-                };
-              }
-            );
-          };
+          environment.DEJA_POLICY_FILE = pkgs.writeText "hermes-deja-policy.json" (
+            builtins.toJSON {
+              activations = {
+                mcp.imported = false;
+                search.imported = false;
+              };
+            }
+          );
           serviceConfig = {
             User = owner.name;
             SupplementaryGroups = [ cfg.group ];
