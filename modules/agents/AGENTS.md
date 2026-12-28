@@ -1,6 +1,6 @@
 # Hermes on the NAS
 
-`hermes-cody.nix` owns the pinned module, package, unit, secrets, settings, egress policy, firewall, backups, desktop app and homelab skill directory. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets, env lines and loopback ports) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `mealie.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
+`hermes-cody.nix` owns the pinned module, package, unit, secrets, egress policy, firewall, backups, desktop app and homelab skill directory. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets, env lines and loopback ports) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `mealie.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
 
 - Keep procedures and environment facts in skills (`hermes-cody.nix` generates the service directory from `codyos.hermes-agent.services`). Reserve SOUL for personality, role and identity.
 - `deja.nix` and `qmd.nix` bridge deja and QMD as Cody without mounting his home into Hermes.

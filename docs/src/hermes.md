@@ -29,6 +29,7 @@ Use `/skills` in chat to toggle skills on or off; settings you change in Hermes,
 
 ## How it's built
 
+- [Shared Hermes wiring and defaults](../../modules/agents/hermes.nix)
 - [Hermes service, settings, egress and peer messaging](../../modules/agents/hermes-cody.nix)
 - [Jordan's Hermes instance](../../modules/agents/hermes-jordan.nix)
 - [Hindsight memory server](../../modules/context/hindsight.nix)
