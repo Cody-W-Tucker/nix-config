@@ -223,10 +223,7 @@
                   yamllint.enable = true;
                 };
                 formatting = {
-                  nixfmt = {
-                    enable = true;
-                    package = pkgs.nixfmt;
-                  };
+                  nixfmt.enable = true;
                   stylua.enable = true;
                   yamlfmt.enable = true;
                   hclfmt.enable = true;

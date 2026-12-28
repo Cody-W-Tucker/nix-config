@@ -85,17 +85,12 @@
       {
         xdg.configFile = lib.optionalAttrs themed { "glow/stylix.json".source = glowStyle; };
 
-        home = {
-          packages = with pkgs; [
-            fd
-            glow
-            unzip
-            zip
-          ];
-          sessionVariables = {
-            VISUAL = "nvim";
-          };
-        };
+        home.packages = with pkgs; [
+          fd
+          glow
+          unzip
+          zip
+        ];
 
         programs = {
           ripgrep.enable = true;
@@ -175,10 +170,7 @@
             enable = true;
             config.pager = "less -FR";
           };
-          direnv = {
-            enable = true;
-            nix-direnv.enable = true;
-          };
+          direnv.enable = true;
           eza = {
             enable = true;
             git = true;
@@ -213,10 +205,8 @@
             enable = true;
             syntaxHighlighting.enable = true;
             autosuggestion.enable = true;
-            enableCompletion = true;
             history = {
               path = "$HOME/.local/share/zsh/zsh_history";
-              size = 10000;
               share = false;
             };
             setOptions = [
@@ -244,8 +234,6 @@
             shellAliases = {
               cat = "bat";
               cd = "z";
-              ll = "eza -l";
-              ls = "eza";
             };
           };
         };

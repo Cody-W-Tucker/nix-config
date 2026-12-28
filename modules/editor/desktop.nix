@@ -61,7 +61,6 @@
           none-ls.sources.formatting.prettier = {
             enable = true;
             disableTsServerFormatter = true;
-            package = pkgs.prettier;
             settings = ''
               {
                 extra_args = { "--no-semi" },

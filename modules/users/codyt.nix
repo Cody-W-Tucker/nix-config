@@ -39,7 +39,6 @@
         sops = {
           defaultSopsFile = inputs.nixos-secrets + "/secrets/secrets.yaml";
           age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
-          gnupg.sshKeyPaths = [ ];
         };
       };
   };

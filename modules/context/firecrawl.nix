@@ -98,7 +98,7 @@ in
           };
         in
         {
-          sops.secrets.firecrawl-api-key = lib.mkIf host.localAi { mode = "0400"; };
+          sops.secrets.firecrawl-api-key = lib.mkIf host.localAi { };
           home.packages = lib.optional host.localAi mcp;
 
           programs.mcp.servers.firecrawl =

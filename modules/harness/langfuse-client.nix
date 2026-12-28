@@ -20,14 +20,11 @@
       ];
 
       sops = {
-        secrets."opencode-langfuse-env".mode = "0400";
-        templates."opencode-langfuse-env" = {
-          mode = "0400";
-          content = ''
-            ${config.sops.placeholder."opencode-langfuse-env"}
-            LANGFUSE_BASE_URL=https://langfuse.${osConfig.codyos.site.domain}
-          '';
-        };
+        secrets."opencode-langfuse-env" = { };
+        templates."opencode-langfuse-env".content = ''
+          ${config.sops.placeholder."opencode-langfuse-env"}
+          LANGFUSE_BASE_URL=https://langfuse.${osConfig.codyos.site.domain}
+        '';
       };
 
       codyos.harness.agentEnvFiles = [ config.sops.templates."opencode-langfuse-env".path ];
