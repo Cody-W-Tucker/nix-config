@@ -44,6 +44,10 @@
         systemd.services.msgboard = {
           description = "Message board for people and agents";
           wantedBy = [ "multi-user.target" ];
+          unitConfig = {
+            StartLimitBurst = 5;
+            StartLimitIntervalSec = "1min";
+          };
           serviceConfig = {
             User = user;
             Group = user;
@@ -75,6 +79,7 @@
             "board.db"
             "board.db-wal"
             "board.db-shm"
+            "board.db.pre-*.bak"
             "blobs/tmp"
             "storage-cache"
           ];
