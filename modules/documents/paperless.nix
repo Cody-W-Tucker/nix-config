@@ -271,6 +271,8 @@
         paperless = config.services.paperless;
       in
       {
+        sops.secrets."paperless-ai-env" = { };
+
         services.hermes-agent.mcpServers.paperless = {
           command = lib.getExe' pkgs.nodejs "npx";
           args = [
@@ -284,9 +286,12 @@
           };
         };
 
-        codyos.hermes-agent.services.paperless = {
-          use = "Cody's scanned and filed documents.";
-          via = "the `paperless` MCP server";
+        codyos.hermes-agent = {
+          extraEnvLines = [ config.sops.placeholder."paperless-ai-env" ];
+          services.paperless = {
+            use = "Cody's scanned and filed documents.";
+            via = "the `paperless` MCP server";
+          };
         };
       };
   };

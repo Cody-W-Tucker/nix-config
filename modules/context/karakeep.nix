@@ -231,11 +231,14 @@
 
     hermes-cody.nixos =
       {
+        config,
         lib,
         pkgs,
         ...
       }:
       {
+        sops.secrets."karakeep-api-key" = { };
+
         services.hermes-agent.mcpServers.karakeep = {
           command = lib.getExe' pkgs.nodejs "npx";
           args = [
@@ -248,9 +251,12 @@
           };
         };
 
-        codyos.hermes-agent.services.karakeep = {
-          use = "Cody's bookmarks.";
-          via = "the `karakeep` MCP server";
+        codyos.hermes-agent = {
+          extraEnvLines = [ "KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}" ];
+          services.karakeep = {
+            use = "Cody's bookmarks.";
+            via = "the `karakeep` MCP server";
+          };
         };
       };
   };
