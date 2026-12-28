@@ -9,7 +9,7 @@ Hermes runs on the NAS as `hermes-agent` (Jordan's separate instance runs as `he
 
 ## Configuration changes and service checks
 
-- Make changes to Nix-managed settings in `modules/agents/_hermes-cody/settings.nix`. Activation restores Nix-managed keys while preserving Hermes-managed state (including `/skills` toggles).
+- Make changes to Nix-managed settings in `modules/agents/hermes-cody.nix`. Activation restores Nix-managed keys while preserving Hermes-managed state (including `/skills` toggles).
 - Removing a key from Nix does **not** delete it from live configuration; remove obsolete keys from the live config manually after switching.
 - Check service health and logs on the NAS with `systemctl status hermes-agent` and `journalctl -u hermes-agent`.
 - After rotating a Hermes secret and applying the config, restart if needed: `sudo systemctl restart hermes-agent`.

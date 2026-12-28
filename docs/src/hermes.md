@@ -29,9 +29,7 @@ Use `/skills` in chat to toggle skills on or off; CodyOS switches preserve your 
 
 ## How it's built
 
-- [Hermes service, secrets and peer messaging](../../modules/agents/hermes-cody.nix)
-- [Settings, channels and voice](../../modules/agents/_hermes-cody/settings.nix)
-- [Homelab, reading and budget tools](../../modules/agents/_hermes-cody/homelab.nix)
+- [Hermes service, settings, egress and peer messaging](../../modules/agents/hermes-cody.nix)
 - [Jordan's Hermes instance](../../modules/agents/hermes-jordan.nix)
 - [Hindsight memory server](../../modules/context/hindsight.nix)
 - [Hermes operator skill](../../.agents/skills/hermes-ops/SKILL.md)

@@ -161,5 +161,30 @@
           ];
         };
     };
+
+    hermes-cody.nixos =
+      {
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        services.hermes-agent.mcpServers.karakeep = {
+          command = lib.getExe' pkgs.nodejs "npx";
+          args = [
+            "-y"
+            "@karakeep/mcp"
+          ];
+          env = {
+            KARAKEEP_API_ADDR = "http://127.0.0.1:3005";
+            KARAKEEP_API_KEY = "\${KARAKEEP_API_KEY}";
+          };
+        };
+
+        codyos.hermes-agent.services.karakeep = {
+          use = "Cody's bookmarks.";
+          via = "the `karakeep` MCP server";
+        };
+      };
   };
 }

@@ -26,7 +26,6 @@ For poor scans or title suggestions, open [paperless-gpt.homehub.tv](https://pap
 
 ## How it's built
 
-- [Paperless, NFS consume share and scanner](../../modules/documents/paperless.nix)
+- [Paperless, NFS consume share, scanner and Hermes MCP wiring](../../modules/documents/paperless.nix)
 - [Paperless-GPT local AI helper](../../modules/documents/paperless-gpt.nix)
 - [Office document extraction (Tika)](../../modules/documents/tika.nix)
-- [Hermes Paperless MCP wiring](../../modules/agents/_hermes-cody/context.nix)
