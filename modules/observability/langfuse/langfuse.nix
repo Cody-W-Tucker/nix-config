@@ -1,18 +1,19 @@
 { den, ... }:
 {
-  den.aspects.langfuse = {
-    meta.need = {
-      experience = "I can inspect every call my agents make.";
-      partOf = "monitoring";
-      servedBy = [
-        "systemd.services.langfuse-clickhouse-backup"
-        "systemd.services.langfuse-postgres-backup"
-      ];
-    };
+  den.aspects = {
+    langfuse = {
+      meta.need = {
+        experience = "I can inspect every call my agents make.";
+        partOf = "monitoring";
+        servedBy = [
+          "systemd.services.langfuse-clickhouse-backup"
+          "systemd.services.langfuse-postgres-backup"
+        ];
+      };
 
-    includes = [ den.aspects.docker ];
+      includes = [ den.aspects.docker ];
 
-    nixos =
+      nixos =
       {
         config,
         inputs,
@@ -357,6 +358,89 @@
         ];
 
         networking.firewall.interfaces.${bridge}.allowedTCPPorts = [ endpoint.port ];
+      };
+    };
+
+    hermes-cody.nixos =
+      {
+        config,
+        inputs,
+        pkgs,
+        ...
+      }:
+      let
+        cfg = config.services.hermes-agent;
+        pyPkgs = cfg.package.python.pkgs;
+        sdk = import ../../harness/_sdk.nix;
+        publishedLangfuseManifest = "${config.codyos.site.user.home}/.cache/cognitive-assistant/langfuse-versions.json";
+        langfuseManifest = "/run/hermes-langfuse-versions/langfuse-versions.json";
+        langfuse = pkgs.runCommand "langfuse" { } ''
+          cp -R ${
+            pkgs.fetchFromGitHub {
+              owner = "NousResearch";
+              repo = "hermes-official-plugins";
+              rev = "a4e311e433f1470b1fec15434deea6a05e8644eb";
+              hash = "sha256-q9gpwik7FUp2z6H69z5eoq7qNZYvdi6KvU7fOG796C4=";
+            }
+          }/langfuse "$out"
+          chmod -R u+w "$out"
+          ${pkgs.python3}/bin/python ${inputs.cognitive-assistant}/langfuse/patch-hermes.py "$out"
+        '';
+        langfuse415 = pyPkgs.buildPythonPackage {
+          inherit (sdk) pname version format;
+          src = sdk.src pkgs.fetchPypi;
+          dependencies = [ pyPkgs.backoff ];
+          dontCheckRuntimeDeps = true;
+          pythonImportsCheck = [ ];
+        };
+      in
+      {
+        codyos.hermes-agent = {
+          services.langfuse = {
+            use = "Traces of your own runs.";
+            via = "the Langfuse plugin, which records them on its own";
+          };
+          extraPythonPackages = [ langfuse415 ];
+        };
+
+        services.hermes-agent = {
+          extraPlugins = [ langfuse ];
+          environment = {
+            HERMES_LANGFUSE_BASE_URL = "https://langfuse.${config.codyos.site.domain}";
+            HERMES_LANGFUSE_VERSIONS_FILE = langfuseManifest;
+          };
+          settings.plugins.enabled = [ "langfuse" ];
+        };
+
+        systemd = {
+          services.hermes-langfuse-versions = {
+            description = "Share published Langfuse versions with Hermes";
+            before = [ "hermes-agent.service" ];
+            wantedBy = [ "multi-user.target" ];
+            path = [ pkgs.coreutils ];
+            serviceConfig = {
+              Type = "oneshot";
+              User = config.codyos.site.user.name;
+              Group = cfg.group;
+              RuntimeDirectory = "hermes-langfuse-versions";
+              RuntimeDirectoryMode = "0750";
+              RuntimeDirectoryPreserve = "yes";
+            };
+            script = ''
+              if [ -r "${publishedLangfuseManifest}" ]; then
+                install -m 0440 "${publishedLangfuseManifest}" "${langfuseManifest}.new"
+                mv -f "${langfuseManifest}.new" "${langfuseManifest}"
+              else
+                rm -f "${langfuseManifest}"
+              fi
+            '';
+          };
+          paths.hermes-langfuse-versions = {
+            description = "Watch the published Langfuse version manifest";
+            wantedBy = [ "multi-user.target" ];
+            pathConfig.PathChanged = publishedLangfuseManifest;
+          };
+        };
       };
   };
 }

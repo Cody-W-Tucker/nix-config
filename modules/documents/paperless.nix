@@ -259,5 +259,35 @@
           environment.etc."scanbd/scripts/scan.script".source = scan;
         };
     };
+
+    hermes-cody.nixos =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        paperless = config.services.paperless;
+      in
+      {
+        services.hermes-agent.mcpServers.paperless = {
+          command = lib.getExe' pkgs.nodejs "npx";
+          args = [
+            "-y"
+            "@baruchiro/paperless-mcp@2.3.1"
+          ];
+          env = {
+            PAPERLESS_URL = "http://127.0.0.1:${toString paperless.port}";
+            PAPERLESS_PUBLIC_URL = paperless.settings.PAPERLESS_URL;
+            PAPERLESS_API_KEY = "\${PAPERLESS_API_TOKEN}";
+          };
+        };
+
+        codyos.hermes-agent.services.paperless = {
+          use = "Cody's scanned and filed documents.";
+          via = "the `paperless` MCP server";
+        };
+      };
   };
 }

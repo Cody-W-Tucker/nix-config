@@ -1,14 +1,15 @@
 { den, ... }:
 {
-  den.aspects.context.includes = [ den.aspects.hindsight ];
+  den.aspects = {
+    context.includes = [ den.aspects.hindsight ];
 
-  den.aspects.hindsight = {
-    meta.need = {
-      experience = "Cody's and Jordan's Hermes remember past conversations, and I can browse what they keep.";
-      partOf = "context";
-    };
+    hindsight = {
+      meta.need = {
+        experience = "Cody's and Jordan's Hermes remember past conversations, and I can browse what they keep.";
+        partOf = "context";
+      };
 
-    nixos =
+      nixos =
       {
         config,
         inputs,
@@ -206,6 +207,57 @@
           sso = true;
           ssoBypass = [ "= /favicon.ico" ];
         };
+      };
+    };
+
+    hermes-cody.nixos =
+      {
+        config,
+        inputs,
+        pkgs,
+        ...
+      }:
+      let
+        cfg = config.services.hermes-agent;
+        python = cfg.package.python;
+        pyPkgs = python.pkgs;
+        llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+        hindsightClient = llmAgents.hindsight-client.override { python3 = python; };
+        hindsightPython = pyPkgs.toPythonModule (
+          pkgs.runCommand "hermes-hindsight-python"
+            {
+              pname = "hermes-hindsight-python";
+              inherit (hindsightClient) version;
+            }
+            ''
+              mkdir -p "$out/${python.sitePackages}"
+              cp -R "${hindsightClient}/${python.sitePackages}/." "$out/${python.sitePackages}/"
+            ''
+        );
+      in
+      {
+        codyos.hermes-agent = {
+          services.hindsight = {
+            use = "Your long-term memory of Cody.";
+            via = "your memory tools";
+          };
+          extraPythonPackages = [ hindsightPython ];
+        };
+
+        services.hermes-agent.hermesHomeFiles."hindsight/config.json" = builtins.toJSON {
+          mode = "local_external";
+          api_url = "http://127.0.0.1:8888";
+          bank_id = "cody";
+          auto_retain = true;
+          retain_every_n_turns = 5;
+          auto_recall = true;
+          memory_mode = "hybrid";
+          recall_min_scores.reranker = 0.05;
+        };
+
+        systemd.services.hermes-agent.preStart = ''
+          ln -sfn ${config.codyos.hermes.hindsightPlugin} ${cfg.stateDir}/.hermes/plugins/hindsight
+        '';
       };
   };
 }

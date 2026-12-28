@@ -1,11 +1,12 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.home-assistant ];
+  den.aspects = {
+    nas.includes = [ den.aspects.home-assistant ];
 
-  den.aspects.home-assistant = {
-    meta.need = "I control the house from Home Assistant and play music on the speakers around it.";
+    home-assistant = {
+      meta.need = "I control the house from Home Assistant and play music on the speakers around it.";
 
-    nixos =
+      nixos =
       {
         config,
         host,
@@ -161,6 +162,35 @@
             source = "/var/lib/hass/home-assistant_v2.db";
           }
         ];
+      };
+    };
+
+    hermes-cody.nixos =
+      { pkgs, ... }:
+      let
+        homeassistant = pkgs.runCommand "homeassistant" { } ''
+          cp -R ${
+            pkgs.fetchFromGitHub {
+              owner = "NousResearch";
+              repo = "hermes-official-plugins";
+              rev = "de573b2d884606d8e00895e3ce347a6e52e38959";
+              hash = "sha256-6/5LYUVT/cwGKF3+zvrTkb9nbpMHgdUQ5vyREgm5w2w=";
+            }
+          }/homeassistant "$out"
+          chmod -R u+w "$out"
+        '';
+      in
+      {
+        codyos.hermes-agent.services.home-assistant = {
+          use = "Cody's home: lights, climate, sensors and automations.";
+          via = "the `ha_*` tools";
+        };
+
+        services.hermes-agent = {
+          extraPlugins = [ homeassistant ];
+          environment.HASS_URL = "http://127.0.0.1:8123";
+          settings.plugins.enabled = [ "homeassistant" ];
+        };
       };
   };
 }
