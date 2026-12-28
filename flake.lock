@@ -425,23 +425,6 @@
         "type": "github"
       }
     },
-    "gen-inspect": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798425722,
-        "narHash": "sha256-PFGgrEET3uwTFtszY17k/FJZ02uF1qRLSzT4j4NNMUk=",
-        "owner": "sini",
-        "repo": "gen-inspect",
-        "rev": "f46214329895b5f02838a8b48211a8b749e1abda",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sini",
-        "repo": "gen-inspect",
-        "rev": "f46214329895b5f02838a8b48211a8b749e1abda",
-        "type": "github"
-      }
-    },
     "gnome-shell": {
       "flake": false,
       "locked": {
@@ -933,11 +916,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798410661,
-        "narHash": "sha256-M1Pl8s8yC9cKTcQJTNamoZt8O5aS21OJmn3uD3Y2bv4=",
+        "lastModified": 1798484603,
+        "narHash": "sha256-kc61THyXegKvMX8NMbpoFKs+aItuR/zZd4rJutaEGNg=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "2b331b1c30ad80af41e05c38426e6ae453ec9c3d",
+        "rev": "b28b253ef4e7d7c3f18f42a73a178cdf1acb867f",
         "type": "github"
       },
       "original": {
@@ -1026,7 +1009,6 @@
         "claude-observability-plugin": "claude-observability-plugin",
         "cognitive-assistant": "cognitive-assistant",
         "den": "den",
-        "gen-inspect": "gen-inspect",
         "googleworkspace-cli": "googleworkspace-cli",
         "hermes-agenda": "hermes-agenda",
         "hermes-agent": "hermes-agent",

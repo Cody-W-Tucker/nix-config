@@ -1,82 +1,71 @@
-# Desktop, theming and notifications
+# Desktop
 
-Beast boots straight into Hyprland with no login greeter. Unlocking the screen for the first time also unlocks your keyring and SSH agent.
+Beast boots straight into Hyprland with no greeter. One palette, launcher and bar tie the desktop together; its update badge is how beast changes get noticed.
 
-A dark Catppuccin Mocha theme applies across the desktop, browsers, terminals and notifications through Stylix, paired with JetBrains Mono and Noto fonts. For dictation and talking to Hermes, see [Dictation, meetings and screen annotation](speech.md).
+```mermaid
+flowchart TB
+  you(["You, at beast"])
+  session["Login and lock screen<br/>greetd, hyprlock, hypridle"]
+  hypr{{"Hyprland"}}
+  theme["Stylix theme"]
+  bar["Waybar"]
+  notif["Notification centre"]
+  launch["Launcher and helpers"]
+  apps["Everyday apps"]
+  shell["Shell and file browser"]
+  audio["PipeWire audio and devices"]
+  game["Steam and GameMode"]
+  rgb["Razer lighting"]
+  you -->|"boots straight into"| session
+  session -->|"starts"| hypr
+  hypr -->|"lays out windows and workspaces for"| apps
+  theme -->|"colours borders and window chrome"| hypr
+  theme -->|"recolours"| bar
+  theme -->|"recolours"| launch
+  theme -->|"recolours"| notif
+  you -->|"opens with SUPER keys"| launch
+  launch -->|"focuses a running window or starts"| apps
+  bar -->|"shows status and when main has updates"| you
+  notif -->|"surfaces alerts and takes replies"| you
+  you -->|"types in"| shell
+  shell -->|"opens files in"| apps
+  apps -->|"sends sound to"| audio
+  you -->|"plays with"| game
+  game -->|"runs inside"| hypr
+  rgb -->|"stays on when the display blanks"| you
+```
 
-## Launch
+| Part | How it's set up now | Lives in |
+| --- | --- | --- |
+| Desktop session | greetd starts Hyprland through UWSM with no greeter; Stylix themes the session, Waybar shows status and the update badge, and Rofi focuses a running window before launching. | [`modules/graphical/`](../../modules/graphical) |
+| Everyday apps and file defaults | Zen and Chromium cover web windows; terminal viewers replace an office suite, with media, PDF and text defaults. | [`modules/apps/apps.nix`](../../modules/apps/apps.nix), [`modules/graphical/`](../../modules/graphical) |
+| Shell and file browser | Zsh and Yazi are the same on both hosts and take desktop colours where Stylix runs. | [`modules/shell/shell.nix`](../../modules/shell/shell.nix) |
+| Audio | PipeWire adds a noise-canceling microphone; a Bluetooth headset stays in music mode until switched, and Pixel Buds are tuned with `pbpctrl`. | [`modules/audio.nix`](../../modules/audio.nix) |
+| Gaming and Razer lighting | Steam and GameMode run on beast; OpenRazer keeps Razer lighting on while the display blanks. | [`modules/gaming.nix`](../../modules/gaming.nix), [`modules/hardware/openrazer.nix`](../../modules/hardware/openrazer.nix) |
 
-The app launcher is a compact Spotlight-style panel in the upper third of the screen with a blue accent. The calculator, media switcher, keybinding search and reminders use the same panel. Rofi's own entries, Qt settings, Kvantum and the KDE Connect Indicator are hidden from it.
+## Desktop session
 
-| Keys | Action |
-| --- | --- |
-| `SUPER + Tab` | App launcher (focuses an already open app instead of starting a second copy) |
-| `SUPER + Q` | Kitty terminal |
-| `SUPER + 0` | Zen browser (focuses if already open) |
-| `SUPER + V` | Clipboard history with a large preview of the selected text or image; Enter copies it, Shift+Enter pastes it into the focused window, and Shift+Delete removes it |
-| `SUPER + Shift + Tab` | Media switcher; see [Movies, music and books](media.md#pick-media-from-the-keyboard-on-beast) |
-| `SUPER + K` | Search keybindings generated from the Hyprland binds; Enter runs the selected one |
-| `SUPER + R` | Quick reminder: enter "30 check the oven" or "2h call back" for a notification then, or "clear" to cancel all; pending reminders are listed |
-| `SUPER + Shift + P` | Power menu with big icons for lock, suspend, log out, reboot and shut down; also in the launcher, for example by typing "reboot" |
-| `SUPER + Backspace` | Calculator; copies the result to the clipboard |
+Hyprland is the session everything visible hangs off.
 
-## Windows and workspaces
+- **What goes in:** boot, idle time and keys.
+- **What comes out:** Hyprland starts with no greeter; unlocking releases the keyring and SSH agent. Idle locks, blanks and suspends; Stylix colours the session; the launcher focuses a running window before opening another.
+- **What it relies on:** if greetd, Hyprland or keyring integration fails, the session or unlock stops.
+- **What you can change:** idle steps, lock appearance, theme, binds, rules and helpers.
 
-| Keys | Action |
-| --- | --- |
-| `SUPER + W` / `SUPER + F` | Close window / toggle fullscreen |
-| `SUPER + H` / `SUPER + L` | Move focus left or right |
-| `SUPER + 1`–`9` | Switch to workspace 1–9 |
-| `SUPER + Shift + 1`–`9` | Move window to workspace 1–9 |
-| `SUPER + Shift + H` / `L` | Move window to previous or next workspace and follow it |
-| `SUPER` + LMB / RMB drag | Move or resize window |
+## Bar and notifications
 
-Special workspaces toggle over your current view. `SUPER + Return` (Perplexity), `SUPER + D` (Kitty) and `SUPER + E` (Excalidraw) launch their app on first press. `SUPER + Y` shows or hides the media workspace when it is open or visible, and opens the media switcher when nothing is open there. Opening the media workspace no longer starts YouTube by itself.
+The bar shows state at a glance, and its update badge is how beast changes get noticed.
 
-## Capture and utilities
+- **What goes in:** live session state and the running commit against main.
+- **What comes out:** Waybar shows live status; its update badge appears when main has commits not running here and runs `update` when clicked. Notifications show cards and a control centre with DND, replies and media controls.
+- **What it relies on:** if Hyprland or status tools stop, indicators disappear and the update badge stops reporting.
+- **What you can change:** modules, clicks, thresholds, notification rules and style.
 
-| Keys | Action |
-| --- | --- |
-| `SUPER + Shift + S` | Region screenshot to clipboard (no file saved) |
-| `SUPER + S` | Region OCR directly to clipboard |
-| `SUPER` + MMB | Pick screen color to clipboard |
-| `SUPER + P` | Hide or show Waybar |
+## Audio
 
-## Waybar and notifications
+PipeWire is the audio graph, with one extra noise-canceling microphone.
 
-The bar is a flat, translucent strip blurred over the desktop.
-
-- **Left:** workspaces with window icons, next Google Calendar meeting (click to join) and AI usage.
-- **Center:** stay-awake and Tailscale indicators, the notification bell (left-click for history), clock, weather and the update badge.
-- **Right:** remote-session and privacy indicators, media, volume, temperature, CPU, memory and disk.
-- Stay awake stays visible while it is on and turns yellow. While off, it fades in to the left of the notification bell when the pointer is over the middle of the bar, and clicking it toggles it.
-- Tailscale stays visible while stopped or through an exit node, in red or blue. While connected, it fades in the same way. Both keep their space while hidden, so nothing on the bar moves.
-- The Tailscale tooltip names the host, its Tailscale IP and the online peer count. Left-click opens the status in Kitty; right-click refreshes it.
-- A red remote-session icon appears only while an inbound SSH connection is open, beside the privacy indicators. Its tooltip names each peer.
-- An update badge appears in the center when main has commits this system has not run yet. Hovering it says how many commits are waiting and lists the newest five.
-- Left-click the update badge to run update in a floating terminal. Right-click it to check for updates now. The badge stays hidden while this system already runs the latest main.
-- Volume, CPU, memory, disk and temperature show only an icon; hover one for its number.
-- CPU, memory and disk turn yellow at 80% and red at 90%.
-- Temperature shows its number only when it reaches critical.
-- Clicks follow one pattern: left is the main action, right is the quick toggle or a refresh, and middle is the secondary action. Scroll adjusts a value.
-- Right-click refreshes weather, AI usage and Tailscale. Middle-click refreshes the next meeting.
-- Hovering volume, media, the next meeting, the clock, the bell, temperature, stay awake or Tailscale shows its clicks in a small line under the tooltip.
-
-Notifications dismiss after 10 seconds (5 seconds for low priority); critical alerts stay until closed. Hovering a card swaps its relative timestamp for a close button. Notifications carrying a two-factor code offer a one-click copy button.
-
-## Idle and lock
-
-| Idle time | Result |
-| --- | --- |
-| 15 min | Screen locks |
-| 30 min | Display turns off |
-| 60 min | Beast suspends (locks first so it wakes to the lock screen) |
-
-## How it's built
-
-- [Hyprland session and idle/lock](../../modules/graphical/hyprland.nix)
-- [Keybinds and special workspaces](../../modules/graphical/hyprland-settings.nix)
-- [Stylix theme and fonts](../../modules/graphical/theming.nix)
-- [Waybar status bar](../../modules/graphical/waybar/waybar.nix)
-- [Notification center and cards](../../modules/graphical/notifications.nix)
-- [App launcher](../../modules/graphical/launcher.nix)
+- **What goes in:** app audio, calls, Bluetooth devices and media keys.
+- **What comes out:** a normal graph plus the Noise Canceling source. A Bluetooth headset stays in music mode until you switch profile in sound settings; Pixel Buds are tuned with `pbpctrl`.
+- **What it relies on:** if PipeWire or WirePlumber stops, audio and the Noise Canceling source stop.
+- **What you can change:** Bluetooth profiles, filter settings and Pixel Buds settings.

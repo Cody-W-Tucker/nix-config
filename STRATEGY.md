@@ -43,7 +43,8 @@ The request is the intent of a change, and it travels with the change in the pul
 Decisions and their reasons go to memory, not to comments in Nix or prose in the code.
 What was tried and how it went, failures included, goes to memory too, so it resurfaces when an agent drifts the same way again.
 An agent that meets a hard constraint names it and records the path it took instead, rather than waving it away in a comment.
-The docs record what Cody presses, opens or runs and what then happens, written from the request rather than the code.
+The docs map the system as it is, one page for each purpose, read from the code: what connects to what, where each part lives, and the gaps between them.
+A gap on a map is a prompt for Cody to choose what the system should be able to do next.
 Docs, aspect and memory are three views of one feature, joined by its file paths and aspect name.
 
 ### Floor and ceiling

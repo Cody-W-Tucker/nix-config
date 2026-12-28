@@ -1,40 +1,44 @@
 # CodyOS manual
 
-Write for a capable NixOS user living on CodyOS. Use "beast" and "the NAS" in prose, `beast` and `nas` in code.
-Name a host only where the experience differs. A scan from beast to Paperless on the NAS is an example of a flow worth diagramming.
+Write for Cody: a capable NixOS user whose system has grown past what one person can hold in their head. Use "beast" and "the NAS" in prose, `beast` and `nas` in code.
+Name the host a part runs on whenever the two hosts differ. The book is public: leave out names of clients and family, addresses that are not already published, and any weakness an attacker could use.
 
-## Page ownership
+## Pages
 
-- `index.md`: Why CodyOS exists, the feedback loop (`Why / What / How it is experienced`) and how the loop works.
-- `getting-started.md`: Deploy and maintenance commands, what runs without you, updating secrets and adding a machine.
-- `desktop.md`: Hyprland login, theming, shortcuts, Waybar, notifications and idle/lock behavior.
-- `apps.md`: Everyday desktop apps, Neovim, terminal extras, Obsidian and beast desk hardware.
-- `speech.md`: Local dictation, meetings and Annotate (linking Hex docs), voice with Hermes and NAS speech endpoints.
-- `harness.md`: Coding agent harnesses, shared MCP tools, session recall, shared skills, Browse, Inbox and Langfuse tracing.
-- `hermes.md`: Cody's and Jordan's Hermes instances, Hindsight memory banks, capabilities and skills.
-- `context-sources.md`: Karakeep bookmarks, Hister browsing history, Miniflux feeds and Obsidian notes — and how agents search them during research.
-- `web-apps.md`: Home dashboard, everyday NAS web apps, dev-port previews and single sign-on (`auth.homehub.tv`).
-- `media.md`: Movies, TV, music, books, audiobooks and CastSponsorSkip.
-- `documents.md`: Scanning and dropping documents into Paperless, Paperless MCP via Hermes and Paperless-GPT.
-- `passwords.md`: Vaultwarden password sync, invitations and fail2ban behavior.
-- `file-sharing.md`: NFS mounts and Syncthing sync across machines.
-- `networking.md`: Home LAN, Tailscale, DNS ad-blocking, fail2ban, media VPN kill-switch and NAS binary cache.
-- `monitoring.md`: Grafana, Uptime Kuma (customer websites), Langfuse, `runtime-truth` health guards and outbound egress audit.
-- `backups.md`: What is backed up, retention and where recovery procedures live (in skills).
+What Cody does:
 
-Keep procedures, disaster recovery and operator commands in `.agents/skills/` (`backup-recovery`, `new-machine`, `hermes-ops`, `vaultwarden`). Keep Den layout and flake-check internals in `modules/AGENTS.md` and `AGENTS.md`. `deja` holds decision history.
+- `harnesses.md`: Building with coding agents, what they share, and where their work goes, including review, traces and the Inbox.
+- `agents.md`: Handing things off to Cody's and Jordan's Hermes, what each can reach, their memory and their voice.
+- `speak.md`: Cody's own dictation, meetings and screen markup.
+- `edit.md`: Changing a file by hand, asking for help inside it, and committing it.
+- `notes.md`: Writing in Obsidian, and who can search it.
+- `read.md`: How feeds, bookmarks and browsing history feed each other and the agents.
+- `work.md`: Documents, time, whiteboard and customers' websites.
+- `home.md`: House, recipes, budget, photos and location.
+- `watch.md`: What plays the library, and where.
+- `download.md`: A request's path to the library.
+- `desktop.md`: Login, bar, notifications, everyday apps, shell and desk hardware.
 
-## Maps
+What keeps it going:
 
-`docs/maps.nix` holds the diagrams on `harness.md` and `hermes.md`. `nix run .#docs-maps` draws them with [gen-inspect](https://github.com/sini/gen-inspect) into `docs/src/maps/`, and each page includes its file inside a `mermaid` block.
+- `local-models.md`: Which model does which job, and who depends on it.
+- `updates.md`: A change's path to each machine, and what happens when it breaks.
+- `health.md`: Whether each machine is OK, and who hears about it.
+- `backups.md`: What is copied where, and what is not.
+- `network.md`: How a request reaches an app, and who gets in.
 
-- `standsFor` gives the plain name a person would use for each configured MCP server or Hermes service. Join an existing name before adding a box.
-- List a Hermes service under `unseen` only when no one asks for it by name.
-- Only `standsFor` is compared with the configuration. Verify Jordan's reach, the ways in and what comes back against `modules/` yourself.
-- Keep a map to about 15 boxes. When two agents reach the same things, route both through one shared box.
-- Each kind of box has a section on the page that says what the person can do with it.
+`docs/coverage.toml` requires a page for every aspect file. `except` is for plumbing that no purpose owns; a new feature never goes there.
 
-## CodyOS checks and publishing
+## Verifying claims
+
+- `meta.need` sentences and the configuration of both hosts are evidence, not text to copy.
+- An aspect reaches a host only when something includes it. Use the `den-trace` skill when a map says which host runs a part.
+- An app's connection to the harnesses or to Hermes is usually in the app's own file. Check both Hermes instances and both hosts before drawing who reaches what.
+- `deja` holds why things are separate. Check it before calling a missing connection a gap.
+
+Keep procedures in `.agents/skills/` (`backup-recovery`, `new-machine`, `hermes-ops`, `vaultwarden`), and Den layout in `modules/AGENTS.md`.
+
+## Publishing
 
 `nix build .#checks.x86_64-linux.docs` runs `playbook-docs check` as part of `nix flake check`.
 [The docs workflow](../.github/workflows/docs.yml) publishes to GitHub Pages on pushes to `main`.

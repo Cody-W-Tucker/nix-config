@@ -1,0 +1,10 @@
+covers = ["modules/**/*.nix"]
+except = [
+  "modules/**/_*",
+  "modules/containers/docker.nix",
+  "modules/defaults.nix",
+  "modules/flake/*",
+  "modules/hosts/*",
+  "modules/site.nix",
+  "modules/users/*",
+]
