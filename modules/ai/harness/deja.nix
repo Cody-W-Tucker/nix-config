@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    beast.includes = [ den.aspects.deja.beast ];
+    harness.desktop.includes = [ den.aspects.deja.beast ];
 
     deja.beast.provides.to-users.homeManager = {
       xdg.configFile."deja/exclude".text = ''
@@ -9,7 +9,7 @@
       '';
     };
 
-    harness.homeManager =
+    harness.provides.to-users.homeManager =
       {
         host,
         inputs,

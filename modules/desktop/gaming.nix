@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.beast.includes = [ den.aspects.gaming ];
+  den.aspects.desktop.includes = [ den.aspects.gaming ];
 
   den.aspects.gaming.nixos = {
     programs = {

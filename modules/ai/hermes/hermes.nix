@@ -4,7 +4,10 @@
   ...
 }:
 {
-  den.aspects.agents.includes = [ den.aspects.hermes ];
+  den.aspects.agents = {
+    meta.need = "Autonomous agents work for me on my own hardware.";
+    includes = [ den.aspects.hermes ];
+  };
 
   den.aspects.hermes.nixos =
     {

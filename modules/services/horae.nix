@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.horae ];
+  den.aspects.work.includes = [ den.aspects.horae ];
 
   den.aspects.horae = {
     meta.need = "I track my time and projects in Horae.";

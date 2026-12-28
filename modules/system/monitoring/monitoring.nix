@@ -12,7 +12,7 @@ in
     ];
 
     schema.host.includes = [ den.policies.collect-prometheus-targets ];
-    aspects.nas.includes = [ den.aspects.monitoring ];
+    aspects.health.server.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
       meta.need = "I see both hosts' metrics, logs and traces in Grafana.";

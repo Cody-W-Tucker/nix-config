@@ -4,65 +4,67 @@ let
 in
 {
   den.aspects = {
-    beast.includes = [
-      den.aspects.opencode.desktop
-      den.aspects.opencode.remote
-      den.aspects.opencode.browse
-    ];
+    harness = {
+      desktop.includes = [
+        den.aspects.opencode.desktop
+        den.aspects.opencode.remote
+      ];
 
-    nas.includes = [
-      den.aspects.opencode.web
-      den.aspects.opencode.browse
-      den.aspects.opencode.browse.server
-    ];
+      server.includes = [
+        den.aspects.opencode.web
+        den.aspects.opencode.browse.server
+      ];
 
-    harness.homeManager =
-      { lib, pkgs, ... }:
-      {
-        playbook.workarounds.opencode-stylix-tui = {
-          reason = "Stylix sets programs.opencode.tui, which OpenCode 2 replaced with programs.opencode.cli, so programs.opencode.tui is forced empty and cli.theme selects the stylix theme.";
-          upstream = "https://github.com/nix-community/stylix/pull/2537";
-          reviewBy = "2027-03-25";
-          breaks = "Every Beast build warns that programs.opencode.tui is ignored by OpenCode 2.";
-          undo = "In modules/ai/harness/opencode.nix, delete `tui = lib.mkForce { };` and this entry; delete cli.theme too if Stylix now sets it.";
-          obsolete = !lib.hasInfix "tui = " (builtins.readFile "${inputs.stylix}/modules/opencode/hm.nix");
-        };
+      includes = [ den.aspects.opencode.browse ];
 
-        programs = {
-          zsh.shellAliases.op = "opencode";
-          opencode = {
-            enable = true;
-            enableMcpIntegration = true;
-            mutableSettings = true;
-            tui = lib.mkForce { };
-            cli.theme = {
-              name = "stylix";
-              mode = "system";
-            };
-            settings = {
-              autoupdate = false;
-              small_model = "opencode-go/deepseek-v4.1-flash";
-              agents = {
-                explore.model = "openai/gpt-6-luna";
-                general.model = "opencode-go/deepseek-v4.1-flash";
+      provides.to-users.homeManager =
+        { lib, pkgs, ... }:
+        {
+          playbook.workarounds.opencode-stylix-tui = {
+            reason = "Stylix sets programs.opencode.tui, which OpenCode 2 replaced with programs.opencode.cli, so programs.opencode.tui is forced empty and cli.theme selects the stylix theme.";
+            upstream = "https://github.com/nix-community/stylix/pull/2537";
+            reviewBy = "2027-03-25";
+            breaks = "Every Beast build warns that programs.opencode.tui is ignored by OpenCode 2.";
+            undo = "In modules/ai/harness/opencode.nix, delete `tui = lib.mkForce { };` and this entry; delete cli.theme too if Stylix now sets it.";
+            obsolete = !lib.hasInfix "tui = " (builtins.readFile "${inputs.stylix}/modules/opencode/hm.nix");
+          };
+
+          programs = {
+            zsh.shellAliases.op = "opencode";
+            opencode = {
+              enable = true;
+              enableMcpIntegration = true;
+              mutableSettings = true;
+              tui = lib.mkForce { };
+              cli.theme = {
+                name = "stylix";
+                mode = "system";
               };
-              formatter = true;
-              default_agent = "build";
-              permission.external_directory = {
-                "/nix/store" = "allow";
-                "/nix/store/**" = "allow";
-              };
-              lsp.nix = {
-                command = [
-                  "${lib.getExe pkgs.nixd}"
-                  "--config=${builtins.toJSON { formatting.command = [ (lib.getExe pkgs.nixfmt) ]; }}"
-                ];
-                extensions = [ ".nix" ];
+              settings = {
+                autoupdate = false;
+                small_model = "opencode-go/deepseek-v4.1-flash";
+                agents = {
+                  explore.model = "openai/gpt-6-luna";
+                  general.model = "opencode-go/deepseek-v4.1-flash";
+                };
+                formatter = true;
+                default_agent = "build";
+                permission.external_directory = {
+                  "/nix/store" = "allow";
+                  "/nix/store/**" = "allow";
+                };
+                lsp.nix = {
+                  command = [
+                    "${lib.getExe pkgs.nixd}"
+                    "--config=${builtins.toJSON { formatting.command = [ (lib.getExe pkgs.nixfmt) ]; }}"
+                  ];
+                  extensions = [ ".nix" ];
+                };
               };
             };
           };
         };
-      };
+    };
 
     opencode = {
       web = {

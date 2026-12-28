@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.local-ai.includes = [ den.aspects.laya ];
+  den.aspects.local-models.includes = [ den.aspects.laya ];
 
   den.aspects.laya = {
     meta.need = {

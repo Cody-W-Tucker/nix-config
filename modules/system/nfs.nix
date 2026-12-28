@@ -1,8 +1,8 @@
 { den, ... }:
 {
   den.aspects = {
-    nas.includes = [ den.aspects.nfs.server ];
-    beast.includes = [ den.aspects.nfs.client ];
+    backups.server.includes = [ den.aspects.nfs.server ];
+    backups.desktop.includes = [ den.aspects.nfs.client ];
 
     nfs.server.nixos =
       { config, host, ... }:

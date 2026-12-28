@@ -1,13 +1,16 @@
 { den, ... }:
 {
   den.aspects = {
-    context.includes = [ den.aspects.hister ];
+    read = {
+      meta.need = "My tools collect, curate and retrieve the context I need.";
+      includes = [ den.aspects.hister ];
+    };
     harness.includes = [ den.aspects.hister.client ];
 
     hister = {
       meta.need = {
         experience = "Agents search every page I have visited, and so can I.";
-        partOf = "context";
+        partOf = "read";
       };
 
       nixos =
@@ -74,7 +77,7 @@
           ];
         };
 
-      client.homeManager =
+      client.provides.to-users.homeManager =
         {
           config,
           inputs,

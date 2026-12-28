@@ -1,5 +1,5 @@
 {
-  den.aspects.harness.homeManager =
+  den.aspects.harness.provides.to-users.homeManager =
     { config, ... }:
     {
       programs.antigravity-cli = {

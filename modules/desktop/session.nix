@@ -1,8 +1,5 @@
-{ den, ... }:
 {
-  den.aspects.beast.includes = [ den.aspects.graphical ];
-
-  den.aspects.graphical = {
+  den.aspects.desktop = {
     nixos =
       { pkgs, ... }:
       {

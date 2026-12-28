@@ -19,7 +19,7 @@ A new machine joins CodyOS as a Den host: a host file and hardware file in `modu
 1. On the new machine, move `/etc/nixos` aside to `/etc/nixos-aside` and clone `nix-config` to `/etc/nixos`.
 2. Copy hardware configuration from `/etc/nixos-aside` to `modules/hosts/_<host>-hardware.nix`.
 3. Create `modules/hosts/<host>.nix` modeled on `modules/hosts/beast.nix` or `modules/hosts/nas.nix` with `den.hosts.x86_64-linux.<host>` (`channel`, `users.codyt = { }`, `lan`, `tailscale`) and `den.aspects.<host>` (`provides.to-users.homeManager.home.stateVersion`, `nixos` importing hardware and setting `networking.hostName` and `system.stateVersion`).
-4. Add `den.aspects.<host>.includes = [ den.aspects.<feature> ];` inside each host-specific feature file it needs.
+4. List the purposes the machine serves in `den.aspects.<host>.includes`, as `beast.nix` and `nas.nix` do.
 5. Commit and merge from an existing machine, run `update`, then pull on the new machine.
 
 ## 3. Give it access to secrets

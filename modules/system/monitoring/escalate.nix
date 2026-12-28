@@ -3,7 +3,7 @@
   den.default.includes = [ den.aspects.escalate.problems ];
 
   den.aspects = {
-    nas.includes = [ den.aspects.escalate ];
+    health.server.includes = [ den.aspects.escalate ];
 
     escalate = {
       meta.need = "When something breaks, an agent starts on it and I get one plain message with a link to follow along.";

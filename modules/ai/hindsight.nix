@@ -1,12 +1,12 @@
 { den, ... }:
 {
   den.aspects = {
-    context.includes = [ den.aspects.hindsight ];
+    agents.includes = [ den.aspects.hindsight ];
 
     hindsight = {
       meta.need = {
         experience = "Cody's and Jordan's Hermes remember past conversations, and I can browse what they keep.";
-        partOf = "context";
+        partOf = "agents";
       };
 
       nixos =

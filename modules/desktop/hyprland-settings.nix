@@ -1,5 +1,5 @@
 {
-  den.aspects.graphical.provides.to-users.homeManager =
+  den.aspects.desktop.provides.to-users.homeManager =
     {
       config,
       host,

@@ -1,5 +1,5 @@
 {
-  den.aspects.backups.nixos =
+  den.aspects.restic.nixos =
     { lib, ... }:
 
     {

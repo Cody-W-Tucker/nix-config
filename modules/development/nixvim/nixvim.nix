@@ -1,11 +1,12 @@
 { den, ... }:
 {
-  den.default.includes = [ den.aspects.nixvim ];
-
   den.aspects = {
-    beast.includes = [ den.aspects.nixvim.desktop ];
+    edit = {
+      includes = [ den.aspects.nixvim ];
+      desktop.includes = [ den.aspects.nixvim.desktop ];
+    };
 
-    nixvim.homeManager =
+    nixvim.provides.to-users.homeManager =
       { host, pkgs, ... }:
       {
         imports = [ host.nixvimModule ];

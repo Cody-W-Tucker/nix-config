@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.default.includes = [ den.aspects.git ];
+  den.aspects.edit.includes = [ den.aspects.git ];
 
   den.aspects.git = {
     nixos =
@@ -9,7 +9,7 @@
         environment.systemPackages = [ pkgs.git ];
       };
 
-    homeManager =
+    provides.to-users.homeManager =
       { osConfig, ... }:
       {
         programs = {

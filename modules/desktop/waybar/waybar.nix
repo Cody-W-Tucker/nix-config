@@ -1,5 +1,5 @@
 {
-  den.aspects.graphical.provides.to-users.homeManager =
+  den.aspects.desktop.provides.to-users.homeManager =
     {
       config,
       inputs,
@@ -65,7 +65,10 @@
         obsolete = lib.any (dep: lib.getName dep == "sqlite") (upstreamAiUsagebar.buildInputs or [ ]);
       };
 
-      home.packages = [ aiUsagebar ];
+      home.packages = [
+        aiUsagebar
+        pkgs.gcalcli
+      ];
 
       programs.waybar = {
         enable = true;

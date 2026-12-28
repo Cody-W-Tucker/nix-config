@@ -1,32 +1,31 @@
 { den, inputs, ... }:
 {
   den.aspects = {
-    beast.includes = [
-      den.aspects.hex
-      den.aspects.hex.agent-tools
-    ];
-
-    nas.includes = [ den.aspects.hex.agent-tools ];
+    speak.desktop.includes = [ den.aspects.hex ];
+    harness = {
+      includes = [ den.aspects.hex.agent-tools ];
+      desktop.includes = [ den.aspects.hex.harness ];
+    };
 
     hex = {
       meta.need = "I dictate into any app on the desktop and a local model on this machine pastes it.";
 
-      provides.to-users.homeManager =
+      provides.to-users.homeManager.programs.hex = {
+        autostart = true;
+        model = "parakeet_unified_en";
+        installModel = true;
+        settings = {
+          shortcut_mode = "toggle";
+          paste_with_shift = true;
+          "meetings.enabled" = true;
+          "capture.routing.agent_host" = "nas";
+          "capture.routing.agent_opencode" = "opencode-web-api";
+        };
+      };
+
+      harness.provides.to-users.homeManager =
         { config, lib, ... }:
         {
-          programs.hex = {
-            autostart = true;
-            model = "parakeet_unified_en";
-            installModel = true;
-            settings = {
-              shortcut_mode = "toggle";
-              paste_with_shift = true;
-              "meetings.enabled" = true;
-              "capture.routing.agent_host" = "nas";
-              "capture.routing.agent_opencode" = "opencode-web-api";
-            };
-          };
-
           programs.mcp.servers.hex = {
             command = lib.getExe config.programs.hex.package;
             args = [ "mcp" ];

@@ -1,9 +1,10 @@
 { den, ... }:
 {
-  den.default.includes = [ den.aspects.networking ];
-
   den.aspects = {
-    nas.includes = [ den.aspects.networking.strict-fail2ban ];
+    network = {
+      includes = [ den.aspects.networking ];
+      server.includes = [ den.aspects.networking.strict-fail2ban ];
+    };
 
     networking = {
       meta.need = "I reach each machine from my phone or my desk over Tailscale and SSH, and repeated bad logins get blocked.";

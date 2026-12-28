@@ -9,10 +9,11 @@ in
 {
   den.aspects = {
     harness.includes = [ den.aspects.qmd.client ];
+    notes.server.includes = [ den.aspects.qmd.server ];
     hermes-cody.includes = [ den.aspects.qmd.hermes ];
 
     qmd = {
-      client.homeManager =
+      client.provides.to-users.homeManager =
         {
           host,
           inputs,
@@ -65,45 +66,55 @@ in
             qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
           in
           {
-            systemd.user = {
-              services = {
-                qmd-mcp = {
-                  Unit.Description = "QMD search over Cody's notes, for Hermes";
-                  Service = {
-                    ExecStart = "${lib.getExe qmd} mcp --http --host 127.0.0.1 --port ${toString endpoint.qmdPort}";
-                    Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
-                    Restart = "on-failure";
-                    RestartSec = 10;
-                  };
-                  Install.WantedBy = [ "default.target" ];
-                };
-
-                qmd-index = {
-                  Unit.Description = "Refresh the QMD index of Cody's notes";
-                  Service = {
-                    Type = "oneshot";
-                    ExecStart = [
-                      "${lib.getExe qmd} update"
-                      "${lib.getExe qmd} embed"
-                    ];
-                    Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
-                  };
-                };
+            systemd.user.services.qmd-mcp = {
+              Unit.Description = "QMD search over Cody's notes, for Hermes";
+              Service = {
+                ExecStart = "${lib.getExe qmd} mcp --http --host 127.0.0.1 --port ${toString endpoint.qmdPort}";
+                Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
+                Restart = "on-failure";
+                RestartSec = 10;
               };
+              Install.WantedBy = [ "default.target" ];
+            };
+          };
+      };
 
-              timers.qmd-index = {
-                Unit.Description = "Refresh the QMD index of Cody's notes hourly";
-                Timer = {
-                  OnCalendar = "hourly";
-                  Persistent = true;
-                };
-                Install.WantedBy = [ "timers.target" ];
+      server.provides.to-users.homeManager =
+        {
+          inputs,
+          lib,
+          pkgs,
+          ...
+        }:
+        let
+          qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
+        in
+        {
+          home.packages = [ qmd ];
+
+          systemd.user = {
+            services.qmd-index = {
+              Unit.Description = "Refresh the QMD index of Cody's notes";
+              Service = {
+                Type = "oneshot";
+                ExecStart = [
+                  "${lib.getExe qmd} update"
+                  "${lib.getExe qmd} embed"
+                ];
+                Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
               };
             };
 
-            home.packages = [ qmd ];
+            timers.qmd-index = {
+              Unit.Description = "Refresh the QMD index of Cody's notes hourly";
+              Timer = {
+                OnCalendar = "hourly";
+                Persistent = true;
+              };
+              Install.WantedBy = [ "timers.target" ];
+            };
           };
-      };
+        };
     };
   };
 }

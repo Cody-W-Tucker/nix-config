@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.harness.homeManager = {
+  den.aspects.harness.provides.to-users.homeManager = {
     imports = [ inputs.playbook.homeManagerModules.default ];
 
     programs.playbook = {

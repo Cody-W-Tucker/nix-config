@@ -1,7 +1,7 @@
 { den, inputs, ... }:
 {
   den = {
-    default.includes = [ den.aspects.nix ];
+    aspects.updates.includes = [ den.aspects.nix ];
     schema.host.includes = [ den.aspects.nix.overlay ];
 
     aspects.nix = {
@@ -70,7 +70,7 @@
           environment.systemPackages = [ pkgs.update ];
         };
 
-      homeManager.programs.zsh.shellAliases = {
+      provides.to-users.homeManager.programs.zsh.shellAliases = {
         gcCleanup = "sudo nix-collect-garbage -d && nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
       };
 

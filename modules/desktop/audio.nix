@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.beast.includes = [ den.aspects.audio ];
+  den.aspects.desktop.includes = [ den.aspects.audio ];
 
   den.aspects.audio = {
     nixos =

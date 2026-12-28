@@ -26,13 +26,14 @@ let
   };
 in
 {
-  den.default.includes = [ den.aspects.logging ];
-
   den.aspects = {
-    beast.includes = [
-      den.aspects.logging.desktop
-      den.aspects.logging.forward-to-nas
-    ];
+    health = {
+      includes = [ den.aspects.logging ];
+      desktop.includes = [
+        den.aspects.logging.desktop
+        den.aspects.logging.forward-to-nas
+      ];
+    };
 
     logging = {
       meta.need = {

@@ -4,8 +4,8 @@ let
 in
 {
   den.aspects = {
-    nas.includes = [ den.aspects.agent-history.server ];
-    beast.includes = [ den.aspects.agent-history.client ];
+    backups.server.includes = [ den.aspects.agent-history.server ];
+    backups.desktop.includes = [ den.aspects.agent-history.client ];
 
     agent-history = {
       server.nixos =

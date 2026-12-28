@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.castsponsorskip ];
+  den.aspects.watch.includes = [ den.aspects.castsponsorskip ];
 
   den.aspects.castsponsorskip = {
     meta.need = "Sponsor segments are skipped when YouTube plays on the TV.";

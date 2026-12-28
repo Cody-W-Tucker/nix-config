@@ -1,6 +1,6 @@
 # Agent Harness
 
-`harness.nix` includes `den.aspects.harness` once through `den.default.includes`. It selects `inputs.prompts.lib.context` per client: OpenCode and Claude Code share `opencode`, Pi uses `managed-shell`, Codex and Antigravity use `minimal-shell`. Change prompt text in `prompts`. Cognitive-Assistant supplies experiment and Langfuse integration.
+`den.aspects.harness` is on both hosts, with `harness.desktop` for beast and `harness.server` for the NAS. `harness.nix` selects `inputs.prompts.lib.context` per client: OpenCode and Claude Code share `opencode`, Pi uses `managed-shell`, Codex and Antigravity use `minimal-shell`. Change prompt text in `prompts`. Cognitive-Assistant supplies experiment and Langfuse integration.
 
 - `runtime.nix` owns agent packages, rtk and agent-only env loading. `playbook.nix` wires dev shells, turn checks, the language server and project tools. It also passes `inputs.prompts.lib.harness.interactive` to Pi sessions that No Mistakes did not start.
 - `opencode.nix` owns shared settings, NAS `opencode.web`, Beast `opencode.remote` and `opencode.desktop`, and `opencode.browse` on both hosts with the NAS relay in `opencode.browse.server`.

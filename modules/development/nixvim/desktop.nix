@@ -9,6 +9,8 @@
       };
     in
     {
+      home.packages = [ pkgs.nixd ];
+
       programs.nixvim = {
         clipboard.providers.wl-copy.enable = true;
         extraPackages = with pkgs; [

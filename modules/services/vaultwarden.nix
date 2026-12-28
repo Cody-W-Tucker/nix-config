@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.vaultwarden ];
+  den.aspects.network.server.includes = [ den.aspects.vaultwarden ];
 
   den.aspects.vaultwarden = {
     meta.need = "Our Bitwarden apps and extensions sync with our own vaults.";

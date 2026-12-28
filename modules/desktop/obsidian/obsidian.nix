@@ -1,5 +1,8 @@
+{ den, ... }:
 {
-  den.aspects.apps.provides.to-users.homeManager =
+  den.aspects.notes.desktop.includes = [ den.aspects.obsidian ];
+
+  den.aspects.obsidian.provides.to-users.homeManager =
     {
       config,
       lib,

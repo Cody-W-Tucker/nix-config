@@ -1,10 +1,11 @@
 { den, ... }:
 {
   den = {
-    default.includes = [ den.aspects.runtime-truth ];
-
     aspects = {
-      beast.includes = [ den.aspects.stale-apps ];
+      health = {
+        includes = [ den.aspects.runtime-truth ];
+        desktop.includes = [ den.aspects.stale-apps ];
+      };
 
       runtime-truth = {
         meta.need = "An update that would break boot ordering is stopped, and I can still see which jobs failed after a reboot.";

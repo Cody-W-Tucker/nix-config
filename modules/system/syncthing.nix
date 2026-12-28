@@ -4,12 +4,10 @@ let
 in
 {
   den.aspects = {
-    beast.includes = [ den.aspects.syncthing ];
-
-    nas.includes = [
-      den.aspects.syncthing
-      den.aspects.syncthing.nginx
-    ];
+    backups = {
+      includes = [ den.aspects.syncthing ];
+      server.includes = [ den.aspects.syncthing.nginx ];
+    };
 
     syncthing = {
       meta.need = "My documents, music, pictures and videos are the same on beast and the NAS.";

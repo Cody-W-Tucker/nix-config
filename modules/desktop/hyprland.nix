@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.graphical = {
+  den.aspects.desktop = {
     nixos =
       { config, lib, ... }:
       let
@@ -47,6 +47,9 @@
           wttrbar
           playerctl
           wl-clipboard
+          imagemagick
+          libsecret
+          libnotify
         ];
 
         xdg.configFile."uwsm/env".source =

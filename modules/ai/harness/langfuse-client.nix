@@ -2,7 +2,7 @@
 {
   den.aspects.harness.includes = [ den.aspects.langfuse.client ];
 
-  den.aspects.langfuse.client.homeManager =
+  den.aspects.langfuse.client.provides.to-users.homeManager =
     {
       config,
       osConfig,

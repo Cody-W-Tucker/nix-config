@@ -1,13 +1,13 @@
 { den, ... }:
 {
   den.aspects = {
-    context.includes = [ den.aspects.karakeep ];
+    read.includes = [ den.aspects.karakeep ];
     harness.includes = [ den.aspects.karakeep.client ];
 
     karakeep = {
       meta.need = {
         experience = "I save links in Karakeep, find them again and take ideas for CodyOS from them.";
-        partOf = "context";
+        partOf = "read";
       };
 
       includes = [ den.aspects.karakeep-triage ];
@@ -80,7 +80,7 @@
           ];
         };
 
-      client.homeManager =
+      client.provides.to-users.homeManager =
         {
           config,
           lib,
