@@ -1,6 +1,6 @@
 # Local models
 
-One GPU on the NAS runs small models for documents, memory, search, voice and classification. Models take turns in a shared GPU budget, and nothing local runs on beast.
+One GPU on the NAS runs small models for documents, memory, search, voice and classification. Models take turns in a shared GPU budget, and no shared model service runs on beast — Hex's dictation model, on [Speak](speak.md), is the exception, running locally there.
 
 ```mermaid
 flowchart LR
@@ -74,6 +74,6 @@ Laya gives the classifiers a local answer and asks a cloud teacher only when Veg
 
 ## GPU
 
-Both hosts run NVIDIA's driver, but only the NAS's card serves models.
+Both hosts run NVIDIA's driver, but only the NAS's card serves these shared models.
 
 - **What you can change:** the power cap and clock are host settings in [nas.nix](../../modules/hosts/nas.nix); the driver and GPU metrics are in `nvidia.nix`.
