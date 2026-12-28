@@ -75,9 +75,12 @@
       {
         services.hermes-agent.mcpServers.deja.url = "http://127.0.0.1:${toString endpoint.dejaPort}/mcp";
 
-        codyos.hermes-agent.services.deja = {
-          use = "Search over Cody's past coding sessions; there is no `deja` command for you.";
-          via = "the `deja` MCP server";
+        codyos.hermes-agent = {
+          localLoopbackPorts = [ endpoint.dejaPort ];
+          services.deja = {
+            use = "Search over Cody's past coding sessions; there is no `deja` command for you.";
+            via = "the `deja` MCP server";
+          };
         };
 
         systemd.services.hermes-deja-mcp = {

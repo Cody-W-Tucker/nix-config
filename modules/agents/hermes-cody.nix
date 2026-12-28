@@ -38,7 +38,10 @@
           inherit (config.codyos.site) domain lan;
           cfg = config.services.hermes-agent;
           inherit (cfg) user;
-          egressUsers = config.codyos.hermes-agent.egressUsers;
+          inherit (config.codyos.hermes-agent) egressUsers;
+          loopbackPorts = lib.sort builtins.lessThan (
+            lib.unique config.codyos.hermes-agent.localLoopbackPorts
+          );
           owner = config.codyos.site.user.name;
           system = pkgs.stdenv.hostPlatform.system;
           endpoint = import ./_hermes-cody-endpoint.nix;
@@ -137,6 +140,16 @@
                   default = [ ];
                   description = "System users whose outbound traffic follows the Hermes egress policy.";
                 };
+                extraEnvLines = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  description = "Additional environment lines merged into Hermes's SOPS environment template.";
+                };
+                localLoopbackPorts = lib.mkOption {
+                  type = lib.types.listOf lib.types.port;
+                  default = [ ];
+                  description = "Loopback TCP ports restricted to root, the site owner and the Hermes user.";
+                };
                 inaccessiblePaths = lib.mkOption {
                   type = lib.types.listOf lib.types.str;
                   readOnly = true;
@@ -193,10 +206,6 @@
               "hermes"
               "hermes-github-token"
               "opencode-api-key"
-              "karakeep-api-key"
-              "paperless-ai-env"
-              "mealie-api-key"
-              "hass-token"
               "hermes-dashboard"
               "hermes-peer-jordan-key"
             ] (_: { });
@@ -215,15 +224,16 @@
                 restartUnits = restartHermes;
               };
               "hermes-env" = {
-                content = ''
-                  OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}
-                  OPENCODE_PASSWORD=${config.sops.placeholder."opencode-password"}
-                  OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}
-                  KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
-                  MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}
-                  HASS_TOKEN=${config.sops.placeholder."hass-token"}
-                  ${config.sops.placeholder."paperless-ai-env"}
-                '';
+                content =
+                  lib.concatStringsSep "\n" (
+                    [
+                      "OPENCODE_GO_API_KEY=${config.sops.placeholder."opencode-api-key"}"
+                      "OPENCODE_PASSWORD=${config.sops.placeholder."opencode-password"}"
+                      "OPENCODE_SERVER_PASSWORD=${config.sops.placeholder."opencode-password"}"
+                    ]
+                    ++ config.codyos.hermes-agent.extraEnvLines
+                  )
+                  + "\n";
                 restartUnits = restartHermes;
               };
               "hermes-agent-env" = {
@@ -476,7 +486,6 @@
                 API_SERVER_PORT = toString endpoint.port;
                 AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
                 VOICE_TOOLS_OPENAI_KEY = "local-only";
-                MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
                 GH_CONFIG_DIR = githubConfigDir;
               };
               environmentFiles = map (name: config.sops.templates.${name}.path) [
@@ -524,10 +533,6 @@
                 use = "Cody's local language, speech and embedding models (OpenAI-compatible).";
                 via = "`http://127.0.0.1:8081/v1`";
               };
-              mealie = {
-                use = "Cody's recipes and meal plans.";
-                via = "its API at `$MEALIE_BASE_URL` with `$MEALIE_API_KEY`";
-              };
               github = {
                 use = "Cody's GitHub issues and pull requests; `/etc/nixos` is the read-only CodyOS checkout.";
                 via = "the `gh` command";
@@ -556,7 +561,11 @@
                 chain output {
                   type filter hook output priority filter; policy accept;
                   # Loopback is not authentication: do not expose Cody's search to other users.
-                  ip daddr 127.0.0.1 tcp dport { ${toString endpoint.qmdPort}, ${toString endpoint.dejaPort} } meta skuid != { root, ${owner}, ${user} } reject with tcp reset
+                  ${lib.optionalString (loopbackPorts != [ ])
+                    "ip daddr 127.0.0.1 tcp dport { ${
+                      lib.concatMapStringsSep ", " toString loopbackPorts
+                    } } meta skuid != { root, ${owner}, ${user} } reject with tcp reset"
+                  }
                   # Kernel-generated traffic such as IPv6 neighbor discovery has no socket UID.
                   ${lib.concatMapStringsSep "\n" (u: "meta skuid ${u} jump hermes-output") egressUsers}
                 }
