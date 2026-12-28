@@ -225,7 +225,7 @@
               vramMb = 1000;
               evictCost = 20;
               cmd = ''
-                ${sherpaPython}/bin/python3 ${../agents/sherpa-onnx-openai-server.py} \
+                ${sherpaPython}/bin/python3 ${../agents/voice/sherpa-onnx-openai-server.py} \
                   --host 127.0.0.1 \
                   --port ''${PORT} \
                   --model-dir ${fluidSpeechProClean} \
@@ -242,7 +242,7 @@
               vramMb = 600;
               evictCost = 10;
               cmd = ''
-                ${kokoroPython}/bin/python3 ${../agents/kokoro-openai-server.py} \
+                ${kokoroPython}/bin/python3 ${../agents/voice/kokoro-openai-server.py} \
                   --host 127.0.0.1 \
                   --port ''${PORT} \
                   --model-id kokoro-82m \

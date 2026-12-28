@@ -17,7 +17,7 @@
         ...
       }:
       let
-        endpoint = import ../local-ai/_endpoint.nix;
+        endpoint = import ../../local-ai/_endpoint.nix;
         user = config.codyos.site.user.name;
         group = "users";
 
