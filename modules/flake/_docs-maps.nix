@@ -26,8 +26,8 @@ let
     name: map:
     let
       placed = lib.concatLists (builtins.attrValues map.standsFor) ++ map.unseen or [ ];
-      missing = lib.subtractLists placed configured.${name};
-      gone = lib.subtractLists configured.${name} placed;
+      missing = lib.subtractLists configured.${name} placed;
+      gone = lib.subtractLists placed configured.${name};
       inspector = genInspect.mkInspector {
         register = lib.mapAttrs (_: boxes: lib.genAttrs boxes (_: { })) map.boxes;
         relations = map.arrows;
