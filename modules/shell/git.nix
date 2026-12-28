@@ -48,7 +48,7 @@
                 key = "<c-n>";
                 context = "global";
                 description = "Start or watch the No Mistakes review";
-                command = ''start=$(git branch --show-current); no-mistakes; if [ "$start" = main ]; then git switch main; fi'';
+                command = ''start=$(git branch --show-current); returned=0; back() { [ "$returned" = 1 ] && return; returned=1; [ "$start" = main ] && git switch main; }; trap 'back; exit 130' INT; trap 'back; exit 143' TERM; trap 'back; exit 129' HUP; trap back EXIT; no-mistakes; back'';
                 output = "terminal";
               }
             ];
