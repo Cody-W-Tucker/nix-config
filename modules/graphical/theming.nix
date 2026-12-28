@@ -20,12 +20,9 @@
         dconf.settings."org/gnome/desktop/interface".color-scheme =
           if config.stylix.polarity == "dark" then "prefer-dark" else "default";
 
-        gtk = {
-          enable = true;
-          iconTheme = {
-            package = pkgs.adwaita-icon-theme;
-            name = "Adwaita";
-          };
+        gtk.iconTheme = {
+          package = pkgs.adwaita-icon-theme;
+          name = "Adwaita";
         };
 
         stylix = {
@@ -48,31 +45,15 @@
           opacity = {
             applications = 0.9;
             terminal = 0.8;
-            desktop = 1.0;
-            popups = 1.0;
           };
           cursor = {
             package = pkgs.bibata-cursors;
             name = "Bibata-Modern-Classic";
             size = 24;
           };
-          fonts = {
-            serif = {
-              package = pkgs.dejavu_fonts;
-              name = "DejaVu Serif";
-            };
-            sansSerif = {
-              package = pkgs.dejavu_fonts;
-              name = "DejaVu Sans";
-            };
-            monospace = {
-              package = pkgs.nerd-fonts.jetbrains-mono;
-              name = "JetBrainsMono Nerd Font Mono";
-            };
-            emoji = {
-              package = pkgs.noto-fonts-color-emoji;
-              name = "Noto Color Emoji";
-            };
+          fonts.monospace = {
+            package = pkgs.nerd-fonts.jetbrains-mono;
+            name = "JetBrainsMono Nerd Font Mono";
           };
           image = ../../wallpapers/galaxy-waves.jpg;
         };
