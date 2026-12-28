@@ -25,7 +25,7 @@ Hermes runs continuously on the NAS as your personal assistant, with a separate 
 
 ## Skills and updates
 
-Use `/skills` in chat to toggle skills on or off; CodyOS switches preserve your toggles while restoring Nix-managed settings. Skill loads appear in [Langfuse](monitoring.md) with their published version when unmodified. Service checks and Google Workspace enrollment live in the `hermes-ops` skill.
+Use `/skills` in chat to toggle skills on or off; settings you change in Hermes, such as the model, stay changed across CodyOS switches. CodyOS restores only the machine wiring and safety settings it declares. Skill loads appear in [Langfuse](monitoring.md) with their published version when unmodified. Service checks and Google Workspace enrollment live in the `hermes-ops` skill.
 
 ## How it's built
 

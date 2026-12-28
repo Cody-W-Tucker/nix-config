@@ -54,7 +54,7 @@
   `workingDirectory`, which pins media delivery, backups, and the workspace path taught to skills.
   `plugins.enabled` is an allowlist: an installed plugin missing from it is
   dead weight. Removing a key from `settings` does not remove it from the live
-  `config.yaml`; set the key to the value you want instead.
+  `config.yaml`.
 
 Check Den routing and merged settings before debugging the live service.
 Gateway and Webapp diagnostics use system `journalctl`, not `--user`.
