@@ -232,6 +232,11 @@
           readOnly = true;
           default = localModel;
         };
+        defaultSettings = lib.mkOption {
+          type = lib.types.attrsOf lib.types.anything;
+          readOnly = true;
+          default = defaultSettings;
+        };
         hindsightPlugin = lib.mkOption {
           type = lib.types.package;
           readOnly = true;
@@ -243,11 +248,7 @@
         };
       };
 
-      config = lib.mkMerge [
-        {
-          services.hermes-agent.settings = lib.mapAttrsRecursive (_: lib.mkDefault) defaultSettings;
-        }
-        (lib.mkIf (instList != [ ]) {
+      config = lib.mkIf (instList != [ ]) {
           users.groups = lib.mapAttrs' (_: e: lib.nameValuePair e.user { }) evaluated;
 
           users.users = lib.mapAttrs' (
@@ -387,7 +388,6 @@
               filename = rel;
             }) e.inst.sqliteBackups
           ) instList;
-        })
-      ];
+        };
     };
 }

@@ -46,7 +46,7 @@
           crmDir = "${cfg.stateDir}/crm";
           githubConfigDir = "/run/hermes-github";
           restartHermes = [ "hermes-agent.service" ];
-          inherit (config.codyos.hermes) localModel;
+          inherit (config.codyos.hermes) defaultSettings localModel;
           inherit (inputs.prompts.lib.artifacts) skills;
           soul = pkgs.runCommandLocal "hermes-SOUL.md" { } ''
             cat ${inputs.prompts.lib.hermes.soulPrefix} > $out
@@ -264,7 +264,7 @@
                 agenda
                 advancedDelegation
               ];
-              settings = {
+              settings = lib.recursiveUpdate defaultSettings {
                 bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
                 gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
                 skills.external_dirs = map (name: "/etc/${name}") (
