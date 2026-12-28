@@ -158,7 +158,6 @@
 
           postgresqlBackup = {
             enable = true;
-            backupAll = true;
             compression = "zstd";
             location = "/mnt/backup/backups/postgresql";
             startAt = [ ];

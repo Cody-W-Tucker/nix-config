@@ -16,7 +16,6 @@
 
         let
           inherit (config.codyos.site) domain;
-          port = 28981;
         in
         {
           codyos.homepage.cards.Paperless = {
@@ -41,7 +40,6 @@
 
             paperless = {
               enable = true;
-              inherit port;
               mediaDir = "/mnt/backup/documents";
               consumptionDirIsPublic = true;
               passwordFile = config.sops.secrets.paperless-password.path;
@@ -63,7 +61,7 @@
 
             nginx.virtualHosts = mkNginxVhost {
               host = "paperless.${domain}";
-              inherit port;
+              inherit (config.services.paperless) port;
               sso = true;
               ssoBypass = [ "/api/" ];
               locationExtraConfig = ''

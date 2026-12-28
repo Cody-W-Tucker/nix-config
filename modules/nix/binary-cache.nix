@@ -35,10 +35,7 @@ in
             cache = {
               enable = true;
               signKeyPaths = [ config.sops.secrets."nas-cache-signing-key".path ];
-              settings = {
-                bind = "[::]:${toString cachePort}";
-                priority = 30;
-              };
+              settings.priority = 30;
             };
             gc = {
               enable = true;

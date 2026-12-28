@@ -80,7 +80,6 @@
           networking = {
             hostName = "nas";
             hostId = "60f0861b";
-            useDHCP = false;
             networkmanager.ensureProfiles.profiles."Wired connection 1" = {
               connection = {
                 id = "Wired connection 1";

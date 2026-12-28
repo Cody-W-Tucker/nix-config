@@ -32,10 +32,7 @@ in
 
           services = {
             xserver.videoDrivers = [ "nvidia" ];
-            prometheus.exporters.nvidia-gpu = {
-              enable = true;
-              port = exporterPort;
-            };
+            prometheus.exporters.nvidia-gpu.enable = true;
           };
 
           hardware.graphics.enable = true;

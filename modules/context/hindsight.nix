@@ -73,7 +73,6 @@
               HINDSIGHT_API_LLM_API_KEY=${config.sops.placeholder."opencode-api-key"}
             '';
             owner = "hindsight";
-            mode = "0400";
           };
 
           users.users.hindsight = {

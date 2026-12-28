@@ -70,7 +70,6 @@ in
               };
               smartctl = {
                 enable = true;
-                port = diskPort;
                 user = "root";
                 group = "root";
               };
