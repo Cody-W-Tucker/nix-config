@@ -7,10 +7,7 @@
       docker = {
         enable = true;
 
-        autoPrune = {
-          enable = true;
-          dates = "weekly";
-        };
+        autoPrune.enable = true;
       };
 
       oci-containers.backend = "docker";

@@ -19,22 +19,16 @@
         inherit (config.codyos.site) domain;
       in
       {
-        networking = {
-          firewall.interfaces =
-            lib.genAttrs
-              [
-                host.lanInterface
-                "tailscale0"
-              ]
-              (_: {
-                allowedUDPPorts = [ 53 ];
-                allowedTCPPorts = [ 53 ];
-              });
-          nameservers = [
-            "127.0.0.1"
-            "::1"
-          ];
-        };
+        networking.firewall.interfaces =
+          lib.genAttrs
+            [
+              host.lanInterface
+              "tailscale0"
+            ]
+            (_: {
+              allowedUDPPorts = [ 53 ];
+              allowedTCPPorts = [ 53 ];
+            });
 
         services.unbound = {
           enable = true;

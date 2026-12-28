@@ -30,8 +30,8 @@
               hasCustomLocations = locations != null;
               proxyLocation = {
                 proxyPass = "http://${proxyHost}:${toString resolvedPort}";
-                inherit proxyWebsockets;
               }
+              // lib.optionalAttrs proxyWebsockets { inherit proxyWebsockets; }
               // lib.optionalAttrs (locationExtraConfig != "") { extraConfig = locationExtraConfig; };
               appLocations = if hasCustomLocations then locations else { "/" = proxyLocation; };
               authelia = config.services.authelia.instances.main or null;
@@ -100,11 +100,11 @@
                 inherit
                   forceSSL
                   kTLS
-                  listen
                   useACMEHost
                   ;
                 locations = finalLocations;
-              };
+              }
+              // lib.optionalAttrs (listen != [ ]) { inherit listen; };
             };
         };
 

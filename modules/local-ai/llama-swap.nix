@@ -348,14 +348,12 @@
           systemd.services.llama-swap = {
             environment = {
               HF_HOME = "/var/cache/llama-swap/huggingface";
-              XDG_CACHE_HOME = "/var/cache/llama-swap";
               LD_LIBRARY_PATH = lib.concatStringsSep ":" [
                 "/run/opengl-driver/lib"
                 "/run/current-system/sw/lib"
               ];
             };
             serviceConfig = {
-              CacheDirectory = "llama-swap";
               ProcSubset = lib.mkForce "all";
               ProtectProc = lib.mkForce "default";
               DynamicUser = lib.mkForce false;

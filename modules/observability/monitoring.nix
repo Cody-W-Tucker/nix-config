@@ -65,10 +65,8 @@ in
             grafana = {
               enable = true;
               settings = {
-                analytics.reporting_enabled = false;
                 security.secret_key = "SW2YcwTIb9zpOOhoPsMm";
                 server = {
-                  http_addr = "127.0.0.1";
                   http_port = 3001;
                   domain = "monitoring.${domain}";
                   root_url = "https://monitoring.${domain}";
@@ -92,29 +90,26 @@ in
                     options.path = ./_dashboards;
                   }
                 ];
-                datasources.settings = {
-                  apiVersion = 1;
-                  datasources = [
-                    {
-                      name = "Prometheus";
-                      type = "prometheus";
-                      uid = "PBFA97CFB590B2093";
-                      url = "http://127.0.0.1:${toString config.services.prometheus.port}";
-                    }
-                    {
-                      name = "Tempo";
-                      type = "tempo";
-                      uid = "tempo";
-                      url = "http://127.0.0.1:${toString config.services.tempo.settings.server.http_listen_port}";
-                    }
-                    {
-                      name = "Loki";
-                      type = "loki";
-                      uid = "loki";
-                      url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
-                    }
-                  ];
-                };
+                datasources.settings.datasources = [
+                  {
+                    name = "Prometheus";
+                    type = "prometheus";
+                    uid = "PBFA97CFB590B2093";
+                    url = "http://127.0.0.1:${toString config.services.prometheus.port}";
+                  }
+                  {
+                    name = "Tempo";
+                    type = "tempo";
+                    uid = "tempo";
+                    url = "http://127.0.0.1:${toString config.services.tempo.settings.server.http_listen_port}";
+                  }
+                  {
+                    name = "Loki";
+                    type = "loki";
+                    uid = "loki";
+                    url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
+                  }
+                ];
               };
             };
             prometheus = {
@@ -146,7 +141,6 @@ in
                   enable = true;
                   pools = [ "backup" ];
                   listenAddress = "127.0.0.1";
-                  port = 9134;
                   user = "root";
                   group = "root";
                   extraFlags = [

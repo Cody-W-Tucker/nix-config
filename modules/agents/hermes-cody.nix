@@ -269,7 +269,6 @@
                 ];
                 inherit (config.codyos.hermes-agent) extraPythonPackages;
               };
-              workingDirectory = "${cfg.stateDir}/workspace";
               extraPlugins = [
                 agenda
                 advancedDelegation

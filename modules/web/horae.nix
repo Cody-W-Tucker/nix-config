@@ -80,10 +80,7 @@
             enable = true;
             package = inputs.horae.packages.${pkgs.stdenv.hostPlatform.system}.default;
             inherit port;
-            database = {
-              createLocally = true;
-              backup.enable = false;
-            };
+            database.backup.enable = false;
             secretKeyFile = config.sops.templates."horae-env".path;
             api.cursorKeyFile = config.sops.secrets."horae-api-cursor-key".path;
           };

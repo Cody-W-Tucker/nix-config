@@ -10,15 +10,11 @@
         {
           config,
           inputs,
-          pkgs,
           ...
         }:
 
         {
-          sops.secrets."server-wg.conf" = {
-            sopsFile = inputs.nixos-secrets.paths.serverWireguardSopsFile;
-            mode = "0400";
-          };
+          sops.secrets."server-wg.conf".sopsFile = inputs.nixos-secrets.paths.serverWireguardSopsFile;
 
           vpnNamespaces.wg = {
             enable = true;
@@ -30,13 +26,11 @@
 
           services.transmission = {
             enable = true;
-            package = pkgs.transmission_4;
             group = "media";
             openRPCPort = true;
             settings = {
               download-dir = "/mnt/media/Downloads";
               incomplete-dir = "/mnt/media/Downloads/incomplete";
-              incomplete-dir-enabled = true;
               umask = 2;
               dht-enabled = true;
               encryption = 1;

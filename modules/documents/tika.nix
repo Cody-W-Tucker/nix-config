@@ -16,10 +16,7 @@
           inherit (config.codyos.site) domain;
         in
         {
-          services.tika = {
-            enable = true;
-            listenAddress = "127.0.0.1";
-          };
+          services.tika.enable = true;
 
           services.nginx.virtualHosts = mkNginxVhost {
             host = "tika.${domain}";

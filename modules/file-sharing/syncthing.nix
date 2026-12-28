@@ -32,8 +32,6 @@ in
             enable = true;
             user = user.name;
             openDefaultPorts = true;
-            overrideDevices = true;
-            overrideFolders = true;
             guiAddress = lib.mkDefault "0.0.0.0:${toString guiPort}";
             settings = {
               options = {

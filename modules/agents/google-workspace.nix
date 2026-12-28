@@ -114,7 +114,6 @@ in
 
         sops.secrets."hermes-gws-oauth" = lib.mkIf enrolled {
           sopsFile = encryptedCredentials;
-          format = "yaml";
           key = "oauth";
           restartUnits = [ "hermes-gws-token.service" ];
         };

@@ -32,7 +32,6 @@
             calibre-web = {
               enable = true;
               group = "media";
-              listen.port = 8083;
               listen.ip = "127.0.0.1";
               options.calibreLibrary = "/mnt/media/Books";
               package = pkgs.calibre-web.overridePythonAttrs (oldAttrs: {
@@ -95,7 +94,6 @@
       {
         sops.templates."hermes-miniflux-header" = {
           owner = cfg.user;
-          inherit (cfg) group;
           content = "X-Auth-Token: ${config.sops.placeholder."miniflux/API_KEY"}\n";
         };
 
