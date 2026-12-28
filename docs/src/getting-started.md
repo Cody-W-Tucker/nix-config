@@ -23,9 +23,9 @@ Tell an agent what you want changed. It works in an isolated worktree and runs r
 | Monthly | Draft pull requests propose container image, npm and GitHub Actions updates for your review outside the overnight auto-merge. |
 | Weekly | Old generations beyond 7 days and unused NAS Docker data are pruned automatically. |
 
-Successful input updates stay silent. If an update fails or times out, it posts to Discord [Inbox](harness.md#memory-browse-and-inbox) with an OpenCode repair-session link. If an earlier update of the same kind stays unfinished, the NAS skips the next run of that kind and sends an Inbox reminder instead of stacking a second update.
+Successful input updates stay silent. If an update fails or times out, it posts to Discord [Inbox](harness.md#what-it-leaves) with an OpenCode repair-session link. If an earlier update of the same kind stays unfinished, the NAS skips the next run of that kind and sends an Inbox reminder instead of stacking a second update.
 
-After the 04:00 switch, the NAS checks system and user services. A service already failing before the switch does not trigger a rollback. If a service is newly failing or the new version did not activate, the NAS rolls back to the previous generation. It opens a repair session and posts its link to the Discord [Inbox](harness.md#memory-browse-and-inbox). Rollback cannot undo a database change a service made before it. The rolled-back version stays held until `main` builds something different. If the upgrade fails before switching, the NAS stays on its current version and posts to the Inbox instead. The check covers only unattended upgrades, not a switch you run yourself.
+After the 04:00 switch, the NAS checks system and user services. A service already failing before the switch does not trigger a rollback. If a service is newly failing or the new version did not activate, the NAS rolls back to the previous generation. It opens a repair session and posts its link to the Discord [Inbox](harness.md#what-it-leaves). Rollback cannot undo a database change a service made before it. The rolled-back version stays held until `main` builds something different. If the upgrade fails before switching, the NAS stays on its current version and posts to the Inbox instead. The check covers only unattended upgrades, not a switch you run yourself.
 
 ## Secrets and adding a machine
 

@@ -1,31 +1,48 @@
 # Personal and household assistant (Hermes)
 
-Hermes runs continuously on the NAS as your personal assistant, with a separate household instance for Jordan. On beast, talk with Hermes aloud through [Grok Live](speech.md#talking-to-hermes).
+Ask Hermes for everyday things: what is on the calendar, what is for dinner, where a document went. It runs all the time on the NAS, and Jordan has a separate one.
 
-## Instances and memory
+```mermaid
+{{#include maps/hermes.mmd}}
+```
 
-| Service | URL | Who & how it works |
-| --- | --- | --- |
-| Cody's Hermes | [hermes-cody.homehub.tv](https://hermes-cody.homehub.tv) | Your assistant; cron notices post to `#hermes-home` on Discord and memories save to the `cody` bank. |
-| Jordan's Hermes | [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv) | Separate household assistant with its own login and isolated chats/files; saves to the `jordan` bank. Both Hermeses can message each other. |
-| Hindsight | [memory.homehub.tv](https://memory.homehub.tv) | Browse Hermes's `cody` and `jordan` memory banks (plus the retired read-only `codyos` coding bank). |
+## Ways in
 
-## What Hermes helps with
-
-| Area | What you can ask |
+| Who | Where |
 | --- | --- |
-| Notes, feeds and web | Search indexed notes, check unread [Miniflux](context-sources.md) articles and extract or crawl public web pages. |
-| Documents | Search and read scanned documents and PDFs in [Paperless](documents.md) (available to both Cody's and Jordan's Hermes). |
-| Books | Drop an EPUB into Hermes's workspace to add it to your Kobo Reading shelf (duplicates are skipped). |
-| Smart home | Check and control [Home Assistant](web-apps.md) devices by room and device name. |
-| Budget | Inspect [Actual Budget](web-apps.md) spending and transactions; both Hermeses confirm with their user before changing the budget. |
-| Coding dispatch | Hand coding tasks off to the NAS OpenCode server. |
-| Google Workspace | Triage Gmail, draft replies and add calendar events once authorized via the `hermes-ops` skill. |
-| Commitments and clients | Track personal commitments and client notes on demand (ask for the list; Hermes does not nudge proactively). |
+| You | The desktop app on beast, Discord, or [hermes-cody.homehub.tv](https://hermes-cody.homehub.tv) |
+| Jordan | [hermes-jordan.homehub.tv](https://hermes-jordan.homehub.tv), with its own login |
 
-## Skills and updates
+Scheduled jobs post to `#hermes-home` on Discord. On beast you can also [talk to it aloud](speech.md#talking-to-hermes).
 
-Use `/skills` in chat to toggle skills on or off; settings you change in Hermes, such as the model, stay changed across CodyOS switches. CodyOS restores only the machine wiring and safety settings it declares. Skill loads appear in [Langfuse](monitoring.md) with their published version when unmodified. Service checks and Google Workspace enrollment live in the `hermes-ops` skill.
+## What you both can ask
+
+| It reaches | So either of you can say |
+| --- | --- |
+| Home | "Turn off the downstairs lights." |
+| Recipes | "Plan dinners for this week." |
+| Budget | "How much went to groceries this month?" |
+| [Documents](documents.md) | "Find the car insurance letter." |
+| The web | "Read this page and tell me the main points." |
+
+Hermes asks before it changes the budget, because the change is real.
+
+## What only you can ask
+
+| It reaches | So you can say |
+| --- | --- |
+| [Notes, feeds and bookmarks](context-sources.md) | "What is unread that I would care about?" |
+| Email and calendar | "Draft a reply to this and add the call." |
+| Clients | "What did I promise this client?" |
+| Coding work | "Hand this to a coding agent." |
+
+Email and calendar work once you authorize Google through the `hermes-ops` skill.
+
+## What it remembers
+
+Each Hermes has its own chats, files and memory, so yours does not mix with Jordan's. The two can message each other. Browse what each one remembers at [memory.homehub.tv](https://memory.homehub.tv).
+
+Settings you change in Hermes, such as the model, stay changed when CodyOS updates. Turn its skills on or off with `/skills` in chat.
 
 ## How it's built
 

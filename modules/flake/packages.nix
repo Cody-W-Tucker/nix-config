@@ -11,6 +11,7 @@ in
         pkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../packages)
       )
       // {
+        docs-maps = import ./_docs-maps.nix { inherit inputs pkgs; };
         turn-check = inputs.playbook.lib.turnCheck {
           inherit pkgs;
           steps = [ pkgs.den-routing ];

@@ -27,7 +27,7 @@ flowchart LR
 | Rule | Here |
 | --- | --- |
 | All configuration is declared | Each computer is a list of features, one [Den aspect](../../modules/AGENTS.md) per feature built. |
-| Every change traces to intent | Past sessions searchable through [deja](harness.md#memory-browse-and-inbox) hold the decisions and reasons behind every commit. |
+| Every change traces to intent | Past sessions searchable through [deja](harness.md#what-it-looks-in) hold the decisions and reasons behind every commit. |
 | No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days. Backups run nightly. |
 | Observable | This manual records the intended user experience; [monitoring and logs](monitoring.md) watch live health. |
 | You set the direction | Changes that pass their checks reach the NAS overnight, and it rolls back if one breaks a service. New features and open questions come to you; beast changes only when you run `update`. |
