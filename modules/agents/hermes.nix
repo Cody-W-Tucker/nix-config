@@ -33,7 +33,6 @@
         };
       voiceSettings = {
         stt = {
-          enabled = true;
           provider = "openai";
           openai = localEndpoint // {
             model = "fluid-speech-pro-clean";
@@ -43,18 +42,18 @@
           provider = "openai";
           openai = localEndpoint // {
             model = "kokoro-82m";
-            voice = "af_heart";
           };
         };
       };
       defaultSettings = voiceSettings // {
         auxiliary = {
-          web_extract = localModel "qwen-3.5-9b";
           title_generation = localModel "qwen-3.5-4b";
           profile_describer = localModel "qwen-3.5-4b";
         };
         security.allow_private_urls = true;
-        terminal.backend = "local";
+        memory.provider = "hindsight";
+        web.extract_backend = "firecrawl";
+        browser.executable_path = lib.getExe pkgs.chromium;
         telemetry.shared_metrics = {
           enabled = false;
           send = false;
@@ -92,8 +91,7 @@
               type = lib.types.port;
             };
             hindsightBank = lib.mkOption {
-              type = lib.types.nullOr lib.types.str;
-              default = null;
+              type = lib.types.str;
             };
             extraPackages = lib.mkOption {
               type = lib.types.listOf lib.types.package;
@@ -148,21 +146,12 @@
           inherit (inst) user stateDir;
           hermesHome = "${stateDir}/.hermes";
           publicUrl = "https://${inst.subdomain}.${domain}";
-          instanceDefaults = lib.recursiveUpdate defaultSettings (
-            {
-              webapp = {
-                port = inst.webappPort;
-                public_url = publicUrl;
-              };
-            }
-            // lib.optionalAttrs (inst.hindsightBank != null) {
-              memory = {
-                memory_enabled = true;
-                provider = "hindsight";
-                user_profile_enabled = true;
-              };
-            }
-          );
+          instanceDefaults = lib.recursiveUpdate defaultSettings {
+            webapp = {
+              port = inst.webappPort;
+              public_url = publicUrl;
+            };
+          };
           cfg =
             (lib.evalModules {
               modules = [
@@ -185,19 +174,18 @@
                     environment
                     environmentFiles
                     ;
-                  hermesHomeFiles =
-                    lib.optionalAttrs (inst.hindsightBank != null) {
-                      "hindsight/config.json" = builtins.toJSON {
-                        mode = "local_external";
-                        api_url = "http://127.0.0.1:8888";
-                        bank_id = inst.hindsightBank;
-                        auto_retain = true;
-                        retain_every_n_turns = 5;
-                        auto_recall = true;
-                        memory_mode = "hybrid";
-                      };
-                    }
-                    // inst.hermesHomeFiles;
+                  hermesHomeFiles = {
+                    "hindsight/config.json" = builtins.toJSON {
+                      mode = "local_external";
+                      api_url = "http://127.0.0.1:8888";
+                      bank_id = inst.hindsightBank;
+                      auto_retain = true;
+                      retain_every_n_turns = 5;
+                      auto_recall = true;
+                      memory_mode = "hybrid";
+                    };
+                  }
+                  // inst.hermesHomeFiles;
                   settings = lib.recursiveUpdate instanceDefaults inst.settings;
                 }
                 (
@@ -227,11 +215,6 @@
     in
     {
       options.codyos.hermes = {
-        localModel = lib.mkOption {
-          type = lib.types.functionTo (lib.types.attrsOf lib.types.str);
-          readOnly = true;
-          default = localModel;
-        };
         defaultSettings = lib.mkOption {
           type = lib.types.attrsOf lib.types.anything;
           readOnly = true;
@@ -319,9 +302,7 @@
             inherit (e) cfg;
           };
           preStart = ''
-            ${lib.optionalString (e.inst.hindsightBank != null) ''
-              ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
-            ''}
+            ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
             for _ in $(seq 1 50); do
               [ -S "/run/user/$(id -u)/bus" ] && break
               sleep 0.2
