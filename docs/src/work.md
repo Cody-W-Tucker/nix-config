@@ -39,9 +39,7 @@ flowchart LR
   g1["GAP: no agent can read<br/>or log hours"]:::gap
   assistants -.- g1
   g1 -.- horae
-  g2["GAP: no alert when<br/>a customer site goes down"]:::gap
-  uptime -.- g2
-  g2 -.- you
+  uptime -->|"messages Discord when a site goes down"| you
   g3["GAP: no agent is connected<br/>to the board"]:::gap
   assistants -.- g3
   g3 -.- msgboard
@@ -93,10 +91,11 @@ Excalidraw is a stateless whiteboard: the container holds no drawings.
 
 ## Uptime Kuma
 
-Customer site status is a dashboard you check.
+Uptime Kuma messages you on Discord when a customer site goes down.
 
-- **What comes out:** uptime history at uptime.homehub.tv; monitors live in its UI.
+- **What comes out:** uptime history at uptime.homehub.tv; monitors and the Discord alert live in its UI.
 - **Who uses it:** only you, from its Homepage card last in Work.
+- **What it relies on:** the NAS and the home internet; while either is down, an outage goes unreported.
 
 ## Msgboard
 
@@ -110,5 +109,4 @@ Msgboard holds channels, threads and tasks at board.homehub.tv.
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
 | No agent can read or log hours in Horae. | You enter and look up time by hand, and Hermes cannot answer how long a job took. | Give your Hermes and the coding agents access through the Horae API. |
-| Uptime Kuma sends no alert when a customer site goes down. | You learn of an outage only when you open the dashboard, or from the customer. | Add a notification in the Uptime Kuma UI, such as a Discord webhook, and apply it to every monitor. |
 | No agent is connected to Msgboard. | Agents working together have no shared place for state, though the board was added for people and agents. | Issue a board token to each agent that should post. |
