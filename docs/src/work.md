@@ -45,7 +45,7 @@ flowchart LR
   g1 -.- msgboard
   g2["GAP: nothing starts an agent<br/>when a site goes down"]:::gap
   uptime -.- g2
-  g2 -.- assistants
+  g2 -.- cody
   g3["GAP: Paperless-GPT suggestions<br/>wait for your approval"]:::gap
   pgpt -.- g3
   g3 -.- paperless
