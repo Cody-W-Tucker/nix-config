@@ -28,16 +28,23 @@
             };
           };
 
-          services.actual = {
-            enable = true;
-            settings.port = 5006;
-            settings.hostname = "127.0.0.1";
-          };
+          services = {
+            actual = {
+              enable = true;
+              settings.port = 5006;
+              settings.hostname = "127.0.0.1";
+            };
 
-          services.nginx.virtualHosts = mkNginxVhost {
-            host = "budget.${domain}";
-            port = config.services.actual.settings.port;
-            proxyWebsockets = true;
+            nginx.virtualHosts = mkNginxVhost {
+              host = "budget.${domain}";
+              port = config.services.actual.settings.port;
+              proxyWebsockets = true;
+            };
+
+            restic.backups.nas-files = {
+              paths = [ userFiles ];
+              exclude = [ "${userFiles}/group-*.sqlite*" ];
+            };
           };
 
           nas.backups.sqlite = [
@@ -55,10 +62,6 @@
             }
           ];
 
-          services.restic.backups.nas-files = {
-            paths = [ userFiles ];
-            exclude = [ "${userFiles}/group-*.sqlite*" ];
-          };
         };
     };
 
