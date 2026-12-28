@@ -38,6 +38,7 @@ Opening from the launcher lands in `Personal`, and closing the window exits Obsi
 | Voice calls | Pick the **Noise Canceling source** microphone for background-noise suppression. |
 | Bluetooth headsets | Headsets default to music mode; switch profile in sound settings when joining a call. Media keys control playback. |
 | Bluetooth pairing | Pair devices through Blueman (BLE-only devices may not pair). |
+| Pixel Buds | Buttons control the selected player, not a background app. Set noise cancelling and multipoint from beast with `pbpctrl`. |
 | Gaming | Steam runs with GameMode enabled. |
 | Razer lighting | Adjust in Polychromatic (its tray icon does not autostart; lighting stays on when the display blanks). |
 
