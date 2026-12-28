@@ -56,7 +56,7 @@ flowchart LR
 | Tika | Extracts text from Office files and email for Paperless. | [`modules/services/tika.nix`](../../modules/services/tika.nix) |
 | Horae | Time and project tracking at time.homehub.tv. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
 | Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
-| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors live in its UI. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
+| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
 | Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
@@ -96,7 +96,7 @@ Excalidraw is a stateless whiteboard: the container holds no drawings.
 Customer site status is a dashboard you check.
 
 - **What comes out:** uptime history at uptime.homehub.tv; monitors live in its UI.
-- **Who uses it:** only you.
+- **Who uses it:** only you, from its Homepage card last in Work.
 
 ## Msgboard
 
