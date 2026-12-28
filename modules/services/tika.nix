@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    paperless.includes = [ den.aspects.tika ];
+    work.includes = [ den.aspects.tika ];
 
     tika = {
       meta.need = {

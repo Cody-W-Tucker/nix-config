@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    nas.includes = [ den.aspects.actual-budget ];
+    home.includes = [ den.aspects.actual-budget ];
 
     actual-budget = {
       meta.need = "I track my budget and spending in Actual.";

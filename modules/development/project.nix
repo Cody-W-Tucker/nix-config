@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.default.includes = [ den.aspects.project ];
+  den.aspects.harness.includes = [ den.aspects.project ];
 
   den.aspects.project.provides.to-users.homeManager =
     { pkgs, ... }:

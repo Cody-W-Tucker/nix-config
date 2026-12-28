@@ -1,16 +1,13 @@
 { den, ... }:
 {
   den.aspects = {
-    beast.includes = [
-      den.aspects.egress-audit
-      den.aspects.egress-audit.opensnitch
-    ];
-
-    nas.includes = [
-      den.aspects.egress-audit
-      den.aspects.egress-audit.opensnitch
-      den.aspects.egress-audit.server
-    ];
+    health = {
+      includes = [
+        den.aspects.egress-audit
+        den.aspects.egress-audit.opensnitch
+      ];
+      server.includes = [ den.aspects.egress-audit.server ];
+    };
 
     egress-audit = {
       meta.need = {

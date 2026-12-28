@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    nas.includes = [ den.aspects.mealie ];
+    home.includes = [ den.aspects.mealie ];
 
     mealie = {
       meta.need = "We keep and find our household recipes.";

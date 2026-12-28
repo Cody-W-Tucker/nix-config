@@ -6,7 +6,7 @@
 {
   den.aspects = {
     agents.includes = [ den.aspects.hermes-cody ];
-    beast.includes = [ den.aspects.hermes-cody.desktop ];
+    agents.desktop.includes = [ den.aspects.hermes-cody.desktop ];
 
     hermes-cody = {
       meta.need = {

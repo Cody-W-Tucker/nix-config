@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    beast.includes = [ den.aspects.monitoring.client ];
+    harness.desktop.includes = [ den.aspects.monitoring.client ];
 
     monitoring.provides.to-users.homeManager =
       {

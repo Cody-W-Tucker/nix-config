@@ -1,8 +1,6 @@
 { den, ... }:
 {
-  den.default.includes = [ den.aspects.harness ];
-
-  den.aspects.harness.homeManager =
+  den.aspects.harness.provides.to-users.homeManager =
     {
       host,
       inputs,

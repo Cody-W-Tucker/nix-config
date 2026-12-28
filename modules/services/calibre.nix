@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    media.includes = [ den.aspects.calibre ];
+    watch.includes = [ den.aspects.calibre ];
 
     calibre = {
       meta.need = "I read my books and send them to my Kobo.";

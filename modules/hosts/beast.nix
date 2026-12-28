@@ -1,3 +1,4 @@
+{ den, ... }:
 {
   den.hosts.x86_64-linux.beast = {
     channel = "unstable";
@@ -34,6 +35,27 @@
   };
 
   den.aspects.beast = {
+    includes = with den.aspects; [
+      desktop
+      speak.desktop
+      notes.desktop
+      edit
+      edit.desktop
+      harness
+      harness.desktop
+      agents.desktop
+      work.desktop
+      watch.desktop
+      nvidia.desktop
+      updates
+      updates.desktop
+      health
+      health.desktop
+      backups
+      backups.desktop
+      network
+    ];
+
     provides.to-users.homeManager.home.stateVersion = "25.05";
 
     nixos =

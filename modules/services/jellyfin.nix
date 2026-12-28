@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    media.includes = [ den.aspects.jellyfin ];
+    watch.includes = [ den.aspects.jellyfin ];
 
     jellyfin = {
       meta.need = "Everyone at home watches our movies and TV.";

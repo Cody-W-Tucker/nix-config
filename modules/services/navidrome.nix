@@ -1,8 +1,8 @@
 { den, ... }:
 {
   den.aspects = {
-    media.includes = [ den.aspects.navidrome ];
-    beast.includes = [ den.aspects.navidrome.desktop ];
+    watch.includes = [ den.aspects.navidrome ];
+    watch.desktop.includes = [ den.aspects.navidrome.desktop ];
 
     navidrome = {
       meta.need = "I play my music library in Feishin.";
@@ -54,7 +54,7 @@
         {
           playbook.needs.navidrome = {
             experience = "I play my music library in Feishin.";
-            partOf = "media";
+            partOf = "watch";
             servedBy = [ "home.packages.feishin" ];
           };
 

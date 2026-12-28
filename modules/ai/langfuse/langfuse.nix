@@ -1,6 +1,8 @@
 { den, ... }:
 {
   den.aspects = {
+    harness.server.includes = [ den.aspects.langfuse ];
+
     langfuse = {
       meta.need = {
         experience = "I can inspect every call my agents make.";

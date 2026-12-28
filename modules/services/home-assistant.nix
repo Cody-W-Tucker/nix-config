@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    nas.includes = [ den.aspects.home-assistant ];
+    home.includes = [ den.aspects.home-assistant ];
 
     home-assistant = {
       meta.need = "I control the house from Home Assistant and play music on the speakers around it.";

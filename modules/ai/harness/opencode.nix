@@ -4,19 +4,19 @@ let
 in
 {
   den.aspects = {
-    beast.includes = [
+    harness.desktop.includes = [
       den.aspects.opencode.desktop
       den.aspects.opencode.remote
-      den.aspects.opencode.browse
     ];
 
-    nas.includes = [
+    harness.server.includes = [
       den.aspects.opencode.web
-      den.aspects.opencode.browse
       den.aspects.opencode.browse.server
     ];
 
-    harness.homeManager =
+    harness.includes = [ den.aspects.opencode.browse ];
+
+    harness.provides.to-users.homeManager =
       { lib, pkgs, ... }:
       {
         playbook.workarounds.opencode-stylix-tui = {

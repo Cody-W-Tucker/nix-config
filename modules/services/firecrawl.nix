@@ -10,7 +10,7 @@ let
 in
 {
   den.aspects = {
-    context.includes = [ den.aspects.firecrawl.server ];
+    agents.includes = [ den.aspects.firecrawl.server ];
     hermes-cody.includes = [ den.aspects.firecrawl.hermes ];
     harness.includes = [ den.aspects.firecrawl.client ];
 
@@ -78,7 +78,7 @@ in
           };
         };
 
-      client.homeManager =
+      client.provides.to-users.homeManager =
         {
           config,
           host,

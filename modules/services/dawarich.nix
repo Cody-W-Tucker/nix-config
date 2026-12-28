@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.dawarich ];
+  den.aspects.home.includes = [ den.aspects.dawarich ];
 
   den.aspects.dawarich = {
     meta.need = "I can look back at where I have been, including when I visited clients.";

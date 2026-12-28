@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.graphical = {
+  den.aspects.desktop = {
     nixos =
       { pkgs, ... }:
       {

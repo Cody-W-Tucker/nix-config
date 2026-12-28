@@ -1,5 +1,5 @@
 {
-  den.aspects.graphical = {
+  den.aspects.desktop = {
     provides.to-users.homeManager =
       { config, ... }:
       let

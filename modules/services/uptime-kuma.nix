@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.uptime-kuma ];
+  den.aspects.work.includes = [ den.aspects.uptime-kuma ];
 
   den.aspects.uptime-kuma = {
     meta.need = {

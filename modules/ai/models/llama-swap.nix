@@ -1,11 +1,14 @@
 { den, ... }:
 {
-  den.aspects.local-ai.includes = [ den.aspects.llama-swap ];
+  den.aspects.local-models = {
+    meta.need = "This machine can run local models, quickly and within its card.";
+    includes = [ den.aspects.llama-swap ];
+  };
 
   den.aspects.llama-swap = {
     meta.need = {
       experience = "Local models answer my apps, my agents and my voice notes.";
-      partOf = "local-ai";
+      partOf = "local-models";
     };
 
     nixos =

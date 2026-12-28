@@ -1,12 +1,12 @@
 { den, ... }:
 {
   den.aspects = {
-    context.includes = [ den.aspects.miniflux ];
+    read.includes = [ den.aspects.miniflux ];
 
     miniflux = {
       meta.need = {
         experience = "I catch up on my RSS feeds in Miniflux.";
-        partOf = "context";
+        partOf = "read";
       };
 
       includes = [ den.aspects.miniflux-curator ];

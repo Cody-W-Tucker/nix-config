@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.authelia ];
+  den.aspects.network.server.includes = [ den.aspects.authelia ];
 
   den.aspects.authelia.nixos =
     {

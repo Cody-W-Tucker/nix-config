@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    nas.includes = [ den.aspects.baku ];
+    harness.server.includes = [ den.aspects.baku ];
 
     baku.nixos =
       { config, pkgs, ... }:

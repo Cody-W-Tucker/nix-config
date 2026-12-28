@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    paperless.includes = [ den.aspects.paperless-gpt ];
+    work.includes = [ den.aspects.paperless-gpt ];
 
     paperless-gpt = {
       meta.need = {

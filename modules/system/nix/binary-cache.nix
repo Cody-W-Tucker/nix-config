@@ -8,8 +8,8 @@ let
 in
 {
   den.aspects = {
-    nas.includes = [ den.aspects.binary-cache.server ];
-    beast.includes = [ den.aspects.binary-cache.client ];
+    updates.server.includes = [ den.aspects.binary-cache.server ];
+    updates.desktop.includes = [ den.aspects.binary-cache.client ];
 
     binary-cache.server = {
       includes = [ den.aspects.nightly-build ];

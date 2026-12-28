@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    media.includes = [ den.aspects.audiobookshelf ];
+    watch.includes = [ den.aspects.audiobookshelf ];
 
     audiobookshelf = {
       meta.need = "I listen to audiobooks and podcasts.";

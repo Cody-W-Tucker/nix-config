@@ -1,5 +1,11 @@
-{ inputs, ... }:
+{ den, inputs, ... }:
 {
+  den.aspects.watch = {
+    meta.need = "My movies, shows, music and books sit in one library I reach from any device.";
+    includes = [ den.aspects.media ];
+  };
+  den.aspects.download.includes = [ den.aspects.media ];
+
   den.aspects.media.nixos = {
     imports = [ inputs.vpn-confinement.nixosModules.default ];
 

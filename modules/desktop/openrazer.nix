@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.beast.includes = [ den.aspects.openrazer ];
+  den.aspects.desktop.includes = [ den.aspects.openrazer ];
 
   den.aspects.openrazer = {
     meta.need = "My Razer mouse and keyboard lighting stay in sync.";

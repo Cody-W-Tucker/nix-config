@@ -21,7 +21,7 @@ let
 in
 {
   den.aspects = {
-    nas.includes = [ den.aspects.dev-ports ];
+    network.server.includes = [ den.aspects.dev-ports ];
 
     dev-ports.nixos =
       {
@@ -64,6 +64,6 @@ in
         };
       };
 
-    harness.homeManager.codyos.harness.skills.dev-server = ./dev-ports/SKILL.md;
+    harness.provides.to-users.homeManager.codyos.harness.skills.dev-server = ./dev-ports/SKILL.md;
   };
 }

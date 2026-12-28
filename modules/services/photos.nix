@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.nas.includes = [ den.aspects.photos ];
+  den.aspects.home.includes = [ den.aspects.photos ];
 
   den.aspects.photos = {
     meta.need = "Photos and videos from our phones land in the family library.";

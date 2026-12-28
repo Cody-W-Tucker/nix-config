@@ -1,5 +1,5 @@
 {
-  den.aspects.nixvim.homeManager =
+  den.aspects.nixvim.provides.to-users.homeManager =
     {
       config,
       inputs,

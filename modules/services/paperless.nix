@@ -1,7 +1,10 @@
 { den, ... }:
 {
   den.aspects = {
-    beast.includes = [ den.aspects.paperless.scanner ];
+    work = {
+      includes = [ den.aspects.paperless ];
+      desktop.includes = [ den.aspects.paperless.scanner ];
+    };
 
     paperless = {
       meta.need = "I find and read my documents in Paperless.";
