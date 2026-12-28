@@ -1,6 +1,6 @@
 # Work
 
-Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Horae, Excalidraw and Msgboard stay in the browser.
+Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Your Hermes and the coding agents also reach Horae. Excalidraw and Msgboard stay in the browser.
 
 ```mermaid
 flowchart LR
@@ -13,6 +13,7 @@ flowchart LR
   pgpt["Paperless-GPT"]
   assistants{{"Hermes assistants<br/>Cody and Jordan"}}
   cody{{"Cody's Hermes"}}
+  coders{{"Coding agents<br/>on both machines"}}
   crm["CRM"]
   horae["Horae"]
   excal["Excalidraw"]
@@ -36,13 +37,12 @@ flowchart LR
   you -->|"checks customer sites in Uptime Kuma"| uptime
   uptime -->|"probes on schedule"| sites
   you -->|"posts in channels and threads"| msgboard
-  g1["GAP: no agent can read<br/>or log hours"]:::gap
-  assistants -.- g1
-  g1 -.- horae
+  cody -->|"reads and logs hours when asked, and suggests timers"| horae
+  coders -->|"read and log hours when asked, and suggest timers"| horae
   uptime -->|"messages Discord when a site goes down"| you
-  g2["GAP: no agent is connected<br/>to the board"]:::gap
-  assistants -.- g2
-  g2 -.- msgboard
+  g1["GAP: no agent is connected<br/>to the board"]:::gap
+  assistants -.- g1
+  g1 -.- msgboard
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -52,7 +52,7 @@ flowchart LR
 | Scanner on beast | Button scan on the iX500: crops pages into one PDF, queues it on beast and delivers it to the NAS each minute. | [`modules/services/paperless.nix`](../../modules/services/paperless.nix) |
 | Paperless-GPT | Suggests OCR text and titles from local models at paperless-gpt.homehub.tv, saving only after you approve. | [`modules/services/paperless-gpt.nix`](../../modules/services/paperless-gpt.nix) |
 | Tika | Extracts text from Office files and email for Paperless. | [`modules/services/tika.nix`](../../modules/services/tika.nix) |
-| Horae | Time and project tracking at time.homehub.tv. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
+| Horae | Time and project tracking at time.homehub.tv; your Hermes and the coding agents read and log hours through its API. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
 | Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
 | Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
@@ -78,9 +78,10 @@ Paperless-GPT improves poor scans without changing anything until you approve.
 
 ## Horae
 
-Horae is the only time store.
+Horae is the only time store, and your agents can work in it for you.
 
-- **Who uses it:** only you, at time.homehub.tv.
+- **What comes out:** a timer suggestion when you start client work with an agent; it starts only if you say yes. Ask, and an agent logs, corrects or totals hours.
+- **Who uses it:** you at time.homehub.tv, your Hermes, and the coding agents on both machines. Each side has its own token that acts as you. Agents cannot create projects or clients, or change entries you have submitted.
 - **What it relies on:** its Postgres database.
 
 ## Excalidraw
@@ -108,5 +109,4 @@ Msgboard holds channels, threads and tasks at board.homehub.tv.
 
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
-| No agent can read or log hours in Horae. | You enter and look up time by hand, and Hermes cannot answer how long a job took. | Give your Hermes and the coding agents access through the Horae API. |
 | No agent is connected to Msgboard. | Agents working together have no shared place for state, though the board was added for people and agents. | Issue a board token to each agent that should post. |
