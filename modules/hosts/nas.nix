@@ -20,7 +20,6 @@
     nas = {
       includes = with den.aspects; [
         local-ai
-        laya
         context
         agents
         langfuse

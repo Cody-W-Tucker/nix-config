@@ -1,4 +1,7 @@
+{ den, ... }:
 {
+  den.aspects.local-ai.includes = [ den.aspects.laya ];
+
   den.aspects.laya = {
     meta.need = {
       experience = "Local classifiers route and score items without sending everything to a cloud model.";

@@ -4,7 +4,7 @@ let
 in
 {
   den.aspects = {
-    nas.includes = [ den.aspects.persona ];
+    agents.includes = [ den.aspects.persona ];
 
     persona = {
       nixos =
