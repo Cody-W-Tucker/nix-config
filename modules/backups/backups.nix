@@ -76,11 +76,19 @@
             in
             ''
 
-              for source in ${lib.escapeShellArg s.directory}/${s.pattern}; do
-                [ -f "$source" ] || continue
-                export_or_keep_last_good_copy "$source" ${directory} ${directory}/"''${source##*/}" ||
-                  echo ${lib.escapeShellArg s.name}": $source" >> ${failedExports}
-              done
+              if [ -d ${lib.escapeShellArg s.directory} ]; then
+                for source in ${lib.escapeShellArg s.directory}/${s.pattern}; do
+                  [ -f "$source" ] || continue
+                  export_or_keep_last_good_copy "$source" ${directory} ${directory}/"''${source##*/}" ||
+                    echo ${lib.escapeShellArg s.name}": $source" >> ${failedExports}
+                done
+                for staged in ${directory}/${s.pattern}; do
+                  [ -f "$staged" ] || continue
+                  [ -f ${lib.escapeShellArg s.directory}/"''${staged##*/}" ] ||
+                    rm -f "$staged" ||
+                    echo ${lib.escapeShellArg s.name}": $staged" >> ${failedExports}
+                done
+              fi
             ''
           ) cfg.sqliteMatching
         );
