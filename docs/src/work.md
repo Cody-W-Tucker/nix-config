@@ -43,6 +43,12 @@ flowchart LR
   g1["GAP: no agent is connected<br/>to the board"]:::gap
   assistants -.- g1
   g1 -.- msgboard
+  g2["GAP: nothing starts an agent<br/>when a site goes down"]:::gap
+  uptime -.- g2
+  g2 -.- assistants
+  g3["GAP: Paperless-GPT suggestions<br/>wait for your approval"]:::gap
+  pgpt -.- g3
+  g3 -.- paperless
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -110,3 +116,5 @@ Msgboard holds channels, threads and tasks at board.homehub.tv.
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
 | No agent is connected to Msgboard. | Agents working together have no shared place for state, though the board was added for people and agents. | Issue a board token to each agent that should post. |
+| Nothing starts an agent when a customer website goes down. | Uptime Kuma messages Discord only, so fixing the site still waits for you to pick it up. | Start your Hermes from the Uptime Kuma Discord alert. |
+| Paperless-GPT suggestions need your approval for each document. | Better scan text and titles stay unsaved until you approve each one. | Let Paperless-GPT save suggestions without approval, for chosen documents. |
