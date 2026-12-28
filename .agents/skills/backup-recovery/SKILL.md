@@ -19,7 +19,7 @@ Run on the NAS (`restic-nas-files` sets repository and password):
 
 ## Restore a SQLite app database
 
-Nightly exports live in `/mnt/backup/backups/<app>/`. List exports and live paths with `nix eval --json .#nixosConfigurations.nas.config.nas.backups.sqlite` in `/etc/nixos`. For an older night, restore `/mnt/backup/backups/<app>` from Restic first.
+Nightly exports live in `/mnt/backup/backups/<app>/`. List exports and live paths with `nix eval --json .#nixosConfigurations.nas.config.nas.backups.sqlite` and `.#nixosConfigurations.nas.config.nas.backups.sqliteMatching` in `/etc/nixos`. For an older night, restore `/mnt/backup/backups/<app>` from Restic first.
 
 1. Stop the app: `sudo systemctl stop <app>`.
 2. Move the live database and its `-wal` and `-shm` files aside (a leftover `-wal` damages the restored database).

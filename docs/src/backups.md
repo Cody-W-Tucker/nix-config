@@ -12,6 +12,8 @@ The NAS runs nightly Restic backups and automatic ZFS snapshots onto its local b
 | Photos, documents and synced files | Automatic ZFS snapshots (7 daily, 4 weekly, 3 monthly) |
 | Media library (`/mnt/media`) | Not backed up |
 
+Actual budget files, Mealie recipe images, and Home Assistant settings, including Zigbee pairings, are in the nightly backup.
+
 If the backup pool is unmounted, the 05:00 job skips cleanly and the [backup panels](monitoring.md) stay empty until it is mounted again. If an app database cannot be exported, the rest is still backed up. [An agent starts on any backup problem](monitoring.md#system-health-and-unresolved-failures) and you get a message.
 
 ## Recovering data or a host
