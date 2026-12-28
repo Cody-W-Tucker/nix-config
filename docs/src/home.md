@@ -1,6 +1,6 @@
 # Home
 
-Home Assistant, Mealie, Actual Budget, Immich and Dawarich cover the house, and only Home Assistant acts on physical devices. Both Hermes assistants reach Home Assistant, Mealie and Actual Budget; neither reaches Immich or Dawarich.
+Home Assistant, Mealie, Actual Budget, Immich and Dawarich cover the house, and only Home Assistant acts on physical devices. Both Hermes assistants reach Home Assistant, Mealie and Actual Budget. Only Cody's Hermes reaches Dawarich, and neither reaches Immich.
 
 ```mermaid
 flowchart LR
@@ -12,6 +12,7 @@ flowchart LR
   actual["Actual Budget"]
   immich["Photos (Immich)"]
   dawarich["Dawarich"]
+  cody{{"Cody's Hermes"}}
   ma["Music Assistant<br/>see Watch"]
   devices["Lights, climate,<br/>speakers and TVs"]
 
@@ -28,10 +29,10 @@ flowchart LR
   assistants -->|"controls the house and reads sensors"| ha
   assistants -->|"reads recipes and meal plans"| mealie
   assistants -->|"reads and edits the budget after asking"| actual
-  g1["GAP: Hermes cannot<br/>reach photos or places"]:::gap
+  cody -->|"looks up and corrects places and visits"| dawarich
+  g1["GAP: Hermes cannot<br/>reach photos"]:::gap
   assistants -.- g1
   g1 -.- immich
-  g1 -.- dawarich
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -42,7 +43,7 @@ flowchart LR
 | Mealie | Recipes and meal plans at mealie.homehub.tv; both Hermes read them through its API. | [`modules/services/mealie.nix`](../../modules/services/mealie.nix) |
 | Actual Budget | Household budget at budget.homehub.tv; both Hermes use the `actual` CLI and ask before changing it. | [`modules/services/actual-budget.nix`](../../modules/services/actual-budget.nix) |
 | Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration; neither Hermes can reach it. | [`modules/services/photos.nix`](../../modules/services/photos.nix) |
-| Dawarich | Location history at tracker.homehub.tv; neither Hermes can reach it. | [`modules/services/dawarich.nix`](../../modules/services/dawarich.nix) |
+| Dawarich | Location history at tracker.homehub.tv; Cody's Hermes can read and correct it. | [`modules/services/dawarich.nix`](../../modules/services/dawarich.nix) |
 
 ## Home Assistant
 
@@ -64,15 +65,15 @@ Photos are high-volume personal data that the assistants cannot see.
 
 ## Dawarich
 
-Dawarich records where you have been, separately from the assistants.
+Dawarich records where you have been, and your Hermes can look it up.
 
 - **What goes in:** location points sent by the tracking app on your phones.
-- **What comes out:** location history.
-- **Who uses it:** you.
+- **What comes out:** location history. What Hermes looks up goes to the model it is using, which may be a cloud one.
+- **Who uses it:** you, and your Hermes through the API with your own key. The key can change and delete entries.
 - **What it relies on:** its Postgres database.
 
 ## Gaps
 
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
-| Neither Hermes reaches Immich or Dawarich. | You cannot ask Hermes for a photo, or where you were on a date. | Connect your Hermes to both through their APIs, starting with read access. |
+| Neither Hermes reaches Immich. | You cannot ask Hermes for a photo. | Left for now; connect your Hermes with an Immich key limited to reading. |

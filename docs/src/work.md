@@ -1,6 +1,6 @@
 # Work
 
-Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Horae, Excalidraw, Uptime Kuma and Msgboard stay in the browser.
+Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Horae, Excalidraw and Msgboard stay in the browser.
 
 ```mermaid
 flowchart LR
@@ -39,12 +39,10 @@ flowchart LR
   g1["GAP: no agent can read<br/>or log hours"]:::gap
   assistants -.- g1
   g1 -.- horae
-  g2["GAP: no alert when<br/>a customer site goes down"]:::gap
-  uptime -.- g2
-  g2 -.- you
-  g3["GAP: no agent is connected<br/>to the board"]:::gap
-  assistants -.- g3
-  g3 -.- msgboard
+  uptime -->|"messages Discord when a site goes down"| you
+  g2["GAP: no agent is connected<br/>to the board"]:::gap
+  assistants -.- g2
+  g2 -.- msgboard
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -56,7 +54,7 @@ flowchart LR
 | Tika | Extracts text from Office files and email for Paperless. | [`modules/services/tika.nix`](../../modules/services/tika.nix) |
 | Horae | Time and project tracking at time.homehub.tv. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
 | Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
-| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
+| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
 | Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
@@ -93,10 +91,11 @@ Excalidraw is a stateless whiteboard: the container holds no drawings.
 
 ## Uptime Kuma
 
-Customer site status is a dashboard you check.
+Uptime Kuma messages you on Discord when a customer site goes down.
 
-- **What comes out:** uptime history at uptime.homehub.tv; monitors live in its UI.
+- **What comes out:** uptime history at uptime.homehub.tv; monitors and the Discord alert live in its UI.
 - **Who uses it:** only you, from its Homepage card last in Work.
+- **What it relies on:** the NAS and the home internet; while either is down, an outage goes unreported.
 
 ## Msgboard
 
@@ -110,5 +109,4 @@ Msgboard holds channels, threads and tasks at board.homehub.tv.
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
 | No agent can read or log hours in Horae. | You enter and look up time by hand, and Hermes cannot answer how long a job took. | Give your Hermes and the coding agents access through the Horae API. |
-| Uptime Kuma sends no alert when a customer site goes down. | You learn of an outage only when you open the dashboard, or from the customer. | Add a notification in the Uptime Kuma UI, such as a Discord webhook, and apply it to every monitor. |
 | No agent is connected to Msgboard. | Agents working together have no shared place for state, though the board was added for people and agents. | Issue a board token to each agent that should post. |
