@@ -53,5 +53,5 @@ Ctrl-N starts the review from the lazygit screen you committed on, without leavi
 
 - **What goes in:** commits made in lazygit, opened by shell `gg` or Neovim `<Leader>gg`; Ctrl-N runs bare `no-mistakes` in a terminal. Terminal output suspends lazygit, so one command serves both entry points.
 - **What comes out:** a branch commit, then a reviewed pull request. Main only takes pull requests, gated by the required `require-no-mistakes` check. From main, the wizard creates its branch, and Ctrl-N switches the checkout back to main afterwards.
-- **What it relies on:** bare `no-mistakes` attaches to a running review or opens its wizard, inferring intent from recent agent transcripts. `update` and the nightly NAS switch refuse a checkout that is not on main, so returning there matters. An uninitialized gate or stopped daemon blocks commits.
+- **What it relies on:** bare `no-mistakes` attaches to a running review or opens its wizard, inferring intent from recent agent transcripts. `update` refuses a checkout that is not on main, so returning there matters. An uninitialized gate or stopped daemon blocks commits.
 - **What you can change:** git and lazygit settings; the pipeline on [Harnesses](harnesses.md).
