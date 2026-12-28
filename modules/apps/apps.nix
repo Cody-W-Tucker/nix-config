@@ -26,11 +26,6 @@
             experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
             servedBy = [ "services.mpris-proxy" ];
           };
-          navidrome = {
-            experience = "I play my music library in Feishin.";
-            partOf = "media";
-            servedBy = [ "home.packages.feishin" ];
-          };
           remote-help = {
             experience = "I help other people on their computers from my desk.";
             servedBy = [ "home.packages.rustdesk" ];
@@ -97,7 +92,6 @@
           libnotify
           nixd
           gcalcli
-          feishin
           vesktop
           rustdesk-flutter
           imagemagick

@@ -1,47 +1,65 @@
+{ den, ... }:
 {
-  den.aspects.navidrome = {
-    meta.need = "I play my music library in Feishin.";
+  den.aspects = {
+    media.includes = [ den.aspects.navidrome ];
+    beast.includes = [ den.aspects.navidrome.desktop ];
 
-    nixos =
-      {
-        config,
-        mkNginxVhost,
-        ...
-      }:
+    navidrome = {
+      meta.need = "I play my music library in Feishin.";
 
-      let
-        inherit (config.codyos.site) domain;
-      in
-      {
-        codyos.homepage.cards.Navidrome = {
-          group = "Consume";
-          order = 20;
-          card = {
-            href = "https://music.${domain}";
-            icon = "navidrome";
-            description = "Music Server";
+      nixos =
+        {
+          config,
+          mkNginxVhost,
+          ...
+        }:
+
+        let
+          inherit (config.codyos.site) domain;
+        in
+        {
+          codyos.homepage.cards.Navidrome = {
+            group = "Consume";
+            order = 20;
+            card = {
+              href = "https://music.${domain}";
+              icon = "navidrome";
+              description = "Music Server";
+            };
           };
-        };
 
-        services.navidrome = {
-          enable = true;
-          group = "media";
-          settings = {
-            MusicFolder = "/mnt/media/Music";
+          services.navidrome = {
+            enable = true;
+            group = "media";
+            settings = {
+              MusicFolder = "/mnt/media/Music";
+            };
           };
+
+          services.nginx.virtualHosts = mkNginxVhost {
+            host = "music.${domain}";
+            port = config.services.navidrome.settings.Port;
+          };
+
+          nas.backups.sqlite = [
+            {
+              name = "navidrome";
+              source = "/var/lib/navidrome/navidrome.db";
+            }
+          ];
         };
 
-        services.nginx.virtualHosts = mkNginxVhost {
-          host = "music.${domain}";
-          port = config.services.navidrome.settings.Port;
-        };
+      desktop.provides.to-users.homeManager =
+        { pkgs, ... }:
+        {
+          playbook.needs.navidrome = {
+            experience = "I play my music library in Feishin.";
+            partOf = "media";
+            servedBy = [ "home.packages.feishin" ];
+          };
 
-        nas.backups.sqlite = [
-          {
-            name = "navidrome";
-            source = "/var/lib/navidrome/navidrome.db";
-          }
-        ];
-      };
+          home.packages = [ pkgs.feishin ];
+        };
+    };
   };
 }

@@ -21,7 +21,9 @@
 
         failedExports = "/run/backup-exports-failed";
 
-        backupUnits = "(restic-backups-nas-files|postgresqlBackup|langfuse-(postgres|clickhouse)-backup)[.]service";
+        escapePromqlRegex = s: builtins.replaceStrings [ "\\" "\"" ] [ "\\\\" "\\\"" ] (lib.escapeRegex s);
+
+        backupUnits = "(${lib.concatMapStringsSep "|" escapePromqlRegex (lib.unique cfg.units)})";
 
         fixedHostData = [
           "/mnt/projects"
@@ -68,6 +70,11 @@
         );
       in
       {
+        nas.backups.units = [
+          "restic-backups-nas-files.service"
+          "postgresqlBackup.service"
+        ];
+
         codyos.escalate = {
           handledUnits = [
             backupUnits

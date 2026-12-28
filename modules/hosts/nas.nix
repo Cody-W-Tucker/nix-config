@@ -16,6 +16,7 @@
     local-ai.meta.need = "This machine can run local models, quickly and within its card.";
     context.meta.need = "My tools collect, curate and retrieve the context I need.";
     agents.meta.need = "Autonomous agents work for me on my own hardware.";
+    media.meta.need = "My movies, shows, music and books sit in one library I reach from any device.";
 
     nas = {
       includes = with den.aspects; [
@@ -23,6 +24,8 @@
         context
         agents
         langfuse
+        media
+        paperless
       ];
 
       provides.to-users.homeManager.home.stateVersion = "25.11";

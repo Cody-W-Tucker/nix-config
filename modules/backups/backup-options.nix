@@ -4,6 +4,12 @@
 
     {
       options.nas.backups = {
+        units = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = "Systemd unit names (e.g. `restic-backups-nas-files.service`) monitored by the backup-failed alert instead of the generic failed-service alert.";
+        };
+
         sqlite = lib.mkOption {
           type = lib.types.listOf (
             lib.types.submodule {
