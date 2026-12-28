@@ -26,7 +26,7 @@ flowchart LR
 
 | Rule | Here |
 | --- | --- |
-| All configuration is declared | Each computer is a list of features, one [Den aspect](../../modules/AGENTS.md) per feature built. |
+| All configuration is declared | Each computer lists the purposes it serves; features join those purposes from their own files. See [Den conventions](../../modules/AGENTS.md). |
 | Every change traces to intent | Past sessions searchable through [deja](harnesses.md#past-sessions) hold the decisions and reasons behind every commit. |
 | No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days. Backups run nightly. |
 | Observable | This manual maps how the parts connect; [Health](health.md) watches whether they run. |
