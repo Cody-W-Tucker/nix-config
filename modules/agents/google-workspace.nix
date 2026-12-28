@@ -137,7 +137,6 @@ in
               ];
               wants = [ "network-online.target" ];
               unitConfig.ConditionPathExists = credentials;
-              environment.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
               serviceConfig = {
                 Type = "oneshot";
                 ExecStart = "${lib.getExe pkgs.python3} ${./_gws-refresh.py} ${credentials} ${token} ${cfg.group}";

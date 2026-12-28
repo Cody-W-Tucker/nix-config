@@ -311,7 +311,6 @@
           ];
           requires = [ "nftables.service" ];
           environment = {
-            HOME = e.stateDir;
             LD_LIBRARY_PATH = "/run/opengl-driver/lib";
           }
           // common.processEnvironment { inherit (e) hermesHome; };

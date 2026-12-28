@@ -74,7 +74,6 @@
           OMP_NUM_THREADS = "4";
           MKL_NUM_THREADS = "4";
           OPENBLAS_NUM_THREADS = "4";
-          SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
         };
         question = lib.types.attrsOf lib.types.anything;
       in

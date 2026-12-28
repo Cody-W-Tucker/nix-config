@@ -26,15 +26,10 @@
 
     provides.to-users.homeManager.home.sessionVariables = {
       DXVK_HDR = "1";
-      ENABLE_HDR_WSI = "1";
       NIXOS_OZONE_WL = 1;
-      MOZ_ENABLE_WAYLAND = "1";
-      QT_AUTO_SCREEN_SCALE_FACTOR = "1";
       QT_QPA_PLATFORM = "wayland;xcb";
       QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
-      GDK_BACKEND = "wayland,x11";
       SDL_VIDEODRIVER = "wayland,x11";
-      WLR_USE_LIBINPUT = "1";
     };
   };
 }

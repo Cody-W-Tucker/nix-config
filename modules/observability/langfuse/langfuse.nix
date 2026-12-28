@@ -237,17 +237,11 @@
                 LANGFUSE_LLM_CONNECTION_WHITELISTED_IPS = "172.18.0.1,172.17.0.1,${config.codyos.site.hosts.nas.lan}";
 
                 NEXTAUTH_URL = "https://langfuse.${domain}";
-                TELEMETRY_ENABLED = "true";
-                LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES = "false";
                 CLICKHOUSE_MIGRATION_URL = "clickhouse://clickhouse:9000";
                 CLICKHOUSE_URL = "http://clickhouse:8123";
                 CLICKHOUSE_USER = "clickhouse";
                 CLICKHOUSE_CLUSTER_ENABLED = "false";
-                LANGFUSE_USE_AZURE_BLOB = "false";
-                LANGFUSE_USE_OCI_NATIVE_OBJECT_STORAGE = "false";
                 REDIS_HOST = "redis";
-                REDIS_PORT = "6379";
-                REDIS_TLS_ENABLED = "false";
               }
               // s3 "EVENT_UPLOAD" { PREFIX = "events/"; }
               // s3 "MEDIA_UPLOAD" { PREFIX = "media/"; }
@@ -287,8 +281,6 @@
                 postgres = {
                   image = "docker.io/postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a";
                   environment = {
-                    POSTGRES_USER = "postgres";
-                    POSTGRES_DB = "postgres";
                     TZ = "UTC";
                     PGTZ = "UTC";
                   };
@@ -297,10 +289,7 @@
                 clickhouse = {
                   image = "docker.io/clickhouse/clickhouse-server:26.3@sha256:3ac485974445bce0c173af84e4b32b8b5d86ba8c7f20daa0ded1ecd44184b8d8";
                   user = "101:101";
-                  environment = {
-                    CLICKHOUSE_DB = "default";
-                    CLICKHOUSE_USER = "clickhouse";
-                  };
+                  environment.CLICKHOUSE_USER = "clickhouse";
                   volumes = [
                     "/mnt/appdata/langfuse/clickhouse:/var/lib/clickhouse"
                     "/mnt/appdata/langfuse/clickhouse-logs:/var/log/clickhouse-server"
