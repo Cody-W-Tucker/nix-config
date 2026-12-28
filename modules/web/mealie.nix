@@ -94,6 +94,13 @@
               source = "/var/lib/mealie/mealie.db";
             }
           ];
+
+          services.restic.backups.nas-files.paths = map (folder: "/var/lib/mealie/${folder}") [
+            "groups"
+            "recipes"
+            "templates"
+            "users"
+          ];
         };
     };
 

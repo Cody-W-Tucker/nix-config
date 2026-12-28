@@ -162,6 +162,26 @@
               source = "/var/lib/hass/home-assistant_v2.db";
             }
           ];
+
+          nas.backups.sqliteMatching = [
+            {
+              name = "home-assistant";
+              directory = "/var/lib/hass";
+              pattern = "zigbee.db";
+            }
+          ];
+
+          services.restic.backups.nas-files = {
+            paths = [ "/var/lib/hass" ];
+            exclude = map (name: "/var/lib/hass/${name}") [
+              "home-assistant_v2.db*"
+              "zigbee.db*"
+              "home-assistant.log*"
+              "backups"
+              "deps"
+              "tts"
+            ];
+          };
         };
     };
 

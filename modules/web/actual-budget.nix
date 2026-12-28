@@ -15,6 +15,7 @@
 
         let
           inherit (config.codyos.site) domain;
+          inherit (config.services.actual.settings) userFiles;
         in
         {
           codyos.homepage.cards.ActualBudget = {
@@ -45,6 +46,19 @@
               source = "/var/lib/actual/server-files/account.sqlite";
             }
           ];
+
+          nas.backups.sqliteMatching = [
+            {
+              name = "actual";
+              directory = userFiles;
+              pattern = "group-*.sqlite";
+            }
+          ];
+
+          services.restic.backups.nas-files = {
+            paths = [ userFiles ];
+            exclude = [ "${userFiles}/group-*.sqlite*" ];
+          };
         };
     };
 
