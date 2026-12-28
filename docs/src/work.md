@@ -36,6 +36,16 @@ flowchart LR
   you -->|"checks customer sites in Uptime Kuma"| uptime
   uptime -->|"probes on schedule"| sites
   you -->|"posts in channels and threads"| msgboard
+  g1["GAP: no agent can read<br/>or log hours"]:::gap
+  cody -.- g1
+  g1 -.- horae
+  g2["GAP: no alert when<br/>a customer site goes down"]:::gap
+  uptime -.- g2
+  g2 -.- you
+  g3["GAP: no agent is connected<br/>to the board"]:::gap
+  cody -.- g3
+  g3 -.- msgboard
+  classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
 | Part | How it's set up now | Lives in |
@@ -94,3 +104,11 @@ Msgboard holds channels, threads and tasks at board.homehub.tv.
 
 - **Who uses it:** only you in the browser for now; no agent is connected yet.
 - **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.
+
+## Gaps
+
+| Gap | What it costs you | A way to close it |
+| --- | --- | --- |
+| No agent can read or log hours in Horae. | You enter and look up time by hand, and Hermes cannot answer how long a job took. | Give your Hermes and the coding agents access through the Horae API. |
+| Uptime Kuma sends no alert when a customer site goes down. | You learn of an outage only when you open the dashboard, or from the customer. | Add a notification in the Uptime Kuma UI, such as a Discord webhook, and apply it to every monitor. |
+| No agent is connected to Msgboard. | Agents working together have no shared place for state, though the board was added for people and agents. | Issue a board token to each agent that should post. |

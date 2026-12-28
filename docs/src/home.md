@@ -28,6 +28,11 @@ flowchart LR
   assistants -->|"controls the house and reads sensors"| ha
   assistants -->|"reads recipes and meal plans"| mealie
   assistants -->|"reads and edits the budget after asking"| actual
+  g1["GAP: Hermes cannot<br/>reach photos or places"]:::gap
+  assistants -.- g1
+  g1 -.- immich
+  g1 -.- dawarich
+  classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
 | Part | How it's set up now | Lives in |
@@ -65,3 +70,9 @@ Dawarich records where you have been, separately from the assistants.
 - **What comes out:** location history.
 - **Who uses it:** you.
 - **What it relies on:** its Postgres database.
+
+## Gaps
+
+| Gap | What it costs you | A way to close it |
+| --- | --- | --- |
+| Neither Hermes reaches Immich or Dawarich. | You cannot ask Hermes for a photo, or where you were on a date. | Connect your Hermes to both through their APIs, starting with read access. |
