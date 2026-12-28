@@ -7,6 +7,7 @@
         "langfuse-postgres-backup"
         "langfuse-clickhouse-backup"
       ];
+      units = map (job: "${job}.service") jobs;
       backup = db: description: serviceConfig: {
         inherit description;
         after = [
@@ -28,10 +29,12 @@
       };
     in
     {
+      nas.backups.units = units;
+
       systemd.services = {
-        restic-backups-nas-files.unitConfig = rec {
-          After = map (job: "${job}.service") jobs;
-          Requires = After;
+        restic-backups-nas-files.unitConfig = {
+          After = units;
+          Requires = units;
         };
         langfuse-postgres-backup = backup "postgres" "Create a consistent Langfuse PostgreSQL dump" {
           UMask = "0077";

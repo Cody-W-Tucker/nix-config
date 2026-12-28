@@ -1,7 +1,6 @@
 { den, ... }:
 {
   den.aspects = {
-    nas.includes = [ den.aspects.paperless ];
     beast.includes = [ den.aspects.paperless.scanner ];
 
     paperless = {
