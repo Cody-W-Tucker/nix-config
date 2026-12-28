@@ -52,7 +52,7 @@ in
         in
         {
           codyos.homepage.cards.Grafana = {
-            group = "Network";
+            group = "System";
             order = 10;
             card = {
               href = "https://monitoring.${domain}";

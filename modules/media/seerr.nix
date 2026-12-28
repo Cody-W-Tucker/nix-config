@@ -18,8 +18,8 @@
         in
         {
           codyos.homepage.cards.Jellyseerr = {
-            group = "Collect";
-            order = 10;
+            group = "Download";
+            order = 5;
             card = {
               icon = "jellyseerr";
               href = "https://request.${domain}";

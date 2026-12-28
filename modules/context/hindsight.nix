@@ -58,8 +58,8 @@
           };
 
           codyos.homepage.cards.Hindsight = {
-            group = "Tools";
-            order = 10;
+            group = "System";
+            order = 60;
             card = {
               href = "https://memory.${domain}";
               icon = "hindsight";

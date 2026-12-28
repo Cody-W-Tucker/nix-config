@@ -23,7 +23,7 @@
         imports = [ inputs.horae.nixosModules.horae ];
 
         codyos.homepage.cards.Horae = {
-          group = "Tools";
+          group = "Work";
           order = 55;
           card = {
             href = "https://${host}";

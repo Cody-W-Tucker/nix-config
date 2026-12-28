@@ -307,8 +307,8 @@
           };
 
           codyos.homepage.cards.LlamaSwap = {
-            group = "Business";
-            order = 30;
+            group = "System";
+            order = 50;
             card = {
               href = "http://${endpoint.host}:${toString endpoint.port}";
               icon = "ollama";

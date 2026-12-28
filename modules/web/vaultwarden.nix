@@ -19,7 +19,7 @@
       in
       {
         codyos.homepage.cards.Vaultwarden = {
-          group = "Tools";
+          group = "Home";
           order = 80;
           card = {
             href = "https://${host}";

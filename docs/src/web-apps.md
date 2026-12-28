@@ -2,6 +2,8 @@
 
 Every NAS web app sits at `https://<name>.homehub.tv` with a valid certificate, reachable at home or over [Tailscale](networking.md).
 
+The dashboard groups its app links by purpose: Home, Work, Watch, Read, Download and System. Watch holds the media players, while Download holds the request apps and the Arr apps that fetch media.
+
 ## Everyday apps
 
 | App | URL | Purpose |

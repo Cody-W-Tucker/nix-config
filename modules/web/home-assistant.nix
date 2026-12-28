@@ -22,7 +22,7 @@
           codyos = {
             homepage.cards = {
               MusicAssistant = {
-                group = "Consume";
+                group = "Watch";
                 order = 30;
                 card = {
                   href = "https://music-assistant.${domain}";
@@ -32,8 +32,8 @@
               };
 
               HomeAssistant = {
-                group = "Network";
-                order = 40;
+                group = "Home";
+                order = 10;
                 card = {
                   href = "https://home-assistant.${domain}";
                   icon = "home-assistant";

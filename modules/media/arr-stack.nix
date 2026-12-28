@@ -59,7 +59,7 @@
           codyos.homepage.cards =
             lib.mapAttrs
               (name: card: {
-                group = "Manage";
+                group = "Download";
                 inherit (card) order;
                 card = {
                   href = "https://${lib.toLower name}.${domain}";

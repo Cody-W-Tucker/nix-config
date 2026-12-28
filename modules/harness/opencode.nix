@@ -73,7 +73,7 @@ in
           in
           {
             codyos.homepage.cards.OpenCode = {
-              group = "Tools";
+              group = "Work";
               order = 20;
               card = {
                 href = "https://opencode.${domain}";

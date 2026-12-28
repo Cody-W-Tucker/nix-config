@@ -20,8 +20,8 @@
       in
       {
         codyos.homepage.cards.UptimeKuma = {
-          group = "Tools";
-          order = 70;
+          group = "System";
+          order = 15;
           card = {
             href = "https://uptime.${domain}";
             icon = "uptime-kuma";

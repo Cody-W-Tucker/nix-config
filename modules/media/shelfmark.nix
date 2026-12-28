@@ -24,7 +24,7 @@
         in
         {
           codyos.homepage.cards.Shelfmark = {
-            group = "Manage";
+            group = "Download";
             order = 40;
             card = {
               href = "https://shelfmark.${domain}";

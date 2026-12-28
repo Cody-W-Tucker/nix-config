@@ -1,12 +1,12 @@
 { den, ... }:
 let
   groups = [
-    "Business"
-    "Tools"
-    "Consume"
-    "Collect"
-    "Manage"
-    "Network"
+    "Home"
+    "Work"
+    "Watch"
+    "Read"
+    "Download"
+    "System"
   ];
 in
 {
@@ -52,7 +52,7 @@ in
               settings = {
                 title = "HomeHub.tv";
                 cardBlur = "sm";
-                layout = lib.genAttrs [ "Business" "Tools" ] (_: {
+                layout = lib.genAttrs [ "Home" "Work" ] (_: {
                   style = "row";
                   columns = 3;
                 });

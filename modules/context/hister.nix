@@ -24,7 +24,7 @@
         in
         {
           codyos.homepage.cards.Hister = {
-            group = "Tools";
+            group = "Read";
             order = 61;
             card = {
               href = "https://${host}";
