@@ -20,36 +20,15 @@
       {
         config,
         lib,
-        mkNginxVhost,
         pkgs,
         ...
       }:
       let
-        inherit (config.codyos.site) domain;
-        common = import "${inputs.hermes-agent}/nix/moduleCommon.nix" { inherit lib; };
         mine = config.services.hermes-agent;
         user = "hermes-jordan";
-        stateDir = "/var/lib/${user}";
-        hermesHome = "${stateDir}/.hermes";
         endpoint = import ./_hermes-cody-endpoint.nix;
-        webappPort = 9120;
-        publicUrl = "https://hermes-jordan.${domain}";
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-        localEndpoint = {
-          base_url = "http://127.0.0.1:8081/v1";
-          api_key = "local-only";
-        };
-        localModel =
-          model:
-          localEndpoint
-          // {
-            provider = "custom";
-            inherit model;
-          };
         fromMine = names: lib.filter (p: lib.elem (lib.getName p) names);
-        hindsightPlugin = pkgs.runCommand "hermes-plugin-hindsight" { } ''
-          cp -R ${llmAgents.hindsight.src}/hindsight-integrations/hermes "$out"
-        '';
         skills = pkgs.linkFarm "hermes-jordan-skills" {
           "household/household" = pkgs.writeTextDir "SKILL.md" ''
             ---
@@ -71,114 +50,6 @@
             search. A refused connection or "Permission denied" there is policy, not an outage.
           '';
         };
-
-        cfg =
-          (lib.evalModules {
-            modules = [
-              {
-                options = common.sharedOptions {
-                  defaultPackage = mine.package;
-                  defaultPackageText = "config.services.hermes-agent.package";
-                  defaultWorkingDirectory = "${stateDir}/workspace";
-                  defaultWorkingDirectoryText = "${stateDir}/workspace";
-                };
-              }
-              {
-                enable = true;
-                package = common.effectivePackage mine;
-                workingDirectory = "${stateDir}/workspace";
-                extraPackages = [
-                  pkgs.curl
-                  pkgs.jq
-                  pkgs.chromium
-                  llmAgents.agent-browser
-                ]
-                ++ fromMine [ "actual" ] mine.extraPackages;
-                extraPlugins = fromMine [ "homeassistant" ] mine.extraPlugins;
-                mcpServers.paperless = mine.mcpServers.paperless;
-                environment = {
-                  API_SERVER_ENABLED = "true";
-                  API_SERVER_HOST = "127.0.0.1";
-                  API_SERVER_PORT = toString endpoint.jordanApiPort;
-                  HASS_URL = "http://127.0.0.1:8123";
-                  MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
-                  inherit (mine.environment) ACTUAL_SERVER_URL FIRECRAWL_API_URL;
-                  AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
-                };
-                environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
-                hermesHomeFiles."hindsight/config.json" = builtins.toJSON {
-                  mode = "local_external";
-                  api_url = "http://127.0.0.1:8888";
-                  bank_id = "jordan";
-                  auto_retain = true;
-                  retain_every_n_turns = 5;
-                  auto_recall = true;
-                  memory_mode = "hybrid";
-                };
-                settings = {
-                  bot_peers.cody.url = "http://127.0.0.1:${toString endpoint.port}";
-                  model = {
-                    default = "muse-ember-1.1";
-                    provider = "opencode-go";
-                  };
-                  auxiliary = {
-                    web_extract = localModel "qwen-3.5-9b";
-                    title_generation = localModel "qwen-3.5-4b";
-                    profile_describer = localModel "qwen-3.5-4b";
-                  };
-                  memory = {
-                    memory_enabled = true;
-                    provider = "hindsight";
-                    user_profile_enabled = true;
-                  };
-                  plugins.enabled = [ "homeassistant" ];
-                  skills.external_dirs = [ "${skills}" ];
-                  browser.executable_path = lib.getExe pkgs.chromium;
-                  security.allow_private_urls = true;
-                  terminal.backend = "local";
-                  web = {
-                    search_backend = "firecrawl";
-                    extract_backend = "firecrawl";
-                    crawl_backend = "firecrawl";
-                  };
-                  stt = {
-                    enabled = true;
-                    provider = "openai";
-                    openai = localEndpoint // {
-                      model = "fluid-speech-pro-clean";
-                    };
-                  };
-                  tts = {
-                    provider = "openai";
-                    openai = localEndpoint // {
-                      model = "kokoro-82m";
-                      voice = "af_heart";
-                    };
-                  };
-                  telemetry.shared_metrics = {
-                    enabled = false;
-                    send = false;
-                  };
-                  webapp = {
-                    enabled = true;
-                    host = "127.0.0.1";
-                    port = webappPort;
-                    public_url = publicUrl;
-                  };
-                };
-              }
-              (
-                { config, ... }:
-                {
-                  settings.mcp_servers = common.mcpServersToConfig config.mcpServers;
-                }
-              )
-            ];
-          }).config;
-
-        package = common.effectivePackage cfg;
-        asUser = "${pkgs.util-linux}/bin/setpriv --reuid=${user} --regid=${user} --init-groups ${pkgs.coreutils}/bin/env -C / ";
-        restartJordan = [ "${user}.service" ];
       in
       {
         sops = {
@@ -193,136 +64,50 @@
               FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl-api-key}
               HERMES_DASHBOARD_BASIC_AUTH_USERNAME=jordan
             '';
-            restartUnits = restartJordan;
+            restartUnits = [ "${user}.service" ];
           };
         };
 
-        users.groups.${user} = { };
-        users.users.${user} = {
-          isSystemUser = true;
-          group = user;
-          home = stateDir;
-          createHome = true;
-          shell = pkgs.bashInteractive;
-          linger = true;
-          packages = cfg.extraPackages;
-        };
-
-        systemd.tmpfiles.rules = [
-          "d ${stateDir} 0700 ${user} ${user} - -"
-          "d ${hermesHome} 0700 ${user} ${user} - -"
-          "d ${cfg.workingDirectory} 0700 ${user} ${user} - -"
-        ];
-
-        system.activationScripts.hermes-jordan-setup =
-          lib.stringAfter
-            ([ "users" ] ++ lib.optional (config.system.activationScripts ? setupSecrets) "setupSecrets")
-            ''
-              install -d -o ${user} -g ${user} -m 0700 ${stateDir}
-              ${common.mkStateScript {
-                inherit pkgs cfg hermesHome;
-                inherit (cfg) workingDirectory;
-                owner = "${user}:${user}";
-                run = asUser;
-                pipeSources = true;
-                stateDirs = common.stateSubdirs;
-                modes = {
-                  config = "0600";
-                  env = "0600";
-                  managed = "0644";
-                  auth = "0600";
-                  document = "0600";
-                };
-              }}
-            '';
-
-        systemd.services.${user} = {
+        codyos.hermes.instances.${user} = {
           description = "Hermes Agent Gateway for Jordan";
-          wantedBy = [ "multi-user.target" ];
-          after = [
-            "network-online.target"
-            "nftables.service"
-            "linger-users.service"
-          ];
-          wants = [
-            "network-online.target"
-            "linger-users.service"
-          ];
-          requires = [ "nftables.service" ];
+          subdomain = user;
+          webappPort = 9120;
+          hindsightBank = "jordan";
+          extraPackages = [
+            pkgs.curl
+            pkgs.jq
+            pkgs.chromium
+            llmAgents.agent-browser
+          ]
+          ++ fromMine [ "actual" ] mine.extraPackages;
+          extraPlugins = fromMine [ "homeassistant" ] mine.extraPlugins;
+          mcpServers.paperless = mine.mcpServers.paperless;
           environment = {
-            HOME = stateDir;
-            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-          }
-          // common.processEnvironment { inherit hermesHome; };
-          path = common.processPath { inherit pkgs cfg; };
-          preStart = ''
-            ln -sfn ${hindsightPlugin} ${hermesHome}/plugins/hindsight
-            for _ in $(seq 1 50); do
-              [ -S "/run/user/$(id -u)/bus" ] && break
-              sleep 0.2
-            done
-          '';
-          serviceConfig = {
-            User = user;
-            Group = user;
-            WorkingDirectory = cfg.workingDirectory;
-            ExecStart = lib.escapeShellArgs [
-              "${package}/bin/hermes"
-              "gateway"
-            ];
-            Restart = "always";
-            RestartSec = 5;
-            TimeoutStopSec = 210;
-            UMask = "0077";
-            NoNewPrivileges = true;
-            ProtectSystem = "strict";
-            PrivateTmp = true;
-            ReadWritePaths = [ stateDir ];
-            InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ [
-              "-/mnt"
-              mine.stateDir
-            ];
+            API_SERVER_ENABLED = "true";
+            API_SERVER_HOST = "127.0.0.1";
+            API_SERVER_PORT = toString endpoint.jordanApiPort;
+            HASS_URL = "http://127.0.0.1:8123";
+            MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
+            inherit (mine.environment) ACTUAL_SERVER_URL FIRECRAWL_API_URL;
+            AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
+          };
+          environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
+          settings = {
+            bot_peers.cody.url = "http://127.0.0.1:${toString endpoint.port}";
+            model = {
+              default = "muse-ember-1.1";
+              provider = "opencode-go";
+            };
+            plugins.enabled = [ "homeassistant" ];
+            skills.external_dirs = [ "${skills}" ];
+            browser.executable_path = lib.getExe pkgs.chromium;
+            web = {
+              search_backend = "firecrawl";
+              extract_backend = "firecrawl";
+              crawl_backend = "firecrawl";
+            };
           };
         };
-
-        codyos.hermes-agent.egressUsers = [ user ];
-
-        services = {
-          nginx.virtualHosts = mkNginxVhost {
-            host = "hermes-jordan.${domain}";
-            port = webappPort;
-            proxyWebsockets = true;
-          };
-
-          restic.backups.nas-files = {
-            paths = [
-              hermesHome
-              cfg.workingDirectory
-            ];
-            exclude = map (suffix: "${hermesHome}/${suffix}") [
-              "audio_cache"
-              "cache"
-              "**/*.db"
-              "**/*.db-wal"
-              "**/*.db-shm"
-            ];
-          };
-        };
-
-        nas.backups.sqlite =
-          map
-            (rel: {
-              name = user;
-              source = "${hermesHome}/${rel}";
-              filename = rel;
-            })
-            [
-              "state.db"
-              "kanban.db"
-              "projects.db"
-              "cron/executions.db"
-            ];
-
       };
   };
 }

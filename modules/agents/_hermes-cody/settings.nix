@@ -1,17 +1,8 @@
 {
   den.aspects.hermes-cody.nixos =
+    { config, ... }:
     let
-      localEndpoint = {
-        base_url = "http://127.0.0.1:8081/v1";
-        api_key = "local-only";
-      };
-      localModel =
-        model:
-        localEndpoint
-        // {
-          provider = "custom";
-          inherit model;
-        };
+      inherit (config.codyos.hermes) localModel voiceSettings;
       readOnlyToolsets = [
         "web"
         "search"
@@ -38,7 +29,7 @@
       discordHome = "1502095470334578779";
     in
     {
-      services.hermes-agent.settings = {
+      services.hermes-agent.settings = voiceSettings // {
         model = {
           default = "gpt-6.1-terra";
           provider = "openai-codex";
@@ -171,20 +162,6 @@
           voice_chat_mode = "grok-live";
           grok_live = {
             auth = "subscription";
-          };
-        };
-        stt = {
-          enabled = true;
-          provider = "openai";
-          openai = localEndpoint // {
-            model = "fluid-speech-pro-clean";
-          };
-        };
-        tts = {
-          provider = "openai";
-          openai = localEndpoint // {
-            model = "kokoro-82m";
-            voice = "af_heart";
           };
         };
         agent = {

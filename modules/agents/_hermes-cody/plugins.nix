@@ -60,9 +60,6 @@
         name = "agenda";
         src = inputs.hermes-agenda;
       };
-      hindsight = pkgs.runCommand "hermes-plugin-hindsight" { } ''
-        cp -R ${llmAgents.hindsight.src}/hindsight-integrations/hermes "$out"
-      '';
       hindsightClient = llmAgents.hindsight-client.override { python3 = python; };
       hindsightPython = pyPkgs.toPythonModule (
         pkgs.runCommand "hermes-hindsight-python"
@@ -166,7 +163,7 @@
 
       systemd = {
         services.hermes-agent.preStart = ''
-          ln -sfn ${hindsight} ${cfg.stateDir}/.hermes/plugins/hindsight
+          ln -sfn ${config.codyos.hermes.hindsightPlugin} ${cfg.stateDir}/.hermes/plugins/hindsight
         '';
         services.hermes-langfuse-versions = {
           description = "Share published Langfuse versions with Hermes";
