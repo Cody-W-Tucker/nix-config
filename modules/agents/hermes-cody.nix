@@ -595,14 +595,12 @@
             "hermes/skills/cli".source = pkgs.linkFarm "hermes-cli-skills" {
               "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
             };
-            "hermes/skills/cognitive-assistant".source =
-              pkgs.linkFarm "hermes-cognitive-assistant-skills"
-                (
-                  map (name: {
-                    inherit name;
-                    path = skills.directory + "/${name}";
-                  }) skills.names
-                );
+            "hermes/skills/cognitive-assistant".source = pkgs.linkFarm "hermes-cognitive-assistant-skills" (
+              map (name: {
+                inherit name;
+                path = skills.directory + "/${name}";
+              }) skills.names
+            );
             "hermes/skills/homelab".source = pkgs.linkFarm "hermes-homelab-skills" {
               "tools/homelab" = pkgs.writeTextDir "SKILL.md" ''
                 ---
