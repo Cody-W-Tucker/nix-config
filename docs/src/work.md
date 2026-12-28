@@ -37,13 +37,13 @@ flowchart LR
   uptime -->|"probes on schedule"| sites
   you -->|"posts in channels and threads"| msgboard
   g1["GAP: no agent can read<br/>or log hours"]:::gap
-  cody -.- g1
+  assistants -.- g1
   g1 -.- horae
   g2["GAP: no alert when<br/>a customer site goes down"]:::gap
   uptime -.- g2
   g2 -.- you
   g3["GAP: no agent is connected<br/>to the board"]:::gap
-  cody -.- g3
+  assistants -.- g3
   g3 -.- msgboard
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
