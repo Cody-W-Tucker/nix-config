@@ -4,7 +4,7 @@
     home.includes = [ den.aspects.actual-budget ];
 
     actual-budget = {
-      meta.need = "I track my budget and spending in Actual.";
+      meta.need = "We share one household budget that I run.";
 
       nixos =
         {

@@ -4,7 +4,7 @@
     watch.includes = [ den.aspects.calibre ];
 
     calibre = {
-      meta.need = "I read my books and send them to my Kobo.";
+      meta.need = "Books, including ones Hermes makes for me, show up on my Kobo.";
 
       nixos =
         {

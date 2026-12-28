@@ -8,7 +8,7 @@
     };
 
     hex = {
-      meta.need = "I dictate into any app on the desktop and a local model on this machine pastes it.";
+      meta.need = "I talk to agents and apps on the desktop, and the right words appear almost at once.";
 
       provides.to-users.homeManager.programs.hex = {
         autostart = true;

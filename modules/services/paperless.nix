@@ -7,7 +7,7 @@
     };
 
     paperless = {
-      meta.need = "I find and read my documents in Paperless.";
+      meta.need = "I scan mail and contracts, then ask an agent what they say and what I need to do.";
 
       nixos =
         {

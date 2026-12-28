@@ -5,7 +5,7 @@
 
     hindsight = {
       meta.need = {
-        experience = "Cody's and Jordan's Hermes remember past conversations, and I can browse what they keep.";
+        experience = "Cody's and Jordan's Hermes remember our preferences so we don't repeat them, and I can search what they keep.";
         partOf = "agents";
       };
 

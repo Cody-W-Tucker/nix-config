@@ -51,6 +51,11 @@
       ];
     in
     {
+      playbook.needs.notes = {
+        experience = "I think and keep client records in Obsidian, and agents know what's there.";
+        servedBy = [ "programs.obsidian" ];
+      };
+
       stylix.targets.obsidian = {
         vaultNames = [
           "Personal"
