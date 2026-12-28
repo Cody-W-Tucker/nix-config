@@ -47,6 +47,23 @@
           };
         };
       };
+      defaultSettings = voiceSettings // {
+        auxiliary = {
+          web_extract = localModel "qwen-3.5-9b";
+          title_generation = localModel "qwen-3.5-4b";
+          profile_describer = localModel "qwen-3.5-4b";
+        };
+        security.allow_private_urls = true;
+        terminal.backend = "local";
+        telemetry.shared_metrics = {
+          enabled = false;
+          send = false;
+        };
+        webapp = {
+          enabled = true;
+          host = "127.0.0.1";
+        };
+      };
       hindsightPlugin = pkgs.runCommand "hermes-plugin-hindsight" { } ''
         cp -R ${llmAgents.hindsight.src}/hindsight-integrations/hermes "$out"
       '';
@@ -131,23 +148,9 @@
           inherit (inst) user stateDir;
           hermesHome = "${stateDir}/.hermes";
           publicUrl = "https://${inst.subdomain}.${domain}";
-          defaultSettings =
-            voiceSettings
-            // {
-              auxiliary = {
-                web_extract = localModel "qwen-3.5-9b";
-                title_generation = localModel "qwen-3.5-4b";
-                profile_describer = localModel "qwen-3.5-4b";
-              };
-              security.allow_private_urls = true;
-              terminal.backend = "local";
-              telemetry.shared_metrics = {
-                enabled = false;
-                send = false;
-              };
+          instanceDefaults = lib.recursiveUpdate defaultSettings (
+            {
               webapp = {
-                enabled = true;
-                host = "127.0.0.1";
                 port = inst.webappPort;
                 public_url = publicUrl;
               };
@@ -158,7 +161,8 @@
                 provider = "hindsight";
                 user_profile_enabled = true;
               };
-            };
+            }
+          );
           cfg =
             (lib.evalModules {
               modules = [
@@ -194,7 +198,7 @@
                       };
                     }
                     // inst.hermesHomeFiles;
-                  settings = lib.recursiveUpdate defaultSettings inst.settings;
+                  settings = lib.recursiveUpdate instanceDefaults inst.settings;
                 }
                 (
                   { config, ... }:
@@ -228,10 +232,10 @@
           readOnly = true;
           default = localModel;
         };
-        voiceSettings = lib.mkOption {
+        defaultSettings = lib.mkOption {
           type = lib.types.attrsOf lib.types.anything;
           readOnly = true;
-          default = voiceSettings;
+          default = defaultSettings;
         };
         hindsightPlugin = lib.mkOption {
           type = lib.types.package;
