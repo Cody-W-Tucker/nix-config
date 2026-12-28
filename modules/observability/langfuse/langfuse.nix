@@ -409,7 +409,6 @@
             HERMES_LANGFUSE_BASE_URL = "https://langfuse.${config.codyos.site.domain}";
             HERMES_LANGFUSE_VERSIONS_FILE = langfuseManifest;
           };
-          settings.plugins.enabled = [ "langfuse" ];
         };
 
         systemd = {

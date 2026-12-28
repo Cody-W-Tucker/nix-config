@@ -189,7 +189,6 @@
         services.hermes-agent = {
           extraPlugins = [ homeassistant ];
           environment.HASS_URL = "http://127.0.0.1:8123";
-          settings.plugins.enabled = [ "homeassistant" ];
         };
       };
   };

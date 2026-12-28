@@ -316,6 +316,8 @@
                 };
                 plugins = {
                   enabled = [
+                    "langfuse"
+                    "homeassistant"
                     "advanced-delegation"
                     "agenda"
                   ];
