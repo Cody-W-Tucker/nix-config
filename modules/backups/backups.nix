@@ -32,7 +32,9 @@
           "/mnt/backup/backups/postgresql"
         ];
 
-        stagedDirs = lib.unique (map (s: "/mnt/backup/backups/${s.name}") cfg.sqlite);
+        stagedDirs = lib.unique (
+          map (s: "/mnt/backup/backups/${s.name}") (cfg.sqlite ++ cfg.sqliteMatching)
+        );
 
         sqlitePrepare = pkgs.writeShellScript "restic-sqlite-prepare" (
           ''
@@ -67,6 +69,28 @@
               } || echo ${lib.escapeShellArg "${s.name}: ${s.source}"} >> ${failedExports}
             ''
           ) cfg.sqlite
+          + lib.concatMapStringsSep "\n" (
+            s:
+            let
+              directory = lib.escapeShellArg "/mnt/backup/backups/${s.name}";
+            in
+            ''
+
+              if [ -d ${lib.escapeShellArg s.directory} ]; then
+                for source in ${lib.escapeShellArg s.directory}/${s.pattern}; do
+                  [ -f "$source" ] || continue
+                  export_or_keep_last_good_copy "$source" ${directory} ${directory}/"''${source##*/}" ||
+                    echo ${lib.escapeShellArg s.name}": $source" >> ${failedExports}
+                done
+                for staged in ${directory}/${s.pattern}; do
+                  [ -f "$staged" ] || continue
+                  [ -f ${lib.escapeShellArg s.directory}/"''${staged##*/}" ] ||
+                    rm -f "$staged" ||
+                    echo ${lib.escapeShellArg s.name}": $staged" >> ${failedExports}
+                done
+              fi
+            ''
+          ) cfg.sqliteMatching
         );
       in
       {

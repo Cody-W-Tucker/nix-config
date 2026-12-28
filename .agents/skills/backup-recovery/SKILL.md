@@ -19,13 +19,27 @@ Run on the NAS (`restic-nas-files` sets repository and password):
 
 ## Restore a SQLite app database
 
-Nightly exports live in `/mnt/backup/backups/<app>/`. List exports and live paths with `nix eval --json .#nixosConfigurations.nas.config.nas.backups.sqlite` in `/etc/nixos`. For an older night, restore `/mnt/backup/backups/<app>` from Restic first.
+Nightly exports live in `/mnt/backup/backups/<app>/`. List exports and live paths with `nix eval --json .#nixosConfigurations.nas.config.nas.backups.sqlite` and `.#nixosConfigurations.nas.config.nas.backups.sqliteMatching` in `/etc/nixos`. For an older night, restore `/mnt/backup/backups/<app>` from Restic first.
 
 1. Stop the app: `sudo systemctl stop <app>`.
 2. Move the live database and its `-wal` and `-shm` files aside (a leftover `-wal` damages the restored database).
 3. Copy the export to the live path.
 4. Restore ownership, for example `sudo chown paperless:paperless /var/lib/paperless/db.sqlite3`.
 5. Start the app: `sudo systemctl start <app>`.
+
+## Restore Actual, Mealie or Home Assistant
+
+These need their database export and their plain files from the same night. Stop the app first, and do the database steps above for each export.
+
+| App | Export in `/mnt/backup/backups/` | Live database | Plain files in Restic |
+| --- | --- | --- | --- |
+| `actual` | `actual/database.db` | `/var/lib/actual/server-files/account.sqlite` | `/var/lib/actual/user-files` |
+| | `actual/group-<id>.sqlite` | `/var/lib/actual/user-files/group-<id>.sqlite` | |
+| `mealie` | `mealie/database.db` | `/var/lib/mealie/mealie.db` | `/var/lib/mealie/{groups,recipes,templates,users}` |
+| `home-assistant` | `home-assistant/database.db` | `/var/lib/hass/home-assistant_v2.db` | `/var/lib/hass` |
+| | `home-assistant/zigbee.db` | `/var/lib/hass/zigbee.db` | |
+
+`actual` and `mealie` run under a user systemd creates at start: give restored files the owner their folder already has. Home Assistant files belong to `hass:hass`.
 
 ## Restore Hermes or Jordan's Hermes
 

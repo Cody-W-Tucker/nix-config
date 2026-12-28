@@ -15,6 +15,7 @@
 
         let
           inherit (config.codyos.site) domain;
+          inherit (config.services.actual.settings) userFiles;
         in
         {
           codyos.homepage.cards.ActualBudget = {
@@ -27,16 +28,23 @@
             };
           };
 
-          services.actual = {
-            enable = true;
-            settings.port = 5006;
-            settings.hostname = "127.0.0.1";
-          };
+          services = {
+            actual = {
+              enable = true;
+              settings.port = 5006;
+              settings.hostname = "127.0.0.1";
+            };
 
-          services.nginx.virtualHosts = mkNginxVhost {
-            host = "budget.${domain}";
-            port = config.services.actual.settings.port;
-            proxyWebsockets = true;
+            nginx.virtualHosts = mkNginxVhost {
+              host = "budget.${domain}";
+              port = config.services.actual.settings.port;
+              proxyWebsockets = true;
+            };
+
+            restic.backups.nas-files = {
+              paths = [ userFiles ];
+              exclude = [ "${userFiles}/group-*.sqlite*" ];
+            };
           };
 
           nas.backups.sqlite = [
@@ -45,6 +53,15 @@
               source = "/var/lib/actual/server-files/account.sqlite";
             }
           ];
+
+          nas.backups.sqliteMatching = [
+            {
+              name = "actual";
+              directory = userFiles;
+              pattern = "group-*.sqlite";
+            }
+          ];
+
         };
     };
 

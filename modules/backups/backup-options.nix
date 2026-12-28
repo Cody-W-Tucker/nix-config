@@ -33,6 +33,29 @@
           default = [ ];
           description = "SQLite databases consistently exported to /mnt/backup/backups/<name>/<filename> by Restic backupPrepareCommand immediately before the Restic run. No dedicated systemd services or timers are created for these entries.";
         };
+
+        sqliteMatching = lib.mkOption {
+          type = lib.types.listOf (
+            lib.types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Staging directory name under /mnt/backup/backups/<name>/. Each export keeps its own file name.";
+                };
+                directory = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Folder holding the live databases. Also list it in the Restic paths, so the run fails if it disappears.";
+                };
+                pattern = lib.mkOption {
+                  type = lib.types.strMatching "[A-Za-z0-9._*-]+";
+                  description = "Shell pattern for the database file names. Matching no file is not a failure.";
+                };
+              };
+            }
+          );
+          default = [ ];
+          description = "SQLite databases whose names are only known at run time, or that may not exist, exported like `sqlite`.";
+        };
       };
     };
 }
