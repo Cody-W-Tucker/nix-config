@@ -109,7 +109,11 @@
             secrets."horae-agents-token" = { };
             templates."horae-agents-env".content = ''
               HORAE_URL=https://time.${osConfig.codyos.site.domain}
+              if [ -z "''${NO_MISTAKES_GATE:-}''${GNHF_SLEEP_INHIBITED:-}" ]; then
               HORAE_TOKEN=${config.sops.placeholder."horae-agents-token"}
+              else
+              unset HORAE_TOKEN
+              fi
             '';
           };
 

@@ -81,7 +81,7 @@ Paperless-GPT improves poor scans without changing anything until you approve.
 Horae is the only time store, and your agents can work in it for you.
 
 - **What comes out:** a timer suggestion when you start client work with an agent; it starts only if you say yes. Ask, and an agent logs, corrects or totals hours.
-- **Who uses it:** you at time.homehub.tv, your Hermes, and the coding agents on both machines. Each side has its own token that acts as you. Agents cannot create projects or clients, or change entries you have submitted.
+- **Who uses it:** you at time.homehub.tv, your Hermes, and the coding agents on both machines. Each side has its own token that acts as you. Reviewers and overnight runs do not get the coding agents' token, while problem-fixing sessions on the NAS do, because they share the OpenCode server with your own sessions. Agents cannot create projects or clients, or change entries you have submitted.
 - **What it relies on:** its Postgres database.
 
 ## Excalidraw

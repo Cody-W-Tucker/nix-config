@@ -23,7 +23,7 @@ If he asks you directly to log, change or delete time, do it without asking agai
 
 ## Calls
 
-`$HORAE_URL` and `$HORAE_TOKEN` are set for you. Do not print the token.
+`$HORAE_URL` and `$HORAE_TOKEN` are set for you. Do not print the token. If `$HORAE_TOKEN` is unset, this is a background session, so do not look for the token elsewhere.
 
 ```sh
 horae() { curl -sS --fail-with-body -H "Authorization: Bearer $HORAE_TOKEN" -H "Content-Type: application/json" "$HORAE_URL/api/v1$1" "${@:2}"; }
