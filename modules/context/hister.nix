@@ -34,9 +34,12 @@
           };
 
           sops.secrets."hister-access-token" = { };
-          sops.templates."hister-env".content = ''
-            HISTER__APP__ACCESS_TOKEN=${config.sops.placeholder."hister-access-token"}
-          '';
+          sops.templates."hister-env" = {
+            content = ''
+              HISTER__APP__ACCESS_TOKEN=${config.sops.placeholder."hister-access-token"}
+            '';
+            restartUnits = [ "hister.service" ];
+          };
 
           services.hister = {
             enable = true;
