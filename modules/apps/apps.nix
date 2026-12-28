@@ -22,10 +22,6 @@
               "home.packages.kpeople"
             ];
           };
-          pixel-buds = {
-            experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
-            servedBy = [ "services.mpris-proxy" ];
-          };
           remote-help = {
             experience = "I help other people on their computers from my desk.";
             servedBy = [ "home.packages.rustdesk" ];
@@ -83,7 +79,6 @@
             enable = true;
             indicator = true;
           };
-          mpris-proxy.enable = true;
         };
 
         home.packages = with pkgs; [
