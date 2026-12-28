@@ -223,11 +223,6 @@
     in
     {
       options.codyos.hermes = {
-        localEndpoint = lib.mkOption {
-          type = lib.types.attrsOf lib.types.str;
-          readOnly = true;
-          default = localEndpoint;
-        };
         localModel = lib.mkOption {
           type = lib.types.functionTo (lib.types.attrsOf lib.types.str);
           readOnly = true;
