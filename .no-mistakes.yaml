@@ -29,6 +29,9 @@ document:
     Ignore review-only implementation notes (flags, schemas, guards, internal helpers) unless they change human experience.
     Compress or reorganize a page around its reader question instead of bolting on per-PR paragraphs, and sweep docs/src/ for stale mentions when behavior changes or is removed.
     Keep README.md at 40 lines or fewer as a short entry point to the book.
+    When the change adds, removes or renames an agent's MCP server, a Hermes service, or a way to reach either agent,
+    edit docs/maps.nix, run `nix run .#docs-maps`, and update the page section that explains that part of the map.
+    If the command names something the map lacks, place it there. Never edit docs/src/maps/ by hand.
 
 review:
   path_instructions:

@@ -1,0 +1,24 @@
+flowchart LR
+  n0{{"coding agent<br/>agent"}}
+  n1("Discord inbox note<br/>comes back")
+  n2("pull request<br/>comes back")
+  n3["bookmarks and history<br/>looks in"]
+  n4["dictation and captures<br/>looks in"]
+  n5["live metrics and logs<br/>looks in"]
+  n6["past sessions<br/>looks in"]
+  n7["web and docs<br/>looks in"]
+  n8["your notes<br/>looks in"]
+  n9("browser or phone<br/>way in")
+  n10("desktop app<br/>way in")
+  n11("terminal<br/>way in")
+  n0 -->|"leaves"| n1
+  n0 -->|"leaves"| n2
+  n0 -->|"looks in"| n3
+  n0 -->|"looks in"| n4
+  n0 -->|"looks in"| n5
+  n0 -->|"looks in"| n6
+  n0 -->|"looks in"| n7
+  n0 -->|"looks in"| n8
+  n9 -->|"starts"| n0
+  n10 -->|"starts"| n0
+  n11 -->|"starts"| n0

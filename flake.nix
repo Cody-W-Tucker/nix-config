@@ -108,6 +108,10 @@
     };
     den.url = "github:denful/den/latest";
     import-tree.url = "github:vic/import-tree";
+    gen-inspect = {
+      url = "github:sini/gen-inspect/f46214329895b5f02838a8b48211a8b749e1abda";
+      flake = false;
+    };
     stevenblack = {
       url = "github:StevenBlack/hosts";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

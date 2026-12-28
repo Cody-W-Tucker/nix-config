@@ -24,6 +24,16 @@ Name a host only where the experience differs. A scan from beast to Paperless on
 
 Keep procedures, disaster recovery and operator commands in `.agents/skills/` (`backup-recovery`, `new-machine`, `hermes-ops`, `vaultwarden`). Keep Den layout and flake-check internals in `modules/AGENTS.md` and `AGENTS.md`. `deja` holds decision history.
 
+## Maps
+
+`docs/maps.nix` holds the diagrams on `harness.md` and `hermes.md`. `nix run .#docs-maps` draws them with [gen-inspect](https://github.com/sini/gen-inspect) into `docs/src/maps/`, and each page includes its file inside a `mermaid` block.
+
+- `standsFor` gives the plain name a person would use for each configured MCP server or Hermes service. Join an existing name before adding a box.
+- List a Hermes service under `unseen` only when no one asks for it by name.
+- Only `standsFor` is compared with the configuration. Verify Jordan's reach, the ways in and what comes back against `modules/` yourself.
+- Keep a map to about 15 boxes. When two agents reach the same things, route both through one shared box.
+- Each kind of box has a section on the page that says what the person can do with it.
+
 ## CodyOS checks and publishing
 
 `nix build .#checks.x86_64-linux.docs` runs `playbook-docs check` as part of `nix flake check`.
