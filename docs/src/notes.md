@@ -11,22 +11,18 @@ flowchart LR
   qmd["QMD search"]
   hermes{{"Your Hermes"}}
   har{{"Any harness"}}
-  g1["GAP: new notes stay out of search until a manual reindex"]:::gap
   you -->|"write and organise notes"| obs
   help -->|"tidies notes and commits Personal locally"| obs
   obs -->|"saves over NFS to /mnt/knowledge"| notes
-  notes -->|"read by the index"| qmd
+  notes -->|"read hourly by the index refresh"| qmd
   qmd -->|"searches notes"| hermes
   qmd -->|"searches notes"| har
-  notes -.- g1
-  g1 -.- qmd
-  classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Obsidian | Two vaults, `Personal` and `Base`, under `~/Knowledge` with the linter, daily-task rollover and local Git backup plugins. | [`modules/apps/obsidian/`](../../modules/apps/obsidian) |
-| QMD search | Connects QMD to every harness and your Hermes; QMD's index and collections are configured outside this repository. | [`modules/context/qmd.nix`](../../modules/context/qmd.nix) |
+| QMD search | Connects QMD to every harness and your Hermes; an hourly timer on the NAS runs QMD's update and embed against its externally configured index and collections. | [`modules/context/qmd.nix`](../../modules/context/qmd.nix) |
 
 ## Obsidian
 
@@ -41,15 +37,7 @@ Obsidian is set up for writing without housekeeping, except that deletion is imm
 
 QMD lets agents search your notes without opening Obsidian.
 
-- **What goes in:** Markdown collections under `~/Knowledge` indexed by QMD.
+- **What goes in:** Markdown collections under `~/Knowledge` indexed by QMD. A user timer on the NAS refreshes that index hourly, running update then embed.
 - **What comes out:** search over the index for every harness and your Hermes. The NAS runs QMD locally and beast reaches it over SSH; Hermes uses a QMD service on the NAS. The other Hermes instance does not get notes.
-- **What it relies on:** if QMD or its service stops on the NAS, agents lose note search; SSH from beast must reach it.
-- **What you can change:** which hosts get QMD in `qmd.nix`; collections and models in QMD's own config.
-
-## Gaps
-
-| Gap | What it costs you | A way to close it |
-| --- | --- | --- |
-| Nothing refreshes the QMD index after a note changes; the last refresh was 81 days before 28 December 2026, and at least 28 notes changed since. | Agents get no warning and search the old snapshot, so recent notes are missing. | Add a systemd timer on the NAS running `qmd update` and `qmd embed`. |
-
-`qmd.nix` starts the Hermes server and registers clients, but nothing in this repository runs QMD maintenance. A timer using QMD's own `qmd update` and `qmd embed` closes the gap.
+- **What it relies on:** if QMD or its service stops on the NAS, agents lose note search; if the hourly refresh stops, agents search an ageing index; SSH from beast must reach it.
+- **What you can change:** which hosts get QMD in `qmd.nix`; the hourly refresh cadence there; collections and models in QMD's own config.

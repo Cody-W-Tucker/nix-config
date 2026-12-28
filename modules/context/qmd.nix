@@ -65,15 +65,40 @@ in
             qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
           in
           {
-            systemd.user.services.qmd-mcp = {
-              Unit.Description = "QMD search over Cody's notes, for Hermes";
-              Service = {
-                ExecStart = "${lib.getExe qmd} mcp --http --host 127.0.0.1 --port ${toString endpoint.qmdPort}";
-                Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
-                Restart = "on-failure";
-                RestartSec = 10;
+            systemd.user = {
+              services = {
+                qmd-mcp = {
+                  Unit.Description = "QMD search over Cody's notes, for Hermes";
+                  Service = {
+                    ExecStart = "${lib.getExe qmd} mcp --http --host 127.0.0.1 --port ${toString endpoint.qmdPort}";
+                    Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
+                    Restart = "on-failure";
+                    RestartSec = 10;
+                  };
+                  Install.WantedBy = [ "default.target" ];
+                };
+
+                qmd-index = {
+                  Unit.Description = "Refresh the QMD index of Cody's notes";
+                  Service = {
+                    Type = "oneshot";
+                    ExecStart = [
+                      "${lib.getExe qmd} update"
+                      "${lib.getExe qmd} embed"
+                    ];
+                    Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
+                  };
+                };
               };
-              Install.WantedBy = [ "default.target" ];
+
+              timers.qmd-index = {
+                Unit.Description = "Refresh the QMD index of Cody's notes hourly";
+                Timer = {
+                  OnCalendar = "hourly";
+                  Persistent = true;
+                };
+                Install.WantedBy = [ "timers.target" ];
+              };
             };
 
             home.packages = [ qmd ];
