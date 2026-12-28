@@ -249,145 +249,145 @@
       };
 
       config = lib.mkIf (instList != [ ]) {
-          users.groups = lib.mapAttrs' (_: e: lib.nameValuePair e.user { }) evaluated;
+        users.groups = lib.mapAttrs' (_: e: lib.nameValuePair e.user { }) evaluated;
 
-          users.users = lib.mapAttrs' (
-            _: e:
-            lib.nameValuePair e.user {
-              isSystemUser = true;
-              group = e.user;
-              home = e.stateDir;
-              createHome = true;
-              shell = pkgs.bashInteractive;
-              linger = true;
-              packages = e.cfg.extraPackages;
-            }
-          ) evaluated;
+        users.users = lib.mapAttrs' (
+          _: e:
+          lib.nameValuePair e.user {
+            isSystemUser = true;
+            group = e.user;
+            home = e.stateDir;
+            createHome = true;
+            shell = pkgs.bashInteractive;
+            linger = true;
+            packages = e.cfg.extraPackages;
+          }
+        ) evaluated;
 
-          systemd.tmpfiles.rules = lib.concatMap (e: [
-            "d ${e.stateDir} 0700 ${e.user} ${e.user} - -"
-            "d ${e.hermesHome} 0700 ${e.user} ${e.user} - -"
-            "d ${e.cfg.workingDirectory} 0700 ${e.user} ${e.user} - -"
-          ]) instList;
+        systemd.tmpfiles.rules = lib.concatMap (e: [
+          "d ${e.stateDir} 0700 ${e.user} ${e.user} - -"
+          "d ${e.hermesHome} 0700 ${e.user} ${e.user} - -"
+          "d ${e.cfg.workingDirectory} 0700 ${e.user} ${e.user} - -"
+        ]) instList;
 
-          system.activationScripts = lib.mapAttrs' (
-            name: e:
-            lib.nameValuePair "${name}-setup" (
-              lib.stringAfter
-                ([ "users" ] ++ lib.optional (config.system.activationScripts ? setupSecrets) "setupSecrets")
-                ''
-                  install -d -o ${e.user} -g ${e.user} -m 0700 ${e.stateDir}
-                  ${common.mkStateScript {
-                    inherit pkgs;
-                    inherit (e) cfg hermesHome;
-                    inherit (e.cfg) workingDirectory;
-                    owner = "${e.user}:${e.user}";
-                    run = e.asUser;
-                    pipeSources = true;
-                    stateDirs = common.stateSubdirs;
-                    modes = {
-                      config = "0600";
-                      env = "0600";
-                      managed = "0644";
-                      auth = "0600";
-                      document = "0600";
-                    };
-                  }}
-                ''
-            )
-          ) evaluated;
+        system.activationScripts = lib.mapAttrs' (
+          name: e:
+          lib.nameValuePair "${name}-setup" (
+            lib.stringAfter
+              ([ "users" ] ++ lib.optional (config.system.activationScripts ? setupSecrets) "setupSecrets")
+              ''
+                install -d -o ${e.user} -g ${e.user} -m 0700 ${e.stateDir}
+                ${common.mkStateScript {
+                  inherit pkgs;
+                  inherit (e) cfg hermesHome;
+                  inherit (e.cfg) workingDirectory;
+                  owner = "${e.user}:${e.user}";
+                  run = e.asUser;
+                  pipeSources = true;
+                  stateDirs = common.stateSubdirs;
+                  modes = {
+                    config = "0600";
+                    env = "0600";
+                    managed = "0644";
+                    auth = "0600";
+                    document = "0600";
+                  };
+                }}
+              ''
+          )
+        ) evaluated;
 
-          systemd.services = lib.mapAttrs (_: e: {
-            inherit (e.inst) description;
-            wantedBy = [ "multi-user.target" ];
-            after = [
-              "network-online.target"
-              "nftables.service"
-              "linger-users.service"
-            ];
-            wants = [
-              "network-online.target"
-              "linger-users.service"
-            ];
-            requires = [ "nftables.service" ];
-            environment = {
-              HOME = e.stateDir;
-              LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-            }
-            // common.processEnvironment { inherit (e) hermesHome; };
-            path = common.processPath {
-              inherit pkgs;
-              inherit (e) cfg;
-            };
-            preStart = ''
-              ${lib.optionalString (e.inst.hindsightBank != null) ''
-                ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
-              ''}
-              for _ in $(seq 1 50); do
-                [ -S "/run/user/$(id -u)/bus" ] && break
-                sleep 0.2
-              done
-            '';
-            serviceConfig = {
-              User = e.user;
-              Group = e.user;
-              WorkingDirectory = e.cfg.workingDirectory;
-              ExecStart = lib.escapeShellArgs [
-                "${e.package}/bin/hermes"
-                "gateway"
-              ];
-              Restart = "always";
-              RestartSec = 5;
-              TimeoutStopSec = 210;
-              UMask = "0077";
-              NoNewPrivileges = true;
-              ProtectSystem = "strict";
-              PrivateTmp = true;
-              ReadWritePaths = [ e.stateDir ];
-              InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
-            };
-          }) evaluated;
-
-          codyos.hermes-agent.egressUsers = map (e: e.user) instList;
-
-          services = {
-            nginx.virtualHosts = lib.mkMerge (
-              map (
-                e:
-                mkNginxVhost {
-                  host = "${e.inst.subdomain}.${domain}";
-                  port = e.inst.webappPort;
-                  proxyWebsockets = true;
-                }
-              ) instList
-            );
-
-            restic.backups.nas-files = {
-              paths = lib.concatMap (e: [
-                e.hermesHome
-                e.cfg.workingDirectory
-              ]) instList;
-              exclude = lib.concatMap (
-                e:
-                map (suffix: "${e.hermesHome}/${suffix}") [
-                  "audio_cache"
-                  "cache"
-                  "**/*.db"
-                  "**/*.db-wal"
-                  "**/*.db-shm"
-                ]
-              ) instList;
-            };
+        systemd.services = lib.mapAttrs (_: e: {
+          inherit (e.inst) description;
+          wantedBy = [ "multi-user.target" ];
+          after = [
+            "network-online.target"
+            "nftables.service"
+            "linger-users.service"
+          ];
+          wants = [
+            "network-online.target"
+            "linger-users.service"
+          ];
+          requires = [ "nftables.service" ];
+          environment = {
+            HOME = e.stateDir;
+            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+          }
+          // common.processEnvironment { inherit (e) hermesHome; };
+          path = common.processPath {
+            inherit pkgs;
+            inherit (e) cfg;
           };
+          preStart = ''
+            ${lib.optionalString (e.inst.hindsightBank != null) ''
+              ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
+            ''}
+            for _ in $(seq 1 50); do
+              [ -S "/run/user/$(id -u)/bus" ] && break
+              sleep 0.2
+            done
+          '';
+          serviceConfig = {
+            User = e.user;
+            Group = e.user;
+            WorkingDirectory = e.cfg.workingDirectory;
+            ExecStart = lib.escapeShellArgs [
+              "${e.package}/bin/hermes"
+              "gateway"
+            ];
+            Restart = "always";
+            RestartSec = 5;
+            TimeoutStopSec = 210;
+            UMask = "0077";
+            NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            PrivateTmp = true;
+            ReadWritePaths = [ e.stateDir ];
+            InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
+          };
+        }) evaluated;
 
-          nas.backups.sqlite = lib.concatMap (
-            e:
-            map (rel: {
-              name = e.user;
-              source = "${e.hermesHome}/${rel}";
-              filename = rel;
-            }) e.inst.sqliteBackups
-          ) instList;
+        codyos.hermes-agent.egressUsers = map (e: e.user) instList;
+
+        services = {
+          nginx.virtualHosts = lib.mkMerge (
+            map (
+              e:
+              mkNginxVhost {
+                host = "${e.inst.subdomain}.${domain}";
+                port = e.inst.webappPort;
+                proxyWebsockets = true;
+              }
+            ) instList
+          );
+
+          restic.backups.nas-files = {
+            paths = lib.concatMap (e: [
+              e.hermesHome
+              e.cfg.workingDirectory
+            ]) instList;
+            exclude = lib.concatMap (
+              e:
+              map (suffix: "${e.hermesHome}/${suffix}") [
+                "audio_cache"
+                "cache"
+                "**/*.db"
+                "**/*.db-wal"
+                "**/*.db-shm"
+              ]
+            ) instList;
+          };
         };
+
+        nas.backups.sqlite = lib.concatMap (
+          e:
+          map (rel: {
+            name = e.user;
+            source = "${e.hermesHome}/${rel}";
+            filename = rel;
+          }) e.inst.sqliteBackups
+        ) instList;
+      };
     };
 }
