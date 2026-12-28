@@ -1,0 +1,84 @@
+# Updates and repair
+
+The NAS updates itself and prebuilds both hosts overnight; beast changes only when you run `update`. Broken unattended changes start an agent.
+
+```mermaid
+flowchart LR
+    pr["Pull request<br/>checks build both hosts"]
+    main["main"]
+    inputs["Nightly input updates"]
+    build["Nightly build<br/>both hosts"]
+    cache["Signed binary cache on NAS"]
+    update["update command on beast"]
+    beast["beast"]
+    nas["NAS"]
+    upgrade["NAS auto-upgrade"]
+    health["Upgrade health check<br/>rolls back if broken"]
+    repair["Repair session"]
+    inbox["Discord Inbox"]
+    secrets["nixos-secrets repo"]
+
+    pr -->|"merges"| main
+    inputs -->|"validates and merges flake updates"| main
+    inputs -.->|"failure opens"| repair
+    main -->|"builds one pinned revision"| build
+    build -->|"stores closures in"| cache
+    cache -->|"feeds prebuilt packages to"| update
+    main -->|"fast-forwards"| update
+    update -->|"switches"| beast
+    update -.->|"--nas pulls and switches"| nas
+    main -->|"switches when clean and pushed"| upgrade
+    upgrade -->|"switches"| nas
+    upgrade -->|"starts"| health
+    health -->|"rolls back broken services on"| nas
+    health -->|"broken or rolled back opens"| repair
+    repair -->|"posts session link to"| inbox
+    secrets -->|"pinned by flake.lock in"| main
+```
+
+| Part | How it's set up now | Lives in |
+| --- | --- | --- |
+| Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/nix/nix.nix), [update package](../../packages/update/package.nix) |
+| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts. | [nightly-inputs.nix](../../modules/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/nix/nightly-repair.nix) |
+| Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/nix/nightly-build.nix), [binary-cache.nix](../../modules/nix/binary-cache.nix) |
+| NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/nix/upgrade-health.nix), [nightly-build.nix](../../modules/nix/nightly-build.nix) |
+| Repair sessions | Failed input updates and broken NAS switches open an agent session and post its link to Inbox. | [nightly-repair.nix](../../modules/nix/nightly-repair.nix), [escalate.nix](../../modules/observability/escalate.nix), [host-problems.nix](../../modules/observability/host-problems.nix) |
+| Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/secrets.nix) |
+| Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/hardware/baseline.nix) |
+| Stated needs and workarounds | Features state what they give you; workarounds carry a probe, review date and flake check. | [needs.nix](../../modules/nix/needs.nix), [workarounds.nix](../../modules/nix/workarounds.nix) |
+
+## Nightly input updates
+
+Inputs move on their own so both machines stay current.
+
+- **What goes in:** your own project inputs, then upstream inputs and package pins.
+- **What comes out:** one validated pull request, merged when checks pass. Failure opens a repair session; its branch blocks the next run and reminds you.
+- **What it relies on:** the pipeline and host build.
+- **What you can change:** which inputs count as your own, by owner in the lock file.
+
+## NAS auto-upgrade
+
+A broken switch returns the NAS to the previous generation.
+
+- **What goes in:** `main` after the nightly build, when the checkout is clean and pushed.
+- **What comes out:** a switched NAS, or a rollback when services fail or activation did not happen; the rolled-back build stays held until `main` changes.
+- **What it relies on:** a pre-switch sample of failed services. Rollback cannot undo database changes.
+- **What you can change:** nothing at switch time; manual `update --nas` skips this check.
+
+## Repair sessions and escalation
+
+Unattended failures end in an agent session and one link.
+
+- **What goes in:** failed input updates, broken NAS upgrades, and firing host alerts polled every five minutes.
+- **What comes out:** an OpenCode session and Inbox link; a returning problem goes to you after three agent tries.
+- **What it relies on:** OpenCode Web and Inbox; with no agent reachable, the message says it needs you.
+- **What you can change:** the hardware rules; recovered problems clear so they escalate again.
+
+## Secrets and new machines
+
+A new secret or machine reaches hosts through `main`.
+
+- **What goes in:** secrets pushed to `nixos-secrets`, and a host file with an age recipient.
+- **What comes out:** decrypted secrets after each host switches; the NAS picks up the lock overnight, beast on `update`.
+- **What it relies on:** the `nixos-secrets` lock in `flake.lock`; a push does nothing until it moves. A new machine needs a one-time GitHub token.
+- **What you can change:** add a new machine to nightly builds and editor completion; `new-machine` covers the rest.

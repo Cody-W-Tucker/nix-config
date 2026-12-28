@@ -1,0 +1,96 @@
+# Work
+
+Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Horae, Excalidraw, Uptime Kuma and Msgboard stay in the browser.
+
+```mermaid
+flowchart LR
+  you(["You"])
+  scan["Scanner on beast"]
+  pending[("Pending scans<br/>on beast")]
+  consume["Consume folder<br/>on the NAS"]
+  paperless["Paperless"]
+  tika["Tika"]
+  pgpt["Paperless-GPT"]
+  assistants{{"Hermes assistants<br/>Cody and Jordan"}}
+  cody{{"Cody's Hermes"}}
+  crm["CRM"]
+  horae["Horae"]
+  excal["Excalidraw"]
+  uptime["Uptime Kuma"]
+  sites["Customer websites"]
+  msgboard["Msgboard"]
+
+  you -->|"presses the scan button on beast"| scan
+  scan -->|"crops and combines pages into one PDF"| pending
+  pending -->|"a timer sends it over NFS every minute and waits while the NAS is down"| consume
+  you -->|"copies files into a subfolder over NFS"| consume
+  consume -->|"Paperless polls it every second; subfolders become tags"| paperless
+  paperless -->|"sends office files and email for text extraction"| tika
+  you -->|"searches, tags and edits"| paperless
+  you -->|"reviews OCR and title suggestions"| pgpt
+  pgpt -->|"reads documents and saves only when you approve"| paperless
+  assistants -->|"search and read through the paperless MCP server"| paperless
+  cody -->|"reads and updates contacts and deals"| crm
+  you -->|"logs time in Horae"| horae
+  you -->|"sketches in Excalidraw"| excal
+  you -->|"checks customer sites in Uptime Kuma"| uptime
+  uptime -->|"probes on schedule"| sites
+  you -->|"posts in channels and threads"| msgboard
+```
+
+| Part | How it's set up now | Lives in |
+| --- | --- | --- |
+| Paperless | Document store at paperless.homehub.tv; scans and dropped files are consumed on the NAS. | [`modules/documents/paperless.nix`](../../modules/documents/paperless.nix) |
+| Scanner on beast | Button scan on the iX500: crops pages into one PDF, queues it on beast and delivers it to the NAS each minute. | [`modules/documents/paperless.nix`](../../modules/documents/paperless.nix) |
+| Paperless-GPT | Suggests OCR text and titles from local models at paperless-gpt.homehub.tv, saving only after you approve. | [`modules/documents/paperless-gpt.nix`](../../modules/documents/paperless-gpt.nix) |
+| Tika | Extracts text from Office files and email for Paperless. | [`modules/documents/tika.nix`](../../modules/documents/tika.nix) |
+| Horae | Time and project tracking at time.homehub.tv. | [`modules/web/horae.nix`](../../modules/web/horae.nix) |
+| Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/web/excalidraw.nix`](../../modules/web/excalidraw.nix) |
+| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and alerts live in its UI. | [`modules/observability/uptime-kuma.nix`](../../modules/observability/uptime-kuma.nix) |
+| CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
+| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/web/msgboard.nix`](../../modules/web/msgboard.nix) |
+
+## Paperless
+
+Scans and dropped files become searchable documents.
+
+- **What goes in:** the iX500 button on beast scans both sides into one PDF and queues it; NFS files in subfolders also enter. A timer sends queued scans to the NAS and holds them while unreachable.
+- **What comes out:** searchable, editable documents at paperless.homehub.tv. Each NFS subfolder name becomes a tag; scans land outside any subfolder, so their tags follow Paperless's own rules.
+- **Who uses it:** both Hermes assistants search and read through the `paperless` MCP server; Paperless-GPT uses the Paperless API; you tag.
+- **What it relies on:** the NAS for queued scans and Tika for Office and email text.
+
+## Paperless-GPT
+
+Paperless-GPT improves poor scans without changing anything until you approve.
+
+- **What goes in:** documents from Paperless.
+- **What comes out:** local OCR text and title suggestions; auto-tagging and document-type suggestions are off.
+- **Who uses it:** only you, at paperless-gpt.homehub.tv.
+- **What it relies on:** the local models on the NAS, and the Paperless API.
+
+## Horae
+
+Horae is the only time store.
+
+- **Who uses it:** only you, at time.homehub.tv.
+- **What it relies on:** its Postgres database.
+
+## Excalidraw
+
+Excalidraw is a stateless whiteboard: the container holds no drawings.
+
+- **Who uses it:** only you, at draw.homehub.tv; clearing browser storage loses a sketch.
+
+## Uptime Kuma
+
+Customer site status is a dashboard you check.
+
+- **What comes out:** uptime history at uptime.homehub.tv; monitors and alert channels live in its UI.
+- **Who uses it:** only you.
+
+## Msgboard
+
+Msgboard holds channels, threads and tasks at board.homehub.tv.
+
+- **Who uses it:** only you in the browser for now; no agent is connected yet.
+- **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.

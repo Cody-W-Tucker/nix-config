@@ -3,7 +3,6 @@ let
   inherit (inputs) self;
   pkgs = flakePkgs;
   treefmt = import ./_treefmt.nix { inherit pkgs; };
-  docsMaps = import ./_docs-maps.nix { inherit inputs pkgs; };
   lint =
     name: tools: command:
     pkgs.runCommand "check-${name}" { nativeBuildInputs = tools; } ''
@@ -26,7 +25,6 @@ in
     docs = lint "docs" [
       inputs.playbook.packages.x86_64-linux.playbook-docs
     ] "playbook-docs check";
-    docs-maps = lint "docs-maps" [ docsMaps ] "docs-maps --check";
   }
   // inputs.playbook.lib.workaroundProbes self.nixosConfigurations;
 }

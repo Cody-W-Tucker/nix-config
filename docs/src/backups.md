@@ -1,31 +1,93 @@
-# Backups and recovery
+# Backups and sync
 
-The NAS runs nightly Restic backups and automatic ZFS snapshots onto its local backup pool. These copies protect against accidental deletion or corruption, not losing the NAS itself — they are not off-site.
+Every backup sits in the same box as the originals: Restic and ZFS snapshots are both on the NAS backup pool, so losing the NAS loses both. Restic keeps seven daily, four weekly and six monthly snapshots; ZFS keeps seven daily, four weekly and three monthly.
 
-## What is backed up
+```mermaid
+flowchart LR
+    apps["NAS apps"]
+    exports["Registered exports<br/>SQLite · PostgreSQL · Langfuse"]
+    staged["/mnt/backup/backups"]
+    restic["Restic snapshots"]
+    zfs["ZFS snapshots"]
+    photosDocs["Photos and documents<br/>Immich · Paperless"]
+    share["Synced folders<br/>/mnt/backup/Share"]
+    nfsProject["Projects and Knowledge<br/>NFS homes"]
+    push["Agent history push<br/>02:30"]
+    beastSessions["beast agent sessions"]
+    beastCopy["beast-agents copies"]
+    g2["GAP: no copy leaves the NAS<br/>wanted, no target chosen"]:::gap
 
-| Data | How it is kept |
-| --- | --- |
-| Projects, Knowledge, Hermes, Karakeep assets, Langfuse objects, Vaultwarden keys/attachments, agent sessions and interview ledgers | Nightly Restic at 05:00 (7 daily, 4 weekly, 6 monthly snapshots) |
-| App SQLite databases and Langfuse (ClickHouse and Postgres) | Nightly clean exports before the 05:00 Restic run |
-| PostgreSQL databases (Hindsight, Immich, Miniflux, Dawarich, Horae) | Nightly full dump for clean restore into an empty server |
-| Photos, documents and synced files | Automatic ZFS snapshots (7 daily, 4 weekly, 3 monthly) |
-| Media library (`/mnt/media`) | Not backed up |
+    apps -->|"exported before Restic"| exports
+    exports -->|"written to"| staged
+    staged -->|"backed up by Restic"| restic
+    photosDocs -->|"snapshotted to"| zfs
+    share -->|"snapshotted to"| zfs
+    nfsProject -->|"included directly in nightly Restic"| restic
+    beastSessions -->|"snapshotted and rsynced over LAN"| push
+    push -->|"writes to"| beastCopy
+    beastCopy -->|"copied by Restic"| restic
+    restic -.- g2
+    zfs -.- g2
 
-Actual budget files, Mealie recipe images, and Home Assistant settings, including Zigbee pairings, are in the nightly backup.
+    classDef gap stroke:#d33,stroke-width:3px,color:#d33
+```
 
-If the backup pool is unmounted, the 05:00 job skips cleanly and the [backup panels](monitoring.md) stay empty until it is mounted again. If an app database cannot be exported, the rest is still backed up. [An agent starts on any backup problem](monitoring.md#system-health-and-unresolved-failures) and you get a message.
+| Part | How it's set up now | Lives in |
+| --- | --- | --- |
+| Nightly Restic | Runs nightly from the NAS, skips when mountpoints are missing, and prunes old snapshots. | [backups.nix](../../modules/backups/backups.nix) |
+| Exports before Restic | SQLite files are exported consistently, PostgreSQL dumps its cluster, and Langfuse dumps its databases. | [backups.nix](../../modules/backups/backups.nix), [backup-options.nix](../../modules/backups/backup-options.nix), [Langfuse backups](../../modules/observability/langfuse/backups.nix) |
+| ZFS snapshots | Automatic snapshots protect photos, documents, synced files and the backup pool. | [backups.nix](../../modules/backups/backups.nix) |
+| Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports, stale snapshots and missing metrics alert. | [backups.nix](../../modules/backups/backups.nix), [_dashboards/](../../modules/backups/_dashboards/) |
+| NFS shares | The NAS exports Projects and Knowledge read-write to the LAN; beast mounts them live. | [nfs.nix](../../modules/file-sharing/nfs.nix) |
+| Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. | [syncthing.nix](../../modules/file-sharing/syncthing.nix) |
+| Beast session copy | Overnight, beast snapshots agent databases and sends session folders to the NAS. | [agent-history.nix](../../modules/harness/agent-history.nix) |
 
-## Recovering data or a host
+## Nightly Restic
 
-Step-by-step restore commands live in skills so an agent can guide you safely during an incident:
+The copy covers work and app state, not the media library.
 
-- Use the **`backup-recovery`** skill to restore files from Restic, roll back an app database, restore Hermes or Langfuse, or copy files from a ZFS snapshot.
-- Use the **`new-machine`** skill to provision and join a replacement or additional NixOS host.
+- **What goes in:** Projects, Knowledge, certificates, PostgreSQL dumps, registered app databases and files, and beast sessions.
+- **What comes out:** one encrypted snapshot on the backup pool; the previous PostgreSQL dump beside it.
+- **Who uses it:** `backup-recovery` for restores, and `deja` after a successful run.
+- **What it relies on:** the backup pool mounted; missing mountpoints skip it.
+- **What you can change:** app registrations and retention. `/mnt/media` and Music Assistant's library stay out by choice; monitoring history is out too.
 
-## How it's built
+## Exports and alerts
 
-- [Restic and ZFS backup schedule](../../modules/backups/backups.nix)
-- [Backup conventions for aspects](../../modules/backups/AGENTS.md)
-- [Backup recovery skill](../../.agents/skills/backup-recovery/SKILL.md)
-- [New machine skill](../../.agents/skills/new-machine/SKILL.md)
+Database copies are clean before each snapshot, and a missed copy is loud.
+
+- **What goes in:** SQLite registrations, PostgreSQL for Horae, Hindsight, Miniflux, Immich and Dawarich, and Langfuse's databases.
+- **What comes out:** staged exports under `/mnt/backup/backups`; a failed app export keeps the previous good copy and marks the run incomplete.
+- **What it relies on:** every registered source existing; one bad export does not stop the snapshot.
+
+## ZFS snapshots
+
+Snapshots protect against deletion and corruption in place, not against losing the pool.
+
+- **What goes in:** Immich photos, Paperless documents, the Share folder and the backup pool.
+- **What comes out:** automatic snapshots that can restore older files after a mistake.
+- **What it relies on:** the same pool holding live data and the Restic repository.
+
+## NFS shares
+
+Projects and Knowledge stay on the NAS and beast works in them directly.
+
+- **What goes in:** edits on either share.
+- **What comes out:** live files on the NAS covered by nightly Restic; beast keeps no copy.
+- **Who uses it:** beast's `~/Projects` and `~/Knowledge`, other LAN mounts, and Paperless's consume drop.
+- **What it relies on:** the LAN; NFS does not cross Tailscale.
+
+## Syncthing
+
+Documents, Music, Pictures and Videos are one synced folder, snapshotted on the NAS.
+
+- **What goes in:** changes in any of the four home folders on either machine.
+- **What comes out:** matching files and ZFS snapshots; build artifacts and `.git` are ignored.
+- **Who uses it:** you on both machines and the web folders behind sign-on.
+- **What it relies on:** Syncthing on both hosts; declared devices and folders reset UI edits.
+
+## Gaps
+
+| Gap | What it costs you | A way to close it |
+| --- | --- | --- |
+| No copy leaves the NAS | Losing the NAS loses originals and backups; no off-site target exists. | Restic can write to a remote repository; pick a target. |

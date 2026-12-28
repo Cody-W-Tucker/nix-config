@@ -2,32 +2,24 @@
 
 [CodyOS](index.md)
 
-# Working on CodyOS
+# What you do
 
-- [Building and updating](getting-started.md)
+- [Harnesses](harnesses.md)
+- [Agents](agents.md)
+- [Speak](speak.md)
+- [Edit by hand](edit.md)
+- [Notes](notes.md)
+- [Read](read.md)
+- [Work](work.md)
+- [Home](home.md)
+- [Watch](watch.md)
+- [Download](download.md)
+- [Desktop](desktop.md)
 
-# Everyday desktop
+# What keeps it going
 
-- [Desktop, theming and notifications](desktop.md)
-- [Desktop apps, editor and hardware](apps.md)
-- [Dictation, meetings and screen annotation](speech.md)
-
-# Working with AI
-
-- [AI coding tools](harness.md)
-- [Personal and household assistant (Hermes)](hermes.md)
-- [Context sources](context-sources.md)
-
-# Home apps and library
-
-- [Home dashboard and web apps](web-apps.md)
-- [Movies, music and books](media.md)
-- [Scanning and documents (Paperless)](documents.md)
-- [Passwords (Vaultwarden)](passwords.md)
-- [File sharing and sync](file-sharing.md)
-
-# Running and protecting CodyOS
-
-- [Networking, DNS and VPN](networking.md)
-- [Monitoring, logs and traces](monitoring.md)
-- [Backups and recovery](backups.md)
+- [Local models](local-models.md)
+- [Updates and repair](updates.md)
+- [Health](health.md)
+- [Backups and sync](backups.md)
+- [Network and sign-in](network.md)

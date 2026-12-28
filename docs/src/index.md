@@ -16,9 +16,9 @@ You notice something and tell your agent in a few words, for example "dictation 
 flowchart LR
     why["<b>Why</b><br/>Memories<br/>Chat sessions<br/>git commits"]
     what["<b>What</b><br/>Features<br/>Capabilities"]
-    how["<b>How it is experienced</b><br/>the page in this book"]
+    how["<b>How it fits together</b><br/>the map in this book"]
     why --- what --- how
-    how -. "How it's built names the files" .-> what
+    how -. "each part links the file it lives in" .-> what
     what -. "file path and aspect name<br/>are the search keys" .-> why
 ```
 
@@ -27,7 +27,23 @@ flowchart LR
 | Rule | Here |
 | --- | --- |
 | All configuration is declared | Each computer is a list of features, one [Den aspect](../../modules/AGENTS.md) per feature built. |
-| Every change traces to intent | Past sessions searchable through [deja](harness.md#what-it-looks-in) hold the decisions and reasons behind every commit. |
+| Every change traces to intent | Past sessions searchable through [deja](harnesses.md#past-sessions) hold the decisions and reasons behind every commit. |
 | No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days. Backups run nightly. |
-| Observable | This manual records the intended user experience; [monitoring and logs](monitoring.md) watch live health. |
+| Observable | This manual maps how the parts connect; [Health](health.md) watches whether they run. |
 | You set the direction | Changes that pass their checks reach the NAS overnight, and it rolls back if one breaks a service. New features and open questions come to you; beast changes only when you run `update`. |
+| Gaps are visible | A missing connection is drawn in red on the map where you would expect it, with a way to close it. |
+
+## Finding your way in
+
+Each page covers one purpose. It opens with a map, then says how each part is set up, where it lives and what it depends on.
+
+| To see | Open |
+| --- | --- |
+| How work gets built, and what agents share | [Harnesses](harnesses.md), [Edit by hand](edit.md) |
+| What you can hand off, and what it can reach | [Agents](agents.md) |
+| How what you say, write and save gets used | [Speak](speak.md), [Notes](notes.md), [Read](read.md) |
+| What runs your business and household | [Work](work.md), [Home](home.md) |
+| How something reaches your screen or speakers | [Download](download.md), [Watch](watch.md) |
+| What you sit in front of | [Desktop](desktop.md) |
+| What breaks if a model, a host or the network does | [Local models](local-models.md), [Network and sign-in](network.md) |
+| Whether it is running, updated and copied | [Health](health.md), [Updates and repair](updates.md), [Backups and sync](backups.md) |
