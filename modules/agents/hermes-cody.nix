@@ -561,9 +561,11 @@
                 chain output {
                   type filter hook output priority filter; policy accept;
                   # Loopback is not authentication: do not expose Cody's search to other users.
-                  ${lib.optionalString (
-                    loopbackPorts != [ ]
-                  ) "ip daddr 127.0.0.1 tcp dport { ${lib.concatMapStringsSep ", " toString loopbackPorts} } meta skuid != { root, ${owner}, ${user} } reject with tcp reset"}
+                  ${lib.optionalString (loopbackPorts != [ ])
+                    "ip daddr 127.0.0.1 tcp dport { ${
+                      lib.concatMapStringsSep ", " toString loopbackPorts
+                    } } meta skuid != { root, ${owner}, ${user} } reject with tcp reset"
+                  }
                   # Kernel-generated traffic such as IPv6 neighbor discovery has no socket UID.
                   ${lib.concatMapStringsSep "\n" (u: "meta skuid ${u} jump hermes-output") egressUsers}
                 }
