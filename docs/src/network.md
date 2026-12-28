@@ -36,13 +36,13 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Remote access | Both hosts run OpenSSH and Tailscale; repeated failed logins are blocked, and the NAS advertises the home LAN route. | [networking.nix](../../modules/networking/networking.nix), [vaultwarden.nix](../../modules/web/vaultwarden.nix) |
-| DNS and ad-blocking | The NAS resolver serves home and tailnet, points `homehub.tv` at itself and blocks ad and malware domains. | [dns.nix](../../modules/networking/dns.nix) |
-| Nginx and certificates | The NAS terminates TLS with one wildcard certificate and routes each `*.homehub.tv` name to its app. | [nginx.nix](../../modules/web/nginx.nix) |
-| Single sign-on | Authelia checks one account and sends protected names to its login; Mealie and Horae use its OpenID provider. | [authelia.nix](../../modules/web/authelia.nix) |
-| Homepage | The dashboard at `homehub.tv` links apps in six groups and shows NAS resources and weather. | [homepage.nix](../../modules/web/homepage.nix) |
-| Dev previews | `dev-port` picks a free port and prints a temporary HTTPS link at `dev-<port>.homehub.tv`. | [dev-ports.nix](../../modules/web/dev-ports.nix) |
-| Vaultwarden | Self-hosted Bitwarden for invited accounts; sign-ups are closed and admin work uses the `vaultwarden` skill. | [vaultwarden.nix](../../modules/web/vaultwarden.nix) |
+| Remote access | Both hosts run OpenSSH and Tailscale; repeated failed logins are blocked, and the NAS advertises the home LAN route. | [networking.nix](../../modules/system/networking.nix), [vaultwarden.nix](../../modules/services/vaultwarden.nix) |
+| DNS and ad-blocking | The NAS resolver serves home and tailnet, points `homehub.tv` at itself and blocks ad and malware domains. | [dns.nix](../../modules/system/dns.nix) |
+| Nginx and certificates | The NAS terminates TLS with one wildcard certificate and routes each `*.homehub.tv` name to its app. | [nginx.nix](../../modules/system/nginx.nix) |
+| Single sign-on | Authelia checks one account and sends protected names to its login; Mealie and Horae use its OpenID provider. | [authelia.nix](../../modules/system/authelia.nix) |
+| Homepage | The dashboard at `homehub.tv` links apps in six groups and shows NAS resources and weather. | [homepage.nix](../../modules/services/homepage.nix) |
+| Dev previews | `dev-port` picks a free port and prints a temporary HTTPS link at `dev-<port>.homehub.tv`. | [dev-ports.nix](../../modules/development/dev-ports.nix) |
+| Vaultwarden | Self-hosted Bitwarden for invited accounts; sign-ups are closed and admin work uses the `vaultwarden` skill. | [vaultwarden.nix](../../modules/services/vaultwarden.nix) |
 
 ## How a request reaches an app
 

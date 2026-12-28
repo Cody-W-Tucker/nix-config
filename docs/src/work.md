@@ -50,15 +50,15 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Paperless | Document store at paperless.homehub.tv; scans and dropped files are consumed on the NAS. | [`modules/documents/paperless.nix`](../../modules/documents/paperless.nix) |
-| Scanner on beast | Button scan on the iX500: crops pages into one PDF, queues it on beast and delivers it to the NAS each minute. | [`modules/documents/paperless.nix`](../../modules/documents/paperless.nix) |
-| Paperless-GPT | Suggests OCR text and titles from local models at paperless-gpt.homehub.tv, saving only after you approve. | [`modules/documents/paperless-gpt.nix`](../../modules/documents/paperless-gpt.nix) |
-| Tika | Extracts text from Office files and email for Paperless. | [`modules/documents/tika.nix`](../../modules/documents/tika.nix) |
-| Horae | Time and project tracking at time.homehub.tv. | [`modules/web/horae.nix`](../../modules/web/horae.nix) |
-| Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/web/excalidraw.nix`](../../modules/web/excalidraw.nix) |
-| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors live in its UI. | [`modules/observability/uptime-kuma.nix`](../../modules/observability/uptime-kuma.nix) |
+| Paperless | Document store at paperless.homehub.tv; scans and dropped files are consumed on the NAS. | [`modules/services/paperless.nix`](../../modules/services/paperless.nix) |
+| Scanner on beast | Button scan on the iX500: crops pages into one PDF, queues it on beast and delivers it to the NAS each minute. | [`modules/services/paperless.nix`](../../modules/services/paperless.nix) |
+| Paperless-GPT | Suggests OCR text and titles from local models at paperless-gpt.homehub.tv, saving only after you approve. | [`modules/services/paperless-gpt.nix`](../../modules/services/paperless-gpt.nix) |
+| Tika | Extracts text from Office files and email for Paperless. | [`modules/services/tika.nix`](../../modules/services/tika.nix) |
+| Horae | Time and project tracking at time.homehub.tv. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
+| Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
+| Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors live in its UI. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
-| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/web/msgboard.nix`](../../modules/web/msgboard.nix) |
+| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
 ## Paperless
 

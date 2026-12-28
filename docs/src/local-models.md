@@ -37,9 +37,9 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one when requested and evicting idle ones when the GPU is full. Consumers declare the model they need. | [llama-swap.nix](../../modules/local-ai/llama-swap.nix) |
-| Classifiers | Laya answers classification questions with Vega and falls back to a cloud teacher when unsure; corrections become training labels. | [laya.nix](../../modules/local-ai/laya.nix) |
-| GPU | Both hosts run NVIDIA's driver; the NAS caps its card's power and clock and publishes GPU metrics. | [nvidia.nix](../../modules/hardware/nvidia.nix) |
+| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one when requested and evicting idle ones when the GPU is full. Consumers declare the model they need. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
+| Classifiers | Laya answers classification questions with Vega and falls back to a cloud teacher when unsure; corrections become training labels. | [laya.nix](../../modules/ai/models/laya.nix) |
+| GPU | Both hosts run NVIDIA's driver; the NAS caps its card's power and clock and publishes GPU metrics. | [nvidia.nix](../../modules/system/nvidia.nix) |
 
 ## What each model does
 

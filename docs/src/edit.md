@@ -25,8 +25,8 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Neovim | The same NixVim setup and keymaps on beast and the NAS, with extra language tooling on beast. | [`modules/editor/`](../../modules/editor) |
-| lazygit and git | Shell `gg` and Neovim `<Leader>gg` open lazygit, where Ctrl-N runs the review; git identity, aliases and rebase pull are set on both hosts. | [`modules/shell/git.nix`](../../modules/shell/git.nix) |
+| Neovim | The same NixVim setup and keymaps on beast and the NAS, with extra language tooling on beast. | [`modules/development/nixvim/`](../../modules/development/nixvim) |
+| lazygit and git | Shell `gg` and Neovim `<Leader>gg` open lazygit, where Ctrl-N runs the review; git identity, aliases and rebase pull are set on both hosts. | [`modules/development/git.nix`](../../modules/development/git.nix) |
 | No Mistakes gate | The review pipeline agents reach through `project start` and `project ship`; a hand-started run goes through the same gate. | See [Harnesses](harnesses.md) |
 
 ## Neovim

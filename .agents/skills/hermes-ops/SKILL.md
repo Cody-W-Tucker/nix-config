@@ -10,7 +10,7 @@ Hermes runs on the NAS as `hermes-agent` (Jordan's separate instance runs as `he
 ## Configuration changes and service checks
 
 - Hermes owns its `config.yaml`: change models, toolsets, display and similar settings by asking Hermes to edit that file, or in chat (`/model <name> --global`). The app's settings page and `hermes config set` refuse, because Nix manages the install.
-- Nix declares only machine wiring and safety settings, in `modules/agents/hermes.nix` (both people), `hermes-cody.nix` and `hermes-jordan.nix`. Activation restores those keys and preserves the rest (including `/skills` toggles).
+- Nix declares only machine wiring and safety settings, in `modules/ai/hermes/hermes.nix` (both people), `hermes-cody.nix` and `hermes-jordan.nix`. Activation restores those keys and preserves the rest (including `/skills` toggles).
 - Removing a key from Nix does **not** delete it from live configuration; remove obsolete keys from the live config manually after switching.
 - Check service health and logs on the NAS with `systemctl status hermes-agent` and `journalctl -u hermes-agent`.
 - After rotating a Hermes secret and applying the config, restart if needed: `sudo systemctl restart hermes-agent`.

@@ -34,13 +34,13 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Nightly Restic | Runs nightly from the NAS, skips when mountpoints are missing, and prunes old snapshots. | [backups.nix](../../modules/backups/backups.nix) |
-| Exports before Restic | SQLite files are exported consistently, PostgreSQL dumps its cluster, and Langfuse dumps its databases. | [backups.nix](../../modules/backups/backups.nix), [backup-options.nix](../../modules/backups/backup-options.nix), [Langfuse backups](../../modules/observability/langfuse/backups.nix) |
-| ZFS snapshots | Automatic snapshots protect photos, documents, synced files and the backup pool. | [backups.nix](../../modules/backups/backups.nix) |
-| Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports, stale snapshots and missing metrics alert. | [backups.nix](../../modules/backups/backups.nix), [_dashboards/](../../modules/backups/_dashboards/) |
-| NFS shares | The NAS exports Projects and Knowledge read-write to the LAN; beast mounts them live. | [nfs.nix](../../modules/file-sharing/nfs.nix) |
-| Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. | [syncthing.nix](../../modules/file-sharing/syncthing.nix) |
-| Beast session copy | Overnight, beast snapshots agent databases and sends session folders to the NAS. | [agent-history.nix](../../modules/harness/agent-history.nix) |
+| Nightly Restic | Runs nightly from the NAS, skips when mountpoints are missing, and prunes old snapshots. | [backups.nix](../../modules/system/backups/backups.nix) |
+| Exports before Restic | SQLite files are exported consistently, PostgreSQL dumps its cluster, and Langfuse dumps its databases. | [backups.nix](../../modules/system/backups/backups.nix), [backup-options.nix](../../modules/system/backups/backup-options.nix), [Langfuse backups](../../modules/ai/langfuse/backups.nix) |
+| ZFS snapshots | Automatic snapshots protect photos, documents, synced files and the backup pool. | [backups.nix](../../modules/system/backups/backups.nix) |
+| Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports, stale snapshots and missing metrics alert. | [backups.nix](../../modules/system/backups/backups.nix), [_dashboards/](../../modules/system/backups/_dashboards/) |
+| NFS shares | The NAS exports Projects and Knowledge read-write to the LAN; beast mounts them live. | [nfs.nix](../../modules/system/nfs.nix) |
+| Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. | [syncthing.nix](../../modules/system/syncthing.nix) |
+| Beast session copy | Overnight, beast snapshots agent databases and sends session folders to the NAS. | [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 
 ## Nightly Restic
 

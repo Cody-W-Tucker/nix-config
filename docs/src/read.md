@@ -33,9 +33,9 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Feeds and curator | Miniflux serves RSS at `rss.homehub.tv`, and a twice-daily curator marks entries unlike your bookmarks read. | [`modules/context/miniflux.nix`](../../modules/context/miniflux.nix) |
-| Bookmarks and sorter | Karakeep saves and summarizes links, and an hourly Laya classifier files them under an agency service or CodyOS candidates. | [`modules/context/karakeep.nix`](../../modules/context/karakeep.nix) |
-| Browsing history | Hister records visited pages through a browser extension and serves semantic search. | [`modules/context/hister.nix`](../../modules/context/hister.nix) |
+| Feeds and curator | Miniflux serves RSS at `rss.homehub.tv`, and a twice-daily curator marks entries unlike your bookmarks read. | [`modules/services/miniflux.nix`](../../modules/services/miniflux.nix) |
+| Bookmarks and sorter | Karakeep saves and summarizes links, and an hourly Laya classifier files them under an agency service or CodyOS candidates. | [`modules/services/karakeep.nix`](../../modules/services/karakeep.nix) |
+| Browsing history | Hister records visited pages through a browser extension and serves semantic search. | [`modules/services/hister.nix`](../../modules/services/hister.nix) |
 | Your notes | Obsidian vaults on the NAS, searched through QMD. | See [Notes](notes.md) |
 
 ## Feeds and curator

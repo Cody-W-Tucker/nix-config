@@ -39,12 +39,12 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/observability/monitoring.nix), [logging.nix](../../modules/observability/logging.nix) |
-| Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/observability/logging.nix), [egress-audit.nix](../../modules/observability/egress-audit.nix) |
-| Dashboards and traces | Grafana reads Prometheus, Loki and Tempo with three dashboards from Nix; Tempo has no producer, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/observability/monitoring.nix), [_dashboards/](../../modules/observability/_dashboards/) |
-| Alert rules | Hardware and system rules live next to escalation; backup alerts watch failed runs, skipped exports, stale snapshots and missing backup metrics. | [host-problems.nix](../../modules/observability/host-problems.nix), [backups.nix](../../modules/backups/backups.nix) |
-| Escalation | A NAS timer reads firing alerts every five minutes, starts or continues one agent session per host, and posts one Discord Inbox message per problem per day. | [escalate.nix](../../modules/observability/escalate.nix) |
-| Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/observability/runtime-truth.nix) |
+| Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [logging.nix](../../modules/system/monitoring/logging.nix) |
+| Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
+| Dashboards and traces | Grafana reads Prometheus, Loki and Tempo with three dashboards from Nix; Tempo has no producer, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
+| Alert rules | Hardware and system rules live next to escalation; backup alerts watch failed runs, skipped exports, stale snapshots and missing backup metrics. | [host-problems.nix](../../modules/system/monitoring/host-problems.nix), [backups.nix](../../modules/system/backups/backups.nix) |
+| Escalation | A NAS timer reads firing alerts every five minutes, starts or continues one agent session per host, and posts one Discord Inbox message per problem per day. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
 ## Coverage
 

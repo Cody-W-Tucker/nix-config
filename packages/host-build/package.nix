@@ -52,7 +52,7 @@ writeShellApplication {
     trap 'rm -f "$log"' EXIT
     if nix build --no-link --keep-going "''${targets[@]}" 2>&1 | tee "$log" >&2; then
       first_system=$(nix eval --raw ".#$(toplevel "''${hosts[0]}").outPath")
-      ${python3}/bin/python3 ${../../modules/observability/_runtime-test.py} ${../../modules/observability/runtime-truth.py} "$first_system/sw/bin/runtime-truth"
+      ${python3}/bin/python3 ${../../modules/system/monitoring/_runtime-test.py} ${../../modules/system/monitoring/runtime-truth.py} "$first_system/sw/bin/runtime-truth"
       for host in "''${hosts[@]}"; do
         echo "$host: checking candidate systemd boot ordering"
         system=$(nix eval --raw ".#$(toplevel "$host").outPath")

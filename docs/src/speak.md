@@ -26,9 +26,9 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Dictation | Hex runs locally on beast, starts with the session and types your speech into the focused window. | [`modules/apps/hex.nix`](../../modules/apps/hex.nix) |
-| Meetings | Hex records a meeting on beast and saves a transcript that harnesses on beast can look up. | [`modules/apps/hex.nix`](../../modules/apps/hex.nix) |
-| Screen markup | Hex Annotate captures the screen with your marks and sends it to your OpenCode session on the NAS. | [`modules/apps/hex.nix`](../../modules/apps/hex.nix) |
+| Dictation | Hex runs locally on beast, starts with the session and types your speech into the focused window. | [`modules/desktop/hex.nix`](../../modules/desktop/hex.nix) |
+| Meetings | Hex records a meeting on beast and saves a transcript that harnesses on beast can look up. | [`modules/desktop/hex.nix`](../../modules/desktop/hex.nix) |
+| Screen markup | Hex Annotate captures the screen with your marks and sends it to your OpenCode session on the NAS. | [`modules/desktop/hex.nix`](../../modules/desktop/hex.nix) |
 
 ## Dictation
 

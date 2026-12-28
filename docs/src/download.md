@@ -37,12 +37,12 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Seerr | Movie and TV requests at request.homehub.tv; approved requests go to Radarr and Sonarr. | [`modules/media/seerr.nix`](../../modules/media/seerr.nix) |
-| Arr apps | Prowlarr, Sonarr, Radarr, Readarr, Lidarr and Bazarr find releases, import media and fetch subtitles. | [`modules/media/arr-stack.nix`](../../modules/media/arr-stack.nix) |
-| FlareSolverr | One instance solves browser challenges for Prowlarr and Shelfmark; both modules enable it. | [`modules/media/arr-stack.nix`](../../modules/media/arr-stack.nix) |
-| Transmission | Torrent client for the Arr apps and Shelfmark, saving downloads under `/mnt/media/Downloads`. | [`modules/media/transmission.nix`](../../modules/media/transmission.nix) |
-| Shelfmark | Book and audiobook search at shelfmark.homehub.tv; ebooks go to `Downloads/Shelfmark`, audiobooks under AudioBookShelf. | [`modules/media/shelfmark.nix`](../../modules/media/shelfmark.nix) |
-| VPN kill-switch | One WireGuard namespace holds the Arr apps, FlareSolverr, Shelfmark and Transmission, with no route outside the tunnel. | [`modules/media/transmission.nix`](../../modules/media/transmission.nix) |
+| Seerr | Movie and TV requests at request.homehub.tv; approved requests go to Radarr and Sonarr. | [`modules/services/seerr.nix`](../../modules/services/seerr.nix) |
+| Arr apps | Prowlarr, Sonarr, Radarr, Readarr, Lidarr and Bazarr find releases, import media and fetch subtitles. | [`modules/services/arr-stack.nix`](../../modules/services/arr-stack.nix) |
+| FlareSolverr | One instance solves browser challenges for Prowlarr and Shelfmark; both modules enable it. | [`modules/services/arr-stack.nix`](../../modules/services/arr-stack.nix) |
+| Transmission | Torrent client for the Arr apps and Shelfmark, saving downloads under `/mnt/media/Downloads`. | [`modules/services/transmission.nix`](../../modules/services/transmission.nix) |
+| Shelfmark | Book and audiobook search at shelfmark.homehub.tv; ebooks go to `Downloads/Shelfmark`, audiobooks under AudioBookShelf. | [`modules/services/shelfmark.nix`](../../modules/services/shelfmark.nix) |
+| VPN kill-switch | One WireGuard namespace holds the Arr apps, FlareSolverr, Shelfmark and Transmission, with no route outside the tunnel. | [`modules/services/transmission.nix`](../../modules/services/transmission.nix) |
 
 ## Arr apps and Seerr
 
