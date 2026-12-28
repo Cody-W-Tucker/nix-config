@@ -1,8 +1,9 @@
 { den, ... }:
 {
-  den.aspects.context.includes = [ den.aspects.karakeep ];
+  den.aspects = {
+    context.includes = [ den.aspects.karakeep ];
 
-  den.aspects.karakeep = {
+    karakeep = {
     meta.need = {
       experience = "I save links in Karakeep, find them again and take ideas for CodyOS from them.";
       partOf = "context";
@@ -79,7 +80,7 @@
       };
   };
 
-  den.aspects.karakeep-triage = {
+    karakeep-triage = {
     meta.need = {
       experience = "Links I save are filed under the agency service they fit or as candidates for CodyOS.";
       partOf = "karakeep";
@@ -159,5 +160,6 @@
           }
         ];
       };
+    };
   };
 }

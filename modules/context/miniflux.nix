@@ -1,8 +1,9 @@
 { den, ... }:
 {
-  den.aspects.context.includes = [ den.aspects.miniflux ];
+  den.aspects = {
+    context.includes = [ den.aspects.miniflux ];
 
-  den.aspects.miniflux = {
+    miniflux = {
     meta.need = {
       experience = "I catch up on my RSS feeds in Miniflux.";
       partOf = "context";
@@ -68,7 +69,7 @@
       };
   };
 
-  den.aspects.miniflux-curator = {
+    miniflux-curator = {
     meta.need = {
       experience = "Articles unlike anything I bookmark are marked read, so what stays unread is worth reading.";
       partOf = "miniflux";
@@ -124,5 +125,6 @@
           };
         };
       };
+    };
   };
 }
