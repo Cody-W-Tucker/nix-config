@@ -38,9 +38,9 @@ All harnesses also share operational skills for **vision** (drafting `STRATEGY.m
 
 ## How it's built
 
-- [Shared harness and MCP wiring](../../modules/ai/harness/harness.nix)
-- [OpenCode server, desktop app and Browse](../../modules/ai/harness/opencode.nix)
-- [Session search (`deja`) and history backups](../../modules/ai/harness/deja.nix)
-- [Playbook hooks and skills](../../modules/ai/harness/playbook.nix)
-- [Discord Inbox](../../modules/ai/harness/inbox.nix)
+- [Shared harness and MCP wiring](../../modules/harness/harness.nix)
+- [OpenCode server, desktop app and Browse](../../modules/harness/opencode.nix)
+- [Session search (`deja`) and history backups](../../modules/harness/deja.nix)
+- [Playbook hooks and skills](../../modules/harness/playbook.nix)
+- [Discord Inbox](../../modules/harness/inbox.nix)
 - [Project scaffolding CLI](../../modules/development/project.nix)
