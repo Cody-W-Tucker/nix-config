@@ -332,30 +332,34 @@
                 };
               };
 
-          services.nginx.virtualHosts = lib.mkMerge [
-            (mkNginxVhost {
-              host = "langfuse.${domain}";
-              port = 3030;
-              proxyWebsockets = true;
-              locationExtraConfig = ''
-                client_max_body_size 256m;
-                proxy_buffering off;
-              '';
-            })
-            {
-              "langfuse.${domain}".locations."= /api/public/otel/v1/traces" = {
-                proxyPass = "http://127.0.0.1:4318/api/public/otel/v1/traces";
-                extraConfig = ''
-                  allow 127.0.0.1;
-                  allow ${lan.subnet};
-                  allow 100.64.0.0/10;
-                  deny all;
+          services = {
+            laya.classifiers = inputs.cognitive-assistant.lib.layaClassifiers;
+
+            nginx.virtualHosts = lib.mkMerge [
+              (mkNginxVhost {
+                host = "langfuse.${domain}";
+                port = 3030;
+                proxyWebsockets = true;
+                locationExtraConfig = ''
                   client_max_body_size 256m;
                   proxy_buffering off;
                 '';
-              };
-            }
-          ];
+              })
+              {
+                "langfuse.${domain}".locations."= /api/public/otel/v1/traces" = {
+                  proxyPass = "http://127.0.0.1:4318/api/public/otel/v1/traces";
+                  extraConfig = ''
+                    allow 127.0.0.1;
+                    allow ${lan.subnet};
+                    allow 100.64.0.0/10;
+                    deny all;
+                    client_max_body_size 256m;
+                    proxy_buffering off;
+                  '';
+                };
+              }
+            ];
+          };
 
           networking.firewall.interfaces.${bridge}.allowedTCPPorts = [ endpoint.port ];
         };

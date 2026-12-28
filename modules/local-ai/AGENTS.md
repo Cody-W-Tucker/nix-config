@@ -6,11 +6,11 @@ Local model serving on the NAS, the only host that runs shared models. Consumer 
 | --- | --- |
 | `llama-swap.nix` | The llama-swap aspect (`local-ai`): `codyos.localAi` options, service, llama-server command rendering, capacity router, systemd, firewall, Homepage card |
 | `../agents/voice.nix` | The `agent-voice` aspect (`agents`): the speech-history service, its firewall port and backup |
-| `laya.nix` | The `laya` aspect: Laya gateway, Vega worker, training timer, label backup, and the `services.laya` options Karakeep triage reads |
-| `classifiers.nix` | Laya classifier definitions |
+| `laya.nix` | The `laya` aspect: Laya gateway, Vega worker, training timer, label backup, and the `services.laya` options |
 | `_endpoint.nix` | Host and ports, also read by beast's clients |
 
 - Select models explicitly; no hidden mutable defaults.
+- Consumers declare their own `services.laya.classifiers` in their owning aspects.
 - Chat clients, editors and Hermes integrate from their own aspects, unless they exist only as clients of this endpoint.
 - A multimodal model must set `mmprojFile` to its matching projector, or llama-server rejects image input.
 - Tuning benchmarks are in past sessions and notes saved with deja `remember`; search them with deja recall, naming this file.
