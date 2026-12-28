@@ -5,7 +5,7 @@
   den.aspects.audio = {
     nixos = { pkgs, ... }: {
       playbook.needs.pixel-buds = {
-        experience = "My Pixel Buds pair with the desktop and their buttons control playback.";
+        experience = "My Pixel Buds pair with the desktop, I set their noise cancelling and multipoint, and their buttons control playback.";
         servedBy = [
           "services.blueman"
           "environment.systemPackages.pbpctrl"
