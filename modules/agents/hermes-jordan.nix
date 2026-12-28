@@ -94,18 +94,8 @@
           environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
           settings = {
             bot_peers.cody.url = "http://127.0.0.1:${toString endpoint.port}";
-            model = {
-              default = "muse-ember-1.1";
-              provider = "opencode-go";
-            };
             plugins.enabled = [ "homeassistant" ];
             skills.external_dirs = [ "${skills}" ];
-            browser.executable_path = lib.getExe pkgs.chromium;
-            web = {
-              search_backend = "firecrawl";
-              extract_backend = "firecrawl";
-              crawl_backend = "firecrawl";
-            };
           };
         };
       };

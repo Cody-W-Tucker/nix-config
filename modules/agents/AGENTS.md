@@ -14,7 +14,13 @@
   chats and needs every unit-level fix applied twice.
 - `services.hermes-agent.stateDir` belongs to the `hermes` system user.
   Upstream installs `config.yaml` and `.env` into `${stateDir}/.hermes` at
-  activation; put lasting settings in Nix, not in that file at runtime.
+  activation, replacing only the keys Nix declares.
+- Hermes owns its `config.yaml`. Declare a key in `settings` only when it points at
+  something this repository provides (a port, path, plugin, peer or local service) or is a
+  safety or privacy choice to restore on every switch. Leave models, delegation, toolsets,
+  tool search, display, voice, compression and limits to Hermes: a declared key undoes the
+  person's own change at the next switch. Settings for both people go in `defaultSettings`
+  in `hermes.nix`.
 - `hermes-cody.nix` builds the SOUL from the `prompts` input's
   `soul` between a Hermes prefix and suffix, and links it
   into `${hermesHome}/SOUL.md` before startup; do not also install `SOUL.md`
