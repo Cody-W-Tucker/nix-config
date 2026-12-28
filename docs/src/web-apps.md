@@ -17,6 +17,7 @@ The dashboard groups its app links by purpose: Home, Work, Watch, Read, Download
 | Music Assistant | [music-assistant.homehub.tv](https://music-assistant.homehub.tv) | Whole-home music playback |
 | Excalidraw | [draw.homehub.tv](https://draw.homehub.tv) | Whiteboard |
 | Horae | [time.homehub.tv](https://time.homehub.tv) | Time tracking |
+| Msgboard | [board.homehub.tv](https://board.homehub.tv) | Message board |
 
 Dedicated pages cover [Media](media.md), [Documents](documents.md), [Context sources](context-sources.md), [Passwords](passwords.md), [Hermes](hermes.md) and [Monitoring](monitoring.md).
 
@@ -26,7 +27,7 @@ When you or an agent starts a temporary dev server on the NAS with `dev-port`, i
 
 ## Signing in (single sign-on)
 
-Sign in once at [auth.homehub.tv](https://auth.homehub.tv) with your `codyt` system password to unlock every protected app below:
+Sign in once at [auth.homehub.tv](https://auth.homehub.tv) with your `codyt` system password to unlock the protected apps below that use single sign-on:
 
 | Sign-in behavior | Apps |
 | --- | --- |
@@ -35,6 +36,7 @@ Sign in once at [auth.homehub.tv](https://auth.homehub.tv) with your `codyt` sys
 | **SSO with local fallback** | Mealie *(auto-redirects to `auth.homehub.tv` and creates your account on first login; append `?direct=1` for local login)* |
 | **Own account** | Vaultwarden, Home Assistant, Jellyfin, Hister, Karakeep *(sign-ups closed)*, Jordan's Hermes |
 | **No login** | Homepage |
+| **Board tokens** *(signs in with the board's own tokens, not single sign-on)* | Msgboard |
 
 ## How it's built
 
@@ -42,4 +44,5 @@ Sign in once at [auth.homehub.tv](https://auth.homehub.tv) with your `codyt` sys
 - [Nginx reverse proxy and certificates](../../modules/web/nginx.nix)
 - [Authelia single sign-on](../../modules/web/authelia.nix)
 - [Dev-port HTTPS previews](../../modules/web/dev-ports.nix)
+- [Message board](../../modules/web/msgboard.nix)
 - [Web app modules](../../modules/web/)

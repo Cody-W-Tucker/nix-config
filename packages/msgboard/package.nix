@@ -26,6 +26,8 @@ python3Packages.buildPythonApplication {
     uvicorn
   ];
 
+  passthru.updateScript = null;
+
   pythonImportsCheck = [
     "msgboard.client"
     "msgboard.server"
