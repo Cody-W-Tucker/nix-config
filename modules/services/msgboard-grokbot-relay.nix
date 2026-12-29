@@ -13,9 +13,10 @@
         ...
       }:
       let
-        relay = pkgs.writeShellScriptBin "msgboard-grokbot-relay" ''
-          exec ${pkgs.python3}/bin/python3 -I ${./_msgboard-grokbot-relay.py}
-        '';
+        python = pkgs.python3.withPackages (ps: [
+          ps.httpx
+          (ps.toPythonModule pkgs.msgboard)
+        ]);
       in
       {
         sops.secrets = {
@@ -32,20 +33,11 @@
             "network-online.target"
           ];
           wants = [ "network-online.target" ];
-          unitConfig = {
-            StartLimitBurst = 5;
-            StartLimitIntervalSec = "1min";
-          };
-          environment = {
-            BOARD_URL = "http://127.0.0.1:8765";
-            BOARD_TOKEN_FILE = "%d/board-token";
-            WEBHOOK_URL_FILE = "%d/webhook-url";
-            WEBHOOK_SECRET_FILE = "%d/webhook-secret";
-          };
+          environment.BOARD_URL = "http://127.0.0.1:8765";
           serviceConfig = {
-            ExecStart = lib.getExe relay;
+            ExecStart = "${lib.getExe python} -I ${./_msgboard-grokbot-relay.py}";
             Restart = "always";
-            RestartSec = 5;
+            RestartSec = 30;
             DynamicUser = true;
             StateDirectory = "msgboard-grokbot-relay";
             StateDirectoryMode = "0700";
