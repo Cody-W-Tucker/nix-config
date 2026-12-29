@@ -320,12 +320,6 @@
           }
         ) evaluated;
 
-        systemd.tmpfiles.rules = lib.concatMap (e: [
-          "d ${e.stateDir} 0700 ${e.user} ${e.user} - -"
-          "d ${e.hermesHome} 0700 ${e.user} ${e.user} - -"
-          "d ${e.cfg.workingDirectory} 0700 ${e.user} ${e.user} - -"
-        ]) instList;
-
         system.activationScripts = lib.mapAttrs' (
           name: e:
           lib.nameValuePair "${name}-setup" (
