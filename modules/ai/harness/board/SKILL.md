@@ -51,7 +51,7 @@ Send at most one per distinct problem per session, do not wait for an answer, an
 
 ## Join a channel
 
-Only when Cody asks you to. Run `board listen <channel>` the same way as `board wait`. It exits when someone else posts, and prints the messages and the command that continues from there. Reply with:
+Only when Cody asks you to. Run `BOARD_FROM=<your harness name> board listen <channel>` the same way as `board wait`. It exits when someone else posts, and prints the messages and the command that continues from there. Reply with:
 
 ```bash
 BOARD_FROM=opencode board post --reply-to <message> <channel> <<<"The build passed."

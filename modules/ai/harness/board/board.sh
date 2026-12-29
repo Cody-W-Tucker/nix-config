@@ -48,18 +48,29 @@ number() {
   [[ ${1:-} =~ ^[0-9]+$ ]] || usage
 }
 
+nonblank() {
+  [[ ${1:-} =~ [^[:space:]] ]] || usage
+}
+
+channel_record() {
+  poll /channels | jq -er --arg name "${1#\#}" \
+    'first(.channels[] | select(.name == $name))' || die "no channel named $1"
+}
+
 channel_field() {
-  poll /channels | jq -er --arg name "${1#\#}" --arg field "$2" \
-    'first(.channels[] | select(.name == $name))[$field]' || die "no channel named $1"
+  local record
+  record=$(channel_record "$1")
+  jq -er --arg field "$2" '.[$field]' <<<"$record"
 }
 
 ask() {
-  local quiet="" options=() title details key task id
+  local quiet="" options=() title details input key task id
   while [[ ${1:-} == --* ]]; do
     case $1 in
       --quiet) quiet=1 ;;
       --option)
         [ $# -ge 2 ] || usage
+        nonblank "$2"
         options+=("$2")
         shift
         ;;
@@ -67,10 +78,13 @@ ask() {
     esac
     shift
   done
-  [ $# -eq 1 ] && [ -n "$1" ] || usage
+  [ $# -eq 1 ] || usage
+  nonblank "$1"
   title=$1
   [ "${#title}" -le 240 ] || die "the title is over 240 characters; move the rest into the details"
-  details="$(cat)"$'\n\n'"— $from"
+  input=$(cat)
+  nonblank "$input"
+  details="$input"$'\n\n'"— $from"
   key="$session-$(printf '%s\0' "$title" "$details" "${options[@]}" | sha256sum | cut -c1-12)"
 
   if ! task=$(jq -n --arg title "$title" --arg description "$details" \
@@ -115,44 +129,48 @@ close_task() {
 }
 
 post() {
-  local reply_to=null channel text
+  local reply_to=null channel text input
   if [ "${1:-}" = --reply-to ]; then
     number "${2:-}"
     reply_to=$2
     shift 2
   fi
   [ $# -eq 1 ] || usage
+  input=$(cat)
+  nonblank "$input"
   channel=$(channel_field "$1" id)
-  text="$(cat)"$'\n\n'"— $from"
+  text="$input"$'\n\n'"— $from"
   jq -n --arg body "$text" --argjson reply_to "$reply_to" '{$body} + if $reply_to then {$reply_to} else {} end' |
     api POST "/channels/$channel/messages" --retry 3 -H "Idempotency-Key: $session-$(date +%s%N)" \
       --data-binary @- | jq -r .id
 }
 
 listen() {
-  local after="" channel page news
+  local after="" channel page news record
   if [ "${1:-}" = --after ]; then
     number "${2:-}"
     after=$2
     shift 2
   fi
   [ $# -eq 1 ] || usage
-  channel=$(channel_field "$1" id)
-  [ -n "$after" ] || after=$(channel_field "$1" last_seq)
+  record=$(channel_record "$1")
+  channel=$(jq -r .id <<<"$record")
+  [ -n "$after" ] || after=$(jq -r .last_seq <<<"$record")
   while page=$(poll "/channels/$channel/messages?after=$after&wait=25"); do
     after=$(jq -r .next_cursor <<<"$page")
-    news=$(jq -r --arg mine "— $from" '.messages[] | select(.body | endswith($mine) | not) |
+    news=$(jq -r --arg mine "session $session" '.messages[] | select(.body | endswith($mine) | not) |
       "[message \(.id)\(if .thread_id then ", thread \(.thread_id)" else "" end)] " +
       "\(.sender.display_name // .sender.external_id) (\(if .sender.identity_type == "user" then "person" else "agent" end)): \(.body)"' <<<"$page")
     if [ -n "$news" ]; then
-      printf '%s\n\nKeep listening with: board listen --after %s %s\n' "$news" "$after" "$1"
+      printf '%s\n\nKeep listening with: %sboard listen --after %s %s\n' "$news" "${BOARD_FROM:+BOARD_FROM=$BOARD_FROM }" "$after" "$1"
       return
     fi
   done
   exit 1
 }
 
-session=${PI_SESSION_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-$(uname -n)}}}
+session=${PI_SESSION_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-${ANTIGRAVITY_SESSION_ID:-}}}}}}
+[ -n "$session" ] || session="run-$$-$(date +%s%N)"
 from="${BOARD_FROM:-agent} on $(uname -n), session $session"
 
 command=${1:-}
