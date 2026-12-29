@@ -68,6 +68,7 @@
 
         services.nginx.virtualHosts = mkNginxVhost {
           inherit host port;
+          allowGrokbot = true;
           locationExtraConfig = ''
             client_max_body_size 2G;
           '';
