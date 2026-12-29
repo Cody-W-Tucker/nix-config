@@ -43,7 +43,7 @@ Obsidian is set up for writing without housekeeping, except that deletion is imm
 QMD lets agents search your notes without opening Obsidian.
 
 - **What goes in:** Markdown collections under `~/Knowledge` indexed by QMD. A user timer on the NAS refreshes that index hourly, running update then embed.
-- **What comes out:** search over the index for every harness and your Hermes. The NAS runs QMD locally and beast reaches it over SSH; Hermes uses a QMD service on the NAS. The other Hermes instance does not get notes.
+- **What comes out:** search over the index for every harness and your Hermes. The NAS runs QMD locally and beast reaches it over SSH; Hermes uses a QMD service on the NAS.
 - **What it relies on:** if QMD or its service stops on the NAS, agents lose note search; if the hourly refresh stops, agents search an ageing index; SSH from beast must reach it.
 - **What you can change:** which hosts get QMD in `qmd.nix`; the hourly refresh cadence there; collections and models in QMD's own config.
 

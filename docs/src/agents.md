@@ -1,6 +1,6 @@
 # Agents
 
-Your Hermes and Jordan's Hermes are two assistants on the NAS built from the same package. Yours reaches your notes, work and accounts; Jordan's reaches the shared household services and has its own chats, files and memory bank.
+Your Hermes and Jordan's Hermes are two assistants on the NAS built from the same package. Yours works across your notes, work and accounts; Jordan's helps her run the household and her own work.
 
 ```mermaid
 flowchart LR
@@ -36,44 +36,48 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Your Hermes | Your assistant runs on the NAS and answers from the desktop app, Discord or its web page. It can act in your accounts, notes, feeds and coding work. | [modules/ai/hermes](../../modules/ai/hermes) |
-| Jordan's Hermes | A second assistant with its own login, chats, files and memory bank. It reaches only the shared household services. | [hermes-jordan.nix](../../modules/ai/hermes/hermes-jordan.nix) |
+| Jordan's Hermes | Jordan's assistant for the house, meals, budget, documents and her own work, with its own login, chats, files and memory bank. | [hermes-jordan.nix](../../modules/ai/hermes/hermes-jordan.nix) |
 | Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. | [hindsight.nix](../../modules/ai/hindsight.nix) |
 | Agent voice | Both assistants hear and speak through the same NAS speech models, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
 | Web extraction | Firecrawl runs on the NAS and falls back to its cloud service; both assistants and coding agents use it. | [firecrawl.nix](../../modules/services/firecrawl.nix) |
 
-| Thing | Your Hermes | Jordan's Hermes |
+| Thing | What Hermes does with it | Which Hermes |
 | --- | --- | --- |
-| Home Assistant | Lights, climate and sensors | Same |
-| Mealie | Recipes and meal plans | Same |
-| Actual | Budget; asks before changing | Same |
-| Paperless | Searches documents | Same |
-| The web | Extracts pages with Firecrawl | Same |
-| Local models and speech | Titles, profiles and voice | Same |
-| Notes | Searches your notes | No access |
-| Bookmarks | Searches Karakeep | No access |
-| Browsing history | Searches pages you visited | No access |
-| Feeds | Reads unread articles | No access |
-| Past sessions | Searches read-only | No access |
-| Google Workspace | Gmail, Calendar, Drive, Docs and Sheets | No access |
-| Clients | Contacts and commitments | No access |
-| Location history | Looks up and corrects places and visits in Dawarich | No access |
-| Coding work | OpenCode, GitHub and the read-only CodyOS checkout | No access |
-| Memory | `cody` bank | `jordan` bank |
-| Traces | Traced in Langfuse | Not traced |
+| Home Assistant | Lights, climate and sensors | Both |
+| Mealie | Recipes and meal plans | Both |
+| Actual | Budget; asks before changing | Both |
+| Paperless | Searches documents | Both |
+| The web | Extracts pages with Firecrawl | Both |
+| Local models and speech | Titles, profiles and voice | Both |
+| Notes | Searches your notes | Yours |
+| Bookmarks | Searches Karakeep | Yours |
+| Browsing history | Searches pages you visited | Yours |
+| Feeds | Reads unread articles | Yours |
+| Past sessions | Searches read-only | Yours |
+| Google Workspace | Gmail, Calendar, Drive, Docs and Sheets | Yours |
+| Clients | Contacts and commitments | Yours |
+| Location history | Looks up and corrects places and visits in Dawarich | Yours |
+| Coding work | OpenCode, GitHub and the read-only CodyOS checkout | Yours |
+| Memory | Recalls and keeps preferences, in a bank for each person | Both |
+| Traces | Records its runs in Langfuse | Yours |
 
 ## Your Hermes
 
-Your assistant is the one with access to your accounts and notes.
+Your assistant works across your accounts, notes and coding projects.
 
 - **What you can change:** its model and skills are owned by Hermes itself, so Nix leaves them alone and your changes survive updates.
 
 ## Jordan's Hermes
 
-Jordan's assistant is deliberately kept to the shared household services and cannot see your notes, bookmarks, browsing history, feeds, past sessions or work. It has its own chats, files and memory bank, and its runs are not traced in Langfuse.
+Jordan talks to her assistant to help run the household and her own work.
+
+- **What goes in:** her messages and voice notes, and the shared recipes, budget, documents and home devices.
+- **What comes out:** answers, meal plans, budget changes she has agreed to, and control of the house.
+- **Who uses it:** Jordan, with her own login and chats. It remembers her preferences in the `jordan` bank.
 
 ## Memory (Hindsight)
 
-The two assistants share one memory service but keep separate banks, so what each remembers does not mix.
+One memory service gives each assistant a bank of its own, so each learns its own person.
 
 - **What goes in:** conversation turns both assistants keep automatically, plus consolidation by the NAS model service.
 - **What comes out:** relevant memories recalled during chat, browsable for both banks at `memory.homehub.tv`.

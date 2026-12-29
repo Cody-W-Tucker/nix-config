@@ -44,13 +44,13 @@ flowchart LR
 
 ## Nightly Restic
 
-The copy covers work and app state, not the media library.
+The copy covers your work and every registered app's data.
 
 - **What goes in:** Projects, Knowledge, certificates, PostgreSQL dumps, registered app databases and files, and beast sessions.
 - **What comes out:** one encrypted snapshot on the backup pool; the previous PostgreSQL dump beside it.
 - **Who uses it:** `backup-recovery` for restores, and `deja` after a successful run.
 - **What it relies on:** the backup pool mounted; missing mountpoints skip it.
-- **What you can change:** app registrations and retention. `/mnt/media` and Music Assistant's library stay out by choice; monitoring history is out too.
+- **What you can change:** app registrations and retention, including whether to add `/mnt/media`, Music Assistant's library or monitoring history.
 
 ## Exports and alerts
 
@@ -62,7 +62,7 @@ Database copies are clean before each snapshot, and a missed copy is loud.
 
 ## ZFS snapshots
 
-Snapshots protect against deletion and corruption in place, not against losing the pool.
+Snapshots bring back files that were deleted or damaged in place.
 
 - **What goes in:** Immich photos, Paperless documents, the Share folder and the backup pool.
 - **What comes out:** automatic snapshots that can restore older files after a mistake.
@@ -73,7 +73,7 @@ Snapshots protect against deletion and corruption in place, not against losing t
 Projects and Knowledge stay on the NAS and beast works in them directly.
 
 - **What goes in:** edits on either share.
-- **What comes out:** live files on the NAS covered by nightly Restic; beast keeps no copy.
+- **What comes out:** live files on the NAS covered by nightly Restic.
 - **Who uses it:** beast's `~/Projects` and `~/Knowledge`, other LAN mounts, and Paperless's consume drop.
 - **What it relies on:** the LAN; NFS does not cross Tailscale.
 

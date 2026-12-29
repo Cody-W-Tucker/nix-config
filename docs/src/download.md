@@ -63,10 +63,10 @@ Shelfmark is a separate path for books and audiobooks.
 
 ## Transmission
 
-Transmission downloads torrents for both paths and is driven by the apps, not by hand.
+Transmission downloads torrents for both paths and is driven by the apps.
 
 - **What goes in:** torrents queued by the Arr apps and Shelfmark.
-- **What comes out:** completed files under `/mnt/media/Downloads`; it seeds to ratio and idle limits and uses a blocklist. It has no page of its own.
+- **What comes out:** completed files under `/mnt/media/Downloads`; it seeds to ratio and idle limits and uses a blocklist.
 - **Who uses it:** the Arr apps and Shelfmark.
 - **What it relies on:** the media mount and the VPN tunnel.
 
