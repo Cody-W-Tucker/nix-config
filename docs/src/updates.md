@@ -34,6 +34,7 @@ flowchart LR
     health -->|"broken or rolled back opens"| repair
     inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
     repair -->|"opens a quiet board task<br/>and closes it once fixed"| board
+    repair -->|"posts its summary after<br/>every run, unpinged"| board
     secrets -->|"pinned by flake.lock in"| main
 ```
 
@@ -43,7 +44,7 @@ flowchart LR
 | Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
 | Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
 | NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
-| Repair sessions | Failed input updates and broken NAS switches leave a prompt for a Pi service on the NAS, which works quietly and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix), [host-problems.nix](../../modules/system/monitoring/host-problems.nix) |
+| Repair sessions | Failed input updates and broken NAS switches leave a prompt for a Pi service on the NAS, which works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix), [host-problems.nix](../../modules/system/monitoring/host-problems.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
 | Stated needs and workarounds | Features state what they give you; workarounds carry a probe, review date and flake check. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
@@ -71,7 +72,7 @@ A broken switch returns the NAS to the previous generation.
 Unattended nightly failures are repaired quietly by Pi on the NAS.
 
 - **What goes in:** failed input updates and broken NAS switches, left as prompt files for the long-running Pi service.
-- **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead; a cannot-run task's answer starts no agent.
+- **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead; a cannot-run task's answer starts no agent. Every run's summary also goes to `repairs`, unpinged; see [Health](health.md#who-hears-about-it).
 - **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
 - **What it relies on:** the Pi service on the NAS not being restarted by a switch; a new version starts when it next exits idle.
 
