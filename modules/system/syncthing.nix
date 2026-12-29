@@ -68,11 +68,7 @@ in
             };
           };
 
-          systemd.tmpfiles.rules = [
-            "d /mnt 0755 root root - -"
-            "d /mnt/backup 0755 root root - -"
-            "d ${share} 0755 ${user.name} users - -"
-          ];
+          systemd.tmpfiles.rules = [ "d ${share} 0755 ${user.name} users - -" ];
 
           fileSystems = lib.genAttrs' homeFolders (
             name:

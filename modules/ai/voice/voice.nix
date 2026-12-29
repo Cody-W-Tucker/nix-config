@@ -21,14 +21,12 @@
         user = config.codyos.site.user.name;
         group = "users";
 
-        speechHistoryDir = "/var/lib/llama-swap/speech-history";
+        speechHistoryState = "llama-swap/speech-history";
+        speechHistoryDir = "/var/lib/${speechHistoryState}";
       in
       {
         systemd = {
-          tmpfiles.rules = [
-            "d ${speechHistoryDir} 0750 ${user} ${group} - -"
-            "d ${speechHistoryDir}/audio 0750 ${user} ${group} 30d -"
-          ];
+          tmpfiles.rules = [ "e ${speechHistoryDir}/audio 0750 ${user} ${group} 30d -" ];
 
           services.speech-history = {
             description = "Speech transcript history and vocabulary";
@@ -56,7 +54,8 @@
               ProtectHome = true;
               PrivateTmp = true;
               NoNewPrivileges = true;
-              ReadWritePaths = [ speechHistoryDir ];
+              StateDirectory = speechHistoryState;
+              StateDirectoryMode = "0750";
             };
           };
         };
