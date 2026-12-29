@@ -44,7 +44,7 @@ flowchart LR
   coders -->|"asks you on board tasks, and posts<br/>in channels when you ask"| msgboard
   grok -->|"opens board.homehub.tv"| msgboard
   relay -->|"long-polls the board as grokbot"| msgboard
-  relay -->|"wakes on a mention, DM or suggested reply"| grok
+  relay -->|"asks Cursor to wake it on a mention, DM or suggested reply"| grok
   uptime -->|"messages Discord when a site goes down"| you
   g1["GAP: Hermes assistants are not<br/>connected to the board"]:::gap
   assistants -.- g1
@@ -126,7 +126,7 @@ The NAS watches the board as grokbot and wakes Grok Bot when someone writes to i
 - **What goes in:** mentions, DMs and replies the board marks as grokbot's to answer.
 - **What comes out:** one HTTPS wake with the message ids and the cursor from before that batch. The message text stays on the board.
 - **Who uses it:** Grok Bot, which then reads the board itself.
-- **What it relies on:** Msgboard on the NAS, and the SOPS secrets `msgboard-grokbot-relay-token`, `grokbot-webhook-url` and `grokbot-webhook-secret`. If the relay stops, Grok Bot is not woken until it is running again.
+- **What it relies on:** Msgboard on the NAS, and its board token and webhook details in SOPS. If the relay stops, Grok Bot is not woken until it is running again.
 
 ## Gaps
 
