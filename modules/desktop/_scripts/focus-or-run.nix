@@ -25,16 +25,20 @@ pkgs.writeShellApplication {
     # but tokens must still match whole: obs never matches obsidian.
     matches_app_key() {
       local -a needle haystack
+      needle=()
       mapfile -t needle < <(printf '%s' "$APP_KEY_LOWER" | tr -cs '[:alnum:]' '\n' | grep -v '^$' || true)
-      mapfile -t haystack < <(printf '%s\n' "$@" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '\n' | grep -v '^$' || true)
       [ "''${#needle[@]}" -gt 0 ] || return 1
-      local i j matched
-      for ((i = 0; i + ''${#needle[@]} <= ''${#haystack[@]}; i++)); do
-        matched=1
-        for ((j = 0; j < ''${#needle[@]}; j++)); do
-          [ "''${haystack[i+j]}" = "''${needle[j]}" ] || { matched=0; break; }
+      local field i j matched
+      for field in "$@"; do
+        haystack=()
+        mapfile -t haystack < <(printf '%s' "$field" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '\n' | grep -v '^$' || true)
+        for ((i = 0; i + ''${#needle[@]} <= ''${#haystack[@]}; i++)); do
+          matched=1
+          for ((j = 0; j < ''${#needle[@]}; j++)); do
+            [ "''${haystack[i+j]}" = "''${needle[j]}" ] || { matched=0; break; }
+          done
+          [ "$matched" -eq 1 ] && return 0
         done
-        [ "$matched" -eq 1 ] && return 0
       done
       return 1
     }
