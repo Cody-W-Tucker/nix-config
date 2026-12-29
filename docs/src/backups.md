@@ -83,7 +83,7 @@ Documents, Music, Pictures and Videos are one synced folder, snapshotted on the 
 
 - **What goes in:** changes in any of the four home folders on either machine.
 - **What comes out:** matching files and ZFS snapshots; build artifacts and `.git` are ignored.
-- **Who uses it:** you on both machines and the web folders behind sign-on.
+- **Who uses it:** you on both machines, the web folders behind sign-on, and members of the `users` group; the folder is closed to other users.
 - **What it relies on:** Syncthing on both hosts; declared devices and folders reset UI edits.
 
 ## Gaps
