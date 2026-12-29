@@ -14,7 +14,6 @@ flowchart LR
   work["Your Google Workspace,<br/>clients and coding work"]
   local["NAS speech<br/>and small models"]
   hister["Browsing history<br/>(Hister)"]
-  gap["GAP: your Hermes cannot<br/>search browsing history"]:::gap
   gap2["GAP: no regular brief<br/>of feeds and the world"]:::gap
 
   you -->|"messages from the desktop app, Discord or web page"| yours
@@ -28,8 +27,7 @@ flowchart LR
   yours -->|"drafts mail, checks clients and sends coding work"| work
   yours -->|"speaks and titles chats"| local
   jordans -->|"speaks and titles chats"| local
-  yours -.- gap
-  gap -.- hister
+  yours -->|"searches pages you visited"| hister
   yours -.- gap2
   gap2 -.- mine
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
@@ -53,6 +51,7 @@ flowchart LR
 | Local models and speech | Titles, profiles and voice | Same |
 | Notes | Searches your notes | No access |
 | Bookmarks | Searches Karakeep | No access |
+| Browsing history | Searches pages you visited | No access |
 | Feeds | Reads unread articles | No access |
 | Past sessions | Searches read-only | No access |
 | Google Workspace | Gmail, Calendar, Drive, Docs and Sheets | No access |
@@ -70,7 +69,7 @@ Your assistant is the one with access to your accounts and notes.
 
 ## Jordan's Hermes
 
-Jordan's assistant is deliberately kept to the shared household services and cannot see your notes, bookmarks, feeds, past sessions or work. It has its own chats, files and memory bank, and its runs are not traced in Langfuse.
+Jordan's assistant is deliberately kept to the shared household services and cannot see your notes, bookmarks, browsing history, feeds, past sessions or work. It has its own chats, files and memory bank, and its runs are not traced in Langfuse.
 
 ## Memory (Hindsight)
 
@@ -93,5 +92,4 @@ The assistants hear and speak through the shared NAS speech service; their vocab
 
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
-| Hermes cannot search your browsing history | You can ask coding agents about pages you read, but Hermes has no Hister tool, so you must retell the page yourself. | Add Hister's MCP endpoint and token to your Hermes MCP servers, as QMD and deja already are; `hister.nix` wires only the harness client. |
 | No regular Hermes brief of your feeds and the world | You check feeds and wider news yourself, with no scheduled summary from Hermes. | Schedule the brief as a Hermes job; it is not Nix code. |
