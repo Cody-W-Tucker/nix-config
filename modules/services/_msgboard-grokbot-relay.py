@@ -3,6 +3,9 @@
 Any failure exits; systemd restarts the relay, which resumes from the saved cursor.
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
 import time
@@ -32,11 +35,24 @@ def for_grokbot(message: dict) -> bool:
     return message["reason"] in ("mention", "dm") or message["suggested_responder"]
 
 
-def wake(url: str, key: str, message_ids: list[int], cursor: int) -> None:
+def signature(secret: str, body: bytes) -> str:
+    timestamp = int(time.time())
+    signed = f"{timestamp}.".encode() + body
+    digest = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return f"t={timestamp},v1={digest}"
+
+
+def wake(url: str, secret: str, message_ids: list[int], cursor: int) -> None:
+    body = json.dumps(
+        {"source": "msgboard", "message_ids": message_ids, "cursor": cursor}
+    ).encode()
     response = httpx.post(
         url,
-        headers={"Authorization": f"Bearer {key}"},
-        json={"source": "msgboard", "message_ids": message_ids, "cursor": cursor},
+        headers={
+            "Content-Type": "application/json",
+            "X-Grokbot-Signature": signature(secret, body),
+        },
+        content=body,
         timeout=20,
     )
     if not response.is_success:
@@ -45,7 +61,9 @@ def wake(url: str, key: str, message_ids: list[int], cursor: int) -> None:
 
 
 webhook_url = credential("webhook-url")
-webhook_key = credential("webhook-secret")
+webhook_secret = credential("webhook-secret")
+if not webhook_secret:
+    sys.exit("webhook secret is empty")
 target = urlsplit(webhook_url)
 if target.scheme != "https" or target.hostname != WEBHOOK_HOST:
     sys.exit(f"webhook URL must be HTTPS on {WEBHOOK_HOST}")
@@ -61,6 +79,6 @@ with Client(os.environ["BOARD_URL"], credential("board-token")) as board:
             page = board.activity_page(cursor)
             message_ids = [m["id"] for m in page["messages"] if for_grokbot(m)]
             if message_ids:
-                wake(webhook_url, webhook_key, message_ids, cursor)
+                wake(webhook_url, webhook_secret, message_ids, cursor)
         cursor = page["next_cursor"]
         save_cursor(cursor)
