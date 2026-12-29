@@ -24,10 +24,19 @@ What keeps it going:
 - `local-models.md`: Which model does which job, and who depends on it.
 - `updates.md`: A change's path to each machine, and what happens when it breaks.
 - `health.md`: Whether each machine is OK, and who hears about it.
-- `backups.md`: What is copied where, and what is not.
+- `backups.md`: What is copied where, and how it comes back.
 - `network.md`: How a request reaches an app, and who gets in.
 
 `docs/coverage.toml` requires a page for every aspect file. `except` is for plumbing that no purpose owns; a new feature never goes there.
+
+## Say what is there
+
+Cody reads a page to learn what the system does, and exclusions bury that.
+
+- Under **Who uses it**, name who uses the part and what for. Leave out who does not, even when the separation was chosen.
+- Something missing that Cody might act on is a row under `## Gaps`; keep it out of the rest of the page.
+- Describe Jordan's Hermes by how she uses it, in general terms.
+- Do state what stops working or is lost when a part fails.
 
 ## Verifying claims
 

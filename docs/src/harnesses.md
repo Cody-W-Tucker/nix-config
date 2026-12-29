@@ -38,20 +38,20 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Harnesses | Claude Code, Codex, OpenCode, Pi and Antigravity on both hosts; you start them from a terminal, OpenCode desktop on beast or OpenCode web. They share prompts, MCP tools and secrets. | [modules/ai/harness](../../modules/ai/harness) |
-| Shared tools | One MCP list feeds all five harnesses, from web search to notes, bookmarks, sessions, Firecrawl and Grafana. Browse sits outside the list, and Hex's capture MCP server is on beast only. | [mcp.nix](../../modules/ai/harness/mcp.nix), [grafana-mcp.nix](../../modules/system/monitoring/grafana-mcp.nix), [hex.nix](../../modules/desktop/hex.nix) |
+| Shared tools | One MCP list feeds all five harnesses, from web search to notes, bookmarks, sessions, Firecrawl and Grafana. OpenCode adds Browse, and beast adds Hex's capture server. | [mcp.nix](../../modules/ai/harness/mcp.nix), [grafana-mcp.nix](../../modules/system/monitoring/grafana-mcp.nix), [hex.nix](../../modules/desktop/hex.nix) |
 | Rules and skills | One prompt and coding skill set is written once and given to each harness. The playbook adds checks, tools and shells to the projects agents work in, and appends broken project rules to edits in OpenCode and Antigravity. | [skills.nix](../../modules/ai/harness/skills.nix), [playbook.nix](../../modules/ai/harness/playbook.nix) |
 | Past sessions | `deja` indexes sessions from every harness, and the NAS imports beast sessions and your Hermes chats overnight. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 | Review | No Mistakes runs a separate review agent, tests, lint and docs before it pushes a pull request. The local diff viewer `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
 | Project tools | The `project` CLI scaffolds projects, and Baku renders video for them on the NAS GPU. | [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
-| Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes; Jordan's Hermes is not traced. The NAS runs the server and two jobs that score recent traces. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
+| Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
 | Inbox | Agents post to a Discord channel when the system gets in their way, limited to recurring system friction; you can post too. | [inbox.nix](../../modules/ai/harness/inbox.nix) |
 
 ## Shared tools
 
-A tool added to the shared MCP list appears in every harness, with a few exceptions.
+A tool added to the shared MCP list appears in every harness.
 
-- **Who uses it:** all five harnesses read the shared list. Browse reaches only OpenCode, and Hex's capture MCP server is registered only on beast; the NAS OpenCode session that receives a capture reads it through a Hex skill instead. Browsing history stays out by choice; your Hermes alone searches it (see [Read](read.md)).
-- **What it relies on:** from beast, notes, bookmarks, Firecrawl and Grafana live on the NAS and stop when it is unreachable. Feeds are not in the list, so coding agents cannot search them; your Hermes reads them through its reading skill (see [Read](read.md)).
+- **Who uses it:** all five harnesses read the shared list. OpenCode also has Browse. Harnesses on beast read captures through Hex's MCP server, and the NAS OpenCode session that receives one reads it through a Hex skill.
+- **What it relies on:** from beast, notes, bookmarks, Firecrawl and Grafana live on the NAS and stop when it is unreachable.
 - **What you can change:** add a server to the shared list once, and move Browse into that list to give every harness the browser tabs you are signed in to.
 
 ## Past sessions
@@ -60,7 +60,7 @@ You can stop in one harness and carry on in another, because each can look up wh
 
 - **What goes in:** sessions from every harness. Beast's sessions and Hermes's chats reach the NAS overnight, so today's work on beast isn't searchable there until tomorrow.
 - **What comes out:** matching pieces of old sessions, found by wording and by meaning.
-- **Who uses it:** all five harnesses, plus your Hermes, which can only search. Jordan's Hermes cannot see them.
+- **Who uses it:** all five harnesses, plus your Hermes, which searches them.
 - **What it relies on:** the embedding model on the NAS, for search by meaning.
 - **What you can change:** automatic recall in OpenCode, and which harnesses are left out. Beast leaves out Pi.
 

@@ -59,10 +59,10 @@ flowchart LR
 | Paperless-GPT | Suggests OCR text and titles from local models at paperless-gpt.homehub.tv, saving only after you approve. | [`modules/services/paperless-gpt.nix`](../../modules/services/paperless-gpt.nix) |
 | Tika | Extracts text from Office files and email for Paperless. | [`modules/services/tika.nix`](../../modules/services/tika.nix) |
 | Horae | Time and project tracking at time.homehub.tv; your Hermes and the coding agents read and log hours through its API. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
-| Excalidraw | Browser whiteboard at draw.homehub.tv; keeps no drawings on the NAS. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
+| Excalidraw | Browser whiteboard at draw.homehub.tv; drawings stay in your browser. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
 | Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
-| CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast; Jordan's Hermes does not get it. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
-| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens, not single sign-on. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
+| CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
+| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
 ## Paperless
 
@@ -75,40 +75,40 @@ Scans and dropped files become searchable documents.
 
 ## Paperless-GPT
 
-Paperless-GPT improves poor scans without changing anything until you approve.
+Paperless-GPT suggests better text and titles for a scan, and saves them once you approve.
 
 - **What goes in:** documents from Paperless.
-- **What comes out:** local OCR text and title suggestions; auto-tagging and document-type suggestions are off.
-- **Who uses it:** only you, at paperless-gpt.homehub.tv.
+- **What comes out:** local OCR text and title suggestions.
+- **Who uses it:** you, at paperless-gpt.homehub.tv.
 - **What it relies on:** the local models on the NAS, and the Paperless API.
 
 ## Horae
 
-Horae is the only time store, and your agents can work in it for you.
+Horae holds the contract hours you bill clients for, and your agents can log them for you.
 
-- **What comes out:** a timer suggestion when you start client work with an agent; it starts only if you say yes. Ask, and an agent logs, corrects or totals hours.
-- **Who uses it:** you at time.homehub.tv, your Hermes, and coding agents on both machines, each with its own token acting as you. Jordan's Hermes gets none. Reviewers and overnight runs get no coding-agents token; NAS problem-fixing sessions do, through your shared OpenCode server. Agents cannot create projects or clients, or change submitted entries.
+- **What comes out:** a timer suggestion when you start client work with an agent, which starts once you say yes. Ask, and an agent logs, corrects or totals hours.
+- **Who uses it:** you at time.homehub.tv, your Hermes, and coding agents on both machines. You create the projects and clients, and submitted hours lock. Review and overnight sessions run without your token, so they log no hours.
 - **What it relies on:** its Postgres database.
 
 ## Excalidraw
 
-Excalidraw is a stateless whiteboard: the container holds no drawings.
+Excalidraw is a whiteboard that keeps each drawing in your browser.
 
-- **Who uses it:** only you, at draw.homehub.tv; clearing browser storage loses a sketch.
+- **Who uses it:** you, at draw.homehub.tv; clearing browser storage loses a sketch.
 
 ## Uptime Kuma
 
 Uptime Kuma messages you on Discord when a customer site goes down.
 
 - **What comes out:** uptime history at uptime.homehub.tv; monitors and the Discord alert live in its UI.
-- **Who uses it:** only you, from its Homepage card last in Work.
+- **Who uses it:** you, from its Homepage card last in Work.
 - **What it relies on:** the NAS and the home internet; while either is down, an outage goes unreported.
 
 ## Msgboard
 
 Msgboard holds channels, threads and tasks at board.homehub.tv.
 
-- **Who uses it:** only you in the browser for now; no agent is connected yet.
+- **Who uses it:** you, in the browser.
 - **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.
 
 ## Gaps

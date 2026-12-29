@@ -1,6 +1,6 @@
 # Home
 
-Home Assistant, Mealie, Actual Budget, Immich and Dawarich cover the house, and only Home Assistant acts on physical devices. Both Hermes assistants reach Home Assistant, Mealie and Actual Budget. Only Cody's Hermes reaches Dawarich, and neither reaches Immich.
+Home Assistant, Mealie, Actual Budget, Immich and Dawarich cover the house, and Home Assistant acts on the physical devices. Both Hermes assistants work with Home Assistant, Mealie and Actual Budget, and Cody's also looks up places in Dawarich.
 
 ```mermaid
 flowchart LR
@@ -42,12 +42,12 @@ flowchart LR
 | Music Assistant | Whole-home audio at music-assistant.homehub.tv; shares Home Assistant's module and is covered on Watch. | [`modules/services/home-assistant.nix`](../../modules/services/home-assistant.nix) |
 | Mealie | Recipes and meal plans at mealie.homehub.tv; both Hermes read them through its API. | [`modules/services/mealie.nix`](../../modules/services/mealie.nix) |
 | Actual Budget | Household budget at budget.homehub.tv; both Hermes use the `actual` CLI and ask before changing it. | [`modules/services/actual-budget.nix`](../../modules/services/actual-budget.nix) |
-| Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration; neither Hermes can reach it. | [`modules/services/photos.nix`](../../modules/services/photos.nix) |
+| Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration. | [`modules/services/photos.nix`](../../modules/services/photos.nix) |
 | Dawarich | Location history at tracker.homehub.tv; Cody's Hermes can read and correct it. | [`modules/services/dawarich.nix`](../../modules/services/dawarich.nix) |
 
 ## Home Assistant
 
-Home Assistant is the only app here that acts on the physical house.
+Home Assistant is the app that acts on the physical house.
 
 - **What goes in:** devices, automations and integrations added in its UI; Nix supplies the base config and integration libraries.
 - **What comes out:** controls and sensor readings for lights, climate, TVs and speakers. The libraries for Jellyfin, the Arr apps, Transmission, Seerr, Immich, AdGuard, Syncthing and Tailscale are installed, so those integrations can be added.
@@ -56,7 +56,7 @@ Home Assistant is the only app here that acts on the physical house.
 
 ## Photos (Immich)
 
-Photos are high-volume personal data that the assistants cannot see.
+Photos and videos from your phones collect in one family library.
 
 - **What goes in:** photos and videos uploaded from phones running the Immich app, configured on each phone.
 - **What comes out:** a browsable photo library with NVIDIA acceleration.

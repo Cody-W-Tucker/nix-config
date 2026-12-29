@@ -69,7 +69,7 @@ An alert reaches you only through Discord Inbox, after the agent has had its cha
 
 - **What goes in:** firing rules for failed services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS.
 - **What comes out:** an agent session per host and an Inbox message with its link. Recurring problems go to you after three tries; recovered problems clear.
-- **Who uses it:** you and the agent working in `/etc/nixos`; no email or push exists.
+- **Who uses it:** you and the agent working in `/etc/nixos`.
 - **What it relies on:** OpenCode Web, Prometheus and the NAS timer. If the whole NAS stops, nothing sends the warning.
 
 ## Runtime truth
