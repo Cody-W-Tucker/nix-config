@@ -243,20 +243,10 @@
           extraPythonPackages = [ hindsightPython ];
         };
 
-        services.hermes-agent.hermesHomeFiles."hindsight/config.json" = builtins.toJSON {
-          mode = "local_external";
-          api_url = "http://127.0.0.1:8888";
+        codyos.hermes.main.hindsight = {
           bank_id = "cody";
-          auto_retain = true;
-          retain_every_n_turns = 5;
-          auto_recall = true;
-          memory_mode = "hybrid";
           recall_min_scores.reranker = 0.05;
         };
-
-        systemd.services.hermes-agent.preStart = ''
-          ln -sfn ${config.codyos.hermes.hindsightPlugin} ${cfg.stateDir}/.hermes/plugins/hindsight
-        '';
       };
   };
 }

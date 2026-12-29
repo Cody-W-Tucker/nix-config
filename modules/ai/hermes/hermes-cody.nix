@@ -6,7 +6,6 @@
 {
   den.aspects = {
     agents.includes = [ den.aspects.hermes-cody ];
-    agents.desktop.includes = [ den.aspects.hermes-cody.desktop ];
 
     hermes-cody = {
       meta.need = {
@@ -30,26 +29,17 @@
         {
           config,
           lib,
-          mkNginxVhost,
           pkgs,
           ...
         }:
         let
-          inherit (config.codyos.site) domain lan;
+          inherit (config.codyos.site) domain;
           cfg = config.services.hermes-agent;
-          inherit (cfg) user;
-          inherit (config.codyos.hermes-agent) egressUsers;
-          loopbackPorts = lib.sort builtins.lessThan (
-            lib.unique config.codyos.hermes-agent.localLoopbackPorts
-          );
-          owner = config.codyos.site.user.name;
-          system = pkgs.stdenv.hostPlatform.system;
           endpoint = import ./_hermes-cody-endpoint.nix;
           hermesHome = "${cfg.stateDir}/.hermes";
           crmDir = "${cfg.stateDir}/crm";
           githubConfigDir = "/run/hermes-github";
           restartHermes = [ "hermes-agent.service" ];
-          inherit (config.codyos.hermes) defaultSettings;
           inherit (inputs.prompts.lib.artifacts) skills;
           soul = pkgs.runCommandLocal "hermes-SOUL.md" { } ''
             cat ${inputs.prompts.lib.hermes.soulPrefix} > $out
@@ -103,44 +93,12 @@
         in
         {
           imports = [
-            inputs.hermes-agent.nixosModules.default
             {
               options.codyos.hermes-agent = {
-                extraPythonPackages = lib.mkOption {
-                  type = lib.types.listOf lib.types.package;
-                  default = [ ];
-                  description = "Python packages added to the Hermes venv through services.hermes-agent.package, so every consumer shares one package evaluation.";
-                };
-                egressUsers = lib.mkOption {
-                  type = lib.types.listOf lib.types.str;
-                  default = [ ];
-                  description = "System users whose outbound traffic follows the Hermes egress policy.";
-                };
                 extraEnvLines = lib.mkOption {
                   type = lib.types.listOf lib.types.str;
                   default = [ ];
                   description = "Additional environment lines merged into Hermes's SOPS environment template.";
-                };
-                localLoopbackPorts = lib.mkOption {
-                  type = lib.types.listOf lib.types.port;
-                  default = [ ];
-                  description = "Loopback TCP ports restricted to root, the site owner and the Hermes user.";
-                };
-                inaccessiblePaths = lib.mkOption {
-                  type = lib.types.listOf lib.types.str;
-                  readOnly = true;
-                  default = [
-                    "/home"
-                    "/root"
-                    "-/mnt/backup/backups"
-                    "-/mnt/appdata"
-                    "-/run/tailscale"
-                    "-/run/nscd"
-                    "-/run/ssh-unix-local"
-                    "-/run/postgresql"
-                    "-/run/docker.sock"
-                  ];
-                  description = "Paths every Hermes unit hides with InaccessiblePaths.";
                 };
                 services = lib.mkOption {
                   type = lib.types.attrsOf (
@@ -163,19 +121,6 @@
               };
             }
           ];
-
-          playbook.workarounds.hermes-patchelf = {
-            reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. services.hermes-agent.package swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix, given nixpkgs' own patchelf, no longer adds that patch.";
-            upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
-            reviewBy = "2027-01-15";
-            breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
-            undo = "In modules/ai/hermes/hermes-cody.nix, delete the `pmPackages = ...;` argument from the `inputs.hermes-agent.packages.${system}.default.override { ... }` expression in services.hermes-agent.package, dropping the override that passes patchelfUnstable into pm-packages.nix and keeping extraPythonPackages.";
-            obsolete =
-              !lib.any
-                (dep: lib.any (patch: lib.hasInfix "header-load-overlap" (patch.name or "")) (dep.patches or [ ]))
-                (pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" { })
-                .python.nativeBuildInputs;
-          };
 
           sops = {
             secrets = lib.genAttrs [
@@ -228,32 +173,16 @@
 
           services = {
             hermes-agent = {
-              enable = true;
-              package = inputs.hermes-agent.packages.${system}.default.override {
-                version = (lib.importTOML "${inputs.hermes-agent}/pyproject.toml").project.version;
-                pmPackages = lib.filterAttrs (_: lib.isDerivation) (
-                  pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" {
-                    patchelf = pkgs.unstable.patchelfUnstable // {
-                      overrideAttrs = _: pkgs.unstable.patchelfUnstable;
-                    };
-                  }
-                );
-                inherit (config.codyos.hermes-agent) extraPythonPackages;
-              };
               extraPlugins = [
                 agenda
                 advancedDelegation
               ];
-              settings = lib.recursiveUpdate defaultSettings {
+              settings = {
                 bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
                 gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
                 skills.external_dirs = map (name: "/etc/${name}") (
                   lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
                 );
-                webapp = {
-                  port = 9119;
-                  public_url = "https://hermes-cody.${domain}";
-                };
                 plugins.enabled = [
                   "langfuse"
                   "homeassistant"
@@ -268,24 +197,16 @@
               };
               extraPackages = with pkgs; [
                 binutils
-                chromium
-                inputs.llm-agents.packages.${system}.agent-browser
                 crm-cli
-                curl
                 ffmpeg
                 gh
                 glibc.bin
-                jq
                 libopus
                 nix
                 unstable.opencode
                 python3Minimal
               ];
               environment = {
-                API_SERVER_ENABLED = "true";
-                API_SERVER_HOST = "127.0.0.1";
-                API_SERVER_PORT = toString endpoint.port;
-                AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
                 VOICE_TOOLS_OPENAI_KEY = "local-only";
                 GH_CONFIG_DIR = githubConfigDir;
               };
@@ -296,25 +217,10 @@
               ];
             };
 
-            nginx.virtualHosts = mkNginxVhost {
-              host = "hermes-cody.${domain}";
-              port = cfg.settings.webapp.port;
-              proxyWebsockets = true;
-            };
-
             restic.backups.nas-files = {
-              paths = [
-                hermesHome
-                "${cfg.stateDir}/cognitive-assistant"
-                cfg.workingDirectory
-              ];
+              paths = [ "${cfg.stateDir}/cognitive-assistant" ];
               exclude =
                 map (suffix: "${hermesHome}/${suffix}") [
-                  "audio_cache"
-                  "cache"
-                  "**/*.db"
-                  "**/*.db-wal"
-                  "**/*.db-shm"
                   "**/*.sqlite"
                   "**/*.sqlite-wal"
                   "**/*.sqlite-shm"
@@ -327,8 +233,17 @@
             };
           };
 
+          codyos.hermes.main = {
+            subdomain = "hermes-cody";
+            webappPort = 9119;
+            apiPort = endpoint.port;
+            extraSqliteBackups = [
+              "shared-state.db"
+              "cron/notepad.db"
+            ];
+          };
+
           codyos.hermes-agent = {
-            egressUsers = [ user ];
             services = {
               local-models = {
                 use = "Cody's local language, speech and embedding models (OpenAI-compatible).";
@@ -347,47 +262,6 @@
                 via = "`opencode --server http://127.0.0.1:4096 run` with `$OPENCODE_PASSWORD`";
               };
             };
-          };
-
-          networking.nftables = {
-            tables.hermes-egress = {
-              family = "inet";
-              content = ''
-                chain hermes-reject {
-                  limit rate 10/second burst 50 packets log prefix "egress-hermes: " level info flags skuid
-                  meta l4proto tcp reject with tcp reset
-                  reject
-                }
-
-                chain output {
-                  type filter hook output priority filter; policy accept;
-                  # Loopback is not authentication: do not expose Cody's search to other users.
-                  ${lib.optionalString (loopbackPorts != [ ])
-                    "ip daddr 127.0.0.1 tcp dport { ${
-                      lib.concatMapStringsSep ", " toString loopbackPorts
-                    } } meta skuid != { root, ${owner}, ${user} } reject with tcp reset"
-                  }
-                  # Kernel-generated traffic such as IPv6 neighbor discovery has no socket UID.
-                  ${lib.concatMapStringsSep "\n" (u: "meta skuid ${u} jump hermes-output") egressUsers}
-                }
-
-                chain hermes-output {
-                  # The gateway/dashboard may reply to clients that connected inbound.
-                  ct direction reply accept
-                  tcp dport 22 jump hermes-reject
-                  # Starlink's router and dish answer management calls without a login.
-                  ip daddr { ${lan.gateway}, ${lan.dish} } jump hermes-reject
-                }
-              '';
-            };
-            preCheckRuleset = ''
-              sed ${
-                lib.concatImapStringsSep " " (
-                  i: u: "-e 's/skuid ${u} jump/skuid ${toString (65535 - i)} jump/g'"
-                ) egressUsers
-              } \
-                  -e 's/skuid != { root, ${owner}, ${user} }/skuid != { 0, 1000, 65534 }/g' -i ruleset.conf
-            '';
           };
 
           environment.etc = {
@@ -449,8 +323,6 @@
           ];
 
           systemd.services.hermes-agent = {
-            after = [ "nftables.service" ];
-            requires = [ "nftables.service" ];
             preStart = lib.mkAfter ''
               ln -sfn ${soul} ${hermesHome}/SOUL.md
             '';
@@ -466,7 +338,6 @@
               ];
             };
             serviceConfig = {
-              TimeoutStopSec = lib.mkDefault 210;
               SupplementaryGroups = [
                 "media"
                 "users"
@@ -476,7 +347,6 @@
                 "-/mnt/projects"
                 "-/mnt/knowledge"
               ];
-              InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths;
             };
           };
 
@@ -486,87 +356,13 @@
               source = "${crmDir}/crm.db";
               filename = "crm/crm.db";
             }
-          ]
-          ++
-            map
-              (rel: {
-                name = "hermes";
-                source = "${hermesHome}/${rel}";
-                filename = rel;
-              })
-              [
-                "state.db"
-                "kanban.db"
-                "shared-state.db"
-                "projects.db"
-                "cron/executions.db"
-                "cron/notepad.db"
-              ];
+          ];
         };
 
       provides.to-users.homeManager =
         { pkgs, ... }:
         {
           home.packages = [ pkgs.crm-cli ];
-        };
-
-      desktop.provides.to-users.homeManager =
-        { pkgs, ... }:
-        let
-          hermesPackage = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-            pmPackages = pkgs.lib.filterAttrs (_: pkgs.lib.isDerivation) (
-              pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" {
-                patchelf = pkgs.unstable.patchelfUnstable // {
-                  overrideAttrs = _: pkgs.unstable.patchelfUnstable;
-                };
-              }
-            );
-          };
-          inherit (hermesPackage) hermesDesktop;
-        in
-        {
-          playbook.needs.hermes-cody = {
-            experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
-            partOf = "agents";
-            servedBy = [ "home.packages.hermes-desktop" ];
-          };
-
-          playbook.workarounds.hermes-desktop-patchelf = {
-            reason = "Hermes's pm-packages wrap patchelf in patchelfFixed, which backports NixOS/patchelf#672; nixpkgs' patchelf 0.19.3 already contains it, so the patch no longer applies. hermesPackage swaps in patchelfUnstable, whose overrideAttrs ignores the backport. Obsolete once pm-packages.nix, given nixpkgs' own patchelf, no longer adds that patch.";
-            upstream = "https://github.com/NousResearch/hermes-agent/pull/152542";
-            reviewBy = "2027-01-15";
-            breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
-            undo = "In modules/ai/hermes/hermes-cody.nix, delete the `hermesPackage` binding with its pmPackages override (patchelf = pkgs.unstable.patchelfUnstable // ...) and take `hermesDesktop` from `inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default` directly.";
-            obsolete =
-              !pkgs.lib.any
-                (
-                  dep:
-                  pkgs.lib.any (patch: pkgs.lib.hasInfix "header-load-overlap" (patch.name or "")) (
-                    dep.patches or [ ]
-                  )
-                )
-                (pkgs.unstable.callPackage "${inputs.hermes-agent}/nix/pm-packages.nix" { })
-                .python.nativeBuildInputs;
-          };
-
-          home.packages = [
-            (
-              (hermesDesktop.override {
-                extraEnv = {
-                  ELECTRON_OZONE_PLATFORM_HINT = "wayland";
-                  HERMES_DESKTOP_NVIDIA_SWIFTSHADER = "0";
-                  HERMES_DESKTOP_HERMES = "";
-                  HERMES_DESKTOP_IGNORE_EXISTING = "1";
-                };
-              }).overrideAttrs
-                (old: {
-                  postFixup = (old.postFixup or "") + ''
-                    wrapProgram "$out/bin/hermes-desktop" \
-                      --add-flags "--disable-features=Vulkan"
-                  '';
-                })
-            )
-          ];
         };
     };
   };
