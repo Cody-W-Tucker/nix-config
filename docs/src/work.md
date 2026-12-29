@@ -20,6 +20,7 @@ flowchart LR
   uptime["Uptime Kuma"]
   sites["Customer websites"]
   msgboard["Msgboard"]
+  grok["Grok Bot device<br/>on the tailnet"]
 
   you -->|"presses the scan button on beast"| scan
   scan -->|"crops and combines pages into one PDF"| pending
@@ -40,6 +41,7 @@ flowchart LR
   cody -->|"reads and logs hours when asked, and suggests timers"| horae
   coders -->|"read and log hours when asked, and suggest timers"| horae
   coders -->|"asks you on board tasks, and posts<br/>in channels when you ask"| msgboard
+  grok -->|"opens board.homehub.tv"| msgboard
   uptime -->|"messages Discord when a site goes down"| you
   g1["GAP: Hermes assistants are not<br/>connected to the board"]:::gap
   assistants -.- g1
@@ -63,7 +65,7 @@ flowchart LR
 | Excalidraw | Browser whiteboard at draw.homehub.tv; drawings stay in your browser. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
 | Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
-| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; you sign in with your own tokens, coding agents with one shared token. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
+| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; you sign in with your own tokens, coding agents with one shared token, and the Grok Bot's tailnet device may open only this board. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
 ## Paperless
 
@@ -110,7 +112,7 @@ Uptime Kuma messages you on Discord when a customer site goes down.
 Msgboard holds channels, threads and tasks at board.homehub.tv.
 
 - **What comes out:** your answers on board tasks, sent back to the asking agent session, except script tasks whose answers start no agent.
-- **Who uses it:** you, in the browser; all five coding harnesses, through one shared agent token.
+- **Who uses it:** you, in the browser; all five coding harnesses, through one shared agent token; and the Grok Bot's tailnet device, which may open only this board.
 - **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.
 
 ## Gaps

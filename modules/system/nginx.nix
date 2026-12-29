@@ -23,6 +23,8 @@
               listen ? [ ],
               sso ? false,
               ssoBypass ? [ ],
+              allowGrokbot ? false,
+              default ? false,
             }:
             let
               resolvedHost = if service != null then "${service}.${useACMEHost}" else host;
@@ -98,11 +100,17 @@
             {
               ${resolvedHost} = {
                 inherit
+                  default
                   forceSSL
                   kTLS
                   useACMEHost
                   ;
                 locations = finalLocations;
+                extraConfig = lib.optionalString (!allowGrokbot) ''
+                  if ($from_grokbot) {
+                    return 403;
+                  }
+                '';
               }
               // lib.optionalAttrs (listen != [ ]) { inherit listen; };
             };
@@ -155,24 +163,35 @@
               proxy_headers_hash_max_size 1024;
               proxy_headers_hash_bucket_size 128;
               access_log /var/log/nginx/access.log;
+              geo $from_grokbot {
+                default 0;
+                100.67.127.24 1;
+                fd7a:115c:a1e0::7537:7f19 1;
+              }
             '';
-            virtualHosts = mkNginxVhost {
-              host = "localhost";
-              forceSSL = false;
-              kTLS = false;
-              useACMEHost = null;
-              listen = [
-                {
-                  addr = "127.0.0.1";
-                  port = 9114;
-                }
-              ];
-              locations."/nginx_status".extraConfig = ''
-                stub_status on;
-                allow 127.0.0.1;
-                deny all;
-              '';
-            };
+            virtualHosts =
+              mkNginxVhost {
+                host = "localhost";
+                forceSSL = false;
+                kTLS = false;
+                useACMEHost = null;
+                listen = [
+                  {
+                    addr = "127.0.0.1";
+                    port = 9114;
+                  }
+                ];
+                locations."/nginx_status".extraConfig = ''
+                  stub_status on;
+                  allow 127.0.0.1;
+                  deny all;
+                '';
+              }
+              // mkNginxVhost {
+                host = "_";
+                default = true;
+                locations."/".return = "302 https://${domain}/";
+              };
           };
 
           networking.firewall = {
