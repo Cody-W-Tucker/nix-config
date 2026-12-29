@@ -2,14 +2,14 @@
 {
   den.aspects = {
     read = {
-      meta.need = "My tools collect, curate and retrieve the context I need.";
+      meta.need = "What I read and save feeds my agents, my client services, my own learning and CodyOS.";
       includes = [ den.aspects.hister ];
     };
     harness.includes = [ den.aspects.hister.client ];
 
     hister = {
       meta.need = {
-        experience = "Agents search every page I have visited, and so can I.";
+        experience = "I tell a coding agent I was looking at something earlier and it finds the page without a link, and I can search for it too.";
         partOf = "read";
       };
 

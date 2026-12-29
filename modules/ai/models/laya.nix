@@ -4,7 +4,7 @@
 
   den.aspects.laya = {
     meta.need = {
-      experience = "Local classifiers route and score items without sending everything to a cloud model.";
+      experience = "Links I save are sorted the way I would sort them, and the sorting keeps learning my taste.";
       servedBy = [
         "systemd.services.laya"
         "systemd.services.laya-train"

@@ -21,7 +21,7 @@
       playbook.needs = {
         harness.experience = "Coding agents work on my system and my projects with me.";
         agents-anywhere = {
-          experience = "I code with agents at the desk, from my phone through the OpenCode app or overnight while I sleep, on whichever subscription has usage left.";
+          experience = "I code with agents at the desk, from my phone through the OpenCode app or overnight while I sleep.";
           partOf = "harness";
           servedBy = [
             "programs.opencode"

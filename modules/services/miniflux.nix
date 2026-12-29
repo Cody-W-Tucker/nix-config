@@ -71,7 +71,7 @@
 
     miniflux-curator = {
       meta.need = {
-        experience = "Articles unlike anything I bookmark are marked read, so what stays unread is worth reading.";
+        experience = "Articles like the ones I save stand out in my feeds, because the rest are marked read.";
         partOf = "miniflux";
       };
 

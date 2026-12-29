@@ -5,7 +5,7 @@
 }:
 {
   den.aspects.agents = {
-    meta.need = "Autonomous agents work for me on my own hardware.";
+    meta.need = "An always-on personal agent has my context, learns how I like to work and helps me manage my life.";
     includes = [ den.aspects.hermes ];
   };
 

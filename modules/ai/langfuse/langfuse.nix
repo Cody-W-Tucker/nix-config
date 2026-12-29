@@ -5,7 +5,7 @@
 
     langfuse = {
       meta.need = {
-        experience = "I can inspect every call my agents make.";
+        experience = "I see my agents' traces in one place and can judge whether the harnesses and Hermes are working well.";
         partOf = "monitoring";
         servedBy = [
           "systemd.services.langfuse-clickhouse-backup"

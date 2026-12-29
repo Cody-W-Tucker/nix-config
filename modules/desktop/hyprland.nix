@@ -1,6 +1,8 @@
 { den, ... }:
 {
   den.aspects.desktop = {
+    meta.need = "Everything I reach for is a key away, and it keeps getting faster to use.";
+
     nixos =
       { config, lib, ... }:
       let

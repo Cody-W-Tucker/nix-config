@@ -8,7 +8,7 @@
 
   den.aspects.hermes-jordan = {
     meta.need = {
-      experience = "Jordan has her own Hermes on her phone, with our home, recipes, budget and documents, and her own chats and accounts.";
+      experience = "Jordan has her own Hermes on her phone for our home, recipes, budget and documents and for her own work, with her own chats and accounts.";
       partOf = "agents";
       servedBy = [
         "systemd.services.hermes-jordan"

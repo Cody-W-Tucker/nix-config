@@ -14,6 +14,7 @@ flowchart LR
   har{{"Any harness"}}
   g1["GAP: Hermes cannot search browsing history"]:::gap
   g2["GAP: harnesses cannot read feeds"]:::gap
+  g3["GAP: no regular Hermes brief<br/>of feeds and the world"]:::gap
   marks -->|"what you save teaches it your taste"| cur
   cur -->|"twice a day, marks read what is unlike your bookmarks"| feeds
   marks -->|"hourly"| triage
@@ -28,6 +29,8 @@ flowchart LR
   g1 -.- hermes
   feeds -.- g2
   g2 -.- har
+  feeds -.- g3
+  g3 -.- hermes
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -74,5 +77,6 @@ Hister keeps pages you visited without bookmarking them, searchable by meaning.
 | --- | --- | --- |
 | Hermes cannot search Hister browsing history. | Hermes cannot find a page you visited without bookmarking it; it sees bookmarks, notes and feeds only. | Register Hister's MCP endpoint in Hermes with the existing access token. |
 | Harnesses cannot read Miniflux feeds. | Coding agents cannot check what your feeds show; they see bookmarks, history and notes only. | Give harnesses Miniflux access through a shared MCP server or the reading skill's feed section. |
+| No regular Hermes brief of your feeds and the world. | You check feeds and wider news yourself, with no scheduled summary from Hermes. | Schedule the brief as a Hermes job; it is not Nix code. |
 
-Hister already offers an MCP endpoint that Hermes can register with HTTP headers, and Miniflux's API and key already reach Hermes through its reading skill. Sharing that endpoint or the skill's feed part with harnesses closes both gaps.
+Hister already offers an MCP endpoint that Hermes can register with HTTP headers, and Miniflux's API and key already reach Hermes through its reading skill. Sharing that endpoint or the skill's feed part with harnesses closes the first two gaps. The brief needs a scheduled Hermes job, not new Nix code.

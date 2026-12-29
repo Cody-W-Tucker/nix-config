@@ -15,6 +15,7 @@ flowchart LR
   local["NAS speech<br/>and small models"]
   hister["Browsing history<br/>(Hister)"]
   gap["GAP: your Hermes cannot<br/>search browsing history"]:::gap
+  gap2["GAP: no regular brief<br/>of feeds and the world"]:::gap
 
   you -->|"messages from the desktop app, Discord or web page"| yours
   jordan -->|"messages from the web page"| jordans
@@ -29,6 +30,8 @@ flowchart LR
   jordans -->|"speaks and titles chats"| local
   yours -.- gap
   gap -.- hister
+  yours -.- gap2
+  gap2 -.- mine
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -91,3 +94,4 @@ The assistants hear and speak through the shared NAS speech service; their vocab
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
 | Hermes cannot search your browsing history | You can ask coding agents about pages you read, but Hermes has no Hister tool, so you must retell the page yourself. | Add Hister's MCP endpoint and token to your Hermes MCP servers, as QMD and deja already are; `hister.nix` wires only the harness client. |
+| No regular Hermes brief of your feeds and the world | You check feeds and wider news yourself, with no scheduled summary from Hermes. | Schedule the brief as a Hermes job; it is not Nix code. |

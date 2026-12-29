@@ -5,7 +5,7 @@
     harness.includes = [ den.aspects.horae.client ];
 
     horae = {
-      meta.need = "I track my time and projects in Horae.";
+      meta.need = "I track contract hours so I can bill clients and get paid.";
 
       nixos =
         {

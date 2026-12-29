@@ -4,7 +4,7 @@
 
   den.aspects.agent-voice = {
     meta.need = {
-      experience = "Agents transcribe voice notes and speak back on my own hardware.";
+      experience = "I send Hermes voice notes and it answers out loud, without a live call.";
       partOf = "agents";
       servedBy = [ "systemd.services.speech-history" ];
     };

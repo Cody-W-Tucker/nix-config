@@ -5,7 +5,7 @@
 
     paperless-gpt = {
       meta.need = {
-        experience = "I pick a poor scan and approve the text and title a local model suggests for it.";
+        experience = "I can have a local model suggest better text and a title for a scan, and they are saved once I approve.";
         partOf = "paperless";
       };
 
