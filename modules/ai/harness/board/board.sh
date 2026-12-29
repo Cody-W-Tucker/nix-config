@@ -169,7 +169,7 @@ listen() {
   exit 1
 }
 
-session=${PI_SESSION_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-${ANTIGRAVITY_SESSION_ID:-}}}}}}
+session=${PI_SESSION_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-${ANTIGRAVITY_CONVERSATION_ID:-}}}}}}
 [ -n "$session" ] || session="run-$$-$(date +%s%N)"
 from="${BOARD_FROM:-agent} on $(uname -n), session $session"
 
