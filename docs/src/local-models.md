@@ -53,7 +53,6 @@ flowchart LR
 | fluid-speech-pro-clean | Transcribes voice notes and requests from the tailnet. | Hermes |
 | kokoro-82m | Speaks replies and requests from the tailnet. | Hermes |
 | vega | Runs Laya's classifier answers on the GPU. | Karakeep triage, Langfuse mode radar |
-| inkling-2-mini | Served; no file in this repository selects it, though Hermes may pick it in its own settings. | No declared consumer |
 
 ## Model service
 
