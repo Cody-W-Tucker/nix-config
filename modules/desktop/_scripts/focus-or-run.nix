@@ -19,11 +19,28 @@ pkgs.writeShellApplication {
     APP_KEY="''${APP_KEY##*/}"
     APP_KEY_LOWER="$(printf '%s' "$APP_KEY" | tr '[:upper:]' '[:lower:]')"
 
+    # A window/tray class may be a reverse-DNS id (ai.opencode.desktop)
+    # while rofi passes the binary name (opencode-desktop). Compare
+    # alphanumeric tokens, so '.', '-' and '_' are equivalent separators
+    # but tokens must still match whole: obs never matches obsidian.
     matches_app_key() {
-      printf '%s\n' "$@" \
-        | tr '[:upper:]' '[:lower:]' \
-        | tr -cs '[:alnum:]_-' '\n' \
-        | grep -Fxq "$APP_KEY_LOWER"
+      local -a needle haystack
+      needle=()
+      mapfile -t needle < <(printf '%s' "$APP_KEY_LOWER" | tr -cs '[:alnum:]' '\n' | grep -v '^$' || true)
+      [ "''${#needle[@]}" -gt 0 ] || return 1
+      local field i j matched
+      for field in "$@"; do
+        haystack=()
+        mapfile -t haystack < <(printf '%s' "$field" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '\n' | grep -v '^$' || true)
+        for ((i = 0; i + ''${#needle[@]} <= ''${#haystack[@]}; i++)); do
+          matched=1
+          for ((j = 0; j < ''${#needle[@]}; j++)); do
+            [ "''${haystack[i+j]}" = "''${needle[j]}" ] || { matched=0; break; }
+          done
+          [ "$matched" -eq 1 ] && return 0
+        done
+      done
+      return 1
     }
 
     activate_tray_item() {
@@ -50,7 +67,13 @@ pkgs.writeShellApplication {
 
       return 1
     }
-    WINDOW_ADDRESS=$(hyprctl clients -j | jq -r --arg a "$APP_CLASS" --arg key "$APP_KEY" 'first(.[] | select((try (.class | test("^(?:" + $a + ")$"; "i")) catch false) or (.class | ascii_downcase == ($key | ascii_downcase))) | .address) // empty')
+    WINDOW_ADDRESS=$(hyprctl clients -j | jq -r --arg a "$APP_CLASS" --arg key "$APP_KEY" '
+      def toks: ascii_downcase | [splits("[^a-z0-9]+")] | map(select(length > 0));
+      def contains_tokens($needle):
+        ((. | toks) as $hay
+         | ($needle | length > 0)
+           and (([""] + $hay + [""]) | join(" ") | contains(" " + ($needle | join(" ")) + " ")));
+      first(.[] | select((try (.class | test("^(?:" + $a + ")$"; "i")) catch false) or ((.class // "") | contains_tokens($key | toks))) | .address) // empty')
     if [ -n "$WINDOW_ADDRESS" ]; then
       # Hyprland's Lua config provider rejects the legacy `hyprctl dispatch`
       # IPC syntax, so focus via an executed Lua dispatcher instead.
