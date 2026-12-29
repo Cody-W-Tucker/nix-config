@@ -72,7 +72,7 @@ Hister keeps pages you visited without bookmarking them, searchable by meaning.
 
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
-| Harnesses cannot read Miniflux feeds. | Coding agents cannot check what your feeds show; they see bookmarks and notes only. | Give harnesses Miniflux access through a shared MCP server or the reading skill's feed section. |
+| Harnesses cannot read Miniflux feeds. | Coding agents cannot check what your feeds show; they see bookmarks and notes only. | Give harnesses Miniflux access through a shared MCP server or the reading skill. |
 | No regular Hermes brief of your feeds and the world. | You check feeds and wider news yourself, with no scheduled summary from Hermes. | Schedule the brief as a Hermes job; it is not Nix code. |
 
-Miniflux's API and key already reach Hermes through its reading skill. Sharing the skill's feed part with harnesses closes the feed gap. The brief needs a scheduled Hermes job, not new Nix code.
+Miniflux's API and key already reach Hermes through its reading skill. Sharing that skill with harnesses closes the feed gap. The brief needs a scheduled Hermes job, not new Nix code.

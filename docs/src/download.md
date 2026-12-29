@@ -82,4 +82,4 @@ A dropped tunnel stops downloads instead of leaking them onto the home connectio
 
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
-| Downloaded ebooks never reach Calibre | Shelfmark writes ebooks to `Downloads/Shelfmark`; the link to Calibre-Web is only a button, so Calibre-Web and Kobo never see the file until you import it. | Watch `Downloads/Shelfmark` and send new files to Calibre's add-book endpoint, or import them through Hermes's `reading` skill. |
+| Downloaded ebooks never reach Calibre | Shelfmark writes ebooks to `Downloads/Shelfmark`; the link to Calibre-Web is only a button, so Calibre-Web and Kobo never see the file until you import it. | Watch `Downloads/Shelfmark` and send new files to Calibre's add-book endpoint. |
