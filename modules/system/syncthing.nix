@@ -137,7 +137,13 @@ in
               // mkNginxVhost {
                 host = "nas-syncthing.${domain}";
                 sso = true;
-                locations."/".proxyPass = "http://nas_syncthing/";
+                locations."/" = {
+                  proxyPass = "http://nas_syncthing/";
+                  recommendedProxySettings = false;
+                  extraConfig = ''
+                    proxy_set_header Host localhost;
+                  '';
+                };
               };
           };
         };
