@@ -139,8 +139,14 @@
               type = lib.types.port;
             };
             hindsight = lib.mkOption {
-              type = lib.types.attrsOf lib.types.anything;
-              description = "Hindsight plugin settings on top of the shared ones; `bank_id` is required.";
+              type = lib.types.submodule {
+                options.bank_id = lib.mkOption {
+                  type = lib.types.str;
+                  description = "The Hindsight bank this gateway recalls from and retains to.";
+                };
+                freeformType = lib.types.attrsOf lib.types.anything;
+              };
+              description = "Hindsight plugin settings on top of the shared ones.";
             };
             extraSqliteBackups = lib.mkOption {
               type = lib.types.listOf lib.types.str;
