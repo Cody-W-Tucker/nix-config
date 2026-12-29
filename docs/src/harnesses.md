@@ -47,8 +47,8 @@ flowchart LR
 | Review | No Mistakes runs a separate review agent, tests, lint and docs before it pushes a pull request. The local diff viewer `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
 | Project tools | The `project` CLI scaffolds projects, and Baku renders video for them on the NAS GPU. | [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
 | Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
-| Board | All five harnesses share one board identity and token. A task records the harness, host and session that asked. Recurring friction goes quietly, without a ping. | [board.nix](../../modules/ai/harness/board.nix) |
-| Inbox | Agents no longer have an inbox skill. The command still posts to Discord for board pings, a board outage fallback, and escalation scripts; you can post too. | [inbox.nix](../../modules/ai/harness/inbox.nix) |
+| Board | All five harnesses share one board identity and token. A task records the harness, host and session that asked. Recurring friction goes quietly, without a ping. Scripts can set `BOARD_SESSION` and list a session's tasks. | [board.nix](../../modules/ai/harness/board.nix) |
+| Inbox | Agents no longer have an inbox skill. The command still posts to Discord for board pings and a board outage fallback; you can post too. | [inbox.nix](../../modules/ai/harness/inbox.nix) |
 
 ## Shared tools
 
@@ -72,9 +72,9 @@ Work kept by deja can be picked up from any harness.
 
 A question that needs you leaves the session and waits on Msgboard, so you can answer it without reading the session.
 
-- **What comes out:** a task you answer or dismiss in the browser; the answer returns to the waiting session.
+- **What comes out:** a task you answer or dismiss in the browser; the answer returns to the asking session. A long-running service acting for a session can list its tasks and collect answers when they arrive.
 - **Who uses it:** all five harnesses, with one shared token; each task names the harness, host and session that asked.
-- **What it relies on:** Msgboard on the NAS. If the board cannot take a task, the full question goes to Discord instead and the command fails.
+- **What it relies on:** Msgboard on the NAS. If the board cannot take a non-quiet task, the full question goes to Discord instead and the command exits 4, distinct from other failures; a quiet task just fails.
 - **What you can change:** whether a report pings you: recurring-friction tasks are quiet, questions ping with a link to the task.
 
 ## Gaps
