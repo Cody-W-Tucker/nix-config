@@ -90,12 +90,6 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
   while read -r alert; do
     problem=$(directory_for "$(jq -c .labels <<<"$alert")")
     if [ ! -d "$problem" ]; then
-      if [ -e "$problem.left-to-cody" ] && older_than_a_day "$problem.left-to-cody"; then
-        if [ ! -s "$problem.left-to-cody" ] ||
-          board_as escalation "done" "$(cat "$problem.left-to-cody")"; then
-          rm -f -- "$problem.left-to-cody"
-        fi
-      fi
       mkdir "$problem"
     fi
     if [ -e "$problem/handed-to-agent" ]; then
@@ -108,6 +102,13 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
       headline=$STILL_BROKEN
     elif used_up_agent_tries "$problem"; then
       record=$problem.left-to-cody
+      if [ -e "$record" ] && older_than_a_day "$record"; then
+        if [ ! -s "$record" ] ||
+          board_as escalation "done" "$(cat "$record")"; then
+          rm -f -- "$record"
+        fi
+        continue
+      fi
       if { [ -e "$record" ] && ! older_than_a_day "$record"; } ||
         question_waiting "$session"; then
         continue
