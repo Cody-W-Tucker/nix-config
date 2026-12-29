@@ -1,13 +1,15 @@
 # Hermes on the NAS
 
-`hermes.nix` owns what every gateway shares: the pinned module and package, settings, API and browser environment, Hindsight, nginx and backups. `hermes-desktop.nix` owns the app on beast. `hermes-cody.nix` and `hermes-jordan.nix` hold only what differs for that person; when both need a thing, add it to `hermes.nix` once. Cody's gateway is upstream's `services.hermes-agent`, described to the shared code by `codyos.hermes.main`; do not move it to `codyos.hermes.instances`, because every feature module contributes to `services.hermes-agent`. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets and env lines) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `karakeep.nix`, `mealie.nix`, `miniflux.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
+Read `cody/hermes-cody.nix` or `jordan/hermes-jordan.nix` first: each says what that person's Hermes gets. What both share is written once in `_gateway.nix`, and `_package.nix` builds the package.
 
+- Upstream's module runs one gateway, so Cody's is `services.hermes-agent` and Jordan's is `services.hermes-jordan`, declared in `jordan/second-gateway.nix` from upstream's own helpers. Its activation script and systemd unit do for Jordan what upstream's module does for Cody. Do not move Cody's there: every feature module contributes to `services.hermes-agent`.
+- A feature that connects a service to Hermes (an MCP server, plugin, skill, helper or secret) adds itself to `den.aspects.hermes-cody` from its own file, such as `mealie.nix` or `deja.nix`.
+- A plugin in `extraPlugins` is enabled by its derivation name, so name the derivation after the plugin.
 - Keep procedures and environment facts in skills. Reserve SOUL for personality, role and identity.
 - `deja.nix` and `qmd.nix` bridge deja and QMD as Cody without mounting his home into Hermes.
 - `miniflux.nix` owns feed access and the `reading` skill.
 - `actual-budget.nix` runs `actual` via `npx` at the loopback server's version. Keep its password and sync ID in `hermes-budget-env`.
-- Hermes installs and owns specialist profiles from `prompts/bots/<name>/`, including SOUL and skills. Profiles share the `hermes` user and cannot isolate people or secrets. Use Nix for a separate system user when a bot runs unattended, has terminal, file or browser access, or belongs to another person. `modules/ai/hermes/hermes-jordan.nix` is that case: a second gateway under its own user that reuses this package and the upstream `moduleCommon.nix` helpers and keeps its own SOPS env and Hindsight bank.
-
+- Hermes installs and owns specialist profiles from `prompts/bots/<name>/`, including SOUL and skills. Profiles share the `hermes` user and cannot isolate people or secrets. Use Nix for a separate system user when a bot runs unattended, has terminal, file or browser access, or belongs to another person. Jordan's Hermes is that case.
 - The gateway (`hermes-agent`) is the only Hermes process for Cody. It serves the Webapp
   on 9119 for Desktop and browsers. Do not bring back a Home Manager gateway, `backend.mode` or a
   `hermes dashboard` unit: each is a second copy of Hermes that runs its own
@@ -19,9 +21,9 @@
   something this repository provides (a port, path, plugin, peer or local service) or is a
   safety or privacy choice to restore on every switch. Leave models, delegation, toolsets,
   tool search, display, voice, compression and limits to Hermes: a declared key undoes the
-  person's own change at the next switch. Settings for both people go in `defaultSettings`
-  in `hermes.nix`.
-- `hermes-cody.nix` builds the SOUL from the `prompts` input's
+  person's own change at the next switch. Settings for both people go in
+  `_gateway.nix`.
+- `cody/persona.nix` builds the SOUL from the `prompts` input's
   `soul` between a Hermes prefix and suffix, and links it
   into `${hermesHome}/SOUL.md` before startup; do not also install `SOUL.md`
   via `hermesHomeFiles`. It also ships that input's persona skills as the
@@ -54,8 +56,7 @@
 - Upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
   `workingDirectory`, which pins media delivery, backups, and the workspace path taught to skills.
-  `plugins.enabled` is an allowlist: an installed plugin missing from it is
-  dead weight. Removing a key from `settings` does not remove it from the live
+  Removing a key from `settings` does not remove it from the live
   `config.yaml`.
 
 Check Den routing and merged settings before debugging the live service.
