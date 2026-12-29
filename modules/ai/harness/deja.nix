@@ -43,6 +43,10 @@
           ];
         };
 
+        xdg.configFile."deja/exclude".text = ''
+          harness:claude
+        '';
+
         codyos.harness.skills.deja-search = "${deja.src}/skills/deja-search";
 
         programs.mcp.servers.deja.command = lib.getExe dejaMcp;
