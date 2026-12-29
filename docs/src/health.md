@@ -1,6 +1,6 @@
 # Health
 
-Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs and outbound records in one place. A timer on the NAS turns firing rules into an agent session and one Discord Inbox message.
+Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs and outbound records in one place. A timer on the NAS leaves prompts for Pi repair sessions; only repairs needing you become board tasks.
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,8 @@ flowchart LR
     grafana["Grafana"]
     rules["Alert rules<br/>system · hardware · backups"]
     escalate["NAS escalation timer"]
-    agent["OpenCode session"]
+    repair["Pi repair sessions<br/>on the NAS"]
+    board["Message board tasks"]
     inbox["Discord Inbox"]
     rt["runtime-truth on both hosts<br/>switch gate · failed marker · beast app notice"]
 
@@ -29,9 +30,10 @@ flowchart LR
     stores -->|"queried by Grafana"| grafana
     stores -->|"evaluated by Prometheus"| rules
     rules -->|"fires alerts into"| escalate
-    escalate -->|"starts or continues"| agent
-    agent -->|"session link posted to"| inbox
-    escalate -->|"one message posted to"| inbox
+    escalate -->|"leaves a prompt for"| repair
+    repair -->|"asks on a board task when<br/>it needs you or cannot run"| board
+    board -->|"your answer or dismissal<br/>of a question returns to"| repair
+    board -->|"when the board is down, the<br/>question goes to Discord instead"| inbox
     rt -->|"notifies open apps on"| beast
     rt -->|"stops bad switches on"| beast
     rt -->|"stops bad switches on"| nas
@@ -43,7 +45,7 @@ flowchart LR
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
 | Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
 | Alert rules | Hardware and system rules live next to escalation; backup alerts watch failed runs, skipped exports, stale snapshots and missing backup metrics. | [host-problems.nix](../../modules/system/monitoring/host-problems.nix), [backups.nix](../../modules/system/backups/backups.nix) |
-| Escalation | A NAS timer reads firing alerts every five minutes, starts or continues one agent session per host, and posts one Discord Inbox message per problem per day. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Escalation | A NAS timer reads firing alerts every five minutes and leaves prompts for Pi sessions; you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
 ## Coverage
@@ -65,12 +67,12 @@ Every new outbound connection is recorded in passing, so you can see which progr
 
 ## Who hears about it
 
-An alert reaches you only through Discord Inbox, after the agent has had its chance.
+You hear about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders.
 
-- **What goes in:** firing rules for failed services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS.
-- **What comes out:** an agent session per host and an Inbox message with its link. Recurring problems go to you after three tries; recovered problems clear.
-- **Who uses it:** you and the agent working in `/etc/nixos`.
-- **What it relies on:** OpenCode Web, Prometheus and the NAS timer. If the whole NAS stops, nothing sends the warning.
+- **What goes in:** firing rules for failed services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
+- **What comes out:** nothing when Pi starts or fixes a problem alone. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
+- **Who uses it:** you, answering on the board; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
+- **What it relies on:** the board, with Discord as fallback when the board cannot take one; a cannot-run prompt is dropped, not retried. Quiet nightly tasks never ping or hold back reminders. Recovery closes only a still-broken reminder; a keeps-coming-back task outlives recovery, closing only if it returns after its record expires a day later. If the NAS stops, nothing sends the warning.
 
 ## Runtime truth
 

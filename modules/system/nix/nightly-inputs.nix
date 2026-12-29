@@ -26,7 +26,16 @@
 
             unfinished=$(git for-each-ref --format='%(refname:short)' "refs/heads/$prefix*")
             if [ -n "$unfinished" ]; then
-              inbox "Skipped tonight's flake update: $unfinished is still unfinished. Finish or remove it to resume updates."
+              export BOARD_SESSION="nightly-inputs-$scope" BOARD_FROM=nightly-inputs
+              if asked=$(board asked) &&
+                [ -z "$(jq -c 'select(.state == "open")' <<<"$asked")" ]; then
+                first=$(printf '%s' "$unfinished" | head -n 1)
+                title=$(printf 'Finish or remove %s?' "$first" | cut -c1-180)
+                sent=0
+                task=$(board ask "$title" \
+                  <<<"Tonight's update of $scope flake inputs was skipped because that branch is still unfinished. Updates resume once it is gone. No agent reads answers to this one. Skipped on $(date '+%B %-d').") || sent=$?
+                [ -n "$task" ] || [ "$sent" = 4 ]
+              fi
               exit 0
             fi
 

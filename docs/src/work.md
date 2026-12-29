@@ -109,7 +109,7 @@ Uptime Kuma messages you on Discord when a customer site goes down.
 
 Msgboard holds channels, threads and tasks at board.homehub.tv.
 
-- **What comes out:** your answers on board tasks, sent back to the waiting agent session.
+- **What comes out:** your answers on board tasks, sent back to the asking agent session, except script tasks whose answers start no agent.
 - **Who uses it:** you, in the browser; all five coding harnesses, through one shared agent token.
 - **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.
 

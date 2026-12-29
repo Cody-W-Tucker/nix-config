@@ -1,41 +1,20 @@
-retry() {
-  local attempt
-  for attempt in 1 2 3 4 5; do
-    "$@" && return 0
-    [ "$attempt" = 5 ] || sleep 30
-  done
-  return 1
+new_session() {
+  echo "ses_escalate_$(date +%s%N)"
 }
 
-link() {
-  echo "$OPENCODE_URL/server/$(printf %s "$OPENCODE_URL" | basenc --base64url -w0 | tr -d =)/session/$1"
+board_as() {
+  BOARD_SESSION=$1 BOARD_FROM=escalation board "${@:2}"
 }
 
-bold_first_sentence() {
-  local first=${1%%. *}
-  printf '**%s**%s' "$first" "${1#"$first"}"
-}
-
-new_id() {
-  echo "$1_escalate_$(date +%s%N)"
-}
-
-create_session_once() {
-  local session=$1 title=$2 directory=$3
-  jq -n --arg id "$session" --arg title "$title" --arg directory "$directory" \
-    '{$id, $title, location: {$directory}}' |
-    xargs -0 opencode-web-api api session.create --data >/dev/null
-}
-
-send_prompt_once() {
-  local session=$1 message=$2 text=$3
-  jq -n --arg id "$message" --arg text "$text" '{$id, $text, resume: true}' |
-    xargs -0 opencode-web-api api session.prompt --param "sessionID=$session" --data >/dev/null
-}
-
-hand_over() {
-  local session=$1 title=$2 directory=$3 prompt=$4 message
-  message=$(new_id msg)
-  retry create_session_once "$session" "$title" "$directory" &&
-    retry send_prompt_once "$session" "$message" "$prompt"
+tell_agent() {
+  local session=$REPAIR_DIR/$1 draft
+  mkdir -p "$session"
+  (
+    exec 8>>"$session.lock"
+    flock 8
+    mkdir -p "$session"
+    draft=$(mktemp "$session/draft-XXXXXX")
+    printf '%s\n' "$2" >"$draft"
+    mv "$draft" "$session/prompt-$(date +%s%N)"
+  )
 }

@@ -4,6 +4,7 @@ usage:
   board ask [--quiet] [--option <label>]... <title> <<<"<details>"   print the new task's number
   board wait <task>                                                  exit when Cody answers or dismisses it
   board done <task>                                                  close a task that no longer needs Cody
+  board asked                                                        print this session's tasks, one JSON object per line
   board post [--reply-to <message>] <channel> <<<"<text>"            print the new message's number
   board listen [--after <cursor>] <channel>                          exit when someone else posts
 USAGE
@@ -16,6 +17,7 @@ die() {
 }
 
 refused=3
+only_discord=4
 
 api() {
   local method=$1 path=$2 response code
@@ -85,16 +87,17 @@ ask() {
   input=$(cat)
   nonblank "$input"
   details="$input"$'\n\n'"— $from"
-  key="$session-$(printf '%s\0' "$title" "$details" "${options[@]}" | sha256sum | cut -c1-12)"
+  key="$session-${quiet:+quiet-}$(printf '%s\0' "$title" "$details" "${options[@]}" | sha256sum | cut -c1-12)"
 
   if ! task=$(jq -n --arg title "$title" --arg description "$details" \
     '{$title, $description, notify: false,
       options: [$ARGS.positional | to_entries[] | {id: "option-\(.key)", label: .value}]}' \
     --args -- "${options[@]}" |
     api PUT "/tasks/items/by-key/$key" --retry 3 --retry-connrefused --data-binary @-); then
-    [ -n "$quiet" ] || printf '**%s**\n%s\n' "$title" "$details" | inbox >&2 || die "neither the board nor Discord could be reached"
-    [ -n "$quiet" ] || die "the task was not created, so there is nothing to wait for; Cody was sent the question in Discord instead"
-    die "the task was not created"
+    [ -z "$quiet" ] || die "the task was not created"
+    printf '**%s**\n%s\n' "$title" "$details" | inbox >&2 || die "neither the board nor Discord could be reached"
+    echo "board: the task was not created, so there is nothing to wait for; Cody was sent the question in Discord instead" >&2
+    exit "$only_discord"
   fi
 
   id=$(jq -r .id <<<"$task")
@@ -116,6 +119,11 @@ wait_for_answer() {
     sleep 10
   done
   exit 1
+}
+
+asked() {
+  api GET "/tasks?archived=true" | jq -c --arg prefix "$session-" '.items[] | select(.key | startswith($prefix)) |
+    {id, title, state, closed_reason, quiet: (.key | startswith($prefix + "quiet-")), answer: .answer.body}'
 }
 
 close_task() {
@@ -169,7 +177,7 @@ listen() {
   exit 1
 }
 
-session=${PI_SESSION_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-${ANTIGRAVITY_CONVERSATION_ID:-}}}}}}
+session=${BOARD_SESSION:-${PI_SESSION_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-${ANTIGRAVITY_CONVERSATION_ID:-}}}}}}}
 [ -n "$session" ] || session="run-$$-$(date +%s%N)"
 from="${BOARD_FROM:-agent} on $(uname -n), session $session"
 
@@ -179,6 +187,7 @@ case $command in
   ask) ask "$@" ;;
   wait) wait_for_answer "$@" ;;
   done) close_task "$@" ;;
+  asked) asked ;;
   post) post "$@" ;;
   listen) listen "$@" ;;
   *) usage ;;

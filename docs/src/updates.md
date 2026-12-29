@@ -15,7 +15,7 @@ flowchart LR
     upgrade["NAS auto-upgrade"]
     health["Upgrade health check<br/>rolls back if broken"]
     repair["Repair session"]
-    inbox["Discord Inbox"]
+    board["Message board"]
     secrets["nixos-secrets repo"]
 
     pr -->|"merges"| main
@@ -32,17 +32,18 @@ flowchart LR
     upgrade -->|"starts"| health
     health -->|"rolls back broken services on"| nas
     health -->|"broken or rolled back opens"| repair
-    repair -->|"posts session link to"| inbox
+    inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
+    repair -->|"opens a quiet board task<br/>and closes it once fixed"| board
     secrets -->|"pinned by flake.lock in"| main
 ```
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/system/nix/nix.nix), [update package](../../packages/update/package.nix) |
-| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
+| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
 | Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
 | NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
-| Repair sessions | Failed input updates and broken NAS switches open an agent session and post its link to Inbox. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix), [host-problems.nix](../../modules/system/monitoring/host-problems.nix) |
+| Repair sessions | Failed input updates and broken NAS switches leave a prompt for a Pi service on the NAS, which works quietly and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix), [host-problems.nix](../../modules/system/monitoring/host-problems.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
 | Stated needs and workarounds | Features state what they give you; workarounds carry a probe, review date and flake check. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
@@ -52,7 +53,7 @@ flowchart LR
 Inputs move on their own so both machines stay current.
 
 - **What goes in:** your own project inputs, then upstream inputs and package pins.
-- **What comes out:** one validated pull request, merged when checks pass. Failure opens a repair session; its branch blocks the next run and reminds you.
+- **What comes out:** one validated pull request, merged when checks pass. Failure opens a repair session. A still-unfinished branch blocks the next run and posts one board task, not repeated while it is open.
 - **What it relies on:** the pipeline and host build.
 - **What you can change:** which inputs count as your own, by owner in the lock file.
 
@@ -67,12 +68,12 @@ A broken switch returns the NAS to the previous generation.
 
 ## Repair sessions and escalation
 
-Unattended failures end in an agent session and one link.
+Unattended nightly failures are repaired quietly by Pi on the NAS.
 
-- **What goes in:** failed input updates, broken NAS upgrades, and firing host alerts polled every five minutes.
-- **What comes out:** an OpenCode session and Inbox link; a returning problem goes to you after three agent tries.
-- **What it relies on:** OpenCode Web and Inbox; with no agent reachable, the message says it needs you.
-- **What you can change:** the hardware rules; recovered problems clear so they escalate again.
+- **What goes in:** failed input updates and broken NAS switches, left as prompt files for the long-running Pi service.
+- **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead; a cannot-run task's answer starts no agent.
+- **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
+- **What it relies on:** the Pi service on the NAS not being restarted by a switch; a new version starts when it next exits idle.
 
 ## Secrets and new machines
 

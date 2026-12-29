@@ -1,13 +1,11 @@
-if [ $# -ne 3 ]; then
-  echo "usage: escalate <directory> <message> <instructions>" >&2
+if [ $# -ne 2 ]; then
+  echo "usage: escalate <message> <instructions>" >&2
   exit 2
 fi
-session=$(new_id ses)
-status=0
-outcome="$AGENT_WORKING $(link "$session")"
-hand_over "$session" "${2%%. *}" "$1" "$2"$'\n\n'"$3" || {
-  status=1
-  outcome=$NO_AGENT
-}
-retry inbox "$(bold_first_sentence "$2")"$'\n'"$outcome"
-exit "$status"
+session=$(new_session)
+instructions=$2
+title=${1%%. *}
+if task=$(board_as "$session" ask --quiet "${title:0:180}" <<<"$1"$'\n\n'"An agent is working on this and closes it once it is fixed."); then
+  instructions+=$'\n'"Once it is fixed, run: board done $task"
+fi
+tell_agent "$session" "$1"$'\n\n'"$instructions"
