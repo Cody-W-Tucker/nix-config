@@ -141,7 +141,7 @@
             hindsight = lib.mkOption {
               type = lib.types.submodule {
                 options.bank_id = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nonEmptyStr;
                   description = "The Hindsight bank this gateway recalls from and retains to.";
                 };
                 freeformType = lib.types.attrsOf lib.types.anything;
@@ -223,7 +223,7 @@
                   extraPackages = sharedPackages ++ inst.extraPackages;
                   environment = gatewayEnvironment inst // inst.environment;
                   inherit (inst) extraPlugins mcpServers environmentFiles;
-                  hermesHomeFiles = gatewayHomeFiles inst // inst.hermesHomeFiles;
+                  hermesHomeFiles = inst.hermesHomeFiles // gatewayHomeFiles inst;
                   settings = lib.recursiveUpdate (gatewaySettings inst) inst.settings;
                 }
                 (
