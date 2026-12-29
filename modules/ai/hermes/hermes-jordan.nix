@@ -1,8 +1,4 @@
-{
-  den,
-  inputs,
-  ...
-}:
+{ den, ... }:
 {
   den.aspects.agents.includes = [ den.aspects.hermes-jordan ];
 
@@ -27,7 +23,6 @@
         mine = config.services.hermes-agent;
         user = "hermes-jordan";
         endpoint = import ./_hermes-cody-endpoint.nix;
-        llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
         fromMine = names: lib.filter (p: lib.elem (lib.getName p) names);
         skills = pkgs.linkFarm "hermes-jordan-skills" {
           "household/household" = pkgs.writeTextDir "SKILL.md" ''
@@ -72,24 +67,15 @@
           description = "Hermes Agent Gateway for Jordan";
           subdomain = user;
           webappPort = 9120;
-          hindsightBank = "jordan";
-          extraPackages = [
-            pkgs.curl
-            pkgs.jq
-            pkgs.chromium
-            llmAgents.agent-browser
-          ]
-          ++ fromMine [ "actual" ] mine.extraPackages;
+          apiPort = endpoint.jordanApiPort;
+          hindsight.bank_id = "jordan";
+          extraPackages = fromMine [ "actual" ] mine.extraPackages;
           extraPlugins = fromMine [ "homeassistant" ] mine.extraPlugins;
           mcpServers.paperless = mine.mcpServers.paperless;
           environment = {
-            API_SERVER_ENABLED = "true";
-            API_SERVER_HOST = "127.0.0.1";
-            API_SERVER_PORT = toString endpoint.jordanApiPort;
             HASS_URL = "http://127.0.0.1:8123";
             MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
             inherit (mine.environment) ACTUAL_SERVER_URL FIRECRAWL_API_URL;
-            AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
           };
           environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
           settings = {

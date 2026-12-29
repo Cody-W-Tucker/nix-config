@@ -21,7 +21,9 @@
       inherit (config.codyos.site) domain;
       common = import "${inputs.hermes-agent}/nix/moduleCommon.nix" { inherit lib; };
       mine = config.services.hermes-agent;
-      llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      inherit (pkgs.stdenv.hostPlatform) system;
+      llmAgents = inputs.llm-agents.packages.${system};
+      patchelf = import ./_patchelf.nix { inherit inputs pkgs; };
 
       localEndpoint = {
         base_url = "http://127.0.0.1:8081/v1";
@@ -70,7 +72,51 @@
         cp -R ${llmAgents.hindsight.src}/hindsight-integrations/hermes "$out"
       '';
 
-      instanceModule =
+      sharedPackages = [
+        pkgs.curl
+        pkgs.jq
+        pkgs.chromium
+        llmAgents.agent-browser
+      ];
+      sqliteBackups = [
+        "state.db"
+        "kanban.db"
+        "projects.db"
+        "cron/executions.db"
+      ];
+      hermesHome = gateway: "${gateway.stateDir}/.hermes";
+      workspace = gateway: "${gateway.stateDir}/workspace";
+      publicHost = gateway: "${gateway.subdomain}.${domain}";
+      gatewaySettings =
+        gateway:
+        lib.recursiveUpdate defaultSettings {
+          webapp = {
+            port = gateway.webappPort;
+            public_url = "https://${publicHost gateway}";
+          };
+        };
+      gatewayEnvironment = gateway: {
+        API_SERVER_ENABLED = "true";
+        API_SERVER_HOST = "127.0.0.1";
+        API_SERVER_PORT = toString gateway.apiPort;
+        AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
+      };
+      gatewayHomeFiles = gateway: {
+        "hindsight/config.json" = builtins.toJSON (
+          {
+            mode = "local_external";
+            api_url = "http://127.0.0.1:8888";
+            auto_retain = true;
+            retain_every_n_turns = 5;
+            auto_recall = true;
+            memory_mode = "hybrid";
+          }
+          // gateway.hindsight
+        );
+      };
+      linkHindsight = gateway: "ln -sfn ${hindsightPlugin} ${hermesHome gateway}/plugins/hindsight";
+
+      gatewayModule =
         { name, config, ... }:
         {
           options = {
@@ -82,10 +128,6 @@
               type = lib.types.str;
               default = "/var/lib/${config.user}";
             };
-            description = lib.mkOption {
-              type = lib.types.str;
-              default = "Hermes Agent Gateway (${name})";
-            };
             subdomain = lib.mkOption {
               type = lib.types.str;
               default = name;
@@ -93,8 +135,27 @@
             webappPort = lib.mkOption {
               type = lib.types.port;
             };
-            hindsightBank = lib.mkOption {
+            apiPort = lib.mkOption {
+              type = lib.types.port;
+            };
+            hindsight = lib.mkOption {
+              type = lib.types.attrsOf lib.types.anything;
+              description = "Hindsight plugin settings on top of the shared ones; `bank_id` is required.";
+            };
+            extraSqliteBackups = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+            };
+          };
+        };
+
+      instanceModule =
+        { name, ... }:
+        {
+          options = {
+            description = lib.mkOption {
               type = lib.types.str;
+              default = "Hermes Agent Gateway (${name})";
             };
             extraPackages = lib.mkOption {
               type = lib.types.listOf lib.types.package;
@@ -131,15 +192,6 @@
                 mine.stateDir
               ];
             };
-            sqliteBackups = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [
-                "state.db"
-                "kanban.db"
-                "projects.db"
-                "cron/executions.db"
-              ];
-            };
           };
         };
 
@@ -147,14 +199,6 @@
         name: inst:
         let
           inherit (inst) user stateDir;
-          hermesHome = "${stateDir}/.hermes";
-          publicUrl = "https://${inst.subdomain}.${domain}";
-          instanceDefaults = lib.recursiveUpdate defaultSettings {
-            webapp = {
-              port = inst.webappPort;
-              public_url = publicUrl;
-            };
-          };
           cfg =
             (lib.evalModules {
               modules = [
@@ -162,34 +206,19 @@
                   options = common.sharedOptions {
                     defaultPackage = mine.package;
                     defaultPackageText = "config.services.hermes-agent.package";
-                    defaultWorkingDirectory = "${stateDir}/workspace";
-                    defaultWorkingDirectoryText = "${stateDir}/workspace";
+                    defaultWorkingDirectory = workspace inst;
+                    defaultWorkingDirectoryText = workspace inst;
                   };
                 }
                 {
                   enable = true;
                   package = common.effectivePackage mine;
-                  workingDirectory = "${stateDir}/workspace";
-                  inherit (inst)
-                    extraPackages
-                    extraPlugins
-                    mcpServers
-                    environment
-                    environmentFiles
-                    ;
-                  hermesHomeFiles = {
-                    "hindsight/config.json" = builtins.toJSON {
-                      mode = "local_external";
-                      api_url = "http://127.0.0.1:8888";
-                      bank_id = inst.hindsightBank;
-                      auto_retain = true;
-                      retain_every_n_turns = 5;
-                      auto_recall = true;
-                      memory_mode = "hybrid";
-                    };
-                  }
-                  // inst.hermesHomeFiles;
-                  settings = lib.recursiveUpdate instanceDefaults inst.settings;
+                  workingDirectory = workspace inst;
+                  extraPackages = sharedPackages ++ inst.extraPackages;
+                  environment = gatewayEnvironment inst // inst.environment;
+                  inherit (inst) extraPlugins mcpServers environmentFiles;
+                  hermesHomeFiles = gatewayHomeFiles inst // inst.hermesHomeFiles;
+                  settings = lib.recursiveUpdate (gatewaySettings inst) inst.settings;
                 }
                 (
                   { config, ... }:
@@ -206,35 +235,70 @@
             inst
             user
             stateDir
-            hermesHome
             cfg
             ;
+          hermesHome = hermesHome inst;
           package = common.effectivePackage cfg;
           asUser = "${pkgs.util-linux}/bin/setpriv --reuid=${user} --regid=${user} --init-groups ${pkgs.coreutils}/bin/env -C / ";
         };
 
       evaluated = lib.mapAttrs evalInstance config.codyos.hermes.instances;
       instList = lib.attrValues evaluated;
+      inherit (config.codyos.hermes) main;
+      gateways = [ main ] ++ map (e: e.inst) instList;
     in
     {
-      options.codyos.hermes = {
-        defaultSettings = lib.mkOption {
-          type = lib.types.attrsOf lib.types.anything;
-          readOnly = true;
-          default = defaultSettings;
+      imports = [ inputs.hermes-agent.nixosModules.default ];
+
+      options.codyos = {
+        hermes = {
+          main = lib.mkOption {
+            type = lib.types.submodule gatewayModule;
+            description = "Cody's gateway, which runs from upstream's services.hermes-agent.";
+          };
+          instances = lib.mkOption {
+            type = lib.types.attrsOf (
+              lib.types.submodule {
+                imports = [
+                  gatewayModule
+                  instanceModule
+                ];
+              }
+            );
+            default = { };
+            description = "Further gateways, each under its own system user.";
+          };
         };
-        hindsightPlugin = lib.mkOption {
-          type = lib.types.package;
-          readOnly = true;
-          default = hindsightPlugin;
-        };
-        instances = lib.mkOption {
-          type = lib.types.attrsOf (lib.types.submodule instanceModule);
-          default = { };
+        hermes-agent = {
+          extraPythonPackages = lib.mkOption {
+            type = lib.types.listOf lib.types.package;
+            default = [ ];
+            description = "Python packages added to the Hermes venv through services.hermes-agent.package, so every consumer shares one package evaluation.";
+          };
+          inaccessiblePaths = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            readOnly = true;
+            default = [
+              "/home"
+              "/root"
+              "-/mnt/backup/backups"
+              "-/mnt/appdata"
+              "-/run/tailscale"
+              "-/run/nscd"
+              "-/run/ssh-unix-local"
+              "-/run/postgresql"
+              "-/run/docker.sock"
+            ];
+            description = "Paths every Hermes unit hides with InaccessiblePaths.";
+          };
         };
       };
 
-      config = lib.mkIf (instList != [ ]) {
+      config = {
+        playbook.workarounds.hermes-patchelf = patchelf.workaround // {
+          breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
+        };
+
         users.groups = lib.mapAttrs' (_: e: lib.nameValuePair e.user { }) evaluated;
 
         users.users = lib.mapAttrs' (
@@ -283,94 +347,134 @@
           )
         ) evaluated;
 
-        systemd.services = lib.mapAttrs (_: e: {
-          inherit (e.inst) description;
-          wantedBy = [ "multi-user.target" ];
-          after = [
-            "network-online.target"
-            "nftables.service"
-            "linger-users.service"
-          ];
-          wants = [
-            "network-online.target"
-            "linger-users.service"
-          ];
-          requires = [ "nftables.service" ];
-          environment = {
-            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-          }
-          // common.processEnvironment { inherit (e) hermesHome; };
-          path = common.processPath {
-            inherit pkgs;
-            inherit (e) cfg;
-          };
-          preStart = ''
-            ln -sfn ${hindsightPlugin} ${e.hermesHome}/plugins/hindsight
-            for _ in $(seq 1 50); do
-              [ -S "/run/user/$(id -u)/bus" ] && break
-              sleep 0.2
-            done
-          '';
-          serviceConfig = {
-            User = e.user;
-            Group = e.user;
-            WorkingDirectory = e.cfg.workingDirectory;
-            ExecStart = lib.escapeShellArgs [
-              "${e.package}/bin/hermes"
-              "gateway"
+        systemd.services =
+          lib.mapAttrs (_: e: {
+            inherit (e.inst) description;
+            wantedBy = [ "multi-user.target" ];
+            after = [
+              "network-online.target"
+              "nftables.service"
+              "linger-users.service"
             ];
-            Restart = "always";
-            RestartSec = 5;
-            TimeoutStopSec = 210;
-            UMask = "0077";
-            NoNewPrivileges = true;
-            ProtectSystem = "strict";
-            PrivateTmp = true;
-            ReadWritePaths = [ e.stateDir ];
-            InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
+            wants = [
+              "network-online.target"
+              "linger-users.service"
+            ];
+            requires = [ "nftables.service" ];
+            environment = {
+              LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+            }
+            // common.processEnvironment { inherit (e) hermesHome; };
+            path = common.processPath {
+              inherit pkgs;
+              inherit (e) cfg;
+            };
+            preStart = ''
+              ${linkHindsight e.inst}
+              for _ in $(seq 1 50); do
+                [ -S "/run/user/$(id -u)/bus" ] && break
+                sleep 0.2
+              done
+            '';
+            serviceConfig = {
+              User = e.user;
+              Group = e.user;
+              WorkingDirectory = e.cfg.workingDirectory;
+              ExecStart = lib.escapeShellArgs [
+                "${e.package}/bin/hermes"
+                "gateway"
+              ];
+              Restart = "always";
+              RestartSec = 5;
+              TimeoutStopSec = 210;
+              UMask = "0077";
+              NoNewPrivileges = true;
+              ProtectSystem = "strict";
+              PrivateTmp = true;
+              ReadWritePaths = [ e.stateDir ];
+              InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
+            };
+          }) evaluated
+          // {
+            hermes-agent = {
+              after = [ "nftables.service" ];
+              requires = [ "nftables.service" ];
+              preStart = linkHindsight main;
+              serviceConfig = {
+                TimeoutStopSec = 210;
+                InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths;
+              };
+            };
           };
-        }) evaluated;
 
-        codyos.hermes-agent.egressUsers = map (e: e.user) instList;
+        codyos.hermes.main = { inherit (mine) user stateDir; };
+        codyos.hermes-agent.egressUsers = map (gateway: gateway.user) gateways;
 
         services = {
+          hermes-agent = {
+            enable = true;
+            package = inputs.hermes-agent.packages.${system}.default.override {
+              version = (lib.importTOML "${inputs.hermes-agent}/pyproject.toml").project.version;
+              inherit (patchelf) pmPackages;
+              inherit (config.codyos.hermes-agent) extraPythonPackages;
+            };
+            settings = gatewaySettings main;
+            environment = gatewayEnvironment main;
+            hermesHomeFiles = gatewayHomeFiles main;
+            extraPackages = sharedPackages;
+          };
+
           nginx.virtualHosts = lib.mkMerge (
             map (
-              e:
+              gateway:
               mkNginxVhost {
-                host = "${e.inst.subdomain}.${domain}";
-                port = e.inst.webappPort;
+                host = publicHost gateway;
+                port = gateway.webappPort;
                 proxyWebsockets = true;
               }
-            ) instList
+            ) gateways
           );
 
           restic.backups.nas-files = {
-            paths = lib.concatMap (e: [
-              e.hermesHome
-              e.cfg.workingDirectory
-            ]) instList;
+            paths = lib.concatMap (gateway: [
+              (hermesHome gateway)
+              (workspace gateway)
+            ]) gateways;
             exclude = lib.concatMap (
-              e:
-              map (suffix: "${e.hermesHome}/${suffix}") [
+              gateway:
+              map (suffix: "${hermesHome gateway}/${suffix}") [
                 "audio_cache"
                 "cache"
                 "**/*.db"
                 "**/*.db-wal"
                 "**/*.db-shm"
               ]
-            ) instList;
+            ) gateways;
           };
         };
 
-        nas.backups.sqlite = lib.concatMap (
-          e:
-          map (rel: {
-            name = e.user;
-            source = "${e.hermesHome}/${rel}";
-            filename = rel;
-          }) e.inst.sqliteBackups
-        ) instList;
+        nas.backups = {
+          sqlite = lib.concatMap (
+            gateway:
+            map (rel: {
+              name = gateway.user;
+              source = "${hermesHome gateway}/${rel}";
+              filename = rel;
+            }) (sqliteBackups ++ gateway.extraSqliteBackups)
+          ) gateways;
+          sqliteMatching = lib.concatMap (inst: [
+            {
+              name = inst.user;
+              directory = hermesHome inst;
+              pattern = "shared-state.db";
+            }
+            {
+              name = inst.user;
+              directory = "${hermesHome inst}/cron";
+              pattern = "notepad.db";
+            }
+          ]) (lib.attrValues config.codyos.hermes.instances);
+        };
       };
     };
 }
