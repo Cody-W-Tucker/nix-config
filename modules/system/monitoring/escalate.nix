@@ -31,7 +31,7 @@
           }
           // messages;
           messages = {
-            NO_AGENT = "Try again? No agent could work on this:";
+            NO_AGENT = "No agent could do this:";
             ANSWER_GOES_TO_AGENT = "Your answer goes to the agent that worked on this.";
             ONLY_DISCORD = "4";
             STILL_BROKEN = "Still broken:";
@@ -56,7 +56,6 @@
             inherit excludeShellChecks;
             runtimeEnv = runtimeEnv // {
               POLL_SECONDS = "15";
-              RETRY_SECONDS = "60";
             };
             runtimeInputs = runtimeInputs ++ [
               pkgs.findutils

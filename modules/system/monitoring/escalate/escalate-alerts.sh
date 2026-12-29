@@ -38,14 +38,9 @@ used_up_agent_tries() {
 }
 
 close_reminder() {
-  local left_to_cody="${1%/}.left-to-cody"
   if [ -s "$1/told-cody" ]; then
     board_as escalation "done" "$(cat "$1/told-cody")" || true
   fi
-  if [ -s "$left_to_cody" ]; then
-    board_as escalation "done" "$(cat "$left_to_cody")" || true
-  fi
-  rm -f -- "$left_to_cody"
 }
 
 forget_recovered_problems() {
@@ -93,7 +88,10 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
     problem=$(directory_for "$(jq -c .labels <<<"$alert")")
     if [ ! -d "$problem" ]; then
       if [ -e "$problem.left-to-cody" ] && older_than_a_day "$problem.left-to-cody"; then
-        close_reminder "$problem"
+        if [ -s "$problem.left-to-cody" ]; then
+          board_as escalation "done" "$(cat "$problem.left-to-cody")" || true
+        fi
+        rm -f -- "$problem.left-to-cody"
       fi
       mkdir "$problem"
     fi

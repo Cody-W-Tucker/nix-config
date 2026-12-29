@@ -12,5 +12,4 @@ tell_agent() {
   draft=$(mktemp "$session/draft-XXXXXX")
   printf '%s\n' "$2" >"$draft"
   mv "$draft" "$session/prompt-$(date +%s%N)"
-  rm -f "$session/gave-up"
 }
