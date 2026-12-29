@@ -1,6 +1,6 @@
 # Hermes on the NAS
 
-`hermes.nix` owns what every gateway shares: the pinned module and package, settings, API and browser environment, Hindsight, nginx and backups. `hermes-egress.nix` owns the egress policy and `hermes-desktop.nix` the app on beast. `hermes-cody.nix` and `hermes-jordan.nix` hold only what differs for that person; when both need a thing, add it to `hermes.nix` once. Cody's gateway is upstream's `services.hermes-agent`, described to the shared code by `codyos.hermes.main`; do not move it to `codyos.hermes.instances`, because every feature module contributes to `services.hermes-agent`. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets, env lines and loopback ports) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `karakeep.nix`, `mealie.nix`, `miniflux.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
+`hermes.nix` owns what every gateway shares: the pinned module and package, settings, API and browser environment, Hindsight, nginx and backups. `hermes-desktop.nix` owns the app on beast. `hermes-cody.nix` and `hermes-jordan.nix` hold only what differs for that person; when both need a thing, add it to `hermes.nix` once. Cody's gateway is upstream's `services.hermes-agent`, described to the shared code by `codyos.hermes.main`; do not move it to `codyos.hermes.instances`, because every feature module contributes to `services.hermes-agent`. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets and env lines) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `karakeep.nix`, `mealie.nix`, `miniflux.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
 
 - Keep procedures and environment facts in skills. Reserve SOUL for personality, role and identity.
 - `deja.nix` and `qmd.nix` bridge deja and QMD as Cody without mounting his home into Hermes.
@@ -37,8 +37,7 @@
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
 - Hermes is a trusted personal assistant. Its terminal runs on the host
   backend inside the gateway's systemd unit; do not add a per-tool sandbox.
-  The boundaries are its own system user, file permissions, the egress policy, and
-  the root-run Google token refresh that keeps the refresh token out of Hermes.
+  The boundaries are its own system user, file permissions and the root-run Google token refresh that keeps the refresh token out of Hermes.
   Do not add `InaccessiblePaths`: cron needs Hermes's user service manager, and
   `systemd-run --user` starts processes outside the unit. Close a path to Hermes
   with its file permissions instead.
@@ -49,9 +48,10 @@
 - Give Hermes an npm or Python tool through a version-pinned `npx`/`uvx`
   wrapper in `extraPackages`, not a package under `packages/`. Package it only
   when Cody asks for that.
-- Do not describe a service Hermes already sees as a tool, plugin or skill. Add a line to the
-  `homelab` skill in `hermes-cody.nix` only for one it reaches by URL or that needs a cue for when to use it.
-  Upstream replaces rather than merges lists in `settings`.
+- The `homelab` skill lists services from their Homepage cards. Describe a service on its card, not in the skill.
+- Back up only what Hermes cannot rebuild. Its tools, runtime, caches, logs and checkpoints stay out of Restic.
+- `TimeoutStopSec` matches what Hermes needs to let running scheduled jobs finish (`gateway/restart.py`); do not lower it.
+- Upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
   `workingDirectory`, which pins media delivery, backups, and the workspace path taught to skills.
   `plugins.enabled` is an allowlist: an installed plugin missing from it is

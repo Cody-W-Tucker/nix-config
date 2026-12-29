@@ -73,22 +73,16 @@
       let
         cfg = config.services.hermes-agent;
         owner = config.codyos.site.user;
-        endpoint = import ../hermes/_hermes-cody-endpoint.nix;
+        port = 8788;
         deja = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
       in
       {
-        services.hermes-agent.mcpServers.deja.url = "http://127.0.0.1:${toString endpoint.dejaPort}/mcp";
-
-        codyos.hermes-agent.localLoopbackPorts = [ endpoint.dejaPort ];
+        services.hermes-agent.mcpServers.deja.url = "http://127.0.0.1:${toString port}/mcp";
 
         systemd.services.hermes-deja-mcp = {
           description = "Read-only search over Cody's agent sessions, for Hermes";
           wantedBy = [ "multi-user.target" ];
-          after = [
-            "nftables.service"
-            "home-manager-${owner.name}.service"
-          ];
-          requires = [ "nftables.service" ];
+          after = [ "home-manager-${owner.name}.service" ];
           path = [ pkgs.sqlite ];
           environment.DEJA_POLICY_FILE = pkgs.writeText "hermes-deja-policy.json" (
             builtins.toJSON {
@@ -101,7 +95,7 @@
           serviceConfig = {
             User = owner.name;
             SupplementaryGroups = [ cfg.group ];
-            ExecStart = "${lib.getExe deja} mcp --context-search --http 127.0.0.1:${toString endpoint.dejaPort}";
+            ExecStart = "${lib.getExe deja} mcp --context-search --http 127.0.0.1:${toString port}";
             Restart = "on-failure";
             RestartSec = 10;
             NoNewPrivileges = true;

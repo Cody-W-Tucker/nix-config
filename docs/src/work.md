@@ -62,7 +62,7 @@ flowchart LR
 | Horae | Time and project tracking at time.homehub.tv; your Hermes and the coding agents read and log hours through its API. | [`modules/services/horae.nix`](../../modules/services/horae.nix) |
 | Excalidraw | Browser whiteboard at draw.homehub.tv; drawings stay in your browser. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
 | Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
-| CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
+| CRM | Headless contacts, deals and pipeline for Cody's Hermes. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
 | Msgboard | Message board at board.homehub.tv for channels, threads and tasks; you sign in with your own tokens, coding agents with one shared token. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
 ## Paperless
