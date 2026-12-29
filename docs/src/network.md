@@ -15,6 +15,7 @@ flowchart LR
     vault["Vaultwarden<br/>invited accounts"]
     remote["SSH and Fail2ban<br/>blocks repeat failures"]
     dev["dev-port<br/>temporary preview link"]
+    grok["Grok Bot device<br/>on the tailnet"]
     homepage["Homepage<br/>dashboard at homehub.tv"]
 
     person -->|"at home queries"| dns
@@ -22,6 +23,7 @@ flowchart LR
     person -->|"opens SSH on"| remote
     tailscale -->|"reaches NAS resolver"| dns
     tailscale -->|"reaches NAS front door"| nginx
+    grok -->|"reaches the board only, refused elsewhere"| nginx
     dns -->|"names homehub.tv for"| nginx
     nginx -->|"checks protected apps with"| auth
     auth -->|"allows signed-in requests to"| sso
@@ -29,7 +31,7 @@ flowchart LR
     auth -.->|"issues OIDC login for"| oidc
     nginx -->|"proxies to"| own
     nginx -->|"serves"| vault
-    nginx -->|"serves"| homepage
+    nginx -->|"serves homepage, and sends unknown names to it"| homepage
     dev -->|"adds a route to"| nginx
     vault -->|"failed logins blocked by"| remote
 ```
@@ -38,7 +40,7 @@ flowchart LR
 | --- | --- | --- |
 | Remote access | Both hosts run OpenSSH and Tailscale; repeated failed logins are blocked, and the NAS advertises the home LAN route. | [networking.nix](../../modules/system/networking.nix), [vaultwarden.nix](../../modules/services/vaultwarden.nix) |
 | DNS and ad-blocking | The NAS resolver serves home and tailnet, points `homehub.tv` at itself and blocks ad and malware domains. | [dns.nix](../../modules/system/dns.nix) |
-| Nginx and certificates | The NAS terminates TLS with one wildcard certificate and routes each `*.homehub.tv` name to its app. | [nginx.nix](../../modules/system/nginx.nix) |
+| Nginx and certificates | The NAS terminates TLS with one wildcard certificate and routes each configured `*.homehub.tv` name to its app. Names with no app redirect to the homepage. The Grok Bot's tailnet device is refused everywhere except the board. | [nginx.nix](../../modules/system/nginx.nix) |
 | Single sign-on | Authelia checks one account and sends protected names to its login; Mealie and Horae use its OpenID provider. | [authelia.nix](../../modules/system/authelia.nix) |
 | Homepage | The dashboard at `homehub.tv` links apps in six groups and shows NAS resources and weather. | [homepage.nix](../../modules/services/homepage.nix) |
 | Dev previews | `dev-port` picks a free port and prints a temporary HTTPS link at `dev-<port>.homehub.tv`. | [dev-ports.nix](../../modules/development/dev-ports.nix) |
@@ -49,8 +51,8 @@ flowchart LR
 One wildcard front door carries every app.
 
 - **What goes in:** a request to `*.homehub.tv` or a LAN name from home or the tailnet.
-- **What comes out:** the NAS resolver points `homehub.tv` at its LAN address; Nginx serves HTTPS and forwards each name to its app.
-- **Who uses it:** you and other LAN machines using the same resolver and shares.
+- **What comes out:** the NAS resolver points `homehub.tv` at its LAN address; Nginx serves HTTPS, forwards each configured name to its app and sends unconfigured names to the homepage.
+- **Who uses it:** you and other LAN machines using the same resolver and shares. The Grok Bot device reaches only the board; Nginx refuses it at every other name.
 - **What it relies on:** the NAS, Tailscale's LAN route away from home, and Cloudflare DNS renewal.
 
 ## Who gets in
