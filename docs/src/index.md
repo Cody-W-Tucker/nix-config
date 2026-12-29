@@ -28,7 +28,7 @@ flowchart LR
 | --- | --- |
 | All configuration is declared | Each computer lists the purposes it serves; features join those purposes from their own files. See [Den conventions](../../modules/AGENTS.md). |
 | Every change traces to intent | Past sessions searchable through [deja](harnesses.md#past-sessions) hold the decisions and reasons behind every commit. |
-| No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days. Backups run nightly. |
+| No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days, unless you delete them all with `gcCleanup`. Backups run nightly. |
 | Observable | This manual maps how the parts connect; [Health](health.md) watches whether they run. |
 | You set the direction | Changes that pass their checks reach the NAS overnight, and it rolls back if one breaks a service. New features and open questions come to you; beast changes only when you run `update`. |
 | Gaps are visible | A missing connection is drawn in red on the map where you would expect it, with a way to close it. |
