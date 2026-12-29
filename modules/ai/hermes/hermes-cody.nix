@@ -18,7 +18,6 @@
           "systemd.timers.hermes-gws-token"
           "home-manager.users.codyt.systemd.user.services.qmd-mcp"
           "home-manager.users.codyt.home.packages.qmd"
-          "home-manager.users.codyt.home.packages.crm-cli"
           "home-manager.users.codyt.home.packages.gws"
         ];
       };
@@ -33,9 +32,7 @@
           ...
         }:
         let
-          inherit (config.codyos.site) domain;
           cfg = config.services.hermes-agent;
-          endpoint = import ./_hermes-cody-endpoint.nix;
           hermesHome = "${cfg.stateDir}/.hermes";
           crmDir = "${cfg.stateDir}/crm";
           githubConfigDir = "/run/hermes-github";
@@ -72,8 +69,15 @@
             name = "agenda";
             src = inputs.hermes-agenda;
           };
-          webApps = lib.filter (lib.hasSuffix ".${domain}") (
-            lib.attrNames config.services.nginx.virtualHosts
+          sharedFolders = [
+            "/mnt/media"
+            "/mnt/projects"
+            "/mnt/knowledge"
+          ];
+          services = lib.concatStringsSep "\n" (
+            lib.mapAttrsToList (
+              name: { card, ... }: "- ${name}: ${card.description}, ${card.href}"
+            ) config.codyos.homepage.cards
           );
         in
         {
@@ -145,7 +149,7 @@
                 advancedDelegation
               ];
               settings = {
-                bot_peers.jordan.url = "http://127.0.0.1:${toString endpoint.jordanApiPort}";
+                bot_peers.jordan.url = "http://127.0.0.1:${toString config.codyos.hermes.instances.hermes-jordan.apiPort}";
                 gateway.media_delivery_allow_dirs = [ cfg.workingDirectory ];
                 skills.external_dirs = map (name: "/etc/${name}") (
                   lib.filter (lib.hasPrefix "hermes/skills/") (lib.attrNames config.environment.etc)
@@ -163,51 +167,30 @@
                 };
               };
               extraPackages = with pkgs; [
-                binutils
                 crm-cli
-                ffmpeg
                 gh
-                glibc.bin
-                libopus
                 nix
                 unstable.opencode
                 python3Minimal
               ];
-              environment = {
-                VOICE_TOOLS_OPENAI_KEY = "local-only";
-                GH_CONFIG_DIR = githubConfigDir;
-              };
+              environment.GH_CONFIG_DIR = githubConfigDir;
               environmentFiles = map (name: config.sops.templates.${name}.path) [
                 "hermes-env"
                 "hermes-agent-env"
                 "hermes-dashboard-env"
               ];
             };
-
-            restic.backups.nas-files = {
-              paths = [ "${cfg.stateDir}/cognitive-assistant" ];
-              exclude =
-                map (suffix: "${hermesHome}/${suffix}") [
-                  "**/*.sqlite"
-                  "**/*.sqlite-wal"
-                  "**/*.sqlite-shm"
-                ]
-                ++ map (profile: "/mnt/backup/backups/hermes/profiles/${profile}") [
-                  "builder"
-                  "research"
-                  "tmv-sales"
-                ];
-            };
           };
 
           codyos.hermes.main = {
             subdomain = "hermes-cody";
             webappPort = 9119;
-            apiPort = endpoint.port;
-            extraSqliteBackups = [
-              "shared-state.db"
-              "cron/notepad.db"
-            ];
+            apiPort = 8642;
+          };
+
+          programs.git = {
+            enable = true;
+            config.safe.directory = "/etc/nixos";
           };
 
           environment.etc = {
@@ -224,49 +207,13 @@
               "tools/homelab" = pkgs.writeTextDir "SKILL.md" ''
                 ---
                 name: homelab
-                description: Where Cody's services, files and web apps are, how to reach each, and what policy blocks.
+                description: The apps and services on Cody's home server, what each is for and its link.
                 ---
-                You run on the NAS as the `hermes` system user, from a declarative NixOS
-                configuration. Your mutable state lives under `${cfg.stateDir}/.hermes`.
-                You reach this host's services, the LAN, the tailnet and the internet.
+                These run on the NAS, the machine you run on. When you have access to a
+                service's API, its address and key are in your environment variables.
+                Shared files are in ${lib.concatStringsSep ", " sharedFolders}.
 
-                # Services
-
-                - Mealie (recipes and meal plans): its API at `$MEALIE_BASE_URL` with `$MEALIE_API_KEY`.
-                - Dawarich (Cody's location history, which you can read and change): its API at
-                  `$DAWARICH_BASE_URL/api/v1` with `Authorization: Bearer $DAWARICH_API_KEY`; the
-                  endpoints are listed at `$DAWARICH_BASE_URL/api-docs/v1/swagger.yaml`.
-                - GitHub issues and pull requests: `gh`. `/etc/nixos` is the read-only CodyOS checkout.
-                - Coding work: dispatch it to Cody's OpenCode server with
-                  `opencode --server http://127.0.0.1:4096 run` and `$OPENCODE_PASSWORD`.
-                - Local language, speech and embedding models: `http://127.0.0.1:8081/v1` (OpenAI-compatible).
-                - Hister: search it when Cody mentions something he was looking at in his browser.
-                - Gmail: `gws gmail +triage` shows only unread mail; add `--query 'in:inbox'` for the whole inbox.
-
-                # Files
-
-                - `/mnt/media`: Cody's media library.
-                - `/mnt/projects`: his projects.
-                - `/mnt/knowledge`: his notes, also searchable through QMD.
-                - `${cfg.workingDirectory}`: your workspace. Put files you send Cody here.
-
-                # Web apps
-
-                ${
-                  if webApps == [ ] then
-                    "No public web apps are exposed."
-                  else
-                    "`https://<name>.${domain}` for ${
-                      lib.concatMapStringsSep ", " (lib.removeSuffix ".${domain}") webApps
-                    }."
-                }
-                Apps behind Cody's sign-on answer with a login redirect; use the service above instead.
-
-                # Policy
-
-                Policy blocks the Starlink router and dish management, and file permissions close
-                `/home`, `/root` and the backups. A refused connection or "Permission denied"
-                there is policy, not an outage; do not debug it.
+                ${services}
               '';
             };
           };
@@ -275,17 +222,7 @@
             preStart = lib.mkAfter ''
               ln -sfn ${soul} ${hermesHome}/SOUL.md
             '';
-            environment = {
-              CRM_DB = "${crmDir}/crm.db";
-              GIT_CONFIG_COUNT = "1";
-              GIT_CONFIG_KEY_0 = "safe.directory";
-              GIT_CONFIG_VALUE_0 = "/etc/nixos";
-              LD_LIBRARY_PATH = lib.concatStringsSep ":" [
-                "/run/opengl-driver/lib"
-                "/run/current-system/sw/lib"
-                (lib.makeLibraryPath [ pkgs.libopus ])
-              ];
-            };
+            environment.CRM_DB = "${crmDir}/crm.db";
             serviceConfig = {
               StateDirectory = lib.removePrefix "/var/lib/" crmDir;
               StateDirectoryMode = "2770";
@@ -293,11 +230,7 @@
                 "media"
                 "users"
               ];
-              ReadWritePaths = [
-                "-/mnt/media"
-                "-/mnt/projects"
-                "-/mnt/knowledge"
-              ];
+              ReadWritePaths = map (folder: "-${folder}") sharedFolders;
             };
           };
 
@@ -308,12 +241,6 @@
               filename = "crm/crm.db";
             }
           ];
-        };
-
-      provides.to-users.homeManager =
-        { pkgs, ... }:
-        {
-          home.packages = [ pkgs.crm-cli ];
         };
     };
   };

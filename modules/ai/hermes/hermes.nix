@@ -79,7 +79,6 @@
         "state.db"
         "kanban.db"
         "projects.db"
-        "cron/executions.db"
       ];
       hermesHome = gateway: "${gateway.stateDir}/.hermes";
       workspace = gateway: "${gateway.stateDir}/workspace";
@@ -139,10 +138,6 @@
                 freeformType = lib.types.attrsOf lib.types.anything;
               };
               description = "Hindsight plugin settings on top of the shared ones.";
-            };
-            extraSqliteBackups = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [ ];
             };
           };
         };
@@ -275,18 +270,13 @@
             wantedBy = [ "multi-user.target" ];
             after = [
               "network-online.target"
-              "nftables.service"
               "linger-users.service"
             ];
             wants = [
               "network-online.target"
               "linger-users.service"
             ];
-            requires = [ "nftables.service" ];
-            environment = {
-              LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-            }
-            // common.processEnvironment { hermesHome = hermesHome e; };
+            environment = common.processEnvironment { hermesHome = hermesHome e; };
             path = common.processPath {
               inherit pkgs;
               cfg = e;
@@ -315,15 +305,12 @@
           }) instances
           // {
             hermes-agent = {
-              after = [ "nftables.service" ];
-              requires = [ "nftables.service" ];
               preStart = linkHindsight main;
               serviceConfig.TimeoutStopSec = 210;
             };
           };
 
         codyos.hermes.main = { inherit (mine) user stateDir; };
-        codyos.hermes-agent.egressUsers = map (gateway: gateway.user) gateways;
 
         services = {
           hermes-agent = {
@@ -358,8 +345,13 @@
             exclude = lib.concatMap (
               gateway:
               map (suffix: "${hermesHome gateway}/${suffix}") [
-                "audio_cache"
+                ".disk_reserve"
                 "cache"
+                "checkpoints"
+                "logs"
+                "models_dev_cache.json"
+                "runtime"
+                "tools"
                 "**/*.db"
                 "**/*.db-wal"
                 "**/*.db-shm"
@@ -368,28 +360,14 @@
           };
         };
 
-        nas.backups = {
-          sqlite = lib.concatMap (
-            gateway:
-            map (rel: {
-              name = gateway.user;
-              source = "${hermesHome gateway}/${rel}";
-              filename = rel;
-            }) (sqliteBackups ++ gateway.extraSqliteBackups)
-          ) gateways;
-          sqliteMatching = lib.concatMap (inst: [
-            {
-              name = inst.user;
-              directory = hermesHome inst;
-              pattern = "shared-state.db";
-            }
-            {
-              name = inst.user;
-              directory = "${hermesHome inst}/cron";
-              pattern = "notepad.db";
-            }
-          ]) (lib.attrValues instances);
-        };
+        nas.backups.sqlite = lib.concatMap (
+          gateway:
+          map (filename: {
+            name = gateway.user;
+            source = "${hermesHome gateway}/${filename}";
+            inherit filename;
+          }) sqliteBackups
+        ) gateways;
       };
     };
 }

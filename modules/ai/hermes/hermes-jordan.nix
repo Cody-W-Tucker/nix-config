@@ -22,7 +22,6 @@
       let
         mine = config.services.hermes-agent;
         user = "hermes-jordan";
-        endpoint = import ./_hermes-cody-endpoint.nix;
         fromMine = names: lib.filter (p: lib.elem (lib.getName p) names);
         skills = pkgs.linkFarm "hermes-jordan-skills" {
           "household/household" = pkgs.writeTextDir "SKILL.md" ''
@@ -40,9 +39,6 @@
               `"is_parent": false` when summing so splits are not counted twice. Commands
               that create, update, delete, close or merge change the real budget: say what
               you will change and get Jordan's go-ahead first.
-
-            Policy blocks router management, other people's files and other people's
-            search. A refused connection or "Permission denied" there is policy, not an outage.
           '';
         };
       in
@@ -67,7 +63,7 @@
           description = "Hermes Agent Gateway for Jordan";
           subdomain = user;
           webappPort = 9120;
-          apiPort = endpoint.jordanApiPort;
+          apiPort = 8643;
           hindsight.bank_id = "jordan";
           extraPackages = fromMine [ "actual" ] mine.extraPackages;
           extraPlugins = fromMine [ "homeassistant" ] mine.extraPlugins;
@@ -79,7 +75,7 @@
           };
           environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
           settings = {
-            bot_peers.cody.url = "http://127.0.0.1:${toString endpoint.port}";
+            bot_peers.cody.url = "http://127.0.0.1:${toString config.codyos.hermes.main.apiPort}";
             plugins.enabled = [ "homeassistant" ];
             skills.external_dirs = [ "${skills}" ];
           };

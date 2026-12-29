@@ -1,6 +1,6 @@
 { den, ... }:
 let
-  endpoint = import ../ai/hermes/_hermes-cody-endpoint.nix;
+  hermesPort = 8181;
   qmdEnv = {
     QMD_LLAMA_GPU = "vulkan";
     VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
@@ -43,11 +43,7 @@ in
         };
 
       hermes = {
-        nixos = {
-          services.hermes-agent.mcpServers.qmd.url = "http://127.0.0.1:${toString endpoint.qmdPort}/mcp";
-
-          codyos.hermes-agent.localLoopbackPorts = [ endpoint.qmdPort ];
-        };
+        nixos.services.hermes-agent.mcpServers.qmd.url = "http://127.0.0.1:${toString hermesPort}/mcp";
 
         provides.to-users.homeManager =
           {
@@ -63,7 +59,7 @@ in
             systemd.user.services.qmd-mcp = {
               Unit.Description = "QMD search over Cody's notes, for Hermes";
               Service = {
-                ExecStart = "${lib.getExe qmd} mcp --http --host 127.0.0.1 --port ${toString endpoint.qmdPort}";
+                ExecStart = "${lib.getExe qmd} mcp --http --host 127.0.0.1 --port ${toString hermesPort}";
                 Environment = lib.mapAttrsToList (n: v: "${n}=${v}") qmdEnv;
                 Restart = "on-failure";
                 RestartSec = 10;
