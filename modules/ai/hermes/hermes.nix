@@ -148,95 +148,38 @@
         };
 
       instanceModule =
-        { name, ... }:
+        { name, config, ... }:
         {
-          options = {
-            description = lib.mkOption {
-              type = lib.types.str;
-              default = "Hermes Agent Gateway (${name})";
+          options =
+            removeAttrs (common.sharedOptions {
+              defaultPackage = common.effectivePackage mine;
+              defaultPackageText = "config.services.hermes-agent.package";
+              defaultWorkingDirectory = workspace config;
+              defaultWorkingDirectoryText = "\${stateDir}/workspace";
+            }) [ "enable" ]
+            // {
+              description = lib.mkOption {
+                type = lib.types.str;
+                default = "Hermes Agent Gateway (${name})";
+              };
             };
-            extraPackages = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-            };
-            extraPlugins = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-            };
-            mcpServers = lib.mkOption {
-              type = lib.types.attrsOf lib.types.anything;
-              default = { };
-            };
-            environment = lib.mkOption {
-              type = lib.types.attrsOf lib.types.str;
-              default = { };
-            };
-            environmentFiles = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [ ];
-            };
-            hermesHomeFiles = lib.mkOption {
-              type = lib.types.attrsOf lib.types.str;
-              default = { };
-            };
-            settings = lib.mkOption {
-              type = lib.types.attrsOf lib.types.anything;
-              default = { };
-            };
+          config = {
+            extraPackages = sharedPackages;
+            environment = gatewayEnvironment config;
+            hermesHomeFiles = gatewayHomeFiles config;
+            settings = lib.mkMerge [
+              (gatewaySettings config)
+              { mcp_servers = common.mcpServersToConfig config.mcpServers; }
+            ];
           };
         };
 
-      evalInstance =
-        name: inst:
-        let
-          inherit (inst) user stateDir;
-          cfg =
-            (lib.evalModules {
-              modules = [
-                {
-                  options = common.sharedOptions {
-                    defaultPackage = mine.package;
-                    defaultPackageText = "config.services.hermes-agent.package";
-                    defaultWorkingDirectory = workspace inst;
-                    defaultWorkingDirectoryText = workspace inst;
-                  };
-                }
-                {
-                  enable = true;
-                  package = common.effectivePackage mine;
-                  workingDirectory = workspace inst;
-                  extraPackages = sharedPackages ++ inst.extraPackages;
-                  environment = gatewayEnvironment inst // inst.environment;
-                  inherit (inst) extraPlugins mcpServers environmentFiles;
-                  hermesHomeFiles = inst.hermesHomeFiles // gatewayHomeFiles inst;
-                  settings = lib.recursiveUpdate (gatewaySettings inst) inst.settings;
-                }
-                (
-                  { config, ... }:
-                  {
-                    settings.mcp_servers = common.mcpServersToConfig config.mcpServers;
-                  }
-                )
-              ];
-            }).config;
-        in
-        {
-          inherit
-            name
-            inst
-            user
-            stateDir
-            cfg
-            ;
-          hermesHome = hermesHome inst;
-          package = common.effectivePackage cfg;
-          asUser = "${pkgs.util-linux}/bin/setpriv --reuid=${user} --regid=${user} --init-groups ${pkgs.coreutils}/bin/env -C / ";
-        };
-
-      evaluated = lib.mapAttrs evalInstance config.codyos.hermes.instances;
-      instList = lib.attrValues evaluated;
+      asUser =
+        inst:
+        "${pkgs.util-linux}/bin/setpriv --reuid=${inst.user} --regid=${inst.user} --init-groups ${pkgs.coreutils}/bin/env -C / ";
+      inherit (config.codyos.hermes) instances;
       inherit (config.codyos.hermes) main;
-      gateways = [ main ] ++ map (e: e.inst) instList;
+      gateways = [ main ] ++ lib.attrValues instances;
     in
     {
       imports = [ inputs.hermes-agent.nixosModules.default ];
@@ -274,7 +217,7 @@
           breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
         };
 
-        users.groups = lib.mapAttrs' (_: e: lib.nameValuePair e.user { }) evaluated;
+        users.groups = lib.mapAttrs' (_: e: lib.nameValuePair e.user { }) instances;
 
         users.users = lib.mapAttrs' (
           _: e:
@@ -285,9 +228,9 @@
             createHome = true;
             shell = pkgs.bashInteractive;
             linger = true;
-            packages = e.cfg.extraPackages;
+            packages = e.extraPackages;
           }
-        ) evaluated;
+        ) instances;
 
         system.activationScripts = lib.mapAttrs' (
           name: e:
@@ -298,10 +241,11 @@
                 install -d -o ${e.user} -g ${e.user} -m 0700 ${e.stateDir}
                 ${common.mkStateScript {
                   inherit pkgs;
-                  inherit (e) cfg hermesHome;
-                  inherit (e.cfg) workingDirectory;
+                  cfg = e;
+                  hermesHome = hermesHome e;
+                  inherit (e) workingDirectory;
                   owner = "${e.user}:${e.user}";
-                  run = e.asUser;
+                  run = asUser e;
                   pipeSources = true;
                   stateDirs = common.stateSubdirs;
                   modes = {
@@ -312,22 +256,22 @@
                     document = "0600";
                   };
                 }}
-                ${e.asUser}chmod 0700 ${
+                ${asUser e}chmod 0700 ${
                   lib.escapeShellArgs (
                     [
-                      e.hermesHome
-                      e.cfg.workingDirectory
+                      (hermesHome e)
+                      e.workingDirectory
                     ]
-                    ++ map (d: "${e.hermesHome}/${d}") common.stateSubdirs
+                    ++ map (d: "${hermesHome e}/${d}") common.stateSubdirs
                   )
                 }
               ''
           )
-        ) evaluated;
+        ) instances;
 
         systemd.services =
           lib.mapAttrs (_: e: {
-            inherit (e.inst) description;
+            inherit (e) description;
             wantedBy = [ "multi-user.target" ];
             after = [
               "network-online.target"
@@ -342,13 +286,13 @@
             environment = {
               LD_LIBRARY_PATH = "/run/opengl-driver/lib";
             }
-            // common.processEnvironment { inherit (e) hermesHome; };
+            // common.processEnvironment { hermesHome = hermesHome e; };
             path = common.processPath {
               inherit pkgs;
-              inherit (e) cfg;
+              cfg = e;
             };
             preStart = ''
-              ${linkHindsight e.inst}
+              ${linkHindsight e}
               for _ in $(seq 1 50); do
                 [ -S "/run/user/$(id -u)/bus" ] && break
                 sleep 0.2
@@ -357,13 +301,10 @@
             serviceConfig = {
               User = e.user;
               Group = e.user;
-              WorkingDirectory = e.cfg.workingDirectory;
-              ExecStart = lib.escapeShellArgs [
-                "${e.package}/bin/hermes"
-                "gateway"
-              ];
-              Restart = "always";
-              RestartSec = 5;
+              WorkingDirectory = e.workingDirectory;
+              ExecStart = lib.escapeShellArgs (common.gatewayArgv e);
+              Restart = e.restart;
+              RestartSec = e.restartSec;
               TimeoutStopSec = 210;
               UMask = "0077";
               NoNewPrivileges = true;
@@ -371,7 +312,7 @@
               PrivateTmp = true;
               ReadWritePaths = [ e.stateDir ];
             };
-          }) evaluated
+          }) instances
           // {
             hermes-agent = {
               after = [ "nftables.service" ];
@@ -447,7 +388,7 @@
               directory = "${hermesHome inst}/cron";
               pattern = "notepad.db";
             }
-          ]) (lib.attrValues config.codyos.hermes.instances);
+          ]) (lib.attrValues instances);
         };
       };
     };
