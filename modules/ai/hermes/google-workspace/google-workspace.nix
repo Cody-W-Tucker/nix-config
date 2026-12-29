@@ -94,7 +94,7 @@ in
                 RuntimeDirectory = baseNameOf tokenDir;
                 RuntimeDirectoryMode = "0750";
                 RuntimeDirectoryPreserve = true;
-                ExecStart = "${lib.getExe pkgs.python3} ${./_gws-refresh.py} ${credentials} ${token} ${cfg.group}";
+                ExecStart = "${lib.getExe pkgs.python3} ${./_refresh-token.py} ${credentials} ${token} ${cfg.group}";
                 ProtectSystem = "strict";
                 ProtectHome = true;
                 PrivateTmp = true;

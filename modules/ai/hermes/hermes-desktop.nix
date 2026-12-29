@@ -5,13 +5,7 @@
   den.aspects.hermes-desktop.provides.to-users.homeManager =
     { pkgs, ... }:
     let
-      patchelf = import ./_patchelf.nix { inherit inputs pkgs; };
-      inherit
-        (inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-          inherit (patchelf) pmPackages;
-        })
-        hermesDesktop
-        ;
+      hermes = import ./_package.nix { inherit inputs pkgs; };
     in
     {
       playbook.needs.hermes-cody = {
@@ -21,7 +15,7 @@
       };
 
       playbook.workarounds = {
-        hermes-desktop-patchelf = patchelf.workaround // {
+        hermes-desktop-patchelf = hermes.patchelfWorkaround // {
           breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
         };
         hermes-desktop-remote-only = {
@@ -35,7 +29,7 @@
       };
 
       home.packages = [
-        (hermesDesktop.override {
+        (hermes.package.hermesDesktop.override {
           extraEnv = {
             HERMES_DESKTOP_HERMES = "";
             HERMES_DESKTOP_IGNORE_EXISTING = "1";

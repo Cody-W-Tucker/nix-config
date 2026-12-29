@@ -20,16 +20,15 @@
         ...
       }:
       let
-        mine = config.services.hermes-agent;
-        user = "hermes-jordan";
-        fromMine = names: lib.filter (p: lib.elem (lib.getName p) names);
+        codys = config.services.hermes-agent;
+        fromCodys = names: lib.filter (package: lib.elem (lib.getName package) names);
         skills = pkgs.linkFarm "hermes-jordan-skills" {
           "household/household" = pkgs.writeTextDir "SKILL.md" ''
             ---
             name: household
             description: The household services you reach for Jordan and how to use each.
             ---
-            You run on the family NAS as the `${user}` system user and work for Jordan.
+            You run on the family NAS as the `hermes-jordan` system user and work for Jordan.
 
             - Home: lights, climate, sensors and automations through the `ha_*` tools.
             - Recipes and meal plans: Mealie's API at `$MEALIE_BASE_URL` with `$MEALIE_API_KEY`.
@@ -55,28 +54,25 @@
               FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl-api-key}
               HERMES_DASHBOARD_BASIC_AUTH_USERNAME=jordan
             '';
-            restartUnits = [ "${user}.service" ];
+            restartUnits = [ "hermes-jordan.service" ];
           };
         };
 
-        codyos.hermes.instances.${user} = {
-          description = "Hermes Agent Gateway for Jordan";
-          subdomain = user;
-          webappPort = 9120;
-          apiPort = 8643;
-          hindsight.bank_id = "jordan";
-          extraPackages = fromMine [ "actual" ] mine.extraPackages;
-          extraPlugins = fromMine [ "homeassistant" ] mine.extraPlugins;
-          mcpServers.paperless = mine.mcpServers.paperless;
+        services.hermes-jordan = {
+          extraPackages = fromCodys [ "actual" ] codys.extraPackages;
+          extraPlugins = fromCodys [ "homeassistant" ] codys.extraPlugins;
+          mcpServers.paperless = codys.mcpServers.paperless;
           environment = {
-            HASS_URL = "http://127.0.0.1:8123";
-            MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
-            inherit (mine.environment) ACTUAL_SERVER_URL FIRECRAWL_API_URL;
+            inherit (codys.environment)
+              ACTUAL_SERVER_URL
+              FIRECRAWL_API_URL
+              HASS_URL
+              MEALIE_BASE_URL
+              ;
           };
           environmentFiles = [ config.sops.templates."hermes-jordan-env".path ];
           settings = {
-            bot_peers.cody.url = "http://127.0.0.1:${toString config.codyos.hermes.main.apiPort}";
-            plugins.enabled = [ "homeassistant" ];
+            bot_peers.cody.url = "http://127.0.0.1:${codys.environment.API_SERVER_PORT}";
             skills.external_dirs = [ "${skills}" ];
           };
         };

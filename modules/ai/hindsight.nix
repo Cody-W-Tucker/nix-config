@@ -236,11 +236,6 @@
       in
       {
         codyos.hermes-agent.extraPythonPackages = [ hindsightPython ];
-
-        codyos.hermes.main.hindsight = {
-          bank_id = "cody";
-          recall_min_scores.reranker = 0.05;
-        };
       };
   };
 }
