@@ -21,8 +21,8 @@ flowchart LR
   rules -->|"written once, given to all five"| h
   rules -->|"broken project rules appended to edits in OpenCode and Antigravity"| h
   tools -->|"one list feeds all five"| h
-  h -->|"sessions are kept for searching"| past
-  past -->|"any harness can look up the others' work"| h
+  h -->|"Codex, OpenCode and Antigravity sessions<br/>are kept for searching, plus Pi<br/>sessions from the NAS"| past
+  past -->|"any harness can look up past work"| h
   h -->|"Claude Code, OpenCode and Pi are traced"| trace
   h -.- g1
   g1 -.- trace
@@ -40,7 +40,7 @@ flowchart LR
 | Harnesses | Claude Code, Codex, OpenCode, Pi and Antigravity on both hosts; you start them from a terminal, OpenCode desktop on beast or OpenCode web. They share prompts, MCP tools and secrets. | [modules/ai/harness](../../modules/ai/harness) |
 | Shared tools | One MCP list feeds all five harnesses, from web search to notes, bookmarks, sessions, Firecrawl and Grafana. OpenCode adds Browse, and beast adds Hex's capture server. | [mcp.nix](../../modules/ai/harness/mcp.nix), [grafana-mcp.nix](../../modules/system/monitoring/grafana-mcp.nix), [hex.nix](../../modules/desktop/hex.nix) |
 | Rules and skills | One prompt and coding skill set is written once and given to each harness. The playbook adds checks, tools and shells to the projects agents work in, and appends broken project rules to edits in OpenCode and Antigravity. | [skills.nix](../../modules/ai/harness/skills.nix), [playbook.nix](../../modules/ai/harness/playbook.nix) |
-| Past sessions | `deja` indexes sessions from every harness, and the NAS imports beast sessions and your Hermes chats overnight. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
+| Past sessions | `deja` indexes Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; the NAS imports beast sessions and your Hermes chats overnight. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 | Review | No Mistakes runs a separate review agent, tests, lint and docs before it pushes a pull request. The local diff viewer `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
 | Project tools | The `project` CLI scaffolds projects, and Baku renders video for them on the NAS GPU. | [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
 | Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
@@ -56,13 +56,13 @@ A tool added to the shared MCP list appears in every harness.
 
 ## Past sessions
 
-You can stop in one harness and carry on in another, because each can look up what the others did.
+Work kept by deja can be picked up from any harness.
 
-- **What goes in:** sessions from every harness. Beast's sessions and Hermes's chats reach the NAS overnight, so today's work on beast isn't searchable there until tomorrow.
+- **What goes in:** Codex, OpenCode and Antigravity sessions from both hosts, plus Pi sessions from the NAS; beast's Pi sessions and all Claude sessions are left out. Claude runs through OpenCode, which saves the same chats, so keeping both would list each chat twice. Beast's sessions and Hermes's chats reach the NAS overnight, so today's work on beast isn't searchable there until tomorrow.
 - **What comes out:** matching pieces of old sessions, found by wording and by meaning.
 - **Who uses it:** all five harnesses, plus your Hermes, which searches them.
 - **What it relies on:** the embedding model on the NAS, for search by meaning.
-- **What you can change:** automatic recall in OpenCode, and which harnesses are left out. Beast leaves out Pi.
+- **What you can change:** automatic recall in OpenCode, and which harnesses are left out of the index.
 
 ## Gaps
 
