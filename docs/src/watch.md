@@ -40,23 +40,23 @@ flowchart LR
 | Jellyfin | Movies and TV at media.homehub.tv with hardware transcoding; libraries live in its UI. The household watches on browser, TV, phone and the beast media picker. | [`modules/services/jellyfin.nix`](../../modules/services/jellyfin.nix) |
 | Navidrome | Music from `/mnt/media/Music` at music.homehub.tv; Feishin on beast and the browser play it. Music Assistant can read it when linked. | [`modules/services/navidrome.nix`](../../modules/services/navidrome.nix) |
 | Audiobookshelf | Audiobooks and podcasts at audiobooks.homehub.tv; library folders live in its UI. Shelfmark writes audiobooks under `AudioBookShelf/Books`; you listen on phone, browser or the beast picker. | [`modules/services/audiobookshelf.nix`](../../modules/services/audiobookshelf.nix) |
-| Calibre-Web | Books from `/mnt/media/Books` at books.homehub.tv with Kobo sync; Cody's Hermes can import books into Calibre. | [`modules/services/calibre.nix`](../../modules/services/calibre.nix) |
+| Calibre-Web | Books from `/mnt/media/Books` at books.homehub.tv with Kobo sync. | [`modules/services/calibre.nix`](../../modules/services/calibre.nix) |
 | CastSponsorSkip | Watches Cast devices on the home LAN and skips SponsorBlock segments on YouTube. | [`modules/services/castsponsorskip.nix`](../../modules/services/castsponsorskip.nix) |
 
 ## Media folders
 
 The library is one tree that every player reads; if its disk died, you would download it again.
 
-- **What goes in:** downloads, books added through Calibre-Web or Hermes, audiobooks from Shelfmark, and uploads. The tree is group-writable by `media`.
+- **What goes in:** downloads, books added through Calibre-Web, audiobooks from Shelfmark, and uploads. The tree is group-writable by `media`.
 - **What comes out:** Jellyfin reads Movies and TV Shows, Navidrome reads Music, Audiobookshelf reads AudioBookShelf, and Calibre-Web reads Books; each app points at subfolders in its UI.
 
 ## Calibre-Web
 
 Calibre-Web is the bookshelf and the Kobo sync path.
 
-- **What goes in:** books added through Calibre-Web, or imported by Cody's Hermes. The library is `/mnt/media/Books`.
-- **What comes out:** browser reading and Kobo sync. Cody's Hermes uses the `reading` skill to add an EPUB to Calibre and put it on the Reading shelf.
-- **What it relies on:** the Calibre library. The same Hermes skill also reads Miniflux feeds, covered on [Read](read.md).
+- **What goes in:** books added through Calibre-Web. The library is `/mnt/media/Books`.
+- **What comes out:** browser reading and Kobo sync.
+- **What it relies on:** the Calibre library.
 
 ## CastSponsorSkip
 
