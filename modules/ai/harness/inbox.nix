@@ -41,6 +41,5 @@
       sops.secrets."discord-inbox-webhook" = { };
 
       home.packages = [ inbox ];
-      codyos.harness.skills.inbox = ./inbox/SKILL.md;
     };
 }
