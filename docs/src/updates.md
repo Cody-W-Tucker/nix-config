@@ -71,8 +71,8 @@ A broken switch returns the NAS to the previous generation.
 Unattended nightly failures are repaired quietly by Pi on the NAS.
 
 - **What goes in:** failed input updates and broken NAS switches, left as prompt files for the long-running Pi service.
-- **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead.
-- **Who uses it:** you, on the board; your answer returns to the same Pi session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
+- **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead; a cannot-run task's answer starts no agent.
+- **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
 - **What it relies on:** the Pi service on the NAS not being restarted by a switch; a new version starts when it next exits idle.
 
 ## Secrets and new machines
