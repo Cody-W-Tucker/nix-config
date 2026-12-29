@@ -68,7 +68,7 @@ in
             };
           };
 
-          systemd.tmpfiles.rules = [ "d ${share} 0755 ${user.name} users - -" ];
+          systemd.tmpfiles.rules = [ "d ${share} 0750 ${user.name} users - -" ];
 
           fileSystems = lib.genAttrs' homeFolders (
             name:
