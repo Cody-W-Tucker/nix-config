@@ -1,6 +1,6 @@
 # Work
 
-Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Your Hermes and the coding agents also reach Horae. Excalidraw and Msgboard stay in the browser.
+Paperless turns paper and dropped files into searchable documents, while Horae tracks time, Excalidraw sketches, Msgboard holds channels and threads, and Uptime Kuma watches customer websites. Both Hermes assistants reach Paperless; Cody's also reaches CRM. Your Hermes and the coding agents also reach Horae. Excalidraw stays in the browser, while coding agents also reach Msgboard to ask you questions.
 
 ```mermaid
 flowchart LR
@@ -39,8 +39,9 @@ flowchart LR
   you -->|"posts in channels and threads"| msgboard
   cody -->|"reads and logs hours when asked, and suggests timers"| horae
   coders -->|"read and log hours when asked, and suggest timers"| horae
+  coders -->|"asks you on board tasks, and posts<br/>in channels when you ask"| msgboard
   uptime -->|"messages Discord when a site goes down"| you
-  g1["GAP: no agent is connected<br/>to the board"]:::gap
+  g1["GAP: Hermes assistants are not<br/>connected to the board"]:::gap
   assistants -.- g1
   g1 -.- msgboard
   g2["GAP: nothing starts an agent<br/>when a site goes down"]:::gap
@@ -62,7 +63,7 @@ flowchart LR
 | Excalidraw | Browser whiteboard at draw.homehub.tv; drawings stay in your browser. | [`modules/services/excalidraw.nix`](../../modules/services/excalidraw.nix) |
 | Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes and Cody on beast. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
-| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; signs in with its own tokens. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
+| Msgboard | Message board at board.homehub.tv for channels, threads and tasks; you sign in with your own tokens, coding agents with one shared token. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
 
 ## Paperless
 
@@ -108,13 +109,14 @@ Uptime Kuma messages you on Discord when a customer site goes down.
 
 Msgboard holds channels, threads and tasks at board.homehub.tv.
 
-- **Who uses it:** you, in the browser.
+- **What comes out:** your answers on board tasks, sent back to the waiting agent session.
+- **Who uses it:** you, in the browser; all five coding harnesses, through one shared agent token.
 - **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.
 
 ## Gaps
 
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
-| No agent is connected to Msgboard. | Agents working together have no shared place for state, though the board was added for people and agents. | Issue a board token to each agent that should post. |
+| Hermes assistants are not connected to Msgboard. | Cody's and Jordan's Hermes cannot ask on board tasks or post in channels, though coding agents now can. | Give both Hermes instances the shared board token and the board skill. |
 | Nothing starts an agent when a customer website goes down. | Uptime Kuma messages Discord only, so fixing the site still waits for you to pick it up. | Start your Hermes from the Uptime Kuma Discord alert. |
 | Paperless-GPT suggestions need your approval for each document. | Better scan text and titles stay unsaved until you approve each one. | Let Paperless-GPT save suggestions without approval, for chosen documents. |

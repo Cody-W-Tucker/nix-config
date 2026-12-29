@@ -60,6 +60,7 @@
           servedBy = [
             "home.packages.deja-vu"
             "home.packages.sqlite"
+            "home.packages.board"
             "home.packages.inbox"
             "home.packages.experiment"
             "home.packages.ca-research"
