@@ -35,7 +35,7 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Your Hermes | Your assistant runs on the NAS and answers from the desktop app, Discord or its web page. It can act in your accounts, notes, feeds and coding work. | [modules/ai/hermes](../../modules/ai/hermes) |
+| Your Hermes | Your assistant runs on the NAS and answers from the desktop app, Discord or its web page. It can act in your accounts, notes, feeds and coding work. Scheduled jobs do not get risky commands auto-approved, because they read untrusted mail and pages. | [modules/ai/hermes](../../modules/ai/hermes) |
 | Jordan's Hermes | Jordan's assistant for the house, meals, budget, documents and her own work, with its own login, chats, files and memory bank. | [hermes-jordan.nix](../../modules/ai/hermes/hermes-jordan.nix) |
 | Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. | [hindsight.nix](../../modules/ai/hindsight.nix) |
 | Agent voice | Both assistants hear and speak through the same NAS speech models, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
@@ -65,6 +65,7 @@ flowchart LR
 
 Your assistant works across your accounts, notes and coding projects.
 
+- **Who uses it:** your scheduled jobs, running without you present. When one needs a risky command, that command is refused and the job stops.
 - **What you can change:** its model and skills are owned by Hermes itself, so Nix leaves them alone and your changes survive updates.
 
 ## Jordan's Hermes
