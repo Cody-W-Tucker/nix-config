@@ -31,9 +31,10 @@
                 [ -z "$(jq -c 'select(.state == "open")' <<<"$asked")" ]; then
                 first=$(printf '%s' "$unfinished" | head -n 1)
                 title=$(printf 'Finish or remove %s?' "$first" | cut -c1-180)
-                board ask "$title" \
-                  <<<"Tonight's update of $scope flake inputs was skipped because that branch is still unfinished. Updates resume once it is gone. No agent reads answers to this one. Skipped on $(date '+%B %-d')." ||
-                  [ $? = 4 ]
+                sent=0
+                task=$(board ask "$title" \
+                  <<<"Tonight's update of $scope flake inputs was skipped because that branch is still unfinished. Updates resume once it is gone. No agent reads answers to this one. Skipped on $(date '+%B %-d').") || sent=$?
+                [ -n "$task" ] || [ "$sent" = 4 ]
               fi
               exit 0
             fi

@@ -9,7 +9,12 @@ board_as() {
 tell_agent() {
   local session=$REPAIR_DIR/$1 draft
   mkdir -p "$session"
-  draft=$(mktemp "$session/draft-XXXXXX")
-  printf '%s\n' "$2" >"$draft"
-  mv "$draft" "$session/prompt-$(date +%s%N)"
+  (
+    exec 8>>"$session.lock"
+    flock 8
+    mkdir -p "$session"
+    draft=$(mktemp "$session/draft-XXXXXX")
+    printf '%s\n' "$2" >"$draft"
+    mv "$draft" "$session/prompt-$(date +%s%N)"
+  )
 }

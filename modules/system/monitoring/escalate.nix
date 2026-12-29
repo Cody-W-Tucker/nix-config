@@ -22,6 +22,7 @@
           runtimeInputs = [
             pkgs.coreutils
             pkgs.jq
+            pkgs.util-linux
           ];
           runtimeEnv = {
             REPAIR_DIR = repairDir;
@@ -59,7 +60,6 @@
             };
             runtimeInputs = runtimeInputs ++ [
               pkgs.findutils
-              pkgs.util-linux
             ];
             text = script ./escalate/repair-sessions.sh;
           };
