@@ -87,7 +87,7 @@ Paperless-GPT suggests better text and titles for a scan, and saves them once yo
 Horae holds the contract hours you bill clients for, and your agents can log them for you.
 
 - **What comes out:** a timer suggestion when you start client work with an agent, which starts once you say yes. Ask, and an agent logs, corrects or totals hours.
-- **Who uses it:** you at time.homehub.tv, your Hermes, and coding agents on both machines. You create the projects and clients. Agents log time in sessions you take part in, and hours lock once you submit them.
+- **Who uses it:** you at time.homehub.tv, your Hermes, and coding agents on both machines. You create the projects and clients, and submitted hours lock. Review and overnight sessions run without your token, so they log no hours.
 - **What it relies on:** its Postgres database.
 
 ## Excalidraw
