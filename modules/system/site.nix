@@ -108,6 +108,19 @@ in
           type = types.attrsOf hostType;
           description = "Addresses of the machines in this flake, keyed by hostname (populated from the den host attributes in modules/system/site.nix).";
         };
+
+        grokbot = {
+          tailscale = mkOption {
+            type = types.str;
+            default = "100.67.127.24";
+            description = "Tailscale IPv4 address of the Grok Bot device (Machines page, device grokbot-user-162765595). Nginx uses this to admit that device only to the message board.";
+          };
+          tailscaleIPv6 = mkOption {
+            type = types.str;
+            default = "fd7a:115c:a1e0::7537:7f19";
+            description = "Tailscale IPv6 address of the Grok Bot device. Nginx listens on IPv6 as well as IPv4.";
+          };
+        };
       };
 
       config.codyos.site.hosts = lib.mkOptionDefault hostFacts;

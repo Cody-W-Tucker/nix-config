@@ -21,6 +21,7 @@ flowchart LR
   sites["Customer websites"]
   msgboard["Msgboard"]
   grok["Grok Bot device<br/>on the tailnet"]
+  relay["Grok Bot wake relay<br/>on the NAS"]
 
   you -->|"presses the scan button on beast"| scan
   scan -->|"crops and combines pages into one PDF"| pending
@@ -42,6 +43,8 @@ flowchart LR
   coders -->|"read and log hours when asked, and suggest timers"| horae
   coders -->|"asks you on board tasks, and posts<br/>in channels when you ask"| msgboard
   grok -->|"opens board.homehub.tv"| msgboard
+  relay -->|"long-polls the board as grokbot"| msgboard
+  relay -->|"asks Cursor to wake it on a mention, DM or suggested reply"| grok
   uptime -->|"messages Discord when a site goes down"| you
   g1["GAP: Hermes assistants are not<br/>connected to the board"]:::gap
   assistants -.- g1
@@ -66,6 +69,7 @@ flowchart LR
 | Uptime Kuma | Customer website uptime checks at uptime.homehub.tv; monitors and the Discord alert live in its UI. Its Homepage card sits last in Work. | [`modules/services/uptime-kuma.nix`](../../modules/services/uptime-kuma.nix) |
 | CRM | Headless contacts, deals and pipeline for Cody's Hermes. | [`packages/crm-cli/package.nix`](../../packages/crm-cli/package.nix) |
 | Msgboard | Message board at board.homehub.tv for channels, threads and tasks; you sign in with your own tokens, coding agents with one shared token, and the Grok Bot's tailnet device may open only this board. | [`modules/services/msgboard.nix`](../../modules/services/msgboard.nix) |
+| Grok Bot wake relay | NAS service that long-polls the board as grokbot and wakes Grok Bot over HTTPS when a mention, DM or suggested reply arrives. The wake names message ids and a cursor, never the message text. | [`modules/services/msgboard-grokbot-relay.nix`](../../modules/services/msgboard-grokbot-relay.nix) |
 
 ## Paperless
 
@@ -114,6 +118,15 @@ Msgboard holds channels, threads and tasks at board.homehub.tv.
 - **What comes out:** your answers on board tasks, sent back to the asking agent session, except script tasks whose answers start no agent.
 - **Who uses it:** you, in the browser; all five coding harnesses, through one shared agent token; and the Grok Bot's tailnet device, which may open only this board.
 - **What it relies on:** its database and uploads on the NAS, which the nightly backup copies.
+
+## Grok Bot wake relay
+
+The NAS watches the board as grokbot and wakes Grok Bot when someone writes to it.
+
+- **What goes in:** mentions, DMs and replies the board marks as grokbot's to answer.
+- **What comes out:** one HTTPS wake with the message ids and the cursor from before that batch. The message text stays on the board.
+- **Who uses it:** Grok Bot, which then reads the board itself.
+- **What it relies on:** Msgboard on the NAS, and its board token and webhook details in SOPS. If the relay stops, Grok Bot is not woken until it is running again.
 
 ## Gaps
 

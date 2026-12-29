@@ -57,6 +57,11 @@ in
                 port = markerPort;
               }
             ];
+            extraConfig = ''
+              if ($from_grokbot) {
+                return 403;
+              }
+            '';
             locations."= ${markerPath}".extraConfig = ''
               allow ${config.codyos.site.hosts.beast.tailscale};
               deny all;
