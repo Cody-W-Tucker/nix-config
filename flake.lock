@@ -169,11 +169,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798516526,
-        "narHash": "sha256-LcwL7uGYECAIFPs8dqSCbQC33TUYWi4LvvjFs/FFi3o=",
+        "lastModified": 1798576474,
+        "narHash": "sha256-icWmZg/vdQCWykQNsUtNBHJwttRS8mFShWFU9nAfCjQ=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "8b98c2ef5bb0facb9a5aaae163c9801531cf8913",
+        "rev": "6061cf67c34f471c14dc30961f44deaf813afd60",
         "type": "github"
       },
       "original": {
