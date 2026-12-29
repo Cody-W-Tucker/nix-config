@@ -317,11 +317,6 @@
             };
           };
 
-          systemd.tmpfiles.rules = [
-            "d ${crmDir} 2770 ${cfg.user} ${cfg.group} - -"
-            "d ${githubConfigDir} 0755 root root -"
-          ];
-
           systemd.services.hermes-agent = {
             preStart = lib.mkAfter ''
               ln -sfn ${soul} ${hermesHome}/SOUL.md
@@ -338,6 +333,8 @@
               ];
             };
             serviceConfig = {
+              StateDirectory = lib.removePrefix "/var/lib/" crmDir;
+              StateDirectoryMode = "2770";
               SupplementaryGroups = [
                 "media"
                 "users"

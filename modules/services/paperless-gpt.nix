@@ -59,10 +59,7 @@
 
           sops.secrets."paperless-ai-env" = { };
 
-          systemd.tmpfiles.rules = [
-            "d /var/lib/paperless-gpt 0755 root root -"
-          ]
-          ++ map (dir: "d ${dir} 0755 10001 10001 -") dataDirs;
+          systemd.tmpfiles.rules = map (dir: "d ${dir} 0755 10001 10001 -") dataDirs;
 
           virtualisation.oci-containers.containers.paperless-gpt = {
             image = "icereed/paperless-gpt:latest@sha256:d668941a829552cc0eddbc7c22506b3480dfbf61bd0d6eae881ad9fcfe2de70c";

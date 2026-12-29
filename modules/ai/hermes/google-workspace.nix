@@ -121,30 +121,28 @@ in
         services.hermes-agent.extraPackages = [ wrapper ];
 
         systemd = {
-          tmpfiles.rules = [
-            "d ${tokenDir} 0750 root ${cfg.group} - -"
-            "d ${cacheDir} 0700 ${cfg.user} ${cfg.group} - -"
-          ];
-
           services = {
-            hermes-agent.serviceConfig.ReadWritePaths = [ cacheDir ];
+            hermes-agent.serviceConfig = {
+              RuntimeDirectory = baseNameOf cacheDir;
+              RuntimeDirectoryMode = "0700";
+            };
 
             hermes-gws-token = lib.mkIf enrolled {
               description = "Refresh Hermes's Google Workspace access token";
-              after = [
-                "network-online.target"
-                "systemd-tmpfiles-setup.service"
-              ];
+              after = [ "network-online.target" ];
               wants = [ "network-online.target" ];
               unitConfig.ConditionPathExists = credentials;
               serviceConfig = {
                 Type = "oneshot";
+                Group = cfg.group;
+                RuntimeDirectory = baseNameOf tokenDir;
+                RuntimeDirectoryMode = "0750";
+                RuntimeDirectoryPreserve = true;
                 ExecStart = "${lib.getExe pkgs.python3} ${./_gws-refresh.py} ${credentials} ${token} ${cfg.group}";
                 ProtectSystem = "strict";
                 ProtectHome = true;
                 PrivateTmp = true;
                 NoNewPrivileges = true;
-                ReadWritePaths = [ tokenDir ];
               };
             };
           };

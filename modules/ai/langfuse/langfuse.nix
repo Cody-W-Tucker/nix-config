@@ -69,7 +69,6 @@
 
           systemd = {
             tmpfiles.rules = [
-              "d /mnt/appdata/langfuse 0755 root root -"
               "d /mnt/appdata/langfuse/postgres 0700 999 999 -"
               "d /mnt/appdata/langfuse/clickhouse 0700 101 101 -"
               "d /mnt/appdata/langfuse/clickhouse-logs 0700 101 101 -"

@@ -347,11 +347,6 @@
             };
           };
 
-          systemd.tmpfiles.rules = [
-            "d /var/cache/llama-swap 0755 ${user} ${group} - -"
-            "d /var/cache/llama-swap/huggingface 0755 ${user} ${group} - -"
-          ];
-
           networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ endpoint.port ];
         };
       };
