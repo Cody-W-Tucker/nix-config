@@ -127,6 +127,7 @@
         }:
         let
           inherit (config.codyos.site) domain;
+          grokbot = config.codyos.site.grokbot;
         in
         {
           sops.secrets = {
@@ -165,8 +166,8 @@
               access_log /var/log/nginx/access.log;
               geo $from_grokbot {
                 default 0;
-                100.67.127.24 1;
-                fd7a:115c:a1e0::7537:7f19 1;
+                ${grokbot.tailscale} 1;
+                ${grokbot.tailscaleIPv6} 1;
               }
             '';
             virtualHosts =
