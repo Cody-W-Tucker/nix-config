@@ -64,7 +64,7 @@ Hister keeps pages you visited without bookmarking them, searchable by meaning.
 
 - **What goes in:** pages recorded by the Hister browser extension, installed by hand in each browser.
 - **What comes out:** search at `hister.homehub.tv` and an MCP endpoint your Hermes uses to search.
-- **Who uses it:** you, and your Hermes when you mention a page you saw earlier. The database is backed up and the search index rebuilds on demand.
+- **Who uses it:** you search it, and your Hermes reads your history when you mention a page you saw earlier. The database is backed up and the search index rebuilds on demand.
 - **What it relies on:** if Hister or its extension stops recording, new pages do not enter; without its embedding model semantic search stops. A rotated access token restarts Hister at the next switch; your Hermes searches with that same token.
 - **What you can change:** Hister settings and the MCP client.
 
