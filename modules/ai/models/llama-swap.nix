@@ -289,24 +289,6 @@
               evictCost = 100;
               extraArgs = args "--fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
             };
-
-            "inkling-2-mini" = {
-              file = pkgs.fetchurl {
-                url = "https://huggingface.co/oracomputing/Inkling-2-Mini-Ora-GGUF/resolve/bb3f8842fbaa865e000796de404d737b604b2728/Inkling-2-Mini-Ora-2.4bpw.gguf";
-                sha256 = "f81ccaa973398ca861ddbd84b7cfe951730454f3dcdd7febd15b854f7cd35a51";
-              };
-              contextSize = 32768;
-              ttl = 300;
-              batchSize = 512;
-              ubatchSize = 32;
-              gpuLayers = 999;
-              vramMb = 8000;
-              evictCost = 10;
-              extraArgs =
-                args "--fit off --parallel 1 --cache-type-k q4_0 --cache-type-v q4_0 --no-op-offload --load-mode none --cpu-moe --moe-cache-mib 5600 --jinja --chat-template-kwargs"
-                ++ [ "{\"reasoning_effort\":\"none\"}" ]
-                ++ args "--temp 1.0";
-            };
           };
 
           codyos.homepage.cards.LlamaSwap = {

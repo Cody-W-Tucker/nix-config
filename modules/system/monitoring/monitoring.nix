@@ -15,7 +15,7 @@ in
     aspects.health.server.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
-      meta.need = "I see both hosts' metrics, logs and traces in Grafana.";
+      meta.need = "I see both hosts' metrics and logs in Grafana.";
 
       includes = [ den.aspects.logging.forward-local ];
 
@@ -96,12 +96,6 @@ in
                     type = "prometheus";
                     uid = "PBFA97CFB590B2093";
                     url = "http://127.0.0.1:${toString config.services.prometheus.port}";
-                  }
-                  {
-                    name = "Tempo";
-                    type = "tempo";
-                    uid = "tempo";
-                    url = "http://127.0.0.1:${toString config.services.tempo.settings.server.http_listen_port}";
                   }
                   {
                     name = "Loki";
@@ -231,41 +225,6 @@ in
                 ];
 
                 query_range.cache_results = true;
-              };
-            };
-
-            tempo = {
-              enable = true;
-              settings = {
-                multitenancy_enabled = false;
-                stream_over_http_enabled = true;
-                server = {
-                  http_listen_address = "127.0.0.1";
-                  http_listen_port = 3200;
-                  grpc_listen_port = 9096;
-                };
-                distributor.receivers.otlp.protocols = {
-                  grpc.endpoint = "127.0.0.1:4327";
-                  http.endpoint = "127.0.0.1:4328";
-                };
-                memberlist = {
-                  bind_addr = [ "127.0.0.1" ];
-                  bind_port = 7946;
-                };
-                backend_worker.compaction.block_retention = "168h";
-                backend_scheduler = {
-                  local_work_path = "/var/lib/tempo/backend-scheduler";
-                  provider.compaction.compaction.block_retention = "168h";
-                };
-                live_store = {
-                  wal.path = "/var/lib/tempo/live-store/traces";
-                  shutdown_marker_dir = "/var/lib/tempo/live-store/shutdown-marker";
-                };
-                storage.trace = {
-                  backend = "local";
-                  wal.path = "/var/lib/tempo/wal";
-                  local.path = "/var/lib/tempo/traces";
-                };
               };
             };
 
