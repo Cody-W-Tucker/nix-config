@@ -63,10 +63,7 @@
           enabled = false;
           send = false;
         };
-        webapp = {
-          enabled = true;
-          host = "127.0.0.1";
-        };
+        webapp.enabled = true;
       };
       hindsightPlugin = pkgs.runCommand "hermes-plugin-hindsight" { } ''
         cp -R ${llmAgents.hindsight.src}/hindsight-integrations/hermes "$out"
@@ -96,8 +93,6 @@
           };
         };
       gatewayEnvironment = gateway: {
-        API_SERVER_ENABLED = "true";
-        API_SERVER_HOST = "127.0.0.1";
         API_SERVER_PORT = toString gateway.apiPort;
         AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
       };
@@ -106,10 +101,7 @@
           {
             mode = "local_external";
             api_url = "http://127.0.0.1:8888";
-            auto_retain = true;
             retain_every_n_turns = 5;
-            auto_recall = true;
-            memory_mode = "hybrid";
           }
           // gateway.hindsight
         );

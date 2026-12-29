@@ -88,13 +88,9 @@
           headers.Authorization = "Bearer \${HISTER_ACCESS_TOKEN}";
         };
 
-        codyos.hermes-agent = {
-          extraEnvLines = [ "HISTER_ACCESS_TOKEN=${config.sops.placeholder."hister-access-token"}" ];
-          services.hister = {
-            use = "Pages Cody has visited, for when he mentions something he was looking at in his browser.";
-            via = "the `hister` MCP server";
-          };
-        };
+        codyos.hermes-agent.extraEnvLines = [
+          "HISTER_ACCESS_TOKEN=${config.sops.placeholder."hister-access-token"}"
+        ];
       };
   };
 }

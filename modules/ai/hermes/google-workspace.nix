@@ -17,45 +17,6 @@ let
     "gws-tasks"
   ];
 
-  gmailTriageText =
-    builtins.replaceStrings
-      [
-        "description: \"Gmail: Show unread inbox summary (sender, subject, date).\""
-        "    cliHelp: \"gws gmail +triage --help\""
-        "Show unread inbox summary (sender, subject, date)"
-        "Show unread inbox summary"
-        "gws gmail +triage --help"
-        "gws gmail +triage\n```"
-        "```bash\ngws gmail +triage\n"
-        "| `--query` | — | — | Gmail search query (default: is:unread) |"
-        "gws gmail +triage --max 5 --query 'from:boss'"
-        "gws gmail +triage --format json | jq '.[].subject'"
-        "gws gmail +triage --labels"
-      ]
-      [
-        "description: \"Gmail: Show inbox summary (sender, subject, date).\""
-        "    cliHelp: \"gws gmail +triage --query 'in:inbox' --help\""
-        "Show inbox summary (sender, subject, date)"
-        "Show inbox summary"
-        "gws gmail +triage --query 'in:inbox' --help"
-        "gws gmail +triage --query 'in:inbox'\n```"
-        "```bash\ngws gmail +triage --query 'in:inbox'\n"
-        "| `--query` | — | — | Gmail search query (recommended: in:inbox) |"
-        "gws gmail +triage --max 5 --query 'in:inbox from:boss'"
-        "gws gmail +triage --query 'in:inbox' --format json | jq '.[].subject'"
-        "gws gmail +triage --query 'in:inbox' --labels"
-      ]
-      (builtins.readFile (googleWorkspaceSkillsRoot + "/gws-gmail-triage/SKILL.md"));
-
-  skillDirs =
-    pkgs:
-    pkgs.lib.genAttrs gwsSkillNames (
-      name:
-      if name == "gws-gmail-triage" then
-        pkgs.writeTextDir "SKILL.md" gmailTriageText
-      else
-        googleWorkspaceSkillsRoot + "/${name}"
-    );
   cli = pkgs: inputs.googleworkspace-cli.packages.${pkgs.stdenv.hostPlatform.system}.gws;
 in
 {
@@ -98,18 +59,13 @@ in
         '';
       in
       {
-        codyos.hermes-agent.services.google-workspace = {
-          use = "Cody's Gmail, Calendar, Drive, Docs and Sheets.";
-          via = "the `gws` command and its `gws-*` skills";
-        };
-
         environment.etc."hermes/skills/google-workspace".source =
           pkgs.linkFarm "hermes-google-workspace-skills"
             (
               lib.mapAttrsToList (name: path: {
                 name = "tools/${name}";
                 inherit path;
-              }) (skillDirs pkgs)
+              }) (lib.genAttrs gwsSkillNames (name: googleWorkspaceSkillsRoot + "/${name}"))
             );
 
         sops.secrets."hermes-gws-oauth" = lib.mkIf enrolled {

@@ -65,7 +65,7 @@ flowchart LR
 
 Your assistant works across your accounts, notes and coding projects.
 
-- **Who uses it:** your scheduled jobs, running without you present. When one needs a risky command, that command is refused and the job stops.
+- **Who uses it:** your scheduled jobs, running without you present. When one needs a risky command, that command is refused and the job carries on without it.
 - **What you can change:** its model and skills are owned by Hermes itself, so Nix leaves them alone and your changes survive updates.
 
 ## Jordan's Hermes

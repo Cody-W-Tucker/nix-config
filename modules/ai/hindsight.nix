@@ -235,13 +235,7 @@
         );
       in
       {
-        codyos.hermes-agent = {
-          services.hindsight = {
-            use = "Your long-term memory of Cody.";
-            via = "your memory tools";
-          };
-          extraPythonPackages = [ hindsightPython ];
-        };
+        codyos.hermes-agent.extraPythonPackages = [ hindsightPython ];
 
         codyos.hermes.main.hindsight = {
           bank_id = "cody";

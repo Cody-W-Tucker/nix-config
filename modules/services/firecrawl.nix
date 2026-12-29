@@ -71,11 +71,6 @@ in
             environment.FIRECRAWL_API_URL = apiUrl;
             environmentFiles = [ config.sops.templates.hermes-firecrawl-env.path ];
           };
-
-          codyos.hermes-agent.services.firecrawl = {
-            use = "Extract public web pages and crawl sites locally, with Firecrawl Cloud fallback.";
-            via = "the built-in web extraction and crawl tools";
-          };
         };
 
       client.provides.to-users.homeManager =

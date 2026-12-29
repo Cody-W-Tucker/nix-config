@@ -389,13 +389,7 @@
         };
       in
       {
-        codyos.hermes-agent = {
-          services.langfuse = {
-            use = "Traces of your own runs.";
-            via = "the Langfuse plugin, which records them on its own";
-          };
-          extraPythonPackages = [ langfuse415 ];
-        };
+        codyos.hermes-agent.extraPythonPackages = [ langfuse415 ];
 
         services.hermes-agent = {
           extraPlugins = [ langfuse ];

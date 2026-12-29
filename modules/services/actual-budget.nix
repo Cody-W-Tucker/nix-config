@@ -90,11 +90,6 @@
           };
         };
 
-        codyos.hermes-agent.services.budget = {
-          use = "Cody's budget, accounts and spending in Actual.";
-          via = "the `actual` command (see the `budget` skill)";
-        };
-
         services.hermes-agent = {
           extraPackages = [
             (pkgs.writeShellApplication {
