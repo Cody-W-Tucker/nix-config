@@ -38,9 +38,14 @@ used_up_agent_tries() {
 }
 
 close_reminder() {
+  local left_to_cody="${1%/}.left-to-cody"
   if [ -s "$1/told-cody" ]; then
     board_as escalation "done" "$(cat "$1/told-cody")" || true
   fi
+  if [ -s "$left_to_cody" ]; then
+    board_as escalation "done" "$(cat "$left_to_cody")" || true
+  fi
+  rm -f -- "$left_to_cody"
 }
 
 forget_recovered_problems() {
@@ -87,7 +92,9 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
   while read -r alert; do
     problem=$(directory_for "$(jq -c .labels <<<"$alert")")
     if [ ! -d "$problem" ]; then
-      find "$host" -path "$problem.left-to-cody" -mmin +1440 -delete
+      if [ -e "$problem.left-to-cody" ] && older_than_a_day "$problem.left-to-cody"; then
+        close_reminder "$problem"
+      fi
       mkdir "$problem"
     fi
     if [ -e "$problem/handed-to-agent" ]; then
@@ -100,7 +107,8 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
       headline=$STILL_BROKEN
     elif used_up_agent_tries "$problem"; then
       record=$problem.left-to-cody
-      if [ -e "$record" ] && ! older_than_a_day "$record"; then
+      if { [ -e "$record" ] && ! older_than_a_day "$record"; } ||
+        question_waiting "$session"; then
         continue
       fi
       headline=$NEEDS_CODY
@@ -116,11 +124,13 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
 
     if [ -n "$record" ]; then
       sent=0
-      reminder=$(board_as "$session" ask "$headline ${message%%. *}" <<<"$message Checked on $(date '+%B %-d'). $ANSWER_GOES_TO_AGENT") || sent=$?
-      if [ "$sent" = 0 ] || [ "$sent" = "$ONLY_DISCORD" ]; then
+      title="$headline ${message%%. *}"
+      reminder=$(board_as "$session" ask "${title:0:180}" <<<"$message Checked on $(date '+%B %-d'). $ANSWER_GOES_TO_AGENT") || sent=$?
+      if [ "$sent" = 0 ] || [ "$sent" = "$ONLY_DISCORD" ] || [ -n "$reminder" ]; then
         echo "$reminder" >"$record"
         touch "$host/session"
-      else
+      fi
+      if [ "$sent" != 0 ] && [ "$sent" != "$ONLY_DISCORD" ]; then
         status=1
       fi
       continue

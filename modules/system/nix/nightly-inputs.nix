@@ -28,7 +28,9 @@
             if [ -n "$unfinished" ]; then
               export BOARD_SESSION="nightly-inputs-$scope" BOARD_FROM=nightly-inputs
               if ! board asked | jq -e 'select(.state == "open")' >/dev/null; then
-                board ask "Finish or remove $unfinished?" \
+                first=$(printf '%s' "$unfinished" | head -n 1)
+                title=$(printf 'Finish or remove %s?' "$first" | cut -c1-180)
+                board ask "$title" \
                   <<<"Tonight's update of $scope flake inputs was skipped because that branch is still unfinished. Updates resume once it is gone. No agent reads answers to this one. Skipped on $(date '+%B %-d')." ||
                   [ $? = 4 ]
               fi
