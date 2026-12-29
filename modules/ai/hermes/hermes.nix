@@ -343,6 +343,15 @@
                     document = "0600";
                   };
                 }}
+                ${e.asUser}chmod 0700 ${
+                  lib.escapeShellArgs (
+                    [
+                      e.hermesHome
+                      e.cfg.workingDirectory
+                    ]
+                    ++ map (d: "${e.hermesHome}/${d}") common.stateSubdirs
+                  )
+                }
               ''
           )
         ) evaluated;
