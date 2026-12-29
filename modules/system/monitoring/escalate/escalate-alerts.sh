@@ -18,7 +18,10 @@ older_than_a_day() {
 }
 
 question_waiting() {
-  board_as "$1" asked | jq -e 'select(.state == "open" and (.quiet | not))' >/dev/null
+  local tasks open
+  tasks=$(board_as "$1" asked) || return 0
+  open=$(jq -c 'select(.state == "open" and (.quiet | not))' <<<"$tasks") || return 0
+  [ -n "$open" ]
 }
 
 describe_unit() {
@@ -39,7 +42,7 @@ used_up_agent_tries() {
 
 close_reminder() {
   if [ -s "$1/told-cody" ]; then
-    board_as escalation "done" "$(cat "$1/told-cody")" || true
+    board_as escalation "done" "$(cat "$1/told-cody")"
   fi
 }
 
@@ -50,8 +53,8 @@ forget_recovered_problems() {
       while read -r labels; do directory_for "$labels"; done); then
     for host in $steadily_reporting_hosts; do
       for problem in "$host"/*/; do
-        if ! grep -qxF -- "${problem%/}" <<<"$recent_problems"; then
-          close_reminder "$problem"
+        if ! grep -qxF -- "${problem%/}" <<<"$recent_problems" &&
+          close_reminder "$problem"; then
           rm -rf -- "$problem"
         fi
       done
@@ -88,10 +91,10 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
     problem=$(directory_for "$(jq -c .labels <<<"$alert")")
     if [ ! -d "$problem" ]; then
       if [ -e "$problem.left-to-cody" ] && older_than_a_day "$problem.left-to-cody"; then
-        if [ -s "$problem.left-to-cody" ]; then
-          board_as escalation "done" "$(cat "$problem.left-to-cody")" || true
+        if [ ! -s "$problem.left-to-cody" ] ||
+          board_as escalation "done" "$(cat "$problem.left-to-cody")"; then
+          rm -f -- "$problem.left-to-cody"
         fi
-        rm -f -- "$problem.left-to-cody"
       fi
       mkdir "$problem"
     fi
@@ -124,9 +127,11 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
       sent=0
       title="$headline ${message%%. *}"
       reminder=$(board_as "$session" ask "${title:0:180}" <<<"$message Checked on $(date '+%B %-d'). $ANSWER_GOES_TO_AGENT") || sent=$?
-      if [ "$sent" = 0 ] || [ "$sent" = "$ONLY_DISCORD" ] || [ -n "$reminder" ]; then
+      if [ -n "$reminder" ]; then
         echo "$reminder" >"$record"
         touch "$host/session"
+      elif [ "$sent" = 0 ] || [ "$sent" = "$ONLY_DISCORD" ]; then
+        touch "$record" "$host/session"
       fi
       if [ "$sent" != 0 ] && [ "$sent" != "$ONLY_DISCORD" ]; then
         status=1

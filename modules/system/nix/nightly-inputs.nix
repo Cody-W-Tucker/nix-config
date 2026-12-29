@@ -27,7 +27,8 @@
             unfinished=$(git for-each-ref --format='%(refname:short)' "refs/heads/$prefix*")
             if [ -n "$unfinished" ]; then
               export BOARD_SESSION="nightly-inputs-$scope" BOARD_FROM=nightly-inputs
-              if ! board asked | jq -e 'select(.state == "open")' >/dev/null; then
+              if asked=$(board asked) &&
+                [ -z "$(jq -c 'select(.state == "open")' <<<"$asked")" ]; then
                 first=$(printf '%s' "$unfinished" | head -n 1)
                 title=$(printf 'Finish or remove %s?' "$first" | cut -c1-180)
                 board ask "$title" \
