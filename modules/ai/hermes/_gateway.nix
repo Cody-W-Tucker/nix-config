@@ -111,25 +111,23 @@ in
   linkHindsightPlugin = "ln -sfn ${hindsightPlugin} ${hermesHome}/plugins/hindsight";
   secondsToFinishRunningJobs = 210;
 
-  webAddressAndBackups = {
-    services = {
-      nginx.virtualHosts = mkNginxVhost {
-        host = webHost;
-        port = webappPort;
-        proxyWebsockets = true;
-      };
-      restic.backups.nas-files = {
-        paths = [
-          hermesHome
-          "${stateDir}/workspace"
-        ];
-        exclude = map (path: "${hermesHome}/${path}") (rebuildable ++ liveDatabases);
-      };
-    };
-    nas.backups.sqlite = map (filename: {
-      name = user;
-      source = "${hermesHome}/${filename}";
-      inherit filename;
-    }) databases;
+  virtualHosts = mkNginxVhost {
+    host = webHost;
+    port = webappPort;
+    proxyWebsockets = true;
   };
+
+  backupFiles = {
+    paths = [
+      hermesHome
+      "${stateDir}/workspace"
+    ];
+    exclude = map (path: "${hermesHome}/${path}") (rebuildable ++ liveDatabases);
+  };
+
+  backupDatabases = map (filename: {
+    name = user;
+    source = "${hermesHome}/${filename}";
+    inherit filename;
+  }) databases;
 }

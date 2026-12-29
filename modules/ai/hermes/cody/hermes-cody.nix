@@ -23,34 +23,22 @@
       {
         config,
         lib,
-        mkNginxVhost,
-        pkgs,
+        mkHermesGateway,
         ...
       }:
       let
         cfg = config.services.hermes-agent;
         restartUnits = [ "hermes-agent.service" ];
-        gateway =
-          import ../_gateway.nix
-            {
-              inherit
-                config
-                inputs
-                lib
-                mkNginxVhost
-                pkgs
-                ;
-            }
-            {
-              inherit (cfg) user stateDir extraPlugins;
-              subdomain = "hermes-cody";
-              webappPort = 9119;
-              apiPort = 8642;
-              hindsight = {
-                bank_id = "cody";
-                recall_min_scores.reranker = 0.05;
-              };
-            };
+        gateway = mkHermesGateway {
+          inherit (cfg) user stateDir extraPlugins;
+          subdomain = "hermes-cody";
+          webappPort = 9119;
+          apiPort = 8642;
+          hindsight = {
+            bank_id = "cody";
+            recall_min_scores.reranker = 0.05;
+          };
+        };
       in
       {
         imports = [ inputs.hermes-agent.nixosModules.default ];
@@ -61,36 +49,12 @@
           description = "Secret environment lines other features add for Cody's Hermes.";
         };
 
-        config = lib.mkMerge [
-          gateway.webAddressAndBackups
-          {
-            sops = {
-              secrets = lib.genAttrs [
-                "hermes"
-                "hermes-dashboard"
-                "hermes-peer-jordan-key"
-              ] (_: { });
+        config = {
+          services = {
+            nginx.virtualHosts = gateway.virtualHosts;
+            restic.backups.nas-files = gateway.backupFiles;
 
-              templates = {
-                "hermes-env" = {
-                  content = lib.concatLines config.codyos.hermes-agent.extraEnvLines;
-                  inherit restartUnits;
-                };
-                "hermes-agent-env" = {
-                  content = ''
-                    ${config.sops.placeholder."hermes"}
-                    HERMES_PEER_JORDAN_KEY=${config.sops.placeholder."hermes-peer-jordan-key"}
-                  '';
-                  inherit restartUnits;
-                };
-                "hermes-dashboard-env" = {
-                  content = config.sops.placeholder."hermes-dashboard";
-                  inherit restartUnits;
-                };
-              };
-            };
-
-            services.hermes-agent = lib.mkMerge [
+            hermes-agent = lib.mkMerge [
               gateway.hermes
               {
                 enable = true;
@@ -113,13 +77,40 @@
                 ];
               }
             ];
+          };
+          nas.backups.sqlite = gateway.backupDatabases;
 
-            systemd.services.hermes-agent = {
-              preStart = gateway.linkHindsightPlugin;
-              serviceConfig.TimeoutStopSec = gateway.secondsToFinishRunningJobs;
+          sops = {
+            secrets = lib.genAttrs [
+              "hermes"
+              "hermes-dashboard"
+              "hermes-peer-jordan-key"
+            ] (_: { });
+
+            templates = {
+              "hermes-env" = {
+                content = lib.concatLines config.codyos.hermes-agent.extraEnvLines;
+                inherit restartUnits;
+              };
+              "hermes-agent-env" = {
+                content = ''
+                  ${config.sops.placeholder."hermes"}
+                  HERMES_PEER_JORDAN_KEY=${config.sops.placeholder."hermes-peer-jordan-key"}
+                '';
+                inherit restartUnits;
+              };
+              "hermes-dashboard-env" = {
+                content = config.sops.placeholder."hermes-dashboard";
+                inherit restartUnits;
+              };
             };
-          }
-        ];
+          };
+
+          systemd.services.hermes-agent = {
+            preStart = gateway.linkHindsightPlugin;
+            serviceConfig.TimeoutStopSec = gateway.secondsToFinishRunningJobs;
+          };
+        };
       };
   };
 }

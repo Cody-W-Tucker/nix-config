@@ -9,6 +9,7 @@
     {
       config,
       lib,
+      mkNginxVhost,
       pkgs,
       ...
     }:
@@ -23,6 +24,16 @@
       };
 
       config = {
+        _module.args.mkHermesGateway = import ./_gateway.nix {
+          inherit
+            config
+            inputs
+            lib
+            mkNginxVhost
+            pkgs
+            ;
+        };
+
         playbook.workarounds.hermes-patchelf = hermes.patchelfWorkaround // {
           breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
         };
