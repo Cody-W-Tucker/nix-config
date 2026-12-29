@@ -72,21 +72,9 @@
             name = "agenda";
             src = inputs.hermes-agenda;
           };
-          isLoopback =
-            l:
-            lib.elem (l.addr or "0.0.0.0") [
-              "127.0.0.1"
-              "::1"
-              "localhost"
-            ];
-          webApps = builtins.filter (
-            name:
-            let
-              vhost = config.services.nginx.virtualHosts.${name};
-            in
-            lib.hasSuffix ".${domain}" name
-            && ((vhost.listen or [ ]) == [ ] || !lib.all isLoopback vhost.listen)
-          ) (builtins.attrNames config.services.nginx.virtualHosts);
+          webApps = lib.filter (lib.hasSuffix ".${domain}") (
+            lib.attrNames config.services.nginx.virtualHosts
+          );
           servicesList = lib.mapAttrsToList (
             name: s: "- ${name}, through ${s.via}: ${s.use}"
           ) config.codyos.hermes-agent.services;
@@ -309,9 +297,8 @@
 
                 # Policy
 
-                Policy blocks SSH on port 22 to any host and the Starlink router and dish management,
-                and hides `/home`, `/root`, the backup repository (`/mnt/backup/backups`),
-                `/mnt/appdata` and system sockets. A refused connection or "Permission denied"
+                Policy blocks the Starlink router and dish management, and file permissions close
+                `/home`, `/root` and the backups. A refused connection or "Permission denied"
                 there is policy, not an outage; do not debug it.
               '';
             };

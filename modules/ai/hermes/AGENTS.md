@@ -1,6 +1,6 @@
 # Hermes on the NAS
 
-`hermes.nix` owns what every gateway shares: the pinned module and package, settings, API and browser environment, Hindsight, nginx, backups and hidden paths. `hermes-egress.nix` owns the egress policy and `hermes-desktop.nix` the app on beast. `hermes-cody.nix` and `hermes-jordan.nix` hold only what differs for that person; when both need a thing, add it to `hermes.nix` once. Cody's gateway is upstream's `services.hermes-agent`, described to the shared code by `codyos.hermes.main`; do not move it to `codyos.hermes.instances`, because every feature module contributes to `services.hermes-agent`. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets, env lines and loopback ports) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `mealie.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
+`hermes.nix` owns what every gateway shares: the pinned module and package, settings, API and browser environment, Hindsight, nginx and backups. `hermes-egress.nix` owns the egress policy and `hermes-desktop.nix` the app on beast. `hermes-cody.nix` and `hermes-jordan.nix` hold only what differs for that person; when both need a thing, add it to `hermes.nix` once. Cody's gateway is upstream's `services.hermes-agent`, described to the shared code by `codyos.hermes.main`; do not move it to `codyos.hermes.instances`, because every feature module contributes to `services.hermes-agent`. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets, env lines and loopback ports) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `mealie.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
 
 - Keep procedures and environment facts in skills (`hermes-cody.nix` generates the service directory from `codyos.hermes-agent.services`). Reserve SOUL for personality, role and identity.
 - `deja.nix` and `qmd.nix` bridge deja and QMD as Cody without mounting his home into Hermes.
@@ -37,10 +37,11 @@
 - `platform_toolsets` limits what each platform sees, not what the OS permits.
 - Hermes is a trusted personal assistant. Its terminal runs on the host
   backend inside the gateway's systemd unit; do not add a per-tool sandbox.
-  The boundaries are the ones every Hermes process shares: the unit
-  (`ProtectSystem=strict`, `InaccessiblePaths`), the egress policy, and the
-  root-run Google token refresh that keeps the refresh token out of Hermes.
-  Hermes's own approvals and file safety cover the rest.
+  The boundaries are its own system user, file permissions, the egress policy, and
+  the root-run Google token refresh that keeps the refresh token out of Hermes.
+  Do not add `InaccessiblePaths`: cron needs Hermes's user service manager, and
+  `systemd-run --user` starts processes outside the unit. Close a path to Hermes
+  with its file permissions instead.
 - Hermes acts on GitHub (issues, triage) through `gh` with the root-owned
   `hosts.yml` under `GH_CONFIG_DIR`. Do not move the token into `.env` as
   `GH_TOKEN`/`GITHUB_TOKEN`: Hermes scrubs those from child processes and
