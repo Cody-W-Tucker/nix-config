@@ -346,6 +346,7 @@
               gateway:
               map (suffix: "${hermesHome gateway}/${suffix}") [
                 ".disk_reserve"
+                "audio_cache"
                 "cache"
                 "checkpoints"
                 "logs"
