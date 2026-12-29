@@ -34,6 +34,7 @@
             drun-display-format = "{name}";
             display-drun = "󰍉";
             display-calc = "󰃬";
+            drun.gio-launch = false;
           };
           theme = "spotlight";
         };
