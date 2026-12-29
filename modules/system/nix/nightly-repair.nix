@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects.nightly-repair = {
-    meta.need = "When overnight automation fails, an agent starts on it and I get a link to follow along.";
+    meta.need = "When overnight automation fails, an agent starts on it, and I am asked only what it cannot decide.";
     includes = [ den.aspects.escalate ];
 
     nixos =

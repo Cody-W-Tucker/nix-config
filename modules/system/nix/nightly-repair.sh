@@ -1,5 +1,4 @@
 upgrade_failed() {
-  directory=/etc/nixos
   title=$(cat /run/nixos-upgrade-health/summary || echo "$HEALTH_CHECK_UNFINISHED")
 
   case "$title" in
@@ -22,12 +21,8 @@ upgrade_failed() {
 }
 
 flake_update_failed() {
-  directory=/etc/nixos
   branch=$(git -C /etc/nixos for-each-ref --sort=-refname --count=1 \
     --format='%(refname:short)' "refs/heads/update/flake-inputs-$scope-*")
-  if [ -n "$branch" ] && [ -d "$HOME/worktrees/codyos/$branch" ]; then
-    directory="$HOME/worktrees/codyos/$branch"
-  fi
 
   message=$UPSTREAM_UPDATE_FAILED
   if [ "$scope" = own ]; then
@@ -35,6 +30,9 @@ flake_update_failed() {
   fi
 
   instructions=${UPDATE_INSTRUCTIONS//UPDATE_SCOPE/"$scope"}
+  if [ -n "$branch" ] && [ -d "$HOME/worktrees/codyos/$branch" ]; then
+    instructions="The unfinished update is in $HOME/worktrees/codyos/$branch."$'\n'"$instructions"
+  fi
 }
 
 scope=$1
@@ -44,4 +42,4 @@ else
   flake_update_failed
 fi
 
-escalate "$directory" "$message" "$instructions"
+escalate "$message" "$instructions"

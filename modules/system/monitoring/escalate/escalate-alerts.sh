@@ -13,8 +13,12 @@ directory_for() {
   jq -cS . <<<"$1" | sha256sum | cut -c1-16
 }
 
-told_cody_today() {
-  [ -n "$(find "$1" -name told-cody -mmin -1440)" ]
+older_than_a_day() {
+  [ -n "$(find "$1" -maxdepth 0 -mmin +1440 2>/dev/null)" ]
+}
+
+question_waiting() {
+  board_as "$1" asked | jq -e 'select(.state == "open" and (.quiet | not))' >/dev/null
 }
 
 describe_unit() {
@@ -33,6 +37,12 @@ used_up_agent_tries() {
     [ "$(find "$host" -path "$1.agent-try-*" -printf . | wc -c)" -ge 3 ]; }
 }
 
+close_reminder() {
+  if [ -s "$1/told-cody" ]; then
+    board_as escalation "done" "$(cat "$1/told-cody")" || true
+  fi
+}
+
 forget_recovered_problems() {
   local steadily_reporting_hosts recent_problems host problem
   if steadily_reporting_hosts=$(query 'count_over_time(node_load1[10m]) >= 9' | jq -r .host) &&
@@ -40,7 +50,10 @@ forget_recovered_problems() {
       while read -r labels; do directory_for "$labels"; done); then
     for host in $steadily_reporting_hosts; do
       for problem in "$host"/*/; do
-        grep -qxF -- "${problem%/}" <<<"$recent_problems" || rm -rf -- "$problem"
+        if ! grep -qxF -- "${problem%/}" <<<"$recent_problems"; then
+          close_reminder "$problem"
+          rm -rf -- "$problem"
+        fi
       done
     done
   fi
@@ -50,7 +63,7 @@ session_kept_for_a_day_after_last_use() {
   local host=$1
   mkdir -p "$host"
   if [ -z "$(find "$host" -mindepth 1 \( -type d -o -name session -mmin -1440 \))" ]; then
-    new_id ses >"$host/session"
+    new_session >"$host/session"
   fi
   cat "$host/session"
 }
@@ -69,7 +82,7 @@ fi
 status=0
 for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
   session=$(session_kept_for_a_day_after_last_use "$host")
-  open=() messages=() waiting=() title="" problems="" tasks="" left_to_cody=() left_to_cody_notes=""
+  waiting=() problems="" tasks=""
 
   while read -r alert; do
     problem=$(directory_for "$(jq -c .labels <<<"$alert")")
@@ -77,11 +90,22 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
       find "$host" -path "$problem.left-to-cody" -mmin +1440 -delete
       mkdir "$problem"
     fi
-    if [ -e "$problem/handed-to-agent" ] && told_cody_today "$problem"; then
-      continue
-    fi
-    if used_up_agent_tries "$problem" && [ -n "$(find "$host" -path "$problem.left-to-cody" -mmin -1440)" ]; then
-      continue
+    if [ -e "$problem/handed-to-agent" ]; then
+      if ! older_than_a_day "$problem/handed-to-agent" ||
+        { [ -e "$problem/told-cody" ] && ! older_than_a_day "$problem/told-cody"; } ||
+        question_waiting "$session"; then
+        continue
+      fi
+      record=$problem/told-cody
+      headline=$STILL_BROKEN
+    elif used_up_agent_tries "$problem"; then
+      record=$problem.left-to-cody
+      if [ -e "$record" ] && ! older_than_a_day "$record"; then
+        continue
+      fi
+      headline=$NEEDS_CODY
+    else
+      record=""
     fi
 
     message=$(jq -r .annotations.message <<<"$alert")
@@ -89,66 +113,33 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
     if [ -n "$unit" ]; then
       message=${message//UNIT_DESCRIPTION/"$(describe_unit "$host" "$unit")"}
     fi
-    if used_up_agent_tries "$problem"; then
-      left_to_cody+=("$problem")
-      if [ -e "$problem.left-to-cody" ]; then
-        left_to_cody_notes+="$STILL_BROKEN "
+
+    if [ -n "$record" ]; then
+      sent=0
+      reminder=$(board_as "$session" ask "$headline ${message%%. *}" <<<"$message Checked on $(date '+%B %-d'). $ANSWER_GOES_TO_AGENT") || sent=$?
+      if [ "$sent" = 0 ] || [ "$sent" = "$ONLY_DISCORD" ]; then
+        echo "$reminder" >"$record"
+        touch "$host/session"
+      else
+        status=1
       fi
-      left_to_cody_notes+="$(bold_first_sentence "$message")"$'\n'
       continue
     fi
-    open+=("$problem")
-    messages+=("$message")
-    if [ ! -e "$problem/handed-to-agent" ]; then
-      waiting+=("$problem")
-      title=${title:-${message%%. *}}
-      problems+="$message"$'\n'
-      task=$(jq -r '.annotations.task // empty' <<<"$alert")
-      if [ -n "$task" ] && [[ "$tasks" != *"$task"* ]]; then
-        tasks+="$task"$'\n'
-      fi
+
+    waiting+=("$problem")
+    problems+="$message"$'\n'
+    task=$(jq -r '.annotations.task // empty' <<<"$alert")
+    if [ -n "$task" ] && [[ "$tasks" != *"$task"* ]]; then
+      tasks+="$task"$'\n'
     fi
   done < <(jq -c --arg host "$host" '.[] | select(.labels.host == $host)' <<<"$firing")
 
-  outcome="$AGENT_WORKING $(link "$session")"
   if [ "${#waiting[@]}" -gt 0 ]; then
-    if hand_over "$session" "$title" /etc/nixos "$problems$tasks"$'\n'"$ESCALATE_PROTOCOL"; then
-      touch "$host/session"
-      for problem in "${waiting[@]}"; do
-        touch "$problem/handed-to-agent" "$problem.agent-try-$(date +%s)"
-        rm -f "$problem/told-cody"
-      done
-    else
-      status=1
-      outcome=$NO_AGENT_YET
-    fi
-  fi
-
-  notes="" due=()
-  for i in "${!open[@]}"; do
-    problem=${open[i]}
-    if told_cody_today "$problem"; then
-      continue
-    fi
-    due+=("$problem")
-    if [ -e "$problem/told-cody" ]; then
-      notes+="$STILL_BROKEN "
-    fi
-    notes+="$(bold_first_sentence "${messages[i]}")"$'\n'
-  done
-  if [ -n "$notes" ]; then
-    notes+="$outcome"$'\n'
-  fi
-  if [ -n "$left_to_cody_notes" ]; then
-    notes+="${left_to_cody_notes}$NEEDS_CODY $(link "$session")"
-  fi
-  if [ -n "$notes" ]; then
-    if retry inbox "${notes%$'\n'}"; then
-      for problem in "${due[@]}"; do touch "$problem/told-cody"; done
-      for problem in "${left_to_cody[@]}"; do touch "$problem.left-to-cody" "$host/session"; done
-    else
-      status=1
-    fi
+    tell_agent "$session" "$problems$tasks"$'\n'"$ESCALATE_PROTOCOL"
+    touch "$host/session"
+    for problem in "${waiting[@]}"; do
+      touch "$problem/handed-to-agent" "$problem.agent-try-$(date +%s)"
+    done
   fi
 done
 exit "$status"
