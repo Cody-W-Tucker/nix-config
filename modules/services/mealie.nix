@@ -111,13 +111,9 @@
 
         services.hermes-agent.environment.MEALIE_BASE_URL = "http://127.0.0.1:${toString config.services.mealie.port}";
 
-        codyos.hermes-agent = {
-          extraEnvLines = [ "MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}" ];
-          services.mealie = {
-            use = "Cody's recipes and meal plans.";
-            via = "its API at `$MEALIE_BASE_URL` with `$MEALIE_API_KEY`";
-          };
-        };
+        codyos.hermes-agent.extraEnvLines = [
+          "MEALIE_API_KEY=${config.sops.placeholder."mealie-api-key"}"
+        ];
       };
   };
 }

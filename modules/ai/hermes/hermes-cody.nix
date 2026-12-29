@@ -75,9 +75,6 @@
           webApps = lib.filter (lib.hasSuffix ".${domain}") (
             lib.attrNames config.services.nginx.virtualHosts
           );
-          servicesList = lib.mapAttrsToList (
-            name: s: "- ${name}, through ${s.via}: ${s.use}"
-          ) config.codyos.hermes-agent.services;
         in
         {
           imports = [
@@ -87,24 +84,6 @@
                   type = lib.types.listOf lib.types.str;
                   default = [ ];
                   description = "Additional environment lines merged into Hermes's SOPS environment template.";
-                };
-                services = lib.mkOption {
-                  type = lib.types.attrsOf (
-                    lib.types.submodule {
-                      options = {
-                        use = lib.mkOption {
-                          type = lib.types.str;
-                          description = "What Hermes uses the service for, as one sentence.";
-                        };
-                        via = lib.mkOption {
-                          type = lib.types.str;
-                          description = "How Hermes reaches it: a tool, MCP server, skill or URL.";
-                        };
-                      };
-                    }
-                  );
-                  default = { };
-                  description = "Homelab services Hermes uses, listed in its `homelab` skill.";
                 };
               };
             }
@@ -231,27 +210,6 @@
             ];
           };
 
-          codyos.hermes-agent = {
-            services = {
-              local-models = {
-                use = "Cody's local language, speech and embedding models (OpenAI-compatible).";
-                via = "`http://127.0.0.1:8081/v1`";
-              };
-              github = {
-                use = "Cody's GitHub issues and pull requests; `/etc/nixos` is the read-only CodyOS checkout.";
-                via = "the `gh` command";
-              };
-              crm = {
-                use = "Cody's contacts and client relationships.";
-                via = "the `crm` command";
-              };
-              opencode = {
-                use = "Dispatch coding work to Cody's OpenCode server.";
-                via = "`opencode --server http://127.0.0.1:4096 run` with `$OPENCODE_PASSWORD`";
-              };
-            };
-          };
-
           environment.etc = {
             "hermes/skills/cli".source = pkgs.linkFarm "hermes-cli-skills" {
               "tools/crm-cli/SKILL.md" = "${pkgs.crm-cli.src}/skills/SKILL.md";
@@ -274,7 +232,16 @@
 
                 # Services
 
-                ${lib.concatStringsSep "\n" servicesList}
+                - Mealie (recipes and meal plans): its API at `$MEALIE_BASE_URL` with `$MEALIE_API_KEY`.
+                - Dawarich (Cody's location history, which you can read and change): its API at
+                  `$DAWARICH_BASE_URL/api/v1` with `Authorization: Bearer $DAWARICH_API_KEY`; the
+                  endpoints are listed at `$DAWARICH_BASE_URL/api-docs/v1/swagger.yaml`.
+                - GitHub issues and pull requests: `gh`. `/etc/nixos` is the read-only CodyOS checkout.
+                - Coding work: dispatch it to Cody's OpenCode server with
+                  `opencode --server http://127.0.0.1:4096 run` and `$OPENCODE_PASSWORD`.
+                - Local language, speech and embedding models: `http://127.0.0.1:8081/v1` (OpenAI-compatible).
+                - Hister: search it when Cody mentions something he was looking at in his browser.
+                - Gmail: `gws gmail +triage` shows only unread mail; add `--query 'in:inbox'` for the whole inbox.
 
                 # Files
 

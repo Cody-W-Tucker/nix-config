@@ -213,13 +213,7 @@
       {
         sops.secrets."hass-token" = { };
 
-        codyos.hermes-agent = {
-          extraEnvLines = [ "HASS_TOKEN=${config.sops.placeholder."hass-token"}" ];
-          services.home-assistant = {
-            use = "Cody's home: lights, climate, sensors and automations.";
-            via = "the `ha_*` tools";
-          };
-        };
+        codyos.hermes-agent.extraEnvLines = [ "HASS_TOKEN=${config.sops.placeholder."hass-token"}" ];
 
         services.hermes-agent = {
           extraPlugins = [ homeassistant ];

@@ -100,11 +100,6 @@
           restartUnits = [ "hermes-reading-shelf.service" ];
         };
 
-        codyos.hermes-agent.services.reading = {
-          use = "Cody's Miniflux feeds, and importing EPUBs onto his Kobo-synced Reading shelf.";
-          via = "the `reading` skill, not Calibre-Web directly";
-        };
-
         systemd.services.hermes-reading-shelf = {
           description = "Adds Hermes-imported books to Cody's Calibre-Web Reading shelf";
           wantedBy = [ "multi-user.target" ];

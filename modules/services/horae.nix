@@ -131,13 +131,9 @@
 
         services.hermes-agent.environment.HORAE_URL = "https://time.${config.codyos.site.domain}";
 
-        codyos.hermes-agent = {
-          extraEnvLines = [ "HORAE_TOKEN=${config.sops.placeholder."horae-hermes-token"}" ];
-          services.horae = {
-            use = "Cody's billable hours, timers and invoices.";
-            via = "its API at `$HORAE_URL/api/v1`; follow the `horae` skill";
-          };
-        };
+        codyos.hermes-agent.extraEnvLines = [
+          "HORAE_TOKEN=${config.sops.placeholder."horae-hermes-token"}"
+        ];
 
         environment.etc."hermes/skills/horae".source = pkgs.linkFarm "hermes-horae-skills" {
           "tools/horae/SKILL.md" = ./horae/SKILL.md;

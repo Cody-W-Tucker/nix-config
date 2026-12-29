@@ -2,7 +2,7 @@
 
 `hermes.nix` owns what every gateway shares: the pinned module and package, settings, API and browser environment, Hindsight, nginx and backups. `hermes-egress.nix` owns the egress policy and `hermes-desktop.nix` the app on beast. `hermes-cody.nix` and `hermes-jordan.nix` hold only what differs for that person; when both need a thing, add it to `hermes.nix` once. Cody's gateway is upstream's `services.hermes-agent`, described to the shared code by `codyos.hermes.main`; do not move it to `codyos.hermes.instances`, because every feature module contributes to `services.hermes-agent`. Feature-specific integrations (MCP servers, plugins, skills, helpers, secrets, env lines and loopback ports) contribute to `den.aspects.hermes-cody` from their owning feature modules (`actual-budget.nix`, `calibre.nix`, `karakeep.nix`, `mealie.nix`, `paperless.nix`, `deja.nix`, `qmd.nix`, `hindsight.nix`, `home-assistant.nix`, `langfuse.nix`).
 
-- Keep procedures and environment facts in skills (`hermes-cody.nix` generates the service directory from `codyos.hermes-agent.services`). Reserve SOUL for personality, role and identity.
+- Keep procedures and environment facts in skills. Reserve SOUL for personality, role and identity.
 - `deja.nix` and `qmd.nix` bridge deja and QMD as Cody without mounting his home into Hermes.
 - `calibre.nix` owns Miniflux feed access; the `reading` skill calls the Calibre server and the Reading-shelf helper directly. Keep the Calibre-Web login in the Reading-shelf helper.
 - `actual-budget.nix` runs `actual` via `npx` at the loopback server's version. Keep its password and sync ID in `hermes-budget-env`.
@@ -49,8 +49,9 @@
 - Give Hermes an npm or Python tool through a version-pinned `npx`/`uvx`
   wrapper in `extraPackages`, not a package under `packages/`. Package it only
   when Cody asks for that.
-- Declare each service Hermes uses as `codyos.hermes-agent.services.<name>`
-  beside its wiring; upstream replaces rather than merges lists in `settings`.
+- Do not describe a service Hermes already sees as a tool, plugin or skill. Add a line to the
+  `homelab` skill in `hermes-cody.nix` only for one it reaches by URL or that needs a cue for when to use it.
+  Upstream replaces rather than merges lists in `settings`.
 - Do not set what upstream or Hermes already defaults, except
   `workingDirectory`, which pins media delivery, backups, and the workspace path taught to skills.
   `plugins.enabled` is an allowlist: an installed plugin missing from it is

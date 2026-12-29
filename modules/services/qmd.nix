@@ -46,13 +46,7 @@ in
         nixos = {
           services.hermes-agent.mcpServers.qmd.url = "http://127.0.0.1:${toString endpoint.qmdPort}/mcp";
 
-          codyos.hermes-agent = {
-            localLoopbackPorts = [ endpoint.qmdPort ];
-            services.qmd = {
-              use = "Search over Cody's notes in `/mnt/knowledge`.";
-              via = "the `qmd` MCP server";
-            };
-          };
+          codyos.hermes-agent.localLoopbackPorts = [ endpoint.qmdPort ];
         };
 
         provides.to-users.homeManager =

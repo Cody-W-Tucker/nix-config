@@ -251,13 +251,9 @@
           };
         };
 
-        codyos.hermes-agent = {
-          extraEnvLines = [ "KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}" ];
-          services.karakeep = {
-            use = "Cody's bookmarks.";
-            via = "the `karakeep` MCP server";
-          };
-        };
+        codyos.hermes-agent.extraEnvLines = [
+          "KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}"
+        ];
       };
   };
 }
