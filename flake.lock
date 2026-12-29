@@ -169,11 +169,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798139605,
-        "narHash": "sha256-f3oNHVWuOuP4O6ckt2la3NQUR9iI0Y509Jnncg/gX64=",
+        "lastModified": 1798516526,
+        "narHash": "sha256-LcwL7uGYECAIFPs8dqSCbQC33TUYWi4LvvjFs/FFi3o=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "d0834d8e28a86063080d24bfa36fc8d214416b9e",
+        "rev": "8b98c2ef5bb0facb9a5aaae163c9801531cf8913",
         "type": "github"
       },
       "original": {
@@ -916,11 +916,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798486789,
-        "narHash": "sha256-53Nt8vYzYqibaeo0JnQ3gMuvpqOVE3fk0eoiEvlupyg=",
+        "lastModified": 1798521357,
+        "narHash": "sha256-bAD14wk3y2tnS2Q9kZOERc2cFw2wlJ3c1kuu+RFn9Qw=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "9babcd9e20decbcb064ca3401194fb621af11308",
+        "rev": "a760af938ba6532c6506bc0cbe38b1c6d5607471",
         "type": "github"
       },
       "original": {
@@ -940,11 +940,11 @@
         "vision": "vision"
       },
       "locked": {
-        "lastModified": 1798292903,
-        "narHash": "sha256-WWJgowUXvtfwfyevnLajwRsKiVXoLyGtENW+vLuvsuU=",
+        "lastModified": 1798515311,
+        "narHash": "sha256-TMB8uf4Q3xtUSFtCvAasZE/4+cMsDW26sJhTJwVGigY=",
         "owner": "Cody-W-Tucker",
         "repo": "prompts",
-        "rev": "e23d488a5de8a017a76301d00b7aec7d7e617af9",
+        "rev": "28c982d8d0bbaa74b6001f91462147c1b3c17a4a",
         "type": "github"
       },
       "original": {
