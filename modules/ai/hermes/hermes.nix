@@ -191,13 +191,6 @@
               type = lib.types.attrsOf lib.types.anything;
               default = { };
             };
-            extraInaccessiblePaths = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [
-                "-/mnt"
-                mine.stateDir
-              ];
-            };
           };
         };
 
@@ -280,22 +273,6 @@
             type = lib.types.listOf lib.types.package;
             default = [ ];
             description = "Python packages added to the Hermes venv through services.hermes-agent.package, so every consumer shares one package evaluation.";
-          };
-          inaccessiblePaths = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            readOnly = true;
-            default = [
-              "/home"
-              "/root"
-              "-/mnt/backup/backups"
-              "-/mnt/appdata"
-              "-/run/tailscale"
-              "-/run/nscd"
-              "-/run/ssh-unix-local"
-              "-/run/postgresql"
-              "-/run/docker.sock"
-            ];
-            description = "Paths every Hermes unit hides with InaccessiblePaths.";
           };
         };
       };
@@ -401,7 +378,6 @@
               ProtectSystem = "strict";
               PrivateTmp = true;
               ReadWritePaths = [ e.stateDir ];
-              InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths ++ e.inst.extraInaccessiblePaths;
             };
           }) evaluated
           // {
@@ -409,10 +385,7 @@
               after = [ "nftables.service" ];
               requires = [ "nftables.service" ];
               preStart = linkHindsight main;
-              serviceConfig = {
-                TimeoutStopSec = 210;
-                InaccessiblePaths = config.codyos.hermes-agent.inaccessiblePaths;
-              };
+              serviceConfig.TimeoutStopSec = 210;
             };
           };
 

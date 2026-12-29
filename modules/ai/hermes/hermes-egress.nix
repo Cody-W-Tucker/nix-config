@@ -49,7 +49,6 @@
             chain hermes-output {
               # The gateway/dashboard may reply to clients that connected inbound.
               ct direction reply accept
-              tcp dport 22 jump hermes-reject
               # Starlink's router and dish answer management calls without a login.
               ip daddr { ${lan.gateway}, ${lan.dish} } jump hermes-reject
             }

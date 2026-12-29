@@ -243,7 +243,7 @@
           command = lib.getExe' pkgs.nodejs "npx";
           args = [
             "-y"
-            "@karakeep/mcp"
+            "@karakeep/mcp@${config.services.karakeep.package.version}"
           ];
           env = {
             KARAKEEP_API_ADDR = "http://127.0.0.1:3005";

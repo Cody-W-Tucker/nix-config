@@ -41,7 +41,7 @@
               that create, update, delete, close or merge change the real budget: say what
               you will change and get Jordan's go-ahead first.
 
-            Policy blocks SSH, router management, other people's files and other people's
+            Policy blocks router management, other people's files and other people's
             search. A refused connection or "Permission denied" there is policy, not an outage.
           '';
         };
