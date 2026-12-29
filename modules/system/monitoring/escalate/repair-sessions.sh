@@ -25,18 +25,29 @@ collect_replies() {
   fi
 }
 
+add_to_history() {
+  printf '**%s**\n\n%s\n' "$2" "${3:0:6000}" |
+    BOARD_SESSION=$1 BOARD_FROM=pi timeout 60 board post repairs >/dev/null ||
+    echo "repair-sessions: could not post $1's summary to the repairs channel" >&2
+}
+
 run_agent() {
-  local session=$1 prompts=("$1"/prompt-*) text headline task="" status=0
+  local session=$1 prompts=("$1"/prompt-*) text headline summary task="" status=0
   if [ ! -e "${prompts[0]}" ]; then
     return 0
   fi
   text=$(cat "${prompts[@]}")
   headline=${text%%$'\n'*}
   headline=${headline%%. *}
-  if ! (cd /etc/nixos && timeout 4h pi -p --session-id "$session" -- "$text" </dev/null); then
+  if summary=$(cd /etc/nixos && timeout 4h pi -p --session-id "$session" -- "$text" </dev/null); then
+    summary=${summary:-Pi finished without a summary.}
+  else
+    summary="$NO_AGENT Pi stopped with an error."$'\n\n'"$summary"
     task=$(board_as repair-failed ask "$NO_AGENT ${headline:0:180}" <<<"$text"$'\n\n'"Pi stopped with an error at $(date '+%H:%M on %B %-d'). To see why: journalctl -u repair-sessions. Answers here do not start an agent.") || status=$?
   fi
   rm -f "${prompts[@]}"
+  echo "$summary"
+  add_to_history "$session" "${headline:0:180}" "$summary"
   if [ "$status" != 0 ] && [ "$status" != "$ONLY_DISCORD" ]; then
     if [ -n "$task" ]; then
       echo "repair-sessions: board task $task was created for $session, but Cody was not pinged" >&2

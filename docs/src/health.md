@@ -70,7 +70,7 @@ Every new outbound connection is recorded in passing, so you can see which progr
 You hear about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders.
 
 - **What goes in:** firing rules for failed services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
-- **What comes out:** nothing when Pi starts or fixes a problem alone. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
+- **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
 - **Who uses it:** you, answering on the board; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
 - **What it relies on:** the board, with Discord as fallback when the board cannot take one; a cannot-run prompt is dropped, not retried. Quiet nightly tasks never ping or hold back reminders. Recovery closes only a still-broken reminder; a keeps-coming-back task outlives recovery, closing only if it returns after its record expires a day later. If the NAS stops, nothing sends the warning.
 
