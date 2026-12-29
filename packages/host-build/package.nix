@@ -5,6 +5,7 @@
   git,
   coreutils,
   gawk,
+  gnugrep,
   gnused,
   python3,
 }:
@@ -17,6 +18,7 @@ writeShellApplication {
     git
     coreutils
     gawk
+    gnugrep
     gnused
   ];
   text = ''
@@ -49,13 +51,25 @@ writeShellApplication {
     done
 
     log="$(mktemp)"
-    trap 'rm -f "$log"' EXIT
-    if nix build --no-link --keep-going "''${targets[@]}" 2>&1 | tee "$log" >&2; then
-      first_system=$(nix eval --raw ".#$(toplevel "''${hosts[0]}").outPath")
+    built="$(mktemp)"
+    trap 'rm -f "$log" "$built"' EXIT
+
+    built_system() {
+      local found
+      mapfile -t found < <(grep -E -- "-nixos-system-$1-[^/]*$" "$built")
+      if [ "''${#found[@]}" -ne 1 ]; then
+        echo "$1: expected one built system, found ''${#found[@]}" >&2
+        return 1
+      fi
+      echo "''${found[0]}"
+    }
+
+    if nix build --no-link --keep-going --print-out-paths "''${targets[@]}" 2>&1 >"$built" | tee "$log" >&2; then
+      first_system="$(built_system "''${hosts[0]}")"
       ${python3}/bin/python3 ${../../modules/system/monitoring/_runtime-test.py} ${../../modules/system/monitoring/runtime-truth.py} "$first_system/sw/bin/runtime-truth"
       for host in "''${hosts[@]}"; do
         echo "$host: checking candidate systemd boot ordering"
-        system=$(nix eval --raw ".#$(toplevel "$host").outPath")
+        system="$(built_system "$host")"
         tool="$system/sw/bin/runtime-truth"
         SYSTEMD_UNIT_PATH="$system/etc/systemd/system" "$tool" verify default.target
       done
@@ -91,7 +105,7 @@ writeShellApplication {
     echo "Failed builds: ''${#failed[@]} (unique)"
     repo="$(git rev-parse --show-toplevel)" || exit "$status"
     closure="$(mktemp)"
-    trap 'rm -f "$log" "$closure"' EXIT
+    trap 'rm -f "$log" "$built" "$closure"' EXIT
     closure_complete=0
     for ref in "$@" origin/main main; do
       base_rev="$(git merge-base HEAD "$ref" 2>/dev/null)" || continue
