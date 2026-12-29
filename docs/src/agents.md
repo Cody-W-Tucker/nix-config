@@ -14,6 +14,8 @@ flowchart LR
   work["Your Google Workspace,<br/>clients and coding work"]
   local["NAS speech<br/>and small models"]
   hister["Browsing history<br/>(Hister)"]
+  interview["Interview service<br/>on the NAS"]
+  ledger[("Persona ledger<br/>shared with coding sessions")]
   gap2["GAP: no regular brief<br/>of feeds and the world"]:::gap
 
   you -->|"messages from the desktop app, Discord or web page"| yours
@@ -28,6 +30,9 @@ flowchart LR
   yours -->|"speaks and titles chats"| local
   jordans -->|"speaks and titles chats"| local
   yours -->|"searches pages you visited"| hister
+  yours -->|"asks interview questions through<br/>a socket only it can open"| interview
+  interview -->|"runs as you and saves answers<br/>to the persona ledger"| ledger
+  ledger -->|"coding sessions build the persona from it"| work
   yours -.- gap2
   gap2 -.- mine
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
@@ -36,6 +41,7 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Your Hermes | Your assistant runs on the NAS and answers from the desktop app, Discord or its web page. It can act in your accounts, notes, feeds and coding work. Scheduled jobs do not get risky commands auto-approved, because they read untrusted mail and pages. | [modules/ai/hermes](../../modules/ai/hermes) |
+| Interviews | Your Hermes asks you persona and cross-project questions on the NAS; a socket service runs as you and saves answers to the same persona ledger coding sessions use. | [interview.nix](../../modules/ai/interview.nix) |
 | Jordan's Hermes | Jordan's assistant for the house, meals, budget, documents and her own work, with its own login, chats, files and memory bank. | [hermes-jordan.nix](../../modules/ai/hermes/jordan/hermes-jordan.nix), [second-gateway.nix](../../modules/ai/hermes/jordan/second-gateway.nix) |
 | Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. | [hindsight.nix](../../modules/ai/hindsight.nix) |
 | Agent voice | Both assistants hear and speak through the same NAS speech models, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
@@ -58,6 +64,7 @@ flowchart LR
 | Clients | Contacts and commitments | Yours |
 | Location history | Looks up and corrects places and visits in Dawarich | Yours |
 | Coding work | OpenCode, GitHub and the read-only CodyOS checkout | Yours |
+| Interviews | Asks persona and project questions and saves your answers | Yours |
 | Memory | Recalls and keeps preferences, in a bank for each person | Both |
 | Traces | Records its runs in Langfuse | Yours |
 
@@ -66,7 +73,16 @@ flowchart LR
 Your assistant works across your accounts, notes and coding projects.
 
 - **Who uses it:** your scheduled jobs, running without you present. When one needs a risky command, that command is refused and the job carries on without it.
-- **What you can change:** its model and skills are owned by Hermes itself, so Nix leaves them alone and your changes survive updates.
+- **What you can change:** its model is owned by Hermes itself, so Nix leaves it alone and your changes survive updates; Nix ships skill packs read-only, and Hermes owns their on/off state.
+
+## Interviews
+
+Your Hermes can interview you in chat, so answers land in the same persona your coding sessions build from.
+
+- **What goes in:** your answers to queued persona questions and questions about goals that span projects.
+- **What comes out:** answers saved to the persona ledger, alongside what coding sessions record.
+- **Who uses it:** your Hermes on the NAS, through the interview skills it is given. Operations that draft, test or publish the persona stay in coding sessions. OpenCode gets a project interview of its own; see [Harnesses](harnesses.md).
+- **What it relies on:** the service runs as you from the prompts repository, where interview cases are scoped, and writes to your local persona ledger.
 
 ## Jordan's Hermes
 
