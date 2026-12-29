@@ -36,7 +36,7 @@ in
         meta.need = {
           experience = "Hermes interviews me about how I work and about goals that span projects, and what I say adds to the same persona my coding sessions build from.";
           partOf = "agents";
-          servedBy = [ "systemd.sockets.interview-mcp" ];
+          servedBy = [ "systemd.services.interview-mcp@" ];
         };
 
         nixos =
