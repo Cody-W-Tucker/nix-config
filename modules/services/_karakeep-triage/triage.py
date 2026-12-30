@@ -279,7 +279,7 @@ def curate(db, filer, karakeep, lists, states, laya_socket, dry_run):
         saved = send_labels(laya_socket, items)
     except (OSError, ValueError, KeyError) as exc:
         log.warning("list edits not sent to Laya; retrying next run: %s", exc)
-        return set()
+        return None
     db.executemany(
         "INSERT OR REPLACE INTO routed VALUES (?, ?, ?)",
         [(b, json.dumps(g, sort_keys=True), now()) for b, g in labels.items()],
@@ -411,7 +411,9 @@ def run(args, token):
                 for bid, answers in db.execute("SELECT id, answers FROM answers")
                 if answered(json.loads(answers))
             }
-            seen |= labelled | {bid for (bid,) in db.execute("SELECT id FROM routed")}
+            if labelled is not None:
+                seen |= labelled
+            seen |= {bid for (bid,) in db.execute("SELECT id FROM routed")}
             queue = sorted(
                 (bid for bid in states if bid not in seen),
                 key=created.get,

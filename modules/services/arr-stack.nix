@@ -27,6 +27,7 @@
           ];
           webApps = lib.remove "flaresolverr" confinedServices;
           mediaServices = lib.remove "prowlarr" webApps;
+          mediaServiceSet = lib.genAttrs mediaServices (_: true);
           servarrServices = lib.remove "bazarr" webApps;
           inherit (config.vpnNamespaces.wg) namespaceAddress;
           appPorts = [
@@ -114,7 +115,7 @@
                 vpnNamespace = "wg";
               };
             }
-            // lib.optionalAttrs (builtins.elem name mediaServices) {
+            // lib.optionalAttrs (mediaServiceSet ? name) {
               serviceConfig.UMask = lib.mkForce "0002";
             }
           );
