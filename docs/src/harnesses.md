@@ -13,6 +13,7 @@ flowchart LR
   media["Media storage<br/>private on the NAS"]
   g1["GAP: Codex and Antigravity<br/>are not traced"]:::gap
   g2["GAP: Browse reaches only OpenCode"]:::gap
+  g3["GAP: Codex gets no broken-rule<br/>or nib warnings after edits"]:::gap
   review["Review"]
   pr["Pull request"]
   inbox["Discord Inbox"]
@@ -33,6 +34,8 @@ flowchart LR
   g1 -.- trace
   h -.- g2
   g2 -.- tools
+  rules -.- g3
+  g3 -.- h
   h -->|"every change"| review
   review -->|"checked by a separate agent"| pr
   h -->|"puts questions and recurring friction<br/>on board tasks"| board
@@ -104,3 +107,4 @@ A question that needs you leaves the session and waits on Msgboard, so you can a
 | --- | --- | --- |
 | Codex and Antigravity are not traced | Their runs are absent from Langfuse, so scores, prompt versions and latency views cover only the other three harnesses. | Add exporters for both in `harness/langfuse.nix` in the cognitive-assistant input, or point their OpenTelemetry at the NAS collector. |
 | Browse reaches only OpenCode | Only OpenCode can work in Chromium tabs where you are signed in; the other four harnesses lose your logged-in pages. | Add the Browse MCP server to the shared list instead of OpenCode's own settings; `browse mcp` is a standard MCP server. |
+| Codex gets no post-edit warnings | Codex edits get neither broken-rule nor nib findings appended, so problems flagged immediately in the other four harnesses surface only later there. | Extend the playbook's post-edit warnings to Codex: broken rules as in OpenCode and Antigravity, and nib findings as in the other four. |
