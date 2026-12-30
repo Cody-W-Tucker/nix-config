@@ -12,15 +12,13 @@ in
       (pipe.from "prometheus-targets" [ (pipe.collect ({ host, ... }: true)) ])
     ];
 
+    schema.host.includes = [ den.policies.collect-prometheus-targets ];
     aspects.health.server.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
       meta.need = "I see both hosts' metrics and logs in Grafana.";
 
-      includes = [
-        den.aspects.logging.forward-local
-        den.policies.collect-prometheus-targets
-      ];
+      includes = [ den.aspects.logging.forward-local ];
 
       nixos =
         {
