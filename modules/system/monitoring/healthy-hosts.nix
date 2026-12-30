@@ -5,6 +5,7 @@
   den.aspects.healthy-hosts.meta.need = {
     experience = "Both machines stay fast and healthy, and I hear about a failing part before I lose anything.";
     partOf = null;
+    servedBy = [ "services.prometheus" ];
     alerts =
       { config, lib, ... }:
       let
