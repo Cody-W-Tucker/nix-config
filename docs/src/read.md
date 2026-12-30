@@ -55,7 +55,7 @@ Bookmarks become a searchable library and a filing job that learns from your edi
 - **What goes in:** saved links; local summaries, tags and embeddings; Laya's answers on agency service and CodyOS.
 - **What comes out:** searchable bookmarks with summaries and tags. Hourly, unclear answers leave a bookmark unfiled; clear answers add `Agency: <service>` or `CodyOS: candidates`. Writes add only, and your edits teach the classifier.
 - **Who uses it:** you, every harness and your Hermes through the `karakeep` MCP server.
-- **What it relies on:** if Karakeep stops, saving and search fail; without Laya or local models the sorter stops while bookmarks still save.
+- **What it relies on:** if Karakeep stops, saving and search fail; without Laya or local models the sorter stops while bookmarks still save. A partly saved set of teaching labels is retried next run, not recorded as filed.
 - **What you can change:** inference settings, classifier descriptions, schedule and limits.
 
 ## Browsing history
