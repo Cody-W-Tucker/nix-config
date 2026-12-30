@@ -19,7 +19,7 @@
     migrations.user-host-content.acknowledged = true;
     schema.host.includes = [ den.batteries.mutual-provider ];
 
-    schema.user.classes = lib.mkDefault [
+    schema.user.classes = lib.modules.mkDefault [
       "user"
       "homeManager"
     ];

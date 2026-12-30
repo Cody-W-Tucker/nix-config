@@ -6,7 +6,7 @@
 
 let
   readable =
-    lib.replaceStrings
+    lib.strings.replaceStrings
       (
         [
           "mouse:272"
@@ -14,7 +14,7 @@ let
           "mouse:274"
           "XF86"
         ]
-        ++ map (n: "code:1${toString n}") (lib.range 0 8)
+        ++ map (n: "code:1${toString n}") (lib.lists.range 0 8)
       )
       (
         [
@@ -23,22 +23,25 @@ let
           "Middle mouse"
           ""
         ]
-        ++ map (n: toString (n + 1)) (lib.range 0 8)
+        ++ map (n: toString (n + 1)) (lib.lists.range 0 8)
       );
 
   describe =
     bind:
     let
-      label = readable (lib.elemAt bind._args 0);
-      action = (lib.elemAt bind._args 1).expr;
-      options = lib.elemAt bind._args 2;
+      label = readable (lib.lists.elemAt bind._args 0);
+      action = (lib.lists.elemAt bind._args 1).expr;
+      options = lib.lists.elemAt bind._args 2;
     in
     {
       row = "${label}${
-        lib.fixedWidthString (lib.max 2 (26 - lib.stringLength label)) " " ""
+        lib.strings.fixedWidthString (lib.trivial.max 2 (26 - lib.strings.stringLength label)) " " ""
       }${options.description}";
       run =
-        if lib.hasPrefix "function" (lib.trim action) then "(${action})()" else "hl.dispatch(${action})";
+        if lib.strings.hasPrefix "function" (lib.strings.trim action) then
+          "(${action})()"
+        else
+          "hl.dispatch(${action})";
     };
 in
 pkgs.writeShellApplication {
@@ -58,7 +61,7 @@ pkgs.writeShellApplication {
     binds=${
       pkgs.writeText "keybindings.json" (
         builtins.toJSON (
-          map describe (lib.filter (bind: !((lib.elemAt bind._args 2).mouse or false)) binds)
+          map describe (lib.lists.filter (bind: !((lib.lists.elemAt bind._args 2).mouse or false)) binds)
         )
       )
     }

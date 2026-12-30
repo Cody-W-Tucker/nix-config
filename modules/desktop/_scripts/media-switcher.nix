@@ -11,7 +11,7 @@ let
   podcasts = "library/408d3173-5ea0-4998-9dd0-dcf1fc80c360/latest";
 
   webApp = "chromium --new-window --app=";
-  webClass = host: path: "chrome-${host}__${lib.replaceStrings [ "/" ] [ "_" ] path}-Default";
+  webClass = host: path: "chrome-${host}__${lib.strings.replaceStrings [ "/" ] [ "_" ] path}-Default";
 in
 pkgs.writeShellApplication {
   name = "media-switcher";
@@ -34,7 +34,7 @@ pkgs.writeShellApplication {
       exit 0
     fi
 
-    ${lib.toShellVars {
+    ${lib.strings.toShellVars {
       names = [
         "📚 Books"
         "🎙️ Podcasts"

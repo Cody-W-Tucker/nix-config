@@ -7,7 +7,7 @@
 }:
 
 let
-  inherit (lib.importJSON "${src}/.claude-plugin/plugin.json") version;
+  inherit (lib.trivial.importJSON "${src}/.claude-plugin/plugin.json") version;
   sdk = import ./_sdk.nix;
   pythonEnv = python3.withPackages (ps: [
     (ps.buildPythonPackage {
@@ -22,7 +22,7 @@ let
     let
       hook = {
         type = "command";
-        command = "${lib.getExe pythonEnv} \"\${CLAUDE_PLUGIN_ROOT}\"/hooks/langfuse_hook.py";
+        command = "${lib.meta.getExe pythonEnv} \"\${CLAUDE_PLUGIN_ROOT}\"/hooks/langfuse_hook.py";
       };
     in
     writers.writeJSON "hooks.json" {

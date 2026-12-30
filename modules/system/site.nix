@@ -1,28 +1,28 @@
 {
-  config,
   den,
   lib,
   ...
 }:
 let
-  inherit (lib) mkOption types;
+  inherit (lib) types;
+  inherit (lib.options) mkOption;
 
-  hostFacts = lib.mapAttrs (
+  hostFacts = lib.attrsets.mapAttrs (
     _: host:
     {
       inherit (host) lan tailscale;
     }
-    // lib.optionalAttrs (host ? mac) { inherit (host) mac; }
-  ) config.den.hosts.x86_64-linux;
+    // lib.attrsets.optionalAttrs (host ? mac) { inherit (host) mac; }
+  ) den.hosts.x86_64-linux;
 
-  userNames = lib.unique (
-    lib.concatMap (host: map (user: user.userName) (lib.attrValues host.users)) (
-      lib.attrValues config.den.hosts.x86_64-linux
+  userNames = lib.lists.unique (
+    lib.lists.concatMap (host: map (user: user.userName) (lib.attrsets.attrValues host.users)) (
+      lib.attrsets.attrValues den.hosts.x86_64-linux
     )
   );
   primaryUserName =
-    if lib.length userNames == 1 then
-      lib.head userNames
+    if lib.lists.length userNames == 1 then
+      lib.lists.head userNames
     else
       throw "codyos.site.user.name: den hosts declare users ${toString userNames}; set it explicitly.";
 in
@@ -64,7 +64,7 @@ in
           name = mkOption {
             type = types.str;
             default = primaryUserName;
-            defaultText = lib.literalMD "the single Den user entity across `den.hosts` (`codyt`)";
+            defaultText = lib.options.literalMD "the single Den user entity across `den.hosts` (`codyt`)";
             description = "Primary user account name.";
           };
           email = mkOption {
@@ -75,7 +75,7 @@ in
           home = mkOption {
             type = types.str;
             default = "/home/${cfg.user.name}";
-            defaultText = lib.literalExpression ''"/home/''${config.codyos.site.user.name}"'';
+            defaultText = lib.options.literalExpression ''"/home/''${config.codyos.site.user.name}"'';
             readOnly = true;
             description = "Primary user's home directory.";
           };
@@ -123,6 +123,6 @@ in
         };
       };
 
-      config.codyos.site.hosts = lib.mkOptionDefault hostFacts;
+      config.codyos.site.hosts = lib.modules.mkOptionDefault hostFacts;
     };
 }

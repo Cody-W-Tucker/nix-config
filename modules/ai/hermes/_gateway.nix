@@ -70,12 +70,12 @@ in
       security.allow_private_urls = true;
       memory.provider = "hindsight";
       web.extract_backend = "firecrawl";
-      browser.executable_path = lib.getExe pkgs.chromium;
+      browser.executable_path = lib.meta.getExe pkgs.chromium;
       telemetry.shared_metrics = {
         enabled = false;
         send = false;
       };
-      plugins.enabled = map lib.getName extraPlugins;
+      plugins.enabled = map lib.strings.getName extraPlugins;
       webapp = {
         enabled = true;
         port = webappPort;
@@ -84,7 +84,7 @@ in
     };
     environment = {
       API_SERVER_PORT = toString apiPort;
-      AGENT_BROWSER_EXECUTABLE_PATH = lib.getExe pkgs.chromium;
+      AGENT_BROWSER_EXECUTABLE_PATH = lib.meta.getExe pkgs.chromium;
     };
     hermesHomeFiles."hindsight/config.json" = builtins.toJSON (
       {
