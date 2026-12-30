@@ -63,12 +63,6 @@ in
           model = "fluid-speech-pro-clean";
         };
       };
-      tts = {
-        provider = "openai";
-        openai = localModels // {
-          model = "kokoro-82m";
-        };
-      };
       auxiliary = {
         title_generation = smallLocalModel;
         profile_describer = smallLocalModel;

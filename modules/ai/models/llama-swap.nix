@@ -61,17 +61,6 @@
             uvicorn
           ]
         );
-        kokoroPython = pkgs.pkgsCuda.python313.withPackages (
-          ps: with ps; [
-            spacy-models.en_core_web_sm
-            fastapi
-            kokoro
-            numpy
-            torch
-            uvicorn
-          ]
-        );
-        kokoroAssets = pkgs.kokoro-assets;
 
         llamaServerCommand =
           name: model:
@@ -116,7 +105,7 @@
         options.codyos.localAi = {
           vramLimitMb = lib.mkOption {
             type = lib.types.ints.positive;
-            default = 12000;
+            default = 7500;
             description = "Total GPU VRAM budget in MB managed by llama-swap's capacity router.";
           };
 
@@ -219,13 +208,13 @@
               contextSize = 32768;
               ubatchSize = 512;
               gpuLayers = 999;
-              vramMb = 9500;
+              vramMb = 6700;
               evictCost = 10;
               extraArgs = lib.splitString " " "--fit off --reasoning off --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
             };
             "fluid-speech-pro-clean" = {
               ttl = 0;
-              vramMb = 1000;
+              vramMb = 3000;
               evictCost = 20;
               cmd = ''
                 ${sherpaPython}/bin/python3 ${../voice/sherpa-onnx-openai-server.py} \
@@ -238,22 +227,6 @@
                   --max-chunk-seconds 30 \
                   --ffmpeg ${lib.getExe pkgs.ffmpeg-headless} \
                   --history-url ${speechHistoryUrl}
-              '';
-            };
-            "kokoro-82m" = {
-              ttl = 30;
-              vramMb = 600;
-              evictCost = 10;
-              cmd = ''
-                ${kokoroPython}/bin/python3 ${../voice/kokoro-openai-server.py} \
-                  --host 127.0.0.1 \
-                  --port ''${PORT} \
-                  --model-id kokoro-82m \
-                  --lang-code a \
-                  --default-voice af_heart \
-                  --voices-dir ${kokoroAssets} \
-                  --model-path ${kokoroAssets}/kokoro-v1_0.pth \
-                  --config-path ${kokoroAssets}/config.json
               '';
             };
 
@@ -285,7 +258,7 @@
               flashAttention = true;
               ttl = 0;
               gpuLayers = 999;
-              vramMb = 1000;
+              vramMb = 1050;
               evictCost = 100;
               extraArgs = args "--fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
             };
