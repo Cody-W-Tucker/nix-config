@@ -131,8 +131,8 @@ checks:
       no_match:
         - "nix fmt"
         - "nix flake check"
-        - "nix build --no-link .#checks.x86_64-linux.{formatting,ruff,statix,deadnix,lint}"
-        - "statix check ."
+        - "nix build --no-link .#checks.x86_64-linux.{formatting,ruff,nib,lint}"
+        - "nib check ."
         - "rtk nix fmt"
         - "project check -- nix flake check"
         - "project check --flake formatting"
