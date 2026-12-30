@@ -106,6 +106,13 @@
       url = "github:ShikherVerma/yazi-plugins";
       flake = false;
     };
+    nib = {
+      url = "github:manic-systems/nib";
+      inputs = {
+        nixpkgs.follows = "nixpkgs-unstable";
+        fenix.follows = "";
+      };
+    };
     den.url = "github:denful/den/latest";
     import-tree.url = "github:vic/import-tree";
     stevenblack = {
