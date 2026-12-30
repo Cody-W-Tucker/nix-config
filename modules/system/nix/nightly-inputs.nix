@@ -39,7 +39,7 @@
               exit 0
             fi
 
-            project start "$branch" "$tree"
+            kata start "$branch" "$tree"
             cd "$tree"
             mapfile -t inputs < <(jq -r --arg scope "$scope" '
               def isOwn($o):
@@ -62,7 +62,9 @@
             fi
             if [ -z "$(git status --porcelain)" ]; then
               echo "Already current"
-              project remove "$branch" "$(git rev-parse HEAD)"
+              cd /etc/nixos
+              git worktree remove "$tree"
+              git branch -D "$branch"
               exit 0
             fi
             git commit --message "chore(flake): update $what" -- flake.lock packages
@@ -99,9 +101,9 @@
               exit 1
             fi
 
-            project finish "$number" "$head"
+            kata land "$number" "$head"
             cd /etc/nixos
-            project remove "$branch" "$head"
+            kata remove "$branch" "$head"
           '';
         };
       in

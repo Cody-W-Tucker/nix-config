@@ -628,6 +628,27 @@
         "type": "github"
       }
     },
+    "kata": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "playbook": []
+      },
+      "locked": {
+        "lastModified": 1798658431,
+        "narHash": "sha256-pUgmX64puR8STvargXfOQyxUaj4GeNn93BXsDIyDtjU=",
+        "owner": "Cody-W-Tucker",
+        "repo": "kata",
+        "rev": "ac59d9d9b65fdc37ee7677c2ba53a2b61a56830a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cody-W-Tucker",
+        "repo": "kata",
+        "type": "github"
+      }
+    },
     "kintsugi": {
       "inputs": {
         "nixpkgs": [
@@ -964,11 +985,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798647484,
-        "narHash": "sha256-+vAiuqQpcO4s6gqwkSCp2J3c7jSACCdtuzfIM4KgIy0=",
+        "lastModified": 1798657824,
+        "narHash": "sha256-xTR7D5byN/IFl6UrgZxg3B0HuS4VGaMk9+BUfxm6+40=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "cedbc2109299040cb34ba041743507389f6dfe5d",
+        "rev": "dea7840fbaa86e2ee0ae5fb123bc53f9e76c836d",
         "type": "github"
       },
       "original": {
@@ -1065,6 +1086,7 @@
         "home-manager-stable": "home-manager-stable",
         "horae": "horae",
         "import-tree": "import-tree",
+        "kata": "kata",
         "kintsugi": "kintsugi",
         "laya-nix": "laya-nix",
         "llm-agents": "llm-agents",

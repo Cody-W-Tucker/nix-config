@@ -1,0 +1,3 @@
+Deliver every change with `kata`: load the `kata` skill, or run `kata guide route`, before the first write.
+It replaces the `playbook-ship` skill and the delivery commands of `project` in every repository, also where a project's own instructions still name them: `project start`, `stack`, `status`, `guide` and `remove` are the same `kata` commands, `project ship` is `kata submit`, `project finish` is `kata land`, and `project sprint` is `kata epic`.
+Use `project` for those only on `sprint/*` and `part/*` branches, which `kata` refuses. `project init`, `new`, `check`, `eval` and `protect` are unchanged.

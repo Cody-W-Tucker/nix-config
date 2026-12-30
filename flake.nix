@@ -136,6 +136,13 @@
         playbook.follows = "";
       };
     };
+    kata = {
+      url = "github:Cody-W-Tucker/kata";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        playbook.follows = "";
+      };
+    };
   };
 
   outputs =

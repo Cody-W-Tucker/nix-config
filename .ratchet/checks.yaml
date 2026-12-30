@@ -76,7 +76,7 @@ checks:
     match:
       program: [git]
       subcommand: [push]
-    message: "Do not run `git push` directly; use `project ship` to push and open a PR."
+    message: "Do not run `git push` directly; use `kata submit` to push and open a PR."
     tests:
       match:
         - "git push"
@@ -87,7 +87,7 @@ checks:
         - "git -C . status"
         - "git status"
         - "git commit -m 'feat: update'"
-        - "project ship 'Update config'"
+        - "kata submit 'Update config'"
 
   - id: no-git-commit-no-verify
     kind: action
@@ -140,5 +140,5 @@ checks:
         - "nix eval --json .#nixosConfigurations.nas.config.services.foo.enable"
         - "nix flake update nixos-secrets"
         - "nix run .#turn-check"
-        - "project ship"
+        - "kata submit"
         - "rtk git status"
