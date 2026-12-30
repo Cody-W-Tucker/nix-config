@@ -17,7 +17,6 @@ flowchart LR
   rr["bge-reranker-v2-m3"]
   ocr["glm-ocr-f16"]
   stt["fluid-speech-pro-clean"]
-  tts["kokoro-82m"]
   vega["vega"]
 
   docs -->|"writes titles and text"| q9
@@ -30,7 +29,6 @@ flowchart LR
   search -->|"embeds pages, articles and sessions"| emb
   hermes -->|"titles chats and profile summaries"| q4
   hermes -->|"transcribes voice"| stt
-  hermes -->|"speaks replies"| tts
   classifiers -->|"classifies bookmarks and turns"| laya
   laya -->|"runs its worker"| vega
 ```
@@ -51,16 +49,15 @@ flowchart LR
 | bge-reranker-v2-m3 | Reranks Hindsight recall candidates. | Hindsight |
 | glm-ocr-f16 | Reads page images for Paperless-GPT. | Paperless-GPT |
 | fluid-speech-pro-clean | Transcribes voice notes and requests from the tailnet. | Hermes |
-| kokoro-82m | Speaks replies and requests from the tailnet. | Hermes |
 | vega | Runs Laya's classifier answers on the GPU. | Karakeep triage, Langfuse mode radar |
 
 ## Model service
 
-All local models share one GPU, so asking for one can unload another and make the next request wait.
+All local models share one GPU, so asking for one can unload another and make the next request wait. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
 
 - **What goes in:** requests from the services in the map, plus embeddings from beast's deja client over the tailnet.
-- **What stops when it is down:** Paperless-GPT cannot title or read scans, Karakeep stops summarising and embedding, and Hindsight cannot retain or recall memories. Feed curation loses its bookmark comparison, history and session search loses matching by meaning, Hermes loses speech and chat titles, and Laya loses Vega.
-- **What you can change:** which models exist and when idle ones unload, beside each declaration.
+- **What stops when it is down:** Paperless-GPT cannot title or read scans, Karakeep stops summarising and embedding, and Hindsight cannot retain or recall memories. Feed curation loses its bookmark comparison, history and session search loses matching by meaning, Hermes loses transcription and chat titles, and Laya loses Vega.
+- **What you can change:** which models exist and when idle ones unload, beside each declaration. The 9B model therefore takes turns with transcription and embeddings rather than running alongside them.
 
 ## Laya
 

@@ -52,7 +52,7 @@
             ubatchSize = 4096;
             ttl = 0;
             gpuLayers = 999;
-            vramMb = 1000;
+            vramMb = 600;
             evictCost = 100;
             extraArgs = lib.splitString " " "--fit off --reranking --parallel 1";
           };

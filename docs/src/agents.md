@@ -17,6 +17,7 @@ flowchart LR
   interview["Interview service<br/>on the NAS"]
   ledger[("Persona ledger<br/>shared with coding sessions")]
   gap2["GAP: no regular brief<br/>of feeds and the world"]:::gap
+  gap3["GAP: assistants do not<br/>speak replies"]:::gap
 
   you -->|"messages from the desktop app, Discord or web page"| yours
   jordan -->|"messages from the web page"| jordans
@@ -27,14 +28,16 @@ flowchart LR
   jordans -->|"handles lights, meals, budget, documents and web"| household
   yours -->|"searches them"| mine
   yours -->|"drafts mail, checks clients and sends coding work"| work
-  yours -->|"speaks and titles chats"| local
-  jordans -->|"speaks and titles chats"| local
+  yours -->|"transcribes voice and titles chats"| local
+  jordans -->|"transcribes voice and titles chats"| local
   yours -->|"searches pages you visited"| hister
   yours -->|"asks interview questions through<br/>a socket only it can open"| interview
   interview -->|"runs as you and saves answers<br/>to the persona ledger"| ledger
   ledger -->|"coding sessions build the persona from it"| work
   yours -.- gap2
   gap2 -.- mine
+  local -.- gap3
+  gap3 -.- yours
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
@@ -44,7 +47,7 @@ flowchart LR
 | Interviews | Your Hermes asks you persona and cross-project questions on the NAS; a socket service runs as you and saves answers to the same persona ledger coding sessions use. | [interview.nix](../../modules/ai/interview.nix) |
 | Jordan's Hermes | Jordan's assistant for the house, meals, budget, documents and her own work, with its own login, chats, files and memory bank. | [hermes-jordan.nix](../../modules/ai/hermes/jordan/hermes-jordan.nix), [second-gateway.nix](../../modules/ai/hermes/jordan/second-gateway.nix) |
 | Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. | [hindsight.nix](../../modules/ai/hindsight.nix) |
-| Agent voice | Both assistants hear and speak through the same NAS speech models, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
+| Agent voice | Both assistants hear voice notes through the same NAS speech model, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
 | Web extraction | Firecrawl runs on the NAS and falls back to its cloud service; both assistants and coding agents use it. | [firecrawl.nix](../../modules/services/firecrawl.nix) |
 
 | Thing | What Hermes does with it | Which Hermes |
@@ -54,7 +57,7 @@ flowchart LR
 | Actual | Budget; asks before changing | Both |
 | Paperless | Searches documents | Both |
 | The web | Extracts pages with Firecrawl | Both |
-| Local models and speech | Titles, profiles and voice | Both |
+| Local models and speech | Titles, profiles and transcription | Both |
 | Notes | Searches your notes | Yours |
 | Bookmarks | Searches Karakeep | Yours |
 | Browsing history | Searches pages you visited | Yours |
@@ -102,11 +105,11 @@ One memory service gives each assistant a bank of its own, so each learns its ow
 
 ## Agent voice
 
-The assistants hear and speak through the shared NAS speech service; their vocabulary and transcript history are separate from Hex dictation (see [Speak](speak.md)).
+The assistants hear voice notes through the shared NAS speech service; their vocabulary and transcript history are separate from Hex dictation (see [Speak](speak.md)).
 
-- **What goes in:** voice notes and speech for both assistants, plus corrections made to transcripts.
-- **What comes out:** corrected transcripts and spoken replies; raw audio is temporary, while transcripts stay in backups.
-- **What it relies on:** the NAS speech models and transcript history service; without the history service, speech still works without custom fixes.
+- **What goes in:** voice notes for both assistants, plus corrections made to transcripts.
+- **What comes out:** corrected transcripts; raw audio is temporary, while transcripts stay in backups.
+- **What it relies on:** the NAS speech model and transcript history service; without the history service, transcription still works without custom fixes.
 - **What you can change:** declared fixes in `_speech-vocabulary.json`; learned corrections stay on the NAS until added there.
 
 ## Gaps
@@ -114,3 +117,4 @@ The assistants hear and speak through the shared NAS speech service; their vocab
 | Gap | What it costs you | A way to close it |
 | --- | --- | --- |
 | No regular Hermes brief of your feeds and the world | You check feeds and wider news yourself, with no scheduled summary from Hermes. | Schedule the brief as a Hermes job; it is not Nix code. |
+| Assistants do not speak replies. | Voice notes get text replies only. | Serve a replacement text-to-speech model from the NAS model service and point Hermes at it. |
