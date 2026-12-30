@@ -56,7 +56,7 @@ in
         {
           assertions = [
             {
-              assertion = lib.any (target: target.host != config.networking.hostName) prometheus-targets;
+              assertion = targetsFor "client" != [ ];
               message = "Prometheus collected no targets from other hosts; check den.policies.collect-prometheus-targets.";
             }
           ];
