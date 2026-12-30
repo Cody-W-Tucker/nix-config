@@ -125,6 +125,7 @@
       inputs = {
         nixpkgs.follows = "nixpkgs";
         llm-agents.follows = "llm-agents";
+        nib.follows = "nib";
       };
     };
   };

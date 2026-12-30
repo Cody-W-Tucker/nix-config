@@ -18,7 +18,7 @@ in
       includes = [ den.aspects.opencode.browse ];
 
       provides.to-users.homeManager =
-        { lib, pkgs, ... }:
+        { lib, ... }:
         {
           playbook.workarounds.opencode-stylix-tui = {
             reason = "Stylix sets programs.opencode.tui, which OpenCode 2 replaced with programs.opencode.cli, so programs.opencode.tui is forced empty and cli.theme selects the stylix theme.";
@@ -52,13 +52,6 @@ in
                 permission.external_directory = {
                   "/nix/store" = "allow";
                   "/nix/store/**" = "allow";
-                };
-                lsp.nix = {
-                  command = [
-                    "${lib.getExe pkgs.nixd}"
-                    "--config=${builtins.toJSON { formatting.command = [ (lib.getExe pkgs.nixfmt) ]; }}"
-                  ];
-                  extensions = [ ".nix" ];
                 };
               };
             };
