@@ -30,6 +30,7 @@
           endpoint = import ../models/_endpoint.nix;
           network = "langfuse";
           bridge = "br-langfuse";
+          minioPort = 19000;
           memoryObserve =
             inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.memory-observe;
           modeRadar = inputs.cognitive-assistant.packages.${pkgs.stdenv.hostPlatform.system}.mode-radar;
@@ -245,7 +246,11 @@
                 REDIS_HOST = "redis";
               }
               // s3 "EVENT_UPLOAD" { PREFIX = "events/"; }
-              // s3 "MEDIA_UPLOAD" { PREFIX = "media/"; }
+              // s3 "MEDIA_UPLOAD" {
+                PREFIX = "media/";
+                ENDPOINT = "https://minio.${domain}";
+                INTERNAL_ENDPOINT = "http://minio:9000";
+              }
               // s3 "BATCH_EXPORT" {
                 PREFIX = "exports/";
                 EXTERNAL_ENDPOINT = "http://127.0.0.1:9090";
@@ -309,6 +314,7 @@
                       wait "$server_pid"
                     ''
                   ];
+                  ports = [ "127.0.0.1:${toString minioPort}:9000" ];
                   volumes = [ "/mnt/appdata/langfuse/minio:/data" ];
                 };
                 redis = {
@@ -332,6 +338,19 @@
                 proxyWebsockets = true;
                 locationExtraConfig = ''
                   client_max_body_size 256m;
+                  proxy_buffering off;
+                '';
+              })
+              (mkNginxVhost {
+                host = "minio.${domain}";
+                port = minioPort;
+                locationExtraConfig = ''
+                  allow 127.0.0.1;
+                  allow ${lan.subnet};
+                  allow 100.64.0.0/10;
+                  deny all;
+                  client_max_body_size 1g;
+                  proxy_request_buffering off;
                   proxy_buffering off;
                 '';
               })
