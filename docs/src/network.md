@@ -62,6 +62,7 @@ Most apps sit behind Authelia; the rest keep their own account, with two using A
 - **Behind Authelia single sign-on:** Paperless, Paperless-GPT, Tika, Grafana, Excalidraw, Hindsight, Uptime Kuma, Syncthing, and the Arr apps.
 - **Through Authelia's identity provider:** Mealie and Horae.
 - **Own login:** Vaultwarden, Home Assistant, Music Assistant, Immich, Dawarich, Actual Budget, Miniflux, Karakeep, Hister, Langfuse, OpenCode Web, Hermes, Jellyfin, Navidrome, Audiobookshelf, Calibre-Web, Seerr, Shelfmark and Msgboard.
+- **Signed media links:** Langfuse's media storage name accepts only localhost, LAN and tailnet requests. See [Tracing](harnesses.md#tracing).
 
 ## Single sign-on and passwords
 

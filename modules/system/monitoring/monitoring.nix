@@ -1,6 +1,7 @@
 { den, ... }:
 let
   loki = import ./_loki-endpoint.nix;
+  userExporter = import ./_user-exporter-endpoint.nix;
   inherit (den.lib.policy) pipe;
 in
 {
@@ -151,6 +152,27 @@ in
                 (selfJob "server" "node")
                 (peerJob "client")
                 {
+                  job_name = "user-services";
+                  static_configs = [
+                    {
+                      targets = [ "127.0.0.1:${toString userExporter.port}" ];
+                      labels = {
+                        host = config.networking.hostName;
+                        scope = "user";
+                      };
+                    }
+                  ]
+                  ++ map (
+                    target:
+                    target
+                    // {
+                      labels = target.labels // {
+                        scope = "user";
+                      };
+                    }
+                  ) (targetsFor "user");
+                }
+                {
                   job_name = "smartctl";
                   static_configs = [ (selfTarget "smartctl") ] ++ targetsFor "smartctl";
                 }
@@ -188,7 +210,7 @@ in
                 };
 
                 limits_config = {
-                  retention_period = "120h";
+                  retention_period = "336h";
                   ingestion_burst_size_mb = 16;
                   reject_old_samples = true;
                   reject_old_samples_max_age = "12h";
@@ -198,7 +220,7 @@ in
 
                 table_manager = {
                   retention_deletes_enabled = true;
-                  retention_period = "120h";
+                  retention_period = "336h";
                 };
 
                 compactor = {

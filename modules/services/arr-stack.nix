@@ -27,6 +27,7 @@
           ];
           webApps = lib.remove "flaresolverr" confinedServices;
           mediaServices = lib.remove "prowlarr" webApps;
+          mediaServiceSet = lib.genAttrs mediaServices (_: true);
           servarrServices = lib.remove "bazarr" webApps;
           inherit (config.vpnNamespaces.wg) namespaceAddress;
           appPorts = [
@@ -106,12 +107,18 @@
             }
           ];
 
-          systemd.services = lib.genAttrs confinedServices (_: {
-            vpnConfinement = {
-              enable = true;
-              vpnNamespace = "wg";
-            };
-          });
+          systemd.services = lib.genAttrs confinedServices (
+            name:
+            {
+              vpnConfinement = {
+                enable = true;
+                vpnNamespace = "wg";
+              };
+            }
+            // lib.optionalAttrs (builtins.hasAttr name mediaServiceSet) {
+              serviceConfig.UMask = lib.mkForce "0002";
+            }
+          );
 
           vpnNamespaces.wg.portMappings = appPorts;
 

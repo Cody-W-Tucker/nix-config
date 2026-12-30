@@ -27,7 +27,14 @@ question_waiting() {
 describe_unit() {
   local description
   if [ "$1" = "$HOST_NAME" ]; then
-    description=$(systemctl show --property=Description --value -- "$2") || true
+    if [ "$3" = user ]; then
+      description=$(XDG_RUNTIME_DIR="/run/user/$(id -u)" systemctl --user show --property=Description --value -- "$2") || true
+    else
+      description=$(systemctl show --property=Description --value -- "$2") || true
+    fi
+  elif [ "$3" = user ]; then
+    description=$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$1" \
+      "XDG_RUNTIME_DIR=/run/user/\$(id -u) systemctl --user show --property=Description --value -- '$2'") || true
   else
     description=$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$1" \
       "systemctl show --property=Description --value -- '$2'") || true
@@ -43,6 +50,14 @@ used_up_agent_tries() {
 close_reminder() {
   if [ -s "$1/told-cody" ]; then
     board_as escalation "done" "$(cat "$1/told-cody")"
+  fi
+}
+
+close_monitoring_problem() {
+  local problem
+  problem=$(directory_for "$(jq -nc --arg host "$HOST_NAME" '{alertname: "monitoring", host: $host}')")
+  if [ -d "$problem" ] && close_reminder "$problem"; then
+    rm -rf -- "$problem"
   fi
 }
 
@@ -75,7 +90,7 @@ cd "$STATE_DIRECTORY"
 find . -name '*.agent-try-*' -mmin +1440 -delete
 if firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors "$PROMETHEUS_API/alerts" |
   jq -c "$trusted_labels"' [.data.alerts[] | select(.state == "firing" and (.labels | trusted_labels))]'); then
-  rm -rf ./*/monitoring-*/
+  close_monitoring_problem
   forget_recovered_problems
 else
   firing=$(jq -nc --arg host "$HOST_NAME" --arg message "$MONITORING_DOWN" \
@@ -117,8 +132,9 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
 
     message=$(jq -r .annotations.message <<<"$alert")
     unit=$(jq -r '.labels.name // empty' <<<"$alert")
+    scope=$(jq -r '.labels.scope // empty' <<<"$alert")
     if [ -n "$unit" ]; then
-      message=${message//UNIT_DESCRIPTION/"$(describe_unit "$host" "$unit")"}
+      message=${message//UNIT_DESCRIPTION/"$(describe_unit "$host" "$unit" "$scope")"}
     fi
 
     if [ -n "$record" ]; then

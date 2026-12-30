@@ -1,7 +1,9 @@
 { den, ... }:
 let
   loki = import ./_loki-endpoint.nix;
+  userExporter = import ./_user-exporter-endpoint.nix;
   nodePort = 9002;
+  userPort = userExporter.port;
   diskPort = 9633;
   forwardJournal = host: port: lib: {
     services.fluent-bit = {
@@ -63,6 +65,8 @@ in
         in
         {
           services = {
+            journald.settings.Journal.SystemMaxUse = "16G";
+
             prometheus.exporters = {
               node = {
                 enable = true;
@@ -110,6 +114,32 @@ in
           ];
         };
 
+      provides.to-users.homeManager =
+        { lib, pkgs, ... }:
+        {
+          systemd.user.services.node-exporter-user = {
+            Unit.Description = "Export user systemd units for Prometheus";
+            Service = {
+              Type = "simple";
+              ExecStart = "${lib.getExe pkgs.prometheus-node-exporter} --collector.disable-defaults --collector.systemd --web.listen-address 0.0.0.0:${toString userPort}";
+              Environment = [ "DBUS_SYSTEM_BUS_ADDRESS=unix:path=%t/bus" ];
+              Restart = "always";
+              RestartSec = 5;
+              NoNewPrivileges = true;
+              PrivateTmp = true;
+              RestrictAddressFamilies = [
+                "AF_UNIX"
+                "AF_INET"
+                "AF_INET6"
+              ];
+              UMask = "0077";
+            };
+            Install.WantedBy = [ "default.target" ];
+          };
+        };
+
+      provides.to-users.user.linger = true;
+
       forward-to-nas.nixos =
         { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale loki.port lib;
 
@@ -125,6 +155,7 @@ in
             ports = {
               client = nodePort;
               smartctl = diskPort;
+              user = userPort;
             };
           };
 
@@ -133,6 +164,7 @@ in
           {
             networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
               config.services.prometheus.exporters.node.port
+              userPort
             ];
           };
       };

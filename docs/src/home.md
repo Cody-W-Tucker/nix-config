@@ -50,7 +50,7 @@ flowchart LR
 Home Assistant is the app that acts on the physical house.
 
 - **What goes in:** devices, automations and integrations added in its UI; Nix supplies the base config and integration libraries.
-- **What comes out:** controls and sensor readings for lights, climate, TVs and speakers. The libraries for Jellyfin, the Arr apps, Transmission, Seerr, Immich, AdGuard, Syncthing and Tailscale are installed, so those integrations can be added.
+- **What comes out:** controls and sensor readings for lights, climate, TVs and speakers. The libraries for Jellyfin, the Arr apps, Transmission, Seerr, Immich, AdGuard, Syncthing, Tailscale, HomeKit, Govee, Roku and Starlink are installed, so those integrations can be added.
 - **Who uses it:** you in the browser and both Hermes assistants through `ha_*` tools.
 - **What it relies on:** its SQLite database and the devices on the home network.
 

@@ -33,7 +33,7 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Feeds and curator | Miniflux serves RSS at `rss.homehub.tv`, and a twice-daily curator marks entries unlike your bookmarks read. | [`modules/services/miniflux.nix`](../../modules/services/miniflux.nix) |
+| Feeds and curator | Miniflux serves RSS at `rss.homehub.tv`, and a curator at 07:15 and 23:15 marks entries unlike your bookmarks read. | [`modules/services/miniflux.nix`](../../modules/services/miniflux.nix) |
 | Bookmarks and sorter | Karakeep saves and summarizes links, and an hourly Laya classifier files them under an agency service or CodyOS candidates. | [`modules/services/karakeep.nix`](../../modules/services/karakeep.nix) |
 | Browsing history | Hister records visited pages through a browser extension and serves semantic search to you and your Hermes. | [`modules/services/hister.nix`](../../modules/services/hister.nix) |
 | Your notes | Obsidian vaults on the NAS, searched through QMD. | See [Notes](notes.md) |
@@ -55,7 +55,7 @@ Bookmarks become a searchable library and a filing job that learns from your edi
 - **What goes in:** saved links; local summaries, tags and embeddings; Laya's answers on agency service and CodyOS.
 - **What comes out:** searchable bookmarks with summaries and tags. Hourly, unclear answers leave a bookmark unfiled; clear answers add `Agency: <service>` or `CodyOS: candidates`. Writes add only, and your edits teach the classifier.
 - **Who uses it:** you, every harness and your Hermes through the `karakeep` MCP server.
-- **What it relies on:** if Karakeep stops, saving and search fail; without Laya or local models the sorter stops while bookmarks still save.
+- **What it relies on:** if Karakeep stops, saving and search fail; without Laya or local models the sorter stops while bookmarks still save. A partly saved set of teaching labels is retried next run, not recorded as filed.
 - **What you can change:** inference settings, classifier descriptions, schedule and limits.
 
 ## Browsing history
