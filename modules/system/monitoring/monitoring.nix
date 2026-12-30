@@ -153,7 +153,13 @@ in
                 {
                   job_name = "user-services";
                   static_configs = map (
-                    target: target // { labels = target.labels // { scope = "user"; }; }
+                    target:
+                    target
+                    // {
+                      labels = target.labels // {
+                        scope = "user";
+                      };
+                    }
                   ) (targetsFor "user");
                 }
                 {
