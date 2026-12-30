@@ -10,6 +10,7 @@ flowchart LR
   h{{"Coding harnesses<br/>Claude Code, Codex, OpenCode,<br/>Pi, Antigravity"}}
   past["Past sessions"]
   trace["Langfuse"]
+  media["Media storage<br/>private on the NAS"]
   g1["GAP: Codex and Antigravity<br/>are not traced"]:::gap
   g2["GAP: Browse reaches only OpenCode"]:::gap
   review["Review"]
@@ -26,6 +27,7 @@ flowchart LR
   h -->|"Codex, OpenCode and Antigravity sessions<br/>are kept for searching, plus Pi<br/>sessions from the NAS"| past
   past -->|"any harness can look up past work"| h
   h -->|"Claude Code, OpenCode and Pi are traced"| trace
+  trace -->|"stores media in private storage,<br/>reached through signed links via Nginx"| media
   h -.- g1
   g1 -.- trace
   h -.- g2
@@ -49,7 +51,7 @@ flowchart LR
 | Past sessions | `deja` indexes Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; the NAS imports beast sessions and your Hermes chats overnight. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 | Review | No Mistakes runs a separate review agent, tests, lint and docs before it pushes a pull request. The local diff viewer `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
 | Project tools | The `project` CLI scaffolds projects, and Baku renders video for them on the NAS GPU. | [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
-| Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
+| Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. Media attachments use signed links to private MinIO storage through Nginx, while the server reaches MinIO internally. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
 | Board | All five harnesses share one board identity and token. A task records the harness, host and session that asked. Recurring friction goes quietly, without a ping. Scripts can set `BOARD_SESSION` and list a session's tasks. | [board.nix](../../modules/ai/harness/board.nix) |
 | Inbox | Agents no longer have an inbox skill. The command still posts to Discord for board pings and a board outage fallback; you can post too. | [inbox.nix](../../modules/ai/harness/inbox.nix) |
 
@@ -76,6 +78,15 @@ Work kept by deja can be picked up from any harness.
 - **Who uses it:** all five harnesses, plus your Hermes, which searches them.
 - **What it relies on:** the embedding model on the NAS, for search by meaning.
 - **What you can change:** automatic recall in OpenCode, and which harnesses are left out of the index.
+
+## Tracing
+
+Media attachments reach storage through signed links, so a trace can carry them without exposing the bucket.
+
+- **What goes in:** traces from Claude Code, OpenCode and Pi, media uploads and downloads from SDK clients that send attachments, and your Hermes's runs.
+- **What comes out:** traces in Langfuse, scored recent traces, and signed media links.
+- **Who uses it:** you reading traces, and SDK clients on the LAN or tailnet following signed links through Nginx.
+- **What it relies on:** MinIO on the NAS. Langfuse signs links for the name clients resolve, but uses MinIO directly inside the NAS.
 
 ## Board
 
