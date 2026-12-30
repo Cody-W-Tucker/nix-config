@@ -58,7 +58,7 @@ push_once() {
   rsync -a --delete --timeout=60 -e "$ssh_opts" "$stage/" "$dest/databases/" || return 1
 }
 
-deadline=$(( $(date +%s) + 3600 ))
+deadline=$(($(date +%s) + 3600))
 while :; do
   now=$(date +%s)
   if ((now >= deadline)); then
