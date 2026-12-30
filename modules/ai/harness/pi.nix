@@ -8,6 +8,7 @@
       programs.pi-coding-agent = {
         enable = true;
         mutableSettings = true;
+        models.providers.opencode-go.modelOverrides."muse-ember-1.1".compat.supportsStrictMode = true;
       };
 
       home.file."${pi.configDir}/mcp.json".text = builtins.toJSON {
