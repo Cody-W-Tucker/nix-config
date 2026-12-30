@@ -162,6 +162,12 @@
                   "buffer"
                 ];
               };
+              filetype.nix.formatting.format.__raw = ''
+                function(_, item)
+                  item.dup = 0
+                  return item
+                end
+              '';
             };
             conform-nvim = {
               enable = true;
