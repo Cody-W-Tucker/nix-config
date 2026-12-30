@@ -22,7 +22,8 @@ flowchart LR
 
   you -->|"pick by which subscription has usage left"| h
   rules -->|"written once, given to all five"| h
-  rules -->|"broken project rules appended to edits in OpenCode and Antigravity"| h
+  rules -->|"broken rules and nib findings appended to edits<br/>in OpenCode and Antigravity"| h
+  rules -->|"nib findings appended to edits in Claude Code and Pi"| h
   tools -->|"one list feeds all five"| h
   h -->|"Codex, OpenCode and Antigravity sessions<br/>are kept for searching, plus Pi<br/>sessions from the NAS"| past
   past -->|"any harness can look up past work"| h
@@ -47,7 +48,7 @@ flowchart LR
 | Harnesses | Claude Code, Codex, OpenCode, Pi and Antigravity on both hosts; you start them from a terminal, OpenCode desktop on beast or OpenCode web. They share prompts, MCP tools and secrets. | [modules/ai/harness](../../modules/ai/harness) |
 | Shared tools | One MCP list feeds all five harnesses, from web search to notes, bookmarks, sessions, Firecrawl and Grafana. OpenCode adds Browse, and beast adds Hex's capture server. | [mcp.nix](../../modules/ai/harness/mcp.nix), [grafana-mcp.nix](../../modules/system/monitoring/grafana-mcp.nix), [hex.nix](../../modules/desktop/hex.nix) |
 | Project interviews | OpenCode gets the interview plugin with the shared and project interview skills only, so you can outline a project; persona interviews stay with coding sessions in the prompts repository. | [interview.nix](../../modules/ai/interview.nix) |
-| Rules and skills | One prompt and coding skill set is written once and given to each harness. The playbook adds checks, tools and shells to the projects agents work in, and appends broken project rules to edits in OpenCode and Antigravity. | [skills.nix](../../modules/ai/harness/skills.nix), [playbook.nix](../../modules/ai/harness/playbook.nix) |
+| Rules and skills | One prompt and coding skill set is written once and given to each harness. The playbook adds checks, tools and shells to projects, appends broken rules to OpenCode and Antigravity edits, and appends nib findings to edits in Claude Code, Pi, OpenCode and Antigravity. Its nib follows CodyOS's nib, so post-edit findings match the flake check. | [skills.nix](../../modules/ai/harness/skills.nix), [playbook.nix](../../modules/ai/harness/playbook.nix) |
 | Past sessions | `deja` indexes Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; the NAS imports beast sessions and your Hermes chats overnight. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 | Review | No Mistakes runs a separate review agent, tests, lint and docs before it pushes a pull request. The local diff viewer `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
 | Project tools | The `project` CLI scaffolds projects, and Baku renders video for them on the NAS GPU. | [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
