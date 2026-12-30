@@ -23,7 +23,7 @@
           name = "nightly-repair";
           runtimeInputs = [
             pkgs.coreutils
-            config.codyos.escalate.package
+            config.services.kintsugi.package
           ];
           excludeShellChecks = [
             "SC2089"
@@ -35,14 +35,13 @@
             NOT_SWITCHED_MEANING = "Nothing on the NAS changed.";
             UNCHANGED_MEANING = "Nothing was switched or rolled back.";
             UNCLEAR_MEANING = "It is not clear yet whether anything switched.";
-            UPGRADE_INSTRUCTIONS = "Start with: journalctl -u nixos-upgrade-health -u nixos-upgrade --since -12h\n${config.codyos.escalate.protocol}";
+            UPGRADE_INSTRUCTIONS = "Start with: journalctl -u nixos-upgrade-health -u nixos-upgrade --since -12h";
 
             OWN_UPDATE_FAILED = updateFailed "your own projects";
             UPSTREAM_UPDATE_FAILED = updateFailed "upstream packages";
             UPDATE_INSTRUCTIONS = lib.trim ''
               Start with: journalctl -u nightly-inputs@UPDATE_SCOPE --since -12h
               The next update waits until no update/flake-inputs-UPDATE_SCOPE-* branch is left.
-              ${config.codyos.escalate.protocol}
             '';
           };
           text = builtins.readFile ./nightly-repair.sh;

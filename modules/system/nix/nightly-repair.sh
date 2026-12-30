@@ -16,6 +16,7 @@ upgrade_failed() {
       ;;
   esac
 
+  need=upgrade-health
   message="$title. $meaning"
   instructions=$UPGRADE_INSTRUCTIONS
 }
@@ -24,6 +25,7 @@ flake_update_failed() {
   branch=$(git -C /etc/nixos for-each-ref --sort=-refname --count=1 \
     --format='%(refname:short)' "refs/heads/update/flake-inputs-$scope-*")
 
+  need=nightly-inputs
   message=$UPSTREAM_UPDATE_FAILED
   if [ "$scope" = own ]; then
     message=$OWN_UPDATE_FAILED
@@ -42,4 +44,4 @@ else
   flake_update_failed
 fi
 
-escalate "$message" "$instructions"
+escalate "$need" "$message" "$instructions"

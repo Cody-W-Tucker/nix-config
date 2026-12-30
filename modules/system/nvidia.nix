@@ -53,6 +53,12 @@ in
             playbook.needs.gpu-cooling = {
               experience = "The graphics card runs local models all day without overheating in its small case.";
               servedBy = [ "systemd.services.nvidia-power-limit" ];
+              alerts.gpu-hot = {
+                expr = "max by (host) (nvidia_smi_temperature_gpu) > 83";
+                for = "10m";
+                summary = ''The {{ $labels.host }} graphics card is running hot. It has been above 83°C for 10 minutes and is now at {{ $value | printf "%.0f" }}°C.'';
+                runbook = "Find what is driving it and whether that work is succeeding.";
+              };
             };
 
             hardware.nvidia.nvidiaPersistenced = true;
