@@ -15,10 +15,7 @@ in
   flake.checks.x86_64-linux = {
     formatting = treefmt.check self;
     ruff = lint "ruff" [ pkgs.ruff ] "ruff check --no-cache .";
-    statix = lint "statix" [ pkgs.statix ] "statix check .";
-    deadnix = lint "deadnix" [
-      pkgs.deadnix
-    ] "deadnix --fail --no-lambda-arg --no-lambda-pattern-names .";
+    nib = lint "nib" [ inputs.nib.packages.x86_64-linux.default ] "nib check .";
     lint = lint "lint" [ pkgs.ast-grep inputs.playbook.packages.x86_64-linux.playbook-lint ] ''
       playbook-lint
     '';
