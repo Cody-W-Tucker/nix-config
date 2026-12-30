@@ -1,8 +1,9 @@
 { den, ... }:
 let
   loki = import ./_loki-endpoint.nix;
+  userExporter = import ./_user-exporter-endpoint.nix;
   nodePort = 9002;
-  userPort = 9003;
+  userPort = userExporter.port;
   diskPort = 9633;
   forwardJournal = host: port: lib: {
     services.fluent-bit = {
@@ -139,13 +140,6 @@ in
 
       provides.to-users.user.linger = true;
 
-      prometheus-targets =
-        { host, ... }:
-        {
-          host = host.name;
-          ports.user = userPort;
-        };
-
       forward-to-nas.nixos =
         { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale loki.port lib;
 
@@ -161,6 +155,7 @@ in
             ports = {
               client = nodePort;
               smartctl = diskPort;
+              user = userPort;
             };
           };
 

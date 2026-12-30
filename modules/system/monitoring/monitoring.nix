@@ -1,6 +1,7 @@
 { den, ... }:
 let
   loki = import ./_loki-endpoint.nix;
+  userExporter = import ./_user-exporter-endpoint.nix;
   inherit (den.lib.policy) pipe;
 in
 {
@@ -152,7 +153,15 @@ in
                 (peerJob "client")
                 {
                   job_name = "user-services";
-                  static_configs = map (
+                  static_configs = [
+                    {
+                      targets = [ "127.0.0.1:${toString userExporter.port}" ];
+                      labels = {
+                        host = config.networking.hostName;
+                        scope = "user";
+                      };
+                    }
+                  ] ++ map (
                     target:
                     target
                     // {
