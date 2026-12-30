@@ -92,7 +92,7 @@
                 message = "UNIT_DESCRIPTION failed on {{ $labels.host }}. {{ $labels.name }} has been in a failed state for over an hour.";
               };
               system-degraded = {
-                when = ''node_systemd_system_running == 0 unless on (host) node_systemd_unit_state{state="failed"} == 1'';
+                when = ''node_systemd_system_running{job=~"server|client"} == 0 unless on (host) node_systemd_unit_state{state="failed", job=~"server|client"} == 1'';
                 for = "1h";
                 message = "{{ $labels.host }} reports a degraded system. It has done so for over an hour with no failed service to explain it.";
                 task = "No unit may show as failed. Check for startup ordering loops.";
