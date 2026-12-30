@@ -226,7 +226,10 @@ def send_labels(path, items):
             raise ValueError(
                 f"Laya refused the labels: HTTP {response.status} {body[:200]!r}"
             )
-        return json.loads(body)["saved"]
+        saved = json.loads(body)["saved"]
+        if saved != len(items):
+            raise ValueError(f"Laya saved {saved!r} of {len(items)} labels")
+        return saved
     finally:
         conn.close()
 
