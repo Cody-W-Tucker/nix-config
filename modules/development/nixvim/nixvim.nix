@@ -215,14 +215,8 @@
               enable = true;
               settings.updateInInsert = false;
               sources = {
-                code_actions = {
-                  gitsigns.enable = true;
-                  statix.enable = true;
-                };
-                diagnostics = {
-                  statix.enable = true;
-                  yamllint.enable = true;
-                };
+                code_actions.gitsigns.enable = true;
+                diagnostics.yamllint.enable = true;
                 formatting = {
                   nixfmt.enable = true;
                   stylua.enable = true;

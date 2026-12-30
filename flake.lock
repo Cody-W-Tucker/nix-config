@@ -724,6 +724,27 @@
         "type": "github"
       }
     },
+    "nib": {
+      "inputs": {
+        "fenix": [],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798569778,
+        "narHash": "sha256-DGjKdBecDTS30nb7tbRZsNtIOZSAi0E75ICd7hSbJvk=",
+        "owner": "manic-systems",
+        "repo": "nib",
+        "rev": "40ff5aa02bc99da986bdfddbb3b9435e524523cf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "manic-systems",
+        "repo": "nib",
+        "type": "github"
+      }
+    },
     "nixos-secrets": {
       "locked": {
         "lastModified": 1798581704,
@@ -1022,6 +1043,7 @@
         "miniflux-curator": "miniflux-curator",
         "neovim-99": "neovim-99",
         "nextmeeting": "nextmeeting",
+        "nib": "nib",
         "nixos-secrets": "nixos-secrets",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",

@@ -15,9 +15,17 @@ in
     servers = {
       nixd = {
         enable = true;
-        settings.nixd = {
+        settings = {
           nixpkgs.expr = "import (builtins.getFlake (toString ./.)).inputs.nixpkgs-unstable { }";
           formatting.command = [ "nixfmt" ];
+          diagnostic.suppress = [
+            "sema-undefined-variable"
+            "sema-unused-def-let"
+            "sema-unused-def-lambda-noarg-formal"
+            "sema-unused-def-lambda-witharg-formal"
+            "sema-unused-def-lambda-witharg-arg"
+            "sema-extra-with"
+          ];
           options = {
             beast.expr = "(builtins.getFlake (toString ./.)).nixosConfigurations.beast.options";
             nas.expr = "(builtins.getFlake (toString ./.)).nixosConfigurations.nas.options";

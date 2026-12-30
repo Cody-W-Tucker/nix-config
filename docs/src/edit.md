@@ -34,7 +34,7 @@ flowchart LR
 The same editor setup follows you between beast and the NAS, with extra language help at the desk.
 
 - **What goes in:** files on either host, with Markdown prose support and an SSH-safe clipboard.
-- **What comes out:** edits and leader shortcuts for finders, lazygit, Yazi and 99; which-key shows them. Language servers cover Nix, shell, Docker and Markdown everywhere, with web, Python, Astro and Zig on beast.
+- **What comes out:** edits and leader shortcuts for finders, lazygit, Yazi and 99, listed by which-key. Language servers cover Nix, shell, Docker and Markdown everywhere, with web, Python, Astro and Zig on beast. For Nix, nib reports errors and style hints, nixd stays for option completion, and duplicated nixd findings are suppressed. Statix still runs as a flake check, not in the editor.
 - **What it relies on:** if NixVim or a plugin package is missing, the editor loses its configuration or that feature.
 - **What you can change:** options, plugins, formatters, language servers and keymaps.
 
