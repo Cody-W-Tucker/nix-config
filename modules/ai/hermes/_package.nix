@@ -5,7 +5,7 @@ let
 in
 {
   package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-    pmPackages = lib.filterAttrs (_: lib.isDerivation) (
+    pmPackages = lib.attrsets.filterAttrs (_: lib.attrsets.isDerivation) (
       pkgs.unstable.callPackage pmPackages {
         patchelf = pkgs.unstable.patchelfUnstable // {
           overrideAttrs = _: pkgs.unstable.patchelfUnstable;
@@ -21,8 +21,11 @@ in
     undo = "Delete modules/ai/hermes/_package.nix. In hermes.nix and hermes-desktop.nix beside it, use inputs.hermes-agent.packages.<system>.default instead of `hermes.package` and delete the playbook.workarounds entry built from `hermes.patchelfWorkaround`.";
     files = [ "modules/ai/hermes/_package.nix" ];
     obsolete =
-      !lib.any (
-        dep: lib.any (patch: lib.hasInfix "header-load-overlap" (patch.name or "")) (dep.patches or [ ])
+      !lib.lists.any (
+        dep:
+        lib.lists.any (patch: lib.strings.hasInfix "header-load-overlap" (patch.name or "")) (
+          dep.patches or [ ]
+        )
       ) (pkgs.unstable.callPackage pmPackages { }).python.nativeBuildInputs;
   };
 }

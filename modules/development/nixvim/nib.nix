@@ -17,6 +17,7 @@
             "flake.nix"
             ".git"
           ];
+          settings.nib.configurationPreference = "filesystemFirst";
           settings.nib.configuration.lint.select = [
             "repeated-keys"
             "eta-reduction"

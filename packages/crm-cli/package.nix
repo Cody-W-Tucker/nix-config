@@ -63,7 +63,7 @@ stdenv.mkDerivation {
     cp -a . $out/lib/crm-cli/
     rm -rf $out/lib/crm-cli/node_modules
     cp -a ${bunDeps}/node_modules $out/lib/crm-cli/
-    makeWrapper ${lib.getExe bun} $out/bin/crm \
+    makeWrapper ${lib.meta.getExe bun} $out/bin/crm \
       --add-flags "run --silent $out/lib/crm-cli/src/cli.ts"
     runHook postInstall
   '';

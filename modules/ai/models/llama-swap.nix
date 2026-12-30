@@ -202,7 +202,7 @@
             "qwen-3.5-9b" = {
               file = pkgs.fetchurl {
                 url = "https://huggingface.co/Freenixi/AxionML-Qwen3.5-9B-NVFP4-GGUF/resolve/cdee5403df67340395261ca79293a33c77e0ace1/AxionML-Qwen3.5-9B-NVFP4.gguf";
-                sha256 = "02fb0dfdb0497e7ac8f3d3691f6cae164ee2c712fae3cfd4f20e7a1dbf39928d";
+                hash = "sha256-AvsN/bBJfnrI89NpH2yuFk7ixxL648/U8g56Hb85ko0=";
               };
               ttl = 300;
               contextSize = 32768;
@@ -233,11 +233,11 @@
             "qwen-3.5-4b" = {
               file = pkgs.fetchurl {
                 url = "https://huggingface.co/prithivMLmods/Qwen3.5-4B-NVFP4-GGUF/resolve/061283e5bc6d2f8644c0bdcdeafc8a17ee7a972c/Qwen3.5-4B-NVFP4.gguf";
-                sha256 = "09f3cf81f6940fc900cbbe3bb122eda9509a3f8101dd3177cb06f8c6d9ca991b";
+                hash = "sha256-CfPPgfaUD8kAy747sSLtqVCaP4EB3TF3ywb4xtnKmRs=";
               };
               mmprojFile = pkgs.fetchurl {
                 url = "https://huggingface.co/prithivMLmods/Qwen3.5-4B-NVFP4-GGUF/resolve/061283e5bc6d2f8644c0bdcdeafc8a17ee7a972c/Qwen3.5-4B.mmproj.gguf";
-                sha256 = "d207dec2942396890eceb7d3ef8d29a6fd3a361a414fc7d1ca63eeb9ceae963d";
+                hash = "sha256-0gfewpQjlokOzrfT740ppv06NhpBT8fRymPuuc6ulj0=";
               };
               ttl = 300;
               contextSize = 32768;
@@ -250,7 +250,7 @@
             "qwen3-embedding-0.6b" = {
               file = pkgs.fetchurl {
                 url = "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf";
-                sha256 = "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439";
+                hash = "sha256-BlB8e0JohGnE5ymLCh4W3v8GyvKRzwpbJ4wwgknD5Dk=";
               };
               contextSize = 4096;
               batchSize = 512;

@@ -22,10 +22,12 @@ stdenvNoCC.mkDerivation (final: {
   dontConfigure = true;
   dontBuild = true;
   installPhase = ''
+    runHook preInstall
     mkdir "$out"
     cp "$src" "$out/main.js"
     cp "$manifest" "$out/manifest.json"
     cp "$styles" "$out/styles.css"
+    runHook postInstall
   '';
   passthru.updateScript = nix-update-script {
     extraArgs = [

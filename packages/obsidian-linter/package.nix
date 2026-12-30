@@ -11,6 +11,10 @@ stdenvNoCC.mkDerivation (final: {
     hash = "sha256-bwvlQ2WVQESif/mB0yXpLoggZ3wcGozrMxK/EozJmV0=";
   };
   dontBuild = true;
-  installPhase = "cp -r . $out";
+  installPhase = ''
+    runHook preInstall
+    cp -r . $out
+    runHook postInstall
+  '';
   passthru.updateScript = nix-update-script { };
 })
