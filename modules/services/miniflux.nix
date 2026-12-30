@@ -97,7 +97,10 @@
 
           systemd.services.miniflux-curator = {
             description = "Miniflux RSS Auto-Curator";
-            startAt = "*-*-* 07:15,23:15";
+            startAt = [
+              "*-*-* 07:15:00"
+              "*-*-* 23:15:00"
+            ];
             environment = {
               MINIFLUX_URL = "http://127.0.0.1:7777";
               KARAKEEP_URL = "https://karakeep.${config.codyos.site.domain}";
