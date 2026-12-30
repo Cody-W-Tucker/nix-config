@@ -6,7 +6,7 @@ Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs a
 flowchart LR
     beast["beast"]
     nas["NAS"]
-    exp["Exporters on both hosts<br/>node · SMART · GPU<br/>NAS adds nginx · ZFS · restic"]
+    exp["Exporters on both hosts<br/>node · SMART · GPU · user services<br/>NAS adds nginx · ZFS · restic"]
     logs["fluent-bit on both hosts<br/>journals · egress"]
     audit["Outbound audit on both<br/>OpenSnitch · DNS on NAS"]
     stores["Prometheus · Loki on NAS<br/>metrics · logs · egress"]
@@ -43,18 +43,18 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [logging.nix](../../modules/system/monitoring/logging.nix) |
+| Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics, each host's failed user services, and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [logging.nix](../../modules/system/monitoring/logging.nix) |
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
 | Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
 | Alert rules | Hardware and system rules live next to escalation; backup alerts watch failed runs, skipped exports, stale snapshots and missing backup metrics. | [host-problems.nix](../../modules/system/monitoring/host-problems.nix), [backups.nix](../../modules/system/backups/backups.nix) |
-| Escalation | A NAS timer reads firing alerts every five minutes and leaves prompts for Pi sessions; every run posts its summary to `repairs`, and you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Escalation | A NAS timer reads firing alerts every five minutes and leaves prompts for Pi sessions; a failed user service is named from that host's user manager; every run posts its summary to `repairs`, and you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
 ## Coverage
 
 Both machines report the same basic health; the NAS adds service and storage watch.
 
-- **What goes in:** node, SMART and GPU metrics from both hosts; journals and outbound connections from both; DNS and nginx logs from the NAS.
+- **What goes in:** node, SMART and GPU metrics from both hosts; failed user-service states from both hosts; journals and outbound connections from both; DNS and nginx logs from the NAS.
 - **What comes out:** a year of metrics, fourteen days of journals, and thirty days of outbound and DNS records.
 - **Who uses it:** you in Grafana, and the alert rules reading the same metrics.
 - **What it relies on:** Tailscale for beast's data to reach the NAS. A silent beast raises nothing because beast suspends after an hour idle; nothing outside the NAS notices when the NAS is down.
@@ -71,7 +71,7 @@ Every new outbound connection is recorded in passing, so you can see which progr
 
 You are pinged about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders; every run still leaves a summary in `repairs`.
 
-- **What goes in:** firing rules for failed services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
+- **What goes in:** firing rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
 - **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
 - **Who uses it:** you, answering on the board and reading the repairs history; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
 - **What it relies on:** the board, or Discord if the board fails; cannot-run prompts are dropped, not retried. Failed `repairs` posts are dropped unretried; summaries stay in the journal. Quiet nightly tasks never ping or block reminders. Recovery closes still-broken reminders, not keeps-coming-back tasks, which close only if they return after their records expire a day later. If the NAS stops, nothing sends the warning.
