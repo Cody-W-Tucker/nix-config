@@ -53,6 +53,14 @@ close_reminder() {
   fi
 }
 
+close_monitoring_problem() {
+  local problem
+  problem=$(directory_for "$(jq -nc --arg host "$HOST_NAME" '{alertname: "monitoring", host: $host}')")
+  if [ -d "$problem" ] && close_reminder "$problem"; then
+    rm -rf -- "$problem"
+  fi
+}
+
 forget_recovered_problems() {
   local steadily_reporting_hosts recent_problems host problem
   if steadily_reporting_hosts=$(query 'count_over_time(node_load1[10m]) >= 9' | jq -r .host) &&
@@ -82,7 +90,7 @@ cd "$STATE_DIRECTORY"
 find . -name '*.agent-try-*' -mmin +1440 -delete
 if firing=$(curl -fsS --max-time 30 --retry 5 --retry-delay 60 --retry-all-errors "$PROMETHEUS_API/alerts" |
   jq -c "$trusted_labels"' [.data.alerts[] | select(.state == "firing" and (.labels | trusted_labels))]'); then
-  rm -rf ./*/monitoring-*/
+  close_monitoring_problem
   forget_recovered_problems
 else
   firing=$(jq -nc --arg host "$HOST_NAME" --arg message "$MONITORING_DOWN" \
