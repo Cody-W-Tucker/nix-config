@@ -151,6 +151,18 @@ in
                 (selfJob "server" "node")
                 (peerJob "client")
                 {
+                  job_name = "user-services";
+                  static_configs = map (
+                    target:
+                    target
+                    // {
+                      labels = target.labels // {
+                        scope = "user";
+                      };
+                    }
+                  ) (targetsFor "user");
+                }
+                {
                   job_name = "smartctl";
                   static_configs = [ (selfTarget "smartctl") ] ++ targetsFor "smartctl";
                 }
