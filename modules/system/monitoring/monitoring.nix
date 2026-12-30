@@ -188,7 +188,7 @@ in
                 };
 
                 limits_config = {
-                  retention_period = "120h";
+                  retention_period = "336h";
                   ingestion_burst_size_mb = 16;
                   reject_old_samples = true;
                   reject_old_samples_max_age = "12h";
@@ -198,7 +198,7 @@ in
 
                 table_manager = {
                   retention_deletes_enabled = true;
-                  retention_period = "120h";
+                  retention_period = "336h";
                 };
 
                 compactor = {
