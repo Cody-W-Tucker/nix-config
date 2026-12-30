@@ -21,6 +21,8 @@
             "repeated-keys"
             "eta-reduction"
             "empty-pattern"
+            "bool-comparison"
+            "redundant-pattern-bind"
           ];
         };
       };
