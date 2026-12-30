@@ -633,9 +633,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "playbook": [
-          "playbook"
-        ]
+        "playbook": []
       },
       "locked": {
         "lastModified": 1798651652,
