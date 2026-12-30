@@ -931,17 +931,20 @@
         "llm-agents": [
           "llm-agents"
         ],
+        "nib": [
+          "nib"
+        ],
         "nixperf": "nixperf",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798576393,
-        "narHash": "sha256-6qnVRBMFtPgTps9GgkYi2lDnAj7RPNqGZD1YAqQCHL4=",
+        "lastModified": 1798646266,
+        "narHash": "sha256-FfFFGzSv8mL6/CnfbLhgQnmv1vtNyIfD/iXGmeo3W/o=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "568d28bcce449951e52f812ef3968162f5e87403",
+        "rev": "f0a7c3a727ebef851dadd28f3c55a508a4579e99",
         "type": "github"
       },
       "original": {
