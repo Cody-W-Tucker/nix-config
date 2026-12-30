@@ -142,17 +142,11 @@ in
 
           systemd.user = {
             services.agent-history-push = {
-              Unit = {
-                Description = "Copy agent session history to the NAS backups";
-                StartLimitBurst = 16;
-                StartLimitIntervalSec = "20min";
-              };
+              Unit.Description = "Copy agent session history to the NAS backups";
               Service = {
                 Type = "oneshot";
                 ExecStart = lib.getExe push;
                 Environment = [ "AGENT_HISTORY_DEST=${osConfig.codyos.site.hosts.nas.lan}:${beastCopy}" ];
-                Restart = "on-failure";
-                RestartSec = "1min";
               };
             };
             timers.agent-history-push = {
