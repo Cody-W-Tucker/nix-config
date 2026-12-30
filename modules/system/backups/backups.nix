@@ -1,7 +1,46 @@
-{ den, ... }:
+{ den, lib, ... }:
+let
+  escapePromqlRegex = s: builtins.replaceStrings [ "\\" "\"" ] [ "\\\\" "\\\"" ] (lib.escapeRegex s);
+  backupUnits = units: "(${lib.concatMapStringsSep "|" escapePromqlRegex (lib.unique units)})";
+  runbook = "If the backup needs rerunning after the fix, give me the command.";
+in
 {
   den.aspects.backups = {
-    meta.need = "If I delete something, or a disk or database dies, last night's copies on the NAS bring back everything but the media library.";
+    meta.need = {
+      experience = "If I delete something, or a disk or database dies, last night's copies on the NAS bring back everything but the media library.";
+
+      objectives.snapshot-recent = {
+        type = "freshness";
+        indicator.query = "(time() - max by (host) (restic_backup_timestamp)) / 3600";
+        target.max = 30;
+        summary = "The NAS has not backed up lately.";
+        inherit runbook;
+      };
+
+      alerts =
+        { config, ... }:
+        let
+          failed = ''node_systemd_unit_state{state="failed", name=~"${backupUnits config.nas.backups.units}"} == 1'';
+        in
+        {
+          backup-failed = {
+            expr = "max by (host) (${failed})";
+            summary = ''Last night's NAS backup failed. No new snapshot was saved{{ with query "(time() - max(restic_backup_timestamp)) / 3600" }}, so the latest one is {{ . | first | value | printf "%.0f" }} hours old{{ end }}.'';
+            inherit runbook;
+          };
+          backup-incomplete = {
+            expr = ''max by (host) (node_systemd_unit_state{state="failed", name="backup-exports.service"}) == 1 and on (host) ((time() - max by (host) (restic_backup_timestamp)) / 3600 < 30) unless on (host) ${failed}'';
+            summary = "Last night's NAS backup left something out. The snapshot was saved, but at least one app's database could not be copied. The backup holds an older copy of it, if there was one.";
+            runbook = "The skipped databases are listed in the backup-exports log. ${runbook}";
+          };
+          backup-unknown = {
+            expr = ''absent(restic_backup_timestamp{host="${config.networking.hostName}"})'';
+            for = "3h";
+            summary = "NAS backups have stopped reporting. Nobody can tell whether last night's snapshot exists.";
+            inherit runbook;
+          };
+        };
+    };
     server.includes = [ den.aspects.restic ];
   };
 
@@ -21,10 +60,6 @@
         cfg = config.nas.backups;
 
         failedExports = "/run/backup-exports-failed";
-
-        escapePromqlRegex = s: builtins.replaceStrings [ "\\" "\"" ] [ "\\\\" "\\\"" ] (lib.escapeRegex s);
-
-        backupUnits = "(${lib.concatMapStringsSep "|" escapePromqlRegex (lib.unique cfg.units)})";
 
         fixedHostData = [
           "/mnt/projects"
@@ -100,40 +135,10 @@
           "postgresqlBackup.service"
         ];
 
-        codyos.escalate = {
-          handledUnits = [
-            backupUnits
-            "backup-exports[.]service"
-          ];
-          problems =
-            let
-              failed = ''node_systemd_unit_state{state="failed", name=~"${backupUnits}"} == 1'';
-              task = "If the backup needs rerunning after the fix, give me the command.";
-            in
-            {
-              backup-failed = {
-                when = "max by (host) (${failed})";
-                message = ''Last night's NAS backup failed. No new snapshot was saved{{ with query "(time() - max(restic_backup_timestamp)) / 3600" }}, so the latest one is {{ . | first | value | printf "%.0f" }} hours old{{ end }}.'';
-                inherit task;
-              };
-              backup-incomplete = {
-                when = ''max by (host) (node_systemd_unit_state{state="failed", name="backup-exports.service"}) == 1 and on (host) ((time() - max by (host) (restic_backup_timestamp)) / 3600 < 30) unless on (host) ${failed}'';
-                message = "Last night's NAS backup left something out. The snapshot was saved, but at least one app's database could not be copied. The backup holds an older copy of it, if there was one.";
-                task = "The skipped databases are listed in the backup-exports log. ${task}";
-              };
-              backup-overdue = {
-                when = "(time() - max by (host) (restic_backup_timestamp)) / 3600 > 30 unless on (host) ${failed}";
-                message = ''The NAS has not backed up lately. The latest snapshot is {{ $value | printf "%.0f" }} hours old, and no backup job reported a failure.'';
-                inherit task;
-              };
-              backup-unknown = {
-                when = ''absent(restic_backup_timestamp{host="${config.networking.hostName}"})'';
-                for = "3h";
-                message = "NAS backups have stopped reporting. Nobody can tell whether last night's snapshot exists.";
-                inherit task;
-              };
-            };
-        };
+        codyos.escalate.handledUnits = [
+          (backupUnits config.nas.backups.units)
+          "backup-exports[.]service"
+        ];
 
         sops.secrets."restic-nas-password" = { };
 

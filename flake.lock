@@ -628,6 +628,27 @@
         "type": "github"
       }
     },
+    "kintsugi": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "playbook": []
+      },
+      "locked": {
+        "lastModified": 1798651652,
+        "narHash": "sha256-ZuZrjOzQ0GmGDiJTU+ZGbdh+yt7+2U3EZvndK5APs/8=",
+        "owner": "Cody-W-Tucker",
+        "repo": "kintsugi",
+        "rev": "e75b6b99ce4d5d3760ec2f75e44c78516c33ceea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cody-W-Tucker",
+        "repo": "kintsugi",
+        "type": "github"
+      }
+    },
     "laya-nix": {
       "flake": false,
       "locked": {
@@ -928,6 +949,9 @@
     "playbook": {
       "inputs": {
         "iets": "iets",
+        "kintsugi": [
+          "kintsugi"
+        ],
         "llm-agents": [
           "llm-agents"
         ],
@@ -940,11 +964,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798646266,
-        "narHash": "sha256-FfFFGzSv8mL6/CnfbLhgQnmv1vtNyIfD/iXGmeo3W/o=",
+        "lastModified": 1798647484,
+        "narHash": "sha256-+vAiuqQpcO4s6gqwkSCp2J3c7jSACCdtuzfIM4KgIy0=",
         "owner": "Cody-W-Tucker",
         "repo": "dev-templates",
-        "rev": "f0a7c3a727ebef851dadd28f3c55a508a4579e99",
+        "rev": "cedbc2109299040cb34ba041743507389f6dfe5d",
         "type": "github"
       },
       "original": {
@@ -1041,6 +1065,7 @@
         "home-manager-stable": "home-manager-stable",
         "horae": "horae",
         "import-tree": "import-tree",
+        "kintsugi": "kintsugi",
         "laya-nix": "laya-nix",
         "llm-agents": "llm-agents",
         "miniflux-curator": "miniflux-curator",

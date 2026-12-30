@@ -126,6 +126,14 @@
         nixpkgs.follows = "nixpkgs";
         llm-agents.follows = "llm-agents";
         nib.follows = "nib";
+        kintsugi.follows = "kintsugi";
+      };
+    };
+    kintsugi = {
+      url = "github:Cody-W-Tucker/kintsugi";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        playbook.follows = "";
       };
     };
   };

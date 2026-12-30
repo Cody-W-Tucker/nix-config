@@ -16,7 +16,14 @@ in
     aspects.health.server.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
-      meta.need = "I see both hosts' metrics and logs in Grafana.";
+      meta.need = {
+        experience = "I see both hosts' metrics and logs in Grafana.";
+        alerts.reporting-stopped = {
+          expr = ''up{job="server"} == 0'';
+          for = "15m";
+          summary = "{{ $labels.host }} has stopped reporting its health. Failed services and disk problems there will go unnoticed until it is back.";
+        };
+      };
 
       includes = [ den.aspects.logging.forward-local ];
 
