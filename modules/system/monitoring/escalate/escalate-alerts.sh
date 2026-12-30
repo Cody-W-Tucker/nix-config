@@ -27,7 +27,14 @@ question_waiting() {
 describe_unit() {
   local description
   if [ "$1" = "$HOST_NAME" ]; then
-    description=$(systemctl show --property=Description --value -- "$2") || true
+    if [ "$3" = user ]; then
+      description=$(XDG_RUNTIME_DIR="/run/user/$(id -u)" systemctl --user show --property=Description --value -- "$2") || true
+    else
+      description=$(systemctl show --property=Description --value -- "$2") || true
+    fi
+  elif [ "$3" = user ]; then
+    description=$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$1" \
+      "XDG_RUNTIME_DIR=/run/user/\$(id -u) systemctl --user show --property=Description --value -- '$2'") || true
   else
     description=$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$1" \
       "systemctl show --property=Description --value -- '$2'") || true
@@ -117,8 +124,9 @@ for host in $(jq -r '[.[].labels.host] | unique[]' <<<"$firing"); do
 
     message=$(jq -r .annotations.message <<<"$alert")
     unit=$(jq -r '.labels.name // empty' <<<"$alert")
+    scope=$(jq -r '.labels.scope // empty' <<<"$alert")
     if [ -n "$unit" ]; then
-      message=${message//UNIT_DESCRIPTION/"$(describe_unit "$host" "$unit")"}
+      message=${message//UNIT_DESCRIPTION/"$(describe_unit "$host" "$unit" "$scope")"}
     fi
 
     if [ -n "$record" ]; then
