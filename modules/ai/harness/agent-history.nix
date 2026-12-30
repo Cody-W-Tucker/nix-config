@@ -144,8 +144,8 @@ in
             services.agent-history-push = {
               Unit = {
                 Description = "Copy agent session history to the NAS backups";
-                StartLimitBurst = 10;
-                StartLimitIntervalSec = "15min";
+                StartLimitBurst = 16;
+                StartLimitIntervalSec = "20min";
               };
               Service = {
                 Type = "oneshot";
