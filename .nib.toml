@@ -1,3 +1,4 @@
+# Den reads the name of monitoring.nix's unused host argument to choose scopes to collect.
 [[lint.overrides]]
 paths = ["modules/system/monitoring/monitoring.nix"]
 ignore = ["unused-named-parameter", "shadowed-binding"]
