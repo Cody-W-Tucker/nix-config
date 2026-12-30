@@ -26,7 +26,7 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Neovim | The same NixVim setup and keymaps on beast and the NAS, with extra language tooling on beast. | [`modules/development/nixvim/`](../../modules/development/nixvim) |
-| lazygit and git | Shell `gg` and Neovim `<Leader>gg` open lazygit, where Ctrl-N runs the review; git identity, aliases and rebase pull are set on both hosts. | [`modules/development/git.nix`](../../modules/development/git.nix) |
+| lazygit and git | Shell `gg` and Neovim `<Leader>gg` open lazygit, where Ctrl-N runs the review; git identity, aliases and rebase pull are set on both hosts. Lazygit never updates itself, so Nix alone changes its version. | [`modules/development/git.nix`](../../modules/development/git.nix) |
 | No Mistakes gate | The review pipeline agents reach through `kata start` and `kata submit` (`project` only on `sprint/*` and `part/*` branches); a hand-started run goes through the same gate. | [`modules/development/kata.nix`](../../modules/development/kata.nix); see [Harnesses](harnesses.md) |
 
 ## Neovim
