@@ -2,7 +2,6 @@
   den.aspects.harness.provides.to-users.homeManager =
     {
       config,
-      lib,
       pkgs,
       ...
     }:

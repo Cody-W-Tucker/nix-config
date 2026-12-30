@@ -35,7 +35,7 @@
 
           services.nginx.virtualHosts = mkNginxVhost {
             host = "audiobooks.${domain}";
-            port = config.services.audiobookshelf.port;
+            inherit (config.services.audiobookshelf) port;
             proxyWebsockets = true;
             locationExtraConfig = ''
               client_max_body_size 10240M;

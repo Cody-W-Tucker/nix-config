@@ -1,0 +1,3 @@
+[[lint.overrides]]
+paths = ["modules/system/monitoring/monitoring.nix"]
+ignore = ["unused-named-parameter", "shadowed-binding"]

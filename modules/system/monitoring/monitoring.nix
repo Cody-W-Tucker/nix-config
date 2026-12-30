@@ -12,13 +12,15 @@ in
       (pipe.from "prometheus-targets" [ (pipe.collect ({ host, ... }: true)) ])
     ];
 
-    schema.host.includes = [ den.policies.collect-prometheus-targets ];
     aspects.health.server.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
       meta.need = "I see both hosts' metrics and logs in Grafana.";
 
-      includes = [ den.aspects.logging.forward-local ];
+      includes = [
+        den.aspects.logging.forward-local
+        den.policies.collect-prometheus-targets
+      ];
 
       nixos =
         {
@@ -52,6 +54,13 @@ in
           };
         in
         {
+          assertions = [
+            {
+              assertion = lib.any (target: target.host != config.networking.hostName) prometheus-targets;
+              message = "Prometheus collected no targets from other hosts; check den.policies.collect-prometheus-targets.";
+            }
+          ];
+
           codyos.homepage.cards.Grafana = {
             group = "System";
             order = 10;

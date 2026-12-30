@@ -15,9 +15,7 @@
       nixos =
         {
           config,
-          lib,
           mkNginxVhost,
-          pkgs,
           ...
         }:
         let

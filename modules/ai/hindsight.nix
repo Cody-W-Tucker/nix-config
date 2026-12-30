@@ -218,7 +218,7 @@
       }:
       let
         cfg = config.services.hermes-agent;
-        python = cfg.package.python;
+        inherit (cfg.package) python;
         pyPkgs = python.pkgs;
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
         hindsightClient = llmAgents.hindsight-client.override { python3 = python; };

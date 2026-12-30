@@ -130,7 +130,7 @@
         }:
         let
           inherit (config.codyos.site) domain;
-          grokbot = config.codyos.site.grokbot;
+          inherit (config.codyos.site) grokbot;
         in
         {
           sops.secrets = {

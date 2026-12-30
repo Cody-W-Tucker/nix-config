@@ -9,7 +9,7 @@
 
     let
       bar = import ./_signals.nix;
-      colors = config.lib.stylix.colors;
+      inherit (config.lib.stylix) colors;
       hint = actions: "\n\n<small>${actions}</small>";
 
       tailscaleStatus = pkgs.writeShellApplication {

@@ -6,7 +6,7 @@
         enable = true;
         enableMcpIntegration = true;
         mutableSettings = true;
-        skills = config.codyos.harness.skills;
+        inherit (config.codyos.harness) skills;
       };
     };
 }

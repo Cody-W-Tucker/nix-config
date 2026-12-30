@@ -94,12 +94,11 @@
       scanner.nixos =
         {
           config,
-          lib,
           pkgs,
           ...
         }:
         let
-          site = config.codyos.site;
+          inherit (config.codyos) site;
           scan = pkgs.writeShellScript "paperless-scan" ''
             set -eu
             umask 077
@@ -268,7 +267,7 @@
         ...
       }:
       let
-        paperless = config.services.paperless;
+        inherit (config.services) paperless;
       in
       {
         sops.secrets."paperless-ai-env" = { };
