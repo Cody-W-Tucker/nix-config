@@ -74,7 +74,7 @@ You are pinged about a repair only when its Pi session needs a decision, cannot 
 - **What goes in:** firing rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
 - **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
 - **Who uses it:** you, answering on the board and reading the repairs history; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
-- **What it relies on:** the board, or Discord if the board fails; cannot-run prompts are dropped, not retried. Failed `repairs` posts are dropped unretried; summaries stay in the journal. Quiet nightly tasks never ping or block reminders. Recovery closes still-broken reminders, not keeps-coming-back tasks, which close only if they return after their records expire a day later. If the NAS stops, nothing sends the warning.
+- **What it relies on:** the board, or Discord if it fails; cannot-run prompts are dropped unretried, and failed `repairs` posts stay in the journal. Quiet nightly tasks never ping or block. Recovery closes still-broken reminders when the board close succeeds, monitoring-down included on Prometheus recovery, retrying on failure. Keeps-coming-back tasks close only if they return a day later. A stopped NAS warns no one.
 
 ## Runtime truth
 
