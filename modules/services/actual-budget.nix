@@ -37,7 +37,7 @@
 
             nginx.virtualHosts = mkNginxVhost {
               host = "budget.${domain}";
-              port = config.services.actual.settings.port;
+              inherit (config.services.actual.settings) port;
               proxyWebsockets = true;
             };
 
@@ -73,7 +73,7 @@
         ...
       }:
       let
-        actual = config.services.actual;
+        inherit (config.services) actual;
       in
       {
         sops = {

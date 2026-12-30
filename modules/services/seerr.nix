@@ -31,7 +31,7 @@
 
           services.nginx.virtualHosts = mkNginxVhost {
             host = "request.${domain}";
-            port = config.services.seerr.port;
+            inherit (config.services.seerr) port;
             proxyWebsockets = true;
           };
 

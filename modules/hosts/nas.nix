@@ -47,7 +47,7 @@
         ...
       }:
       let
-        site = config.codyos.site;
+        inherit (config.codyos) site;
       in
       {
         imports = [ ./_nas-hardware.nix ];
@@ -101,7 +101,7 @@
             ipv4 = {
               method = "manual";
               addresses = "${site.hosts.nas.lan}/${toString site.lan.prefixLength}";
-              gateway = site.lan.gateway;
+              inherit (site.lan) gateway;
               may-fail = false;
             };
             ipv6.method = "auto";

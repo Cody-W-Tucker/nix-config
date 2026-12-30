@@ -57,7 +57,7 @@ Both machines report the same basic health; the NAS adds service and storage wat
 - **What goes in:** node, SMART and GPU metrics from both hosts; failed user-service states from both hosts; journals and outbound connections from both; DNS and nginx logs from the NAS.
 - **What comes out:** a year of metrics, fourteen days of journals, and thirty days of outbound and DNS records.
 - **Who uses it:** you in Grafana, and the alert rules reading the same metrics.
-- **What it relies on:** Tailscale for beast's data to reach the NAS. A silent beast raises nothing because beast suspends after an hour idle; nothing outside the NAS notices when the NAS is down.
+- **What it relies on:** Tailscale for beast's data to reach the NAS. A silent beast raises nothing because beast suspends after an hour idle; nothing outside the NAS notices when the NAS is down. Evaluation fails when Prometheus collects no targets from another host, so a broken collection stops the build instead of quietly dropping beast.
 
 ## Outbound and DNS audit
 

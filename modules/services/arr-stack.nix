@@ -41,7 +41,7 @@
                 if name == "bazarr" then
                   {
                     host = "bazarr.${domain}";
-                    port = config.services.bazarr.settings.general.port;
+                    inherit (config.services.bazarr.settings.general) port;
                   }
                 else
                   { service = name; }

@@ -47,7 +47,7 @@
             };
             nginx.virtualHosts = mkNginxVhost {
               host = "books.${domain}";
-              port = config.services.calibre-web.listen.port;
+              inherit (config.services.calibre-web.listen) port;
               locationExtraConfig = ''
                 # Kobo sync requires large headers
                 proxy_busy_buffers_size   1024k;

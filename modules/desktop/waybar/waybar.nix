@@ -20,7 +20,7 @@
       hint = actions: "\n\n<small>${actions}</small>";
       barFontFamily =
         let
-          name = config.stylix.fonts.monospace.name;
+          inherit (config.stylix.fonts.monospace) name;
         in
         if lib.hasSuffix " Nerd Font Mono" name then lib.removeSuffix " Mono" name else name;
       usageStates = {

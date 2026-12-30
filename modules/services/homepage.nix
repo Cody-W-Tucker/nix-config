@@ -27,7 +27,7 @@ in
 
         let
           inherit (config.codyos.site) domain;
-          cards = config.codyos.homepage.cards;
+          inherit (config.codyos.homepage) cards;
           names = builtins.attrNames cards;
           byOrder = a: b: cards.${a}.order < cards.${b}.order;
           sections = lib.concatMap (
