@@ -41,7 +41,7 @@ flowchart LR
   h -->|"puts questions and recurring friction<br/>on board tasks"| board
   board -->|"sends your answer back<br/>to the waiting session"| h
   board -->|"pings you on Discord with a link<br/>to the task"| inbox
-  h -->|"scaffold and render projects"| proj
+  h -->|"deliver, scaffold and render projects"| proj
   h -->|"starts a project interview<br/>to outline what you want"| interview
   classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
@@ -54,7 +54,7 @@ flowchart LR
 | Rules and skills | One prompt and coding skill set is written once and given to each harness. The playbook adds checks, tools and shells to projects, appends broken rules to OpenCode and Antigravity edits, and appends nib findings to edits in Claude Code, Pi, OpenCode and Antigravity. Its nib follows CodyOS's nib, so post-edit findings match the flake check. | [skills.nix](../../modules/ai/harness/skills.nix), [playbook.nix](../../modules/ai/harness/playbook.nix) |
 | Past sessions | `deja` indexes Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; the NAS imports beast sessions and your Hermes chats overnight. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 | Review | No Mistakes runs a separate review agent, tests, lint and docs before it pushes a pull request. The local diff viewer `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
-| Project tools | The `project` CLI scaffolds projects, and Baku renders video for them on the NAS GPU. | [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
+| Project tools | `kata` delivers harness changes, with its skill replacing the playbook's delivery skill; `project` scaffolds projects, and Baku renders video for them on the NAS GPU. | [kata.nix](../../modules/development/kata.nix), [project.nix](../../modules/development/project.nix), [baku.nix](../../modules/development/baku.nix) |
 | Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. Media attachments use signed links to private MinIO storage through Nginx, while the server reaches MinIO internally. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
 | Board | All five harnesses share one board identity and token. A task records the harness, host and session that asked. Recurring friction goes quietly, without a ping. Scripts can set `BOARD_SESSION` and list a session's tasks. | [board.nix](../../modules/ai/harness/board.nix) |
 | Inbox | Agents no longer have an inbox skill. The command still posts to Discord for board pings and a board outage fallback; you can post too. | [inbox.nix](../../modules/ai/harness/inbox.nix) |
