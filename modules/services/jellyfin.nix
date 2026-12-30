@@ -9,6 +9,7 @@
       nixos =
         {
           config,
+          lib,
           mkNginxVhost,
           ...
         }:
@@ -36,6 +37,8 @@
             enable = true;
             group = "media";
           };
+
+          systemd.services.jellyfin.serviceConfig.UMask = lib.mkForce "0002";
 
           services.nginx.virtualHosts = mkNginxVhost {
             host = "media.${domain}";

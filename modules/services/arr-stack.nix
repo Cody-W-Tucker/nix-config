@@ -106,12 +106,18 @@
             }
           ];
 
-          systemd.services = lib.genAttrs confinedServices (_: {
-            vpnConfinement = {
-              enable = true;
-              vpnNamespace = "wg";
-            };
-          });
+          systemd.services = lib.genAttrs confinedServices (
+            name:
+            {
+              vpnConfinement = {
+                enable = true;
+                vpnNamespace = "wg";
+              };
+            }
+            // lib.optionalAttrs (builtins.elem name mediaServices) {
+              serviceConfig.UMask = lib.mkForce "0002";
+            }
+          );
 
           vpnNamespaces.wg.portMappings = appPorts;
 
