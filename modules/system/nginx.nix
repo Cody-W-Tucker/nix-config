@@ -116,7 +116,10 @@
             };
         };
 
-      server.meta.need = "I open home apps by name with a valid certificate, at home or over Tailscale.";
+      server.meta.need = {
+        experience = "I open home apps by name with a valid certificate, at home or over Tailscale.";
+        partOf = null;
+      };
 
       server.nixos =
         {

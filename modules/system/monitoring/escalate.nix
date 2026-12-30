@@ -6,7 +6,10 @@
     health.server.includes = [ den.aspects.escalate ];
 
     escalate = {
-      meta.need = "When something breaks, an agent starts on it, and I get a question on my message board only when it needs me.";
+      meta.need = {
+        experience = "When something breaks, an agent starts on it, and I get a question on my message board only when it needs me.";
+        partOf = null;
+      };
 
       nixos =
         {
