@@ -19,6 +19,7 @@ flowchart LR
 
   you -->|"watches movies and TV"| jellyfin
   library -->|"provides Movies and TV Shows"| jellyfin
+  jellyfin -->|"saves metadata into Movies and TV Shows"| library
   you -->|"plays music in Feishin"| navidrome
   library -->|"provides Music"| navidrome
   you -->|"listens on phone or browser"| audiobookshelf
@@ -36,7 +37,7 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Media folders | One `/mnt/media` tree with Movies, TV Shows, Music, Books, AudioBookShelf, Channels and Downloads. | [`modules/services/media.nix`](../../modules/services/media.nix) |
+| Media folders | One `/mnt/media` tree with Movies, TV Shows, Music, Books, AudioBookShelf, Channels and Downloads. Jellyfin and Sonarr, Radarr, Lidarr, Readarr and Bazarr create group-writable files and folders there. | [`modules/services/media.nix`](../../modules/services/media.nix) |
 | Jellyfin | Movies and TV at media.homehub.tv with hardware transcoding; libraries live in its UI. The household watches on browser, TV, phone and the beast media picker. | [`modules/services/jellyfin.nix`](../../modules/services/jellyfin.nix) |
 | Navidrome | Music from `/mnt/media/Music` at music.homehub.tv; Feishin on beast and the browser play it. Music Assistant can read it when linked. | [`modules/services/navidrome.nix`](../../modules/services/navidrome.nix) |
 | Audiobookshelf | Audiobooks and podcasts at audiobooks.homehub.tv; library folders live in its UI. Shelfmark writes audiobooks under `AudioBookShelf/Books`; you listen on phone, browser or the beast picker. | [`modules/services/audiobookshelf.nix`](../../modules/services/audiobookshelf.nix) |
@@ -47,7 +48,7 @@ flowchart LR
 
 The library is one tree that every player reads; if its disk died, you would download it again.
 
-- **What goes in:** downloads, books added through Calibre-Web, audiobooks from Shelfmark, and uploads. The tree is group-writable by `media`.
+- **What goes in:** downloads, books added through Calibre-Web, audiobooks from Shelfmark, and uploads. New files Jellyfin and Sonarr, Radarr, Lidarr, Readarr and Bazarr create stay group-writable by `media`, so Sonarr and Radarr can read Jellyfin's metadata and Jellyfin can save metadata in their folders.
 - **What comes out:** Jellyfin reads Movies and TV Shows, Navidrome reads Music, Audiobookshelf reads AudioBookShelf, and Calibre-Web reads Books; each app points at subfolders in its UI.
 
 ## Calibre-Web
