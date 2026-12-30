@@ -37,7 +37,7 @@ flowchart LR
 | Nightly Restic | Runs nightly from the NAS, skips when mountpoints are missing, and prunes old snapshots. | [backups.nix](../../modules/system/backups/backups.nix) |
 | Exports before Restic | SQLite files are exported consistently, PostgreSQL dumps its cluster, and Langfuse dumps its databases. | [backups.nix](../../modules/system/backups/backups.nix), [backup-options.nix](../../modules/system/backups/backup-options.nix), [Langfuse backups](../../modules/ai/langfuse/backups.nix) |
 | ZFS snapshots | Automatic snapshots protect photos, documents, synced files and the backup pool. | [backups.nix](../../modules/system/backups/backups.nix) |
-| Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports, stale snapshots and missing metrics alert. | [backups.nix](../../modules/system/backups/backups.nix), [_dashboards/](../../modules/system/backups/_dashboards/) |
+| Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports and missing metrics alert, and snapshot age is an objective. | [backups.nix](../../modules/system/backups/backups.nix), [_dashboards/](../../modules/system/backups/_dashboards/) |
 | NFS shares | The NAS exports Projects and Knowledge read-write to the LAN; beast mounts them live. | [nfs.nix](../../modules/system/nfs.nix) |
 | Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. | [syncthing.nix](../../modules/system/syncthing.nix) |
 | Beast session copy | Overnight, beast snapshots agent databases and sends session folders to the NAS, retrying about every minute for up to an hour after a failed push at wake. | [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
@@ -59,6 +59,7 @@ Database copies are clean before each snapshot, and a missed copy is loud.
 - **What goes in:** SQLite registrations, PostgreSQL for Horae, Hindsight, Miniflux, Immich and Dawarich, and Langfuse's databases.
 - **What comes out:** staged exports under `/mnt/backup/backups`; a failed app export keeps the previous good copy and marks the run incomplete.
 - **What it relies on:** every registered source existing; one bad export does not stop the snapshot.
+- A snapshot over 30 hours old reaches the agent even when a backup job also failed, so both can arrive together.
 
 ## ZFS snapshots
 

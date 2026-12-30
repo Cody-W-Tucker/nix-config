@@ -1,6 +1,6 @@
 # Health
 
-Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs and outbound records in one place. A timer on the NAS leaves prompts for Pi repair sessions; only repairs needing you become board tasks, and every run leaves its summary in the board's `repairs` channel.
+Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs and outbound records in one place. Kintsugi on the NAS turns firing alerts into Pi repair sessions; only repairs needing you become board tasks, and every run leaves its summary in the board's `repairs` channel.
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
     stores["Prometheus · Loki on NAS<br/>metrics · logs · egress"]
     grafana["Grafana"]
     rules["Alert rules<br/>system · user · hardware · backups"]
-    escalate["NAS escalation timer"]
+    kintsugi["Kintsugi on NAS<br/>checks firing alerts"]
     repair["Pi repair sessions<br/>on the NAS"]
     board["Message board tasks"]
     repairs["Repairs channel on the board"]
@@ -30,8 +30,8 @@ flowchart LR
     logs -->|"forwarded to Loki"| stores
     stores -->|"queried by Grafana"| grafana
     stores -->|"evaluated by Prometheus"| rules
-    rules -->|"fires alerts into"| escalate
-    escalate -->|"leaves a prompt for"| repair
+    rules -->|"fires alerts into"| kintsugi
+    kintsugi -->|"sends each problem to"| repair
     repair -->|"asks on a board task when<br/>it needs you or cannot run"| board
     repair -->|"posts its summary<br/>after every run, unpinged"| repairs
     board -->|"your answer or dismissal<br/>of a question returns to"| repair
@@ -46,8 +46,8 @@ flowchart LR
 | Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics, each host's failed user services, and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [logging.nix](../../modules/system/monitoring/logging.nix) |
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
 | Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
-| Alert rules | Hardware, system and user-service rules live next to escalation; backup alerts watch failed runs, skipped exports, stale snapshots and missing backup metrics. | [host-problems.nix](../../modules/system/monitoring/host-problems.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix), [backups.nix](../../modules/system/backups/backups.nix) |
-| Escalation | A NAS timer reads firing alerts every five minutes and leaves prompts for Pi sessions; a failed user service is named from that host's user manager; every run posts its summary to `repairs`, and you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups add a snapshot-age objective beside their alerts. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [backups.nix](../../modules/system/backups/backups.nix) |
+| Escalation | Kintsugi checks firing alerts every five minutes on the NAS and sends each problem to a Pi session. The message names the experience at risk, the reading against its target, and the runbook. A failed-service alert names the unit; its runbook sends unknown units to the user manager. Every run posts to `repairs`, and you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
 ## Coverage
@@ -71,10 +71,10 @@ Every new outbound connection is recorded in passing, so you can see which progr
 
 You are pinged about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders; every run still leaves a summary in `repairs`.
 
-- **What goes in:** firing rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
+- **What goes in:** firing alert and objective rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
 - **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
 - **Who uses it:** you, answering on the board and reading the repairs history; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
-- **What it relies on:** the board, or Discord if it fails; cannot-run prompts are dropped unretried, and failed `repairs` posts stay in the journal. Quiet nightly tasks never ping or block. Recovery closes still-broken reminders when the board close succeeds, monitoring-down included on Prometheus recovery, retrying on failure. Keeps-coming-back tasks close only if they return a day later. A stopped NAS warns no one.
+- **What it relies on:** the board, or Discord if it fails; a recovered problem clears only once it stays recovered, which needs each host's load series still arriving. Quiet nightly tasks never ping or block. A stopped NAS warns no one.
 
 ## Runtime truth
 
