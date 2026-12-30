@@ -63,6 +63,8 @@ in
         in
         {
           services = {
+            journald.settings.Journal.SystemMaxUse = "16G";
+
             prometheus.exporters = {
               node = {
                 enable = true;
