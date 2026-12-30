@@ -115,7 +115,7 @@
                 vpnNamespace = "wg";
               };
             }
-            // lib.optionalAttrs (mediaServiceSet ? name) {
+            // lib.optionalAttrs (builtins.hasAttr name mediaServiceSet) {
               serviceConfig.UMask = lib.mkForce "0002";
             }
           );
