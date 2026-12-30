@@ -161,7 +161,8 @@ in
                         scope = "user";
                       };
                     }
-                  ] ++ map (
+                  ]
+                  ++ map (
                     target:
                     target
                     // {
