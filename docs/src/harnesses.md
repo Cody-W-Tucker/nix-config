@@ -26,7 +26,7 @@ flowchart LR
   rules -->|"broken rules and nib findings appended to edits<br/>in OpenCode and Antigravity"| h
   rules -->|"nib findings appended to edits in Claude Code and Pi"| h
   tools -->|"one list feeds all five"| h
-  h -->|"Codex, OpenCode and Antigravity sessions<br/>are kept for searching, plus Pi<br/>sessions from the NAS"| past
+  h -->|"Codex, OpenCode and Antigravity sessions<br/>are kept for searching, plus Pi sessions<br/>from the NAS outside pipeline runs"| past
   past -->|"any harness can look up past work"| h
   h -->|"Claude Code, OpenCode and Pi are traced"| trace
   trace -->|"stores media in private storage,<br/>reached through signed links via Nginx"| media
@@ -52,10 +52,10 @@ flowchart LR
 | Shared tools | One MCP list feeds all five harnesses, from web search to notes, bookmarks, sessions, Firecrawl and Grafana. OpenCode adds Browse, and beast adds Hex's capture server. | [mcp.nix](../../modules/ai/harness/mcp.nix), [grafana-mcp.nix](../../modules/system/monitoring/grafana-mcp.nix), [hex.nix](../../modules/desktop/hex.nix) |
 | Project interviews | OpenCode gets the interview plugin with the shared and project interview skills only, so you can outline a project; persona interviews stay with coding sessions in the prompts repository. | [interview.nix](../../modules/ai/interview.nix) |
 | Rules and skills | One prompt and coding skill set is written once and given to each harness. Kiwari adds checks, tools and shells to projects, appends broken rules to OpenCode and Antigravity edits, and appends nib findings to edits in Claude Code, Pi, OpenCode and Antigravity. Its nib follows CodyOS's nib, so post-edit findings match the flake check. | [skills.nix](../../modules/ai/harness/skills.nix), [kiwari.nix](../../modules/ai/harness/kiwari.nix) |
-| Past sessions | `deja` indexes Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; beast sessions reach the NAS every two hours while beast is awake, and the NAS imports them and your Hermes chats after the nightly backup. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
+| Past sessions | `deja` indexes Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; beast sessions reach the NAS every two hours while beast is awake, and the NAS imports them and your Hermes chats after the nightly backup. No Mistakes pipeline sessions are left out on both hosts, so their repeated instructions cannot crowd out your own. | [deja.nix](../../modules/ai/harness/deja.nix), [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 | Review | No Mistakes runs a separate Pi agent, tests, lint and docs before it pushes a pull request. Pi declares strict output for this model in every Pi session, not only gate runs, so gate results arrive through No Mistakes' structured output tool; a skipped tool call is retried, not accepted. `tuicr` labels comments as issue, question, nitpick or praise. | [no-mistakes.yaml](../../modules/ai/harness/no-mistakes.yaml), [pi.nix](../../modules/ai/harness/pi.nix), [tuicr.toml](../../modules/ai/harness/tuicr.toml) |
 | Project tools | `kata` delivers harness changes, with its skill replacing the old `playbook-ship` delivery skill. `kiwari` scaffolds projects, Baku renders video for them on the NAS GPU, and `kin` lists needs, coverage and workarounds for your user in any project. | [kata.nix](../../modules/development/kata.nix), [kiwari.nix](../../modules/development/kiwari.nix), [kin.nix](../../modules/development/kin.nix), [baku.nix](../../modules/development/baku.nix) |
-| Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes. The NAS runs the server and two jobs that score recent traces. Media attachments use signed links to private MinIO storage through Nginx, while the server reaches MinIO internally. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse) |
+| Tracing | Langfuse records Claude Code, OpenCode and Pi, and your Hermes; No Mistakes pipeline agents record under the `code-review` environment, separate from your own sessions. The NAS runs the server and two jobs that score recent traces. Media attachments use signed links to private MinIO storage through Nginx, while the server reaches MinIO internally. | [langfuse-client.nix](../../modules/ai/harness/langfuse-client.nix), [langfuse](../../modules/ai/langfuse), [harness.nix](../../modules/ai/harness/harness.nix) |
 | Board | All five harnesses share one board identity and token. A task records the harness, host and session that asked. Recurring friction goes quietly, without a ping. Scripts can set `BOARD_SESSION` and list a session's tasks. | [board.nix](../../modules/ai/harness/board.nix) |
 | Inbox | Agents no longer have an inbox skill. The command still posts to Discord for board pings and a board outage fallback; you can post too. | [inbox.nix](../../modules/ai/harness/inbox.nix) |
 
@@ -77,17 +77,17 @@ OpenCode can outline a project with you before work starts.
 
 Work kept by deja can be picked up from any harness.
 
-- **What goes in:** Codex, OpenCode and Antigravity sessions on both hosts, plus Pi on the NAS; beast's Pi and Claude sessions are omitted, as Claude runs through OpenCode and would duplicate each chat. Beast sessions reach the NAS every two hours while beast is awake; Hermes chats arrive overnight. Deja imports both after the nightly backup, so today's beast work is searchable only tomorrow.
+- **What goes in:** Codex, OpenCode and Antigravity sessions on both hosts, plus non-pipeline Pi on the NAS; beast's Pi and Claude sessions are omitted, as Claude runs through OpenCode and would duplicate each chat. Pipeline sessions are left out. Beast sessions reach the NAS every two hours while beast is awake; Hermes chats arrive overnight, and deja imports both after the nightly backup.
 - **What comes out:** matching pieces of old sessions, found by wording and by meaning.
 - **Who uses it:** all five harnesses, plus your Hermes, which searches them.
 - **What it relies on:** the embedding model on the NAS, for search by meaning.
-- **What you can change:** automatic recall in OpenCode, and which harnesses are left out of the index.
+- **What you can change:** automatic recall in OpenCode, which harnesses are left out of the index, and whether pipeline sessions join it.
 
 ## Tracing
 
 Media attachments reach storage through signed links, so a trace can carry them without exposing the bucket.
 
-- **What goes in:** traces from Claude Code, OpenCode and Pi, media uploads and downloads from SDK clients that send attachments, and your Hermes's runs.
+- **What goes in:** traces from Claude Code, OpenCode and Pi, media uploads and downloads from SDK clients that send attachments, and your Hermes's runs. No Mistakes pipeline agents record under the `code-review` environment; other Pi sessions stay under `default`.
 - **What comes out:** traces in Langfuse, scored recent traces, and signed media links.
 - **Who uses it:** you reading traces, and SDK clients on the LAN or tailnet following signed links through Nginx.
 - **What it relies on:** MinIO on the NAS. Langfuse signs links for the name clients resolve, but uses MinIO directly inside the NAS.

@@ -96,6 +96,10 @@
         max_concurrent_runs: ${toString host.maxPipelineRuns}
       '';
 
+      systemd.user.services.no-mistakes-daemon.Service.Environment = [
+        "LANGFUSE_TRACING_ENVIRONMENT=code-review"
+      ];
+
       programs = {
         opencode.context = prompts.opencode;
         pi-coding-agent.context = prompts.managed-shell;
