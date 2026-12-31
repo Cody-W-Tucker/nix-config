@@ -1,4 +1,4 @@
-name: Playbook PR
+name: Kiwari PR
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
@@ -7,5 +7,5 @@ permissions:
   pull-requests: read
 jobs:
   pr-gate:
-    name: Playbook PR gate
-    uses: Cody-W-Tucker/dev-templates/.github/workflows/pr-gate.yml@7e05edf8f492f8200b97fd53b5f5356c1332f628
+    name: Kiwari PR gate
+    uses: Cody-W-Tucker/kiwari/.github/workflows/pr-gate.yml@f23eb28660d7a43cf46941af2d899becb17e8880

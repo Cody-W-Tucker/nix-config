@@ -161,19 +161,19 @@
     },
     "cognitive-assistant": {
       "inputs": {
+        "kiwari": [
+          "kiwari"
+        ],
         "nixpkgs": [
           "nixpkgs"
-        ],
-        "playbook": [
-          "playbook"
         ]
       },
       "locked": {
-        "lastModified": 1798603667,
-        "narHash": "sha256-4WOsIZrxXMcM3mgvYJZc5PHUqUog3zPSkOCg1HTqz5M=",
+        "lastModified": 1798681944,
+        "narHash": "sha256-+osbREkEbkq2epWJCGwnF0krz++OIGvWjEJEOcKYoBY=",
         "owner": "Cody-W-Tucker",
         "repo": "Cognitive-Assistant",
-        "rev": "de8858f5d7af7f16bdafca050496eb94e9361078",
+        "rev": "3e3cb3eab2c2d9a1e8077a2955f5212dfc63337e",
         "type": "github"
       },
       "original": {
@@ -597,7 +597,10 @@
     "iets": {
       "inputs": {
         "crane": "crane_2",
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": [
+          "kiwari",
+          "nixpkgs"
+        ]
       },
       "locked": {
         "lastModified": 1796682722,
@@ -630,17 +633,17 @@
     },
     "kata": {
       "inputs": {
+        "kiwari": [],
         "nixpkgs": [
           "nixpkgs"
-        ],
-        "playbook": []
+        ]
       },
       "locked": {
-        "lastModified": 1798658431,
-        "narHash": "sha256-pUgmX64puR8STvargXfOQyxUaj4GeNn93BXsDIyDtjU=",
+        "lastModified": 1798686659,
+        "narHash": "sha256-+pirYPirAjyks3W3aDEv3NuRoV5E/S6wEA206Vew1NI=",
         "owner": "Cody-W-Tucker",
         "repo": "kata",
-        "rev": "ac59d9d9b65fdc37ee7677c2ba53a2b61a56830a",
+        "rev": "62ffa02ff464af6c61c4306ec57734707a32d335",
         "type": "github"
       },
       "original": {
@@ -651,22 +654,53 @@
     },
     "kintsugi": {
       "inputs": {
+        "kiwari": [],
         "nixpkgs": [
           "nixpkgs"
-        ],
-        "playbook": []
+        ]
       },
       "locked": {
-        "lastModified": 1798651652,
-        "narHash": "sha256-ZuZrjOzQ0GmGDiJTU+ZGbdh+yt7+2U3EZvndK5APs/8=",
+        "lastModified": 1798681197,
+        "narHash": "sha256-XBY5F4C+dexxqOcwblZbUZj3riEo2IMvas93NlJAeWk=",
         "owner": "Cody-W-Tucker",
         "repo": "kintsugi",
-        "rev": "e75b6b99ce4d5d3760ec2f75e44c78516c33ceea",
+        "rev": "a0785298c941a0bac2d9233fef98f7c4758157c4",
         "type": "github"
       },
       "original": {
         "owner": "Cody-W-Tucker",
         "repo": "kintsugi",
+        "type": "github"
+      }
+    },
+    "kiwari": {
+      "inputs": {
+        "iets": "iets",
+        "kintsugi": [
+          "kintsugi"
+        ],
+        "llm-agents": [
+          "llm-agents"
+        ],
+        "nib": [
+          "nib"
+        ],
+        "nixperf": "nixperf",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798681835,
+        "narHash": "sha256-jVUNauidtn2RcKCyuB5zZ93wfS3ko9HRrTofS84SeXA=",
+        "owner": "Cody-W-Tucker",
+        "repo": "kiwari",
+        "rev": "f23eb28660d7a43cf46941af2d899becb17e8880",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cody-W-Tucker",
+        "repo": "kiwari",
         "type": "github"
       }
     },
@@ -805,7 +839,7 @@
     "nixperf": {
       "inputs": {
         "nixpkgs": [
-          "playbook",
+          "kiwari",
           "nixpkgs"
         ]
       },
@@ -881,22 +915,6 @@
         "url": "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
       }
     },
-    "nixpkgs_4": {
-      "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixvim": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -967,53 +985,22 @@
         "type": "github"
       }
     },
-    "playbook": {
-      "inputs": {
-        "iets": "iets",
-        "kintsugi": [
-          "kintsugi"
-        ],
-        "llm-agents": [
-          "llm-agents"
-        ],
-        "nib": [
-          "nib"
-        ],
-        "nixperf": "nixperf",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798657824,
-        "narHash": "sha256-xTR7D5byN/IFl6UrgZxg3B0HuS4VGaMk9+BUfxm6+40=",
-        "owner": "Cody-W-Tucker",
-        "repo": "dev-templates",
-        "rev": "dea7840fbaa86e2ee0ae5fb123bc53f9e76c836d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "dev-templates",
-        "type": "github"
-      }
-    },
     "prompts": {
       "inputs": {
+        "kiwari": [
+          "kiwari"
+        ],
         "library": [
           "cognitive-assistant"
-        ],
-        "playbook": [
-          "playbook"
         ],
         "vision": "vision"
       },
       "locked": {
-        "lastModified": 1798645806,
-        "narHash": "sha256-YjdeNiXdI7cmp9VQBIfyFHLULErlHxpzeCthBDvH7I8=",
+        "lastModified": 1798681522,
+        "narHash": "sha256-OqveqL/SiZs47mitvpvYTSWcrbvpvaUVU13HNpBMrOk=",
         "owner": "Cody-W-Tucker",
         "repo": "prompts",
-        "rev": "92538effdbdb83bfd1663d7a971e1ee6c253a39b",
+        "rev": "41802863446648d44b6911efa4ab933482098f0f",
         "type": "github"
       },
       "original": {
@@ -1088,6 +1075,7 @@
         "import-tree": "import-tree",
         "kata": "kata",
         "kintsugi": "kintsugi",
+        "kiwari": "kiwari",
         "laya-nix": "laya-nix",
         "llm-agents": "llm-agents",
         "miniflux-curator": "miniflux-curator",
@@ -1099,7 +1087,6 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
         "nixvim-stable": "nixvim-stable",
-        "playbook": "playbook",
         "prompts": "prompts",
         "sops-nix": "sops-nix",
         "stevenblack": "stevenblack",

@@ -64,7 +64,7 @@
       url = "github:Cody-W-Tucker/Cognitive-Assistant";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        playbook.follows = "playbook";
+        kiwari.follows = "kiwari";
       };
     };
     # nixperf: ignore[PERF078]
@@ -72,7 +72,7 @@
       url = "github:Cody-W-Tucker/prompts";
       inputs = {
         library.follows = "cognitive-assistant";
-        playbook.follows = "playbook";
+        kiwari.follows = "kiwari";
       };
     };
     miniflux-curator = {
@@ -120,8 +120,8 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # nixperf: ignore[PERF078]
-    playbook = {
-      url = "github:Cody-W-Tucker/dev-templates";
+    kiwari = {
+      url = "github:Cody-W-Tucker/kiwari";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         llm-agents.follows = "llm-agents";
@@ -133,14 +133,14 @@
       url = "github:Cody-W-Tucker/kintsugi";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        playbook.follows = "";
+        kiwari.follows = "";
       };
     };
     kata = {
       url = "github:Cody-W-Tucker/kata";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        playbook.follows = "";
+        kiwari.follows = "";
       };
     };
   };

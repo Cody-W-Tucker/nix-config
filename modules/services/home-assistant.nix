@@ -20,13 +20,13 @@
           inherit (config.codyos.site) domain;
         in
         {
-          playbook.needs.music-assistant = {
+          kintsugi.needs.music-assistant = {
             experience = "I play music on the speakers around the house.";
             partOf = "watch";
             servedBy = [ "services.music-assistant" ];
           };
 
-          playbook.workarounds.home-assistant-starlink-grpc-core = {
+          kiwari.workarounds.home-assistant-starlink-grpc-core = {
             reason = "Home Assistant ${pkgs.home-assistant.version} pins starlink-grpc-core==1.2.5 and unpacks three values from status_data(), while nixpkgs' starlink-grpc-core ${pkgs.python314Packages.starlink-grpc-core.version} returns four, so services.home-assistant.package overrides starlink-grpc-core to 1.2.5. Obsolete once home-assistant is 2026.12.0 or newer, which raises the requirement to 1.3.1 and reads four values.";
             upstream = "https://github.com/home-assistant/core/pull/194083";
             reviewBy = "2027-03-29";

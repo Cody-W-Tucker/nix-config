@@ -56,7 +56,7 @@
         {
           imports = [ inputs.hex.homeManagerModules.hex ];
 
-          playbook.workarounds.hex-router-usr-bin = {
+          kiwari.workarounds.hex-router-usr-bin = {
             reason = "Hex's capture router runs ssh and tar from a hard-coded /usr/bin (system_tool in crates/router/src/opencode.rs), which NixOS lacks, so programs.hex.package is upstream Hex with those two paths patched to the Nix store. --replace-fail breaks the build once upstream changes that line.";
             upstream = "https://github.com/anomalyco/hex/blob/d36b0d6f464bc435704b8767e91d3074103ab74f/crates/router/src/opencode.rs#L139-L145";
             reviewBy = "2027-03-22";

@@ -11,7 +11,7 @@
     {
       home.packages = [
         (inputs.kata.packages.${system}.kata.override {
-          inherit (inputs.playbook.packages.${system}) project;
+          inherit (inputs.kiwari.packages.${system}) kiwari;
         })
       ];
 
@@ -22,7 +22,7 @@
         claude-code = { inherit context; };
         codex = { inherit context; };
         antigravity-cli.context.AGENTS = context;
-        playbook.interactiveContext = context;
+        kiwari.interactiveContext = context;
       };
     };
 }

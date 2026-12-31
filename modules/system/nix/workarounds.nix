@@ -7,13 +7,13 @@ in
 
   den.aspects.workarounds = {
     nixos = {
-      imports = [ inputs.playbook.nixosModules.workarounds ];
-      playbook = { inherit today; };
+      imports = [ inputs.kiwari.nixosModules.workarounds ];
+      kiwari = { inherit today; };
     };
 
     provides.to-users.homeManager = {
-      imports = [ inputs.playbook.homeManagerModules.workarounds ];
-      playbook = { inherit today; };
+      imports = [ inputs.kiwari.homeManagerModules.workarounds ];
+      kiwari = { inherit today; };
     };
   };
 }

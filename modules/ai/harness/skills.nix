@@ -37,7 +37,7 @@
       };
 
       config = {
-        codyos.harness.skills = removeAttrs config.programs.playbook.skills [ "playbook-ship" ];
+        codyos.harness.skills = config.programs.kiwari.skills;
 
         programs.claude-code.skills = skills;
         home.file = lib.mapAttrs' mkAgentsSkill skills;

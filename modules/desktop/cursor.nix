@@ -3,7 +3,7 @@
   den.aspects.desktop.includes = [ den.aspects.cursor ];
 
   den.aspects.cursor.provides.to-users.homeManager = {
-    playbook.needs.cursor = {
+    kintsugi.needs.cursor = {
       experience = "Cursor is ready when I want it, since I pay for its subscription and it gives me Grok.";
       servedBy = [ "programs.cursor" ];
     };

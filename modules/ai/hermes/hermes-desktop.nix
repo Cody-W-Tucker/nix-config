@@ -8,13 +8,13 @@
       hermes = import ./_package.nix { inherit inputs pkgs; };
     in
     {
-      playbook.needs.hermes-cody = {
+      kintsugi.needs.hermes-cody = {
         experience = "I ask Hermes from the desktop app or Discord, and it runs scheduled jobs and client work across my Google Workspace, notes and past sessions.";
         partOf = "agents";
         servedBy = [ "home.packages.hermes-desktop" ];
       };
 
-      playbook.workarounds = {
+      kiwari.workarounds = {
         hermes-desktop-patchelf = hermes.patchelfWorkaround // {
           breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
         };

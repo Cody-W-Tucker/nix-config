@@ -52,7 +52,7 @@
       desktop.provides.to-users.homeManager =
         { pkgs, ... }:
         {
-          playbook.needs.navidrome = {
+          kintsugi.needs.navidrome = {
             experience = "I play my music library in Feishin.";
             partOf = "watch";
             servedBy = [ "home.packages.feishin" ];

@@ -34,7 +34,7 @@
             ;
         };
 
-        playbook.workarounds.hermes-patchelf = hermes.patchelfWorkaround // {
+        kiwari.workarounds.hermes-patchelf = hermes.patchelfWorkaround // {
           breaks = "Building the Hermes agent package fails because the patchelf patch Hermes backports does not apply.";
         };
 

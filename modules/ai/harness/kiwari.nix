@@ -1,9 +1,9 @@
 { inputs, ... }:
 {
   den.aspects.harness.provides.to-users.homeManager = {
-    imports = [ inputs.playbook.homeManagerModules.default ];
+    imports = [ inputs.kiwari.homeManagerModules.default ];
 
-    programs.playbook = {
+    programs.kiwari = {
       enable = true;
       grok = true;
       interactiveContext = inputs.prompts.lib.harness.interactive;

@@ -8,7 +8,7 @@
     provides.to-users.homeManager =
       { pkgs, ... }:
       {
-        playbook.needs.phone-and-desktop = {
+        kintsugi.needs.phone-and-desktop = {
           experience = "My phone pairs with the desktop and its contacts show up there.";
           servedBy = [
             "services.kdeconnect"

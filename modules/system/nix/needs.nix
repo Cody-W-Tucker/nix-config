@@ -67,7 +67,7 @@
         // (if builtins.isString declared then { experience = declared; } else declared);
     in
     {
-      playbook.needs = builtins.listToAttrs (
+      kintsugi.needs = builtins.listToAttrs (
         map (n: {
           name = n.identity;
           value = need n;

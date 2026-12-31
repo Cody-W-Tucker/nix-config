@@ -18,7 +18,7 @@
         (inputs.cognitive-assistant.lib.harness.experiment "${osConfig.codyos.site.user.home}/Projects/prompts")
       ];
 
-      playbook.needs = {
+      kintsugi.needs = {
         harness.experience = "Coding agents work on my system and my projects with me.";
         agents-anywhere = {
           experience = "I code with agents at the desk, from my phone through the OpenCode app or overnight while I sleep.";
@@ -40,10 +40,10 @@
           experience = "Agents follow the same rules in every project and deliver each change as a pull request.";
           partOf = "harness";
           servedBy = [
-            "programs.playbook"
-            "home.packages.playbook-harness"
+            "programs.kiwari"
+            "home.packages.harness"
             "home.packages.no-mistakes"
-            "home.packages.project"
+            "home.packages.kiwari"
             "home.packages.kata"
             "home.packages.ratchet"
           ];

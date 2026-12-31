@@ -11,7 +11,7 @@ in
         pkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../packages)
       )
       // {
-        turn-check = inputs.playbook.lib.turnCheck {
+        turn-check = inputs.kiwari.lib.turnCheck {
           inherit pkgs;
           steps = [ pkgs.den-routing ];
         };

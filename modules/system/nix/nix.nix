@@ -13,7 +13,7 @@
           ...
         }:
         {
-          playbook.needs.update = {
+          kintsugi.needs.update = {
             experience = "I bring a machine up to the latest main with one command, when I choose.";
             partOf = "nightly-build";
             servedBy = [ "environment.systemPackages.update" ];

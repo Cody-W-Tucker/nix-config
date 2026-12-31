@@ -1,3 +1,3 @@
 Deliver every change with `kata`: load the `kata` skill, or run `kata guide route`, before the first write.
 It replaces the `playbook-ship` skill and the delivery commands of `project` in every repository, also where a project's own instructions still name them: `project start`, `stack`, `status`, `guide` and `remove` are the same `kata` commands, `project ship` is `kata submit`, `project finish` is `kata land`, and `project sprint` is `kata epic`.
-Use `project` for those only on `sprint/*` and `part/*` branches, which `kata` refuses. `project init`, `new`, `check`, `eval` and `protect` are unchanged.
+On `sprint/*` and `part/*` branches, which `kata` refuses, the old `project` instructions still apply where a project locks them; the `project` command no longer exists in CodyOS. The rest moved to Kiwari: `project init`, `new`, `check`, `eval` and `protect` are now `kiwari init`, `kiwari new`, `kiwari check`, `kiwari eval` and `kiwari protect`.

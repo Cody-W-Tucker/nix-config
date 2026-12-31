@@ -34,7 +34,7 @@ in
           };
         in
         {
-          playbook.needs = {
+          kintsugi.needs = {
             agent-history = {
               experience = "My agent sessions from beast and the NAS are in last night's backup.";
               partOf = "backups";
@@ -131,7 +131,7 @@ in
           };
         in
         {
-          playbook.needs.agent-history = {
+          kintsugi.needs.agent-history = {
             experience = "My agent sessions from beast and the NAS are in last night's backup.";
             partOf = "backups";
             servedBy = [

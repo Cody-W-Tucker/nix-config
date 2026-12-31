@@ -65,7 +65,7 @@
           ./_beast-hardware.nix
         ];
 
-        playbook.workarounds.opensnitch-ebpf-llvm22 = {
+        kiwari.workarounds.opensnitch-ebpf-llvm22 = {
           reason = "nixpkgs' opensnitch-ebpf compiles its BPF programs with host-target clang and then llc -march=bpf, which LLVM 23 rejects with a Target-incompatible DataLayout error; boot.kernelPackages extends linuxPackages_latest so opensnitch-ebpf builds with llvmPackages_22. The probe builds the package without the override, so obsolete stays false.";
           upstream = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/os-specific/linux/opensnitch-ebpf/default.nix";
           reviewBy = "2027-01-15";
