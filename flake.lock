@@ -660,11 +660,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798736605,
-        "narHash": "sha256-7gc/ERO/9nJri9sjpt8sEMX6H7Cs1QQRLhl4ppCpgyw=",
+        "lastModified": 1798737118,
+        "narHash": "sha256-AvcK6aYGx1aZQQr20RSDIIWA9tpWqJpi6KBlbtypTOA=",
         "owner": "Cody-W-Tucker",
         "repo": "kintsugi",
-        "rev": "26a8b4e1df46c3fd07d9762ad58736717cf44515",
+        "rev": "1a2cf3f0ab58387a66a91ccb9771fe3daac2f79e",
         "type": "github"
       },
       "original": {
@@ -676,9 +676,6 @@
     "kiwari": {
       "inputs": {
         "iets": "iets",
-        "kintsugi": [
-          "kintsugi"
-        ],
         "llm-agents": [
           "llm-agents"
         ],
@@ -691,11 +688,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798681835,
-        "narHash": "sha256-jVUNauidtn2RcKCyuB5zZ93wfS3ko9HRrTofS84SeXA=",
+        "lastModified": 1798737431,
+        "narHash": "sha256-aThjI77LhASAAlatRzwMni1qmnaI3AXMPk3CV1I3NFQ=",
         "owner": "Cody-W-Tucker",
         "repo": "kiwari",
-        "rev": "f23eb28660d7a43cf46941af2d899becb17e8880",
+        "rev": "0f53e53e59d8b1e2b770b3ffdf60ab7003968cad",
         "type": "github"
       },
       "original": {

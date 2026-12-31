@@ -19,6 +19,11 @@
         {
           imports = [ inputs.kintsugi.nixosModules.default ];
 
+          systemd.services.kintsugi-workarounds.after = [
+            "nightly-inputs@own.service"
+            "nightly-inputs@upstream.service"
+          ];
+
           services.kintsugi = {
             enable = true;
             user = user.name;
@@ -34,6 +39,7 @@
               );
               directory = "/etc/nixos";
             };
+            workarounds.enable = true;
             notify.command = "/etc/profiles/per-user/${user.name}/bin/board";
             instructions = ''
               Figure out why and fix it. Merge the fix if it's obvious. Otherwise ask Cody with the board skill and end your turn without running board wait: the answer arrives here.

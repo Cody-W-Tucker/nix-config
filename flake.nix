@@ -126,7 +126,6 @@
         nixpkgs.follows = "nixpkgs";
         llm-agents.follows = "llm-agents";
         nib.follows = "nib";
-        kintsugi.follows = "kintsugi";
       };
     };
     kintsugi = {
