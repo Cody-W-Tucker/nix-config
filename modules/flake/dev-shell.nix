@@ -7,6 +7,7 @@ in
   flake.devShells.x86_64-linux.default = pkgs.mkShellNoCC {
     packages = [
       kiwari.tools
+      inputs.kintsugi.packages.x86_64-linux.kin
       pkgs.nix-diff
       pkgs.nvd
     ];
