@@ -31,7 +31,7 @@ in
               target.min = 95;
               for = "30m";
               summary = "Hermes is failing to save new memories.";
-              runbook = "The reading is the percentage of saves that worked in the last 24 hours, across both banks. Failed saves and their errors: ${local}/v1/default/banks/BANK/operations?type=retain&status=failed, where BANK is cody or jordan. Check the local model server first, because saves need it. Once the cause is fixed, retry only the saves that failed because of it, with POST ${local}/v1/default/banks/BANK/operations/OPERATION_ID/retry. Never delete memories or operations to clear this, and do not quote what a memory says.";
+              runbook = "The reading is the percentage of saves that worked in the last 24 hours, across both banks; saves still pending or processing more than an hour after they were created count as not worked. Failed saves and their errors: ${local}/v1/default/banks/BANK/operations?type=retain&status=failed, where BANK is cody or jordan. Stuck saves do not appear there, so also check the same address with status=pending and status=processing for saves created over an hour ago. Check the local model server first, because saves need it. Once the cause is fixed, retry only the saves that failed because of it, with POST ${local}/v1/default/banks/BANK/operations/OPERATION_ID/retry. Never delete memories or operations to clear this, and do not quote what a memory says.";
             };
           };
       };
