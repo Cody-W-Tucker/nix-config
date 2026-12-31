@@ -150,9 +150,9 @@ in
               };
             };
             timers.agent-history-push = {
-              Unit.Description = "Copy agent session history to the NAS backups each night";
+              Unit.Description = "Copy agent session history to the NAS backups while beast is awake";
               Timer = {
-                OnCalendar = "*-*-* 02:30:00";
+                OnCalendar = "00/2:30";
                 RandomizedDelaySec = "15m";
                 Persistent = true;
               };
