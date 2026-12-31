@@ -45,6 +45,7 @@
             "home.packages.no-mistakes"
             "home.packages.kiwari"
             "home.packages.kata"
+            "home.packages.kin"
             "home.packages.ratchet"
           ];
         };
