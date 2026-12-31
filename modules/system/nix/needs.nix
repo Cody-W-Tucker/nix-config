@@ -1,4 +1,9 @@
+{ inputs, ... }:
 {
+  den.aspects.workarounds.provides.to-users.homeManager.imports = [
+    inputs.kintsugi.homeManagerModules.needs
+  ];
+
   den.aspects.workarounds.nixos =
     { host, ... }:
     let
@@ -67,6 +72,8 @@
         // (if builtins.isString declared then { experience = declared; } else declared);
     in
     {
+      imports = [ inputs.kintsugi.nixosModules.needs ];
+
       kintsugi.needs = builtins.listToAttrs (
         map (n: {
           name = n.identity;
