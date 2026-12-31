@@ -1,7 +1,33 @@
 { den, ... }:
+let
+  lastSuccess = "/var/lib/nightly-inputs";
+in
 {
   den.aspects.nightly-inputs = {
-    meta.need = "Flake inputs update, validate and merge by themselves, and I only hear about it when one breaks.";
+    meta.need = {
+      experience = "Flake inputs update, validate and merge by themselves, and I only hear about it when one breaks.";
+      objectives =
+        { pkgs, ... }:
+        let
+          updated = scope: schedule: maxHours: {
+            type = "freshness";
+            notifyOnly = true;
+            indicator.probe = pkgs.writeShellApplication {
+              name = "${scope}-inputs-updated";
+              runtimeInputs = [ pkgs.coreutils ];
+              text = "echo $((($(date +%s) - $(stat -c %Y ${lastSuccess}/${scope})) / 3600))";
+            };
+            interval = "15m";
+            target.max = maxHours;
+            summary = "The ${schedule} update of ${scope} flake inputs hasn't finished on schedule.";
+            runbook = "The reading is hours since the update last merged, or found nothing to update. Read journalctl -u nightly-inputs@${scope}. A run is skipped while an older update/flake-inputs-${scope}- branch is unfinished: list those with git -C /etc/nixos branch --list 'update/flake-inputs-${scope}-*'.";
+          };
+        in
+        {
+          own-inputs-updated = updated "own" "nightly" 30;
+          upstream-inputs-updated = updated "upstream" "weekly" 192;
+        };
+    };
     includes = [ den.aspects.nightly-repair ];
 
     nixos =
@@ -65,6 +91,7 @@
               cd /etc/nixos
               git worktree remove "$tree"
               git branch -D "$branch"
+              touch "${lastSuccess}/$scope"
               exit 0
             fi
             git commit --message "chore(flake): update $what" -- flake.lock packages
@@ -103,12 +130,19 @@
 
             kata land "$number" "$head"
             cd /etc/nixos
+            touch "${lastSuccess}/$scope"
             kata remove "$branch" "$head"
           '';
         };
       in
       {
         systemd = {
+          tmpfiles.rules = [
+            "d ${lastSuccess} 0755 ${user.name} users - -"
+            "f ${lastSuccess}/own 0644 ${user.name} users - -"
+            "f ${lastSuccess}/upstream 0644 ${user.name} users - -"
+          ];
+
           services = {
             "nightly-inputs@" = {
               description = "Update, validate and merge flake inputs (%i)";
