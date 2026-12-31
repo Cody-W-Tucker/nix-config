@@ -1,4 +1,14 @@
-curl -fsS --max-time 30 --get "$LOKI/loki/api/v1/query" \
-  --data-urlencode "time=${AT:-$(date +%s)}" \
-  --data-urlencode 'query=max(sum by (model) (count_over_time({unit="llama-swap.service"} |= "capacity: model=" | regexp "evict=\\[(?P<model>[^\\]]+)\\]" | model != "" [1h])))' |
-  jq -r '.data.result[0].value[1] // 0'
+end=${AT:-$(date +%s)}
+case $end in
+  *[!0-9]*) end=$(date -ud "$end" +%s) ;;
+esac
+curl -fsS --max-time 30 --get "$LOKI/loki/api/v1/query_range" \
+  --data-urlencode 'query={unit="llama-swap.service"} |= "capacity: model=" | regexp "evict=\\[(?P<evict>[^\\]]+)\\]"' \
+  --data-urlencode "start=$((end - 3600))" \
+  --data-urlencode "end=$end" \
+  --data-urlencode "limit=5000" |
+  jq -r '
+    [.data.result[].values[][1]
+     | capture("evict=\\[(?<victims>[^\\]]*)\\]")?
+     | [.victims | splits("\\s+")] | map(select(. != ""))]
+    | flatten | sort | group_by(.) | map(length) | max // 0'
