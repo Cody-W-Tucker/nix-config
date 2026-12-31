@@ -78,7 +78,7 @@ in
             ttl = 0;
             gpuLayers = 999;
             vramMb = 600;
-            evictCost = 100;
+            evictCost = 50;
             extraArgs = lib.splitString " " "--fit off --reranking --parallel 1";
           };
 
