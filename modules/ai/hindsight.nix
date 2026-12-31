@@ -1,4 +1,8 @@
 { den, ... }:
+let
+  port = 8888;
+  local = "http://127.0.0.1:${toString port}";
+in
 {
   den.aspects = {
     agents.includes = [ den.aspects.hindsight ];
@@ -7,6 +11,29 @@
       meta.need = {
         experience = "Cody's and Jordan's Hermes remember our preferences so we don't repeat them, and I can search what they keep.";
         partOf = "agents";
+
+        objectives =
+          { pkgs, ... }:
+          {
+            memories-save = {
+              type = "success";
+              indicator.probe = pkgs.writeShellApplication {
+                name = "memories-save";
+                runtimeInputs = [
+                  pkgs.coreutils
+                  pkgs.curl
+                  pkgs.jq
+                ];
+                runtimeEnv.HINDSIGHT = local;
+                text = builtins.readFile ./hindsight-memories-save.sh;
+              };
+              interval = "5m";
+              target.min = 95;
+              for = "30m";
+              summary = "Hermes is failing to save new memories.";
+              runbook = "The reading is the percentage of saves that worked in the last 24 hours, across both banks; saves still pending or processing more than an hour after they were created count as not worked. Failed saves and their errors: ${local}/v1/default/banks/BANK/operations?type=retain&status=failed, where BANK is cody or jordan. Stuck saves do not appear there, so also check the same address with status=pending and status=processing for saves created over an hour ago. Check the local model server first, because saves need it. Once the cause is fixed, retry only the saves that failed because of it, with POST ${local}/v1/default/banks/BANK/operations/OPERATION_ID/retry. Never delete memories or operations to clear this, and do not quote what a memory says.";
+            };
+          };
       };
 
       nixos =
@@ -20,9 +47,7 @@
         }:
         let
           inherit (config.codyos.site) domain;
-          port = 8888;
           llamaSwap = import ./models/_endpoint.nix;
-          local = "http://127.0.0.1:${toString port}";
           inference = "http://127.0.0.1:${toString llamaSwap.port}/v1";
           packages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
           bankInstructions = {

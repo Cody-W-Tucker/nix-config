@@ -16,6 +16,7 @@ flowchart LR
   hister["Browsing history<br/>(Hister)"]
   interview["Interview service<br/>on the NAS"]
   ledger[("Persona ledger<br/>shared with coding sessions")]
+  repair["Pi repair sessions<br/>on the NAS<br/>(see Health)"]
   gap2["GAP: no regular brief<br/>of feeds and the world"]:::gap
   gap3["GAP: assistants do not<br/>speak replies"]:::gap
 
@@ -24,6 +25,7 @@ flowchart LR
   yours <-->|"message each other"| jordans
   yours -->|"recalls and retains in the cody bank"| memory
   jordans -->|"recalls and retains in the jordan bank"| memory
+  memory -->|"save failures below target go to"| repair
   yours -->|"handles lights, meals, budget, documents and web"| household
   jordans -->|"handles lights, meals, budget, documents and web"| household
   yours -->|"searches them"| mine
@@ -46,7 +48,7 @@ flowchart LR
 | Your Hermes | Your assistant runs on the NAS and answers from the desktop app, Discord or its web page. It can act in your accounts, notes, feeds and coding work. Scheduled jobs do not get risky commands auto-approved, because they read untrusted mail and pages. | [modules/ai/hermes](../../modules/ai/hermes) |
 | Interviews | Your Hermes asks you persona and cross-project questions on the NAS; a socket service runs as you and saves answers to the same persona ledger coding sessions use. | [interview.nix](../../modules/ai/interview.nix) |
 | Jordan's Hermes | Jordan's assistant for the house, meals, budget, documents and her own work, with its own login, chats, files and memory bank. | [hermes-jordan.nix](../../modules/ai/hermes/jordan/hermes-jordan.nix), [second-gateway.nix](../../modules/ai/hermes/jordan/second-gateway.nix) |
-| Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. | [hindsight.nix](../../modules/ai/hindsight.nix) |
+| Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. Save success over the last day is checked against a target, so failed saves reach a repair agent. | [hindsight.nix](../../modules/ai/hindsight.nix) |
 | Agent voice | Both assistants hear voice notes through the same NAS speech model, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
 | Web extraction | Firecrawl runs on the NAS and falls back to its cloud service; both assistants and coding agents use it. | [firecrawl.nix](../../modules/services/firecrawl.nix) |
 
@@ -100,8 +102,9 @@ Jordan talks to her assistant to help run the household and her own work.
 One memory service gives each assistant a bank of its own, so each learns its own person.
 
 - **What goes in:** conversation turns both assistants keep automatically, plus consolidation by the NAS model service.
-- **What comes out:** relevant memories recalled during chat, browsable for both banks at `memory.homehub.tv`.
-- **What it relies on:** the NAS model service for memory writes, embeddings and reranking; when it is down, memory writes and recall degrade.
+- **What comes out:** relevant memories recalled during chat, browsable for both banks at `memory.homehub.tv`. Also a save-success percentage across both banks over the last 24 hours, where saves stuck pending or processing for over an hour count as not worked; no saves counts as no activity.
+- **Who uses it:** both assistants and you browsing; also a repair agent when that percentage stays below target for 30 minutes, which may retry saves that failed from a fixed cause and never deletes memories or operations.
+- **What it relies on:** the NAS model service for memory writes, embeddings and reranking; when it is down, memory writes and recall degrade, and failing saves now reach a repair agent instead of passing silently.
 
 ## Agent voice
 
