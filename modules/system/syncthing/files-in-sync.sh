@@ -1,5 +1,5 @@
 folder=$(api "db/status?folder=Share")
-stuck=$(jq '.errors + (if .state == "error" then 1 else 0 end)' <<<"$folder")
+stuck=$(jq '.pullErrors + (if .state == "error" then 1 else 0 end)' <<<"$folder")
 waiting=0
 if [ -n "$connected" ]; then
   waiting=$(jq '.needTotalItems' <<<"$folder")
