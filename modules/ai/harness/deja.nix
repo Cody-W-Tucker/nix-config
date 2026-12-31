@@ -23,7 +23,6 @@
         embedding = import ./_deja-embedding.nix (
           if host.localAi then "127.0.0.1" else osConfig.codyos.site.hosts.nas.tailscale
         );
-        # Deja names a project by its last two folders: here the repository's code and the run's.
         pipelineRun = "${lib.strings.replicate 12 "[0-9a-f]"}/${lib.strings.replicate 26 "?"}";
         dejaMcp = pkgs.writeShellApplication {
           name = "deja-mcp";
