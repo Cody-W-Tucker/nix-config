@@ -14,7 +14,7 @@
         servedBy = [ "home.packages.hermes-desktop" ];
       };
 
-      kiwari.workarounds = {
+      kintsugi.workarounds = {
         hermes-desktop-patchelf = hermes.patchelfWorkaround // {
           breaks = "Building Hermes Desktop fails because the patchelf patch Hermes backports does not apply.";
         };

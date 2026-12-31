@@ -19,14 +19,14 @@
           ];
         };
 
-        kiwari.workarounds.pbpctrl-from-stable = {
+        kintsugi.workarounds.pbpctrl-from-stable = {
           reason = "environment.systemPackages.pbpctrl takes pbpctrl from stable nixpkgs because unstable's pbpctrl ${pkgs.pbpctrl.version} vendors bluer 0.17.3, which no longer compiles under unstable's Rust ${pkgs.rustc.version} (E0277, Rust type-inference change rust-lang/rust#148922); stable's Rust ${
             inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rustc.version
           } still builds it. Obsolete once unstable ships a pbpctrl whose vendored bluer is fixed, signalled by a pbpctrl release past ${pkgs.pbpctrl.version}.";
           upstream = "https://github.com/rust-lang/rust/issues/148922";
           reviewBy = "2027-06-28";
           breaks = "Building Beast fails compiling pbpctrl, so Beast cannot be built and its Pixel Buds noise cancelling and multipoint cannot be set on-device.";
-          undo = "In modules/desktop/audio.nix, restore environment.systemPackages = [ pkgs.pbpctrl ]; and delete this kiwari.workarounds.pbpctrl-from-stable entry.";
+          undo = "In modules/desktop/audio.nix, restore environment.systemPackages = [ pkgs.pbpctrl ]; and delete this kintsugi.workarounds.pbpctrl-from-stable entry.";
           keeps = "pixel-buds";
           obsolete = lib.versionAtLeast pkgs.pbpctrl.version "0.1.9";
         };
