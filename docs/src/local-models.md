@@ -1,6 +1,6 @@
 # Local models
 
-One GPU on the NAS runs most small models for documents, memory, search, voice and classification. Those models take turns in a shared GPU budget; the embedding model runs on the processor instead, uses no graphics memory, and stays loaded beside any of them. No shared model service runs on beast — Hex's dictation model, on [Speak](speak.md), is the exception, running locally there.
+One GPU on the NAS runs the small models for documents, memory, search, voice and classification. Those models take turns in a shared GPU budget; the embedding model runs on the GPU beside the 9B model, using 1050 MB of the 7500 MB budget. No shared model service runs on beast — Hex's dictation model, on [Speak](speak.md), is the exception, running locally there.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one on request and evicting idle GPU models when the card is full. The embedding model runs on the processor and stays loaded. Probes check the worst-answering model's success every five minutes and count evictions in Loki, alerting you only past five in an hour for the most-evicted model. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
+| Model service | One endpoint on the NAS serves every local model, loading one on request and evicting idle GPU models when the card is full. The embedding model runs on the GPU at 1050 MB beside the 9B model, protected by the highest eviction cost. Probes check success every five minutes and count evictions in Loki, alerting you only past five in an hour. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
 | Classifiers | Laya answers classification questions with Vega and falls back to a cloud teacher when unsure; corrections become training labels. | [laya.nix](../../modules/ai/models/laya.nix) |
 | GPU | Both hosts run NVIDIA's driver; the NAS caps its card's power and clock and publishes GPU metrics. | [nvidia.nix](../../modules/system/nvidia.nix) |
 
@@ -50,7 +50,7 @@ flowchart LR
 | --- | --- | --- |
 | qwen-3.5-9b | Writes document titles and text; retains and consolidates memories. | Paperless-GPT, Hindsight |
 | qwen-3.5-4b | Summarises and describes saved links; titles chats and profile summaries. | Karakeep, both Hermes instances |
-| qwen3-embedding-0.6b | Embeds saved pages, feed entries, memories, bookmarks and sessions, on the processor so it stays loaded beside the GPU models. | Hindsight, Karakeep, Hister, Miniflux curator, deja |
+| qwen3-embedding-0.6b | Embeds saved pages, feed entries, memories, bookmarks and sessions, on the GPU beside the 9B model so it stays loaded and answers fast. | Hindsight, Karakeep, Hister, Miniflux curator, deja |
 | bge-reranker-v2-m3 | Reranks Hindsight recall candidates. | Hindsight |
 | glm-ocr-f16 | Reads page images for Paperless-GPT. | Paperless-GPT |
 | fluid-speech-pro-clean | Transcribes voice notes and requests from the tailnet. | Hermes |
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Model service
 
-Most local models share one GPU, so asking for one can unload another and make the next request wait. The embedding model runs on the processor instead: it stays loaded beside any other model, at the cost of slower answers, especially for large batches. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
+The local models share one GPU, so asking for one can unload another and make the next request wait. The embedding model runs on the GPU beside the 9B model within the 7500 MB budget, protected by the highest eviction cost, so a 9B request evicts the reranker before it. The 9B model serves one request at a time, so a second waits, and a request beyond its context is refused. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
 
 - **What goes in:** requests from the services in the map, plus embeddings from beast's deja client over the tailnet.
 - **What is watched:** each model's answered-request share over two hours, from the worst-answering model. Cancelled or wrong requests do not count; none counted means no failure. Below 98% for ten minutes sends the problem to [Health](health.md). Evictions in Loki are counted per model: past five in an hour for ten minutes alerts you only, starting no agent; unreachable Loki fails the probe, not zero.

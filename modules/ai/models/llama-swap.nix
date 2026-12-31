@@ -252,12 +252,12 @@ in
                 hash = "sha256-AvsN/bBJfnrI89NpH2yuFk7ixxL648/U8g56Hb85ko0=";
               };
               ttl = 300;
-              contextSize = 32768;
-              ubatchSize = 512;
+              contextSize = 24576;
+              ubatchSize = 256;
               gpuLayers = 999;
-              vramMb = 6700;
+              vramMb = 6450;
               evictCost = 10;
-              extraArgs = lib.splitString " " "--fit off --reasoning off --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
+              extraArgs = lib.splitString " " "--fit off --reasoning off --parallel 1 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5";
             };
             "fluid-speech-pro-clean" = {
               ttl = 0;
@@ -304,9 +304,10 @@ in
               ubatchSize = 512;
               flashAttention = true;
               ttl = 0;
-              vramMb = 0;
+              gpuLayers = 999;
+              vramMb = 1050;
               evictCost = 100;
-              extraArgs = args "--device none --fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
+              extraArgs = args "--fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
             };
           };
 
