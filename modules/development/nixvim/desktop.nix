@@ -19,13 +19,11 @@
           prettierd
         ];
         plugins = {
-          zig.enable = true;
           lsp.servers = {
             cssls.enable = true;
             tailwindcss.enable = true;
             html.enable = true;
             pyright.enable = true;
-            zls.enable = true;
             ts_ls = {
               enable = true;
               extraOptions.filetypes = [
