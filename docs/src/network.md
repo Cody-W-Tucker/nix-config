@@ -17,6 +17,8 @@ flowchart LR
     dev["dev-port<br/>temporary preview link"]
     grok["Grok Bot device<br/>on the tailnet"]
     homepage["Homepage<br/>dashboard at homehub.tv"]
+    checker["App checker on NAS<br/>blackbox probes each minute"]
+    opening["Opening alerts<br/>notify you, no agent"]
 
     person -->|"at home queries"| dns
     person -->|"away from home connects through"| tailscale
@@ -34,6 +36,9 @@ flowchart LR
     nginx -->|"serves homepage, and sends unknown names to it"| homepage
     dev -->|"adds a route to"| nginx
     vault -->|"failed logins blocked by"| remote
+    checker -->|"opens every configured app through"| nginx
+    checker -->|"also asks guarded apps with numeric upstreams directly"| sso
+    checker -->|"fails to open for 5 or 10 minutes, alerts"| opening
 ```
 
 | Part | How it's set up now | Lives in |
@@ -41,6 +46,7 @@ flowchart LR
 | Remote access | Both hosts run OpenSSH and Tailscale; repeated failed logins are blocked, and the NAS advertises the home LAN route. | [networking.nix](../../modules/system/networking.nix), [vaultwarden.nix](../../modules/services/vaultwarden.nix) |
 | DNS and ad-blocking | The NAS resolver serves home and tailnet, points `homehub.tv` at itself and blocks ad and malware domains. | [dns.nix](../../modules/system/dns.nix) |
 | Nginx and certificates | The NAS terminates TLS with one wildcard certificate and routes each configured `*.homehub.tv` name to its app. Names with no app redirect to the homepage. The Grok Bot's tailnet device is refused everywhere except the board. | [nginx.nix](../../modules/system/nginx.nix) |
+| App-opening checks | A blackbox exporter on the NAS opens every configured app name each minute; answers from 200 to 499 count as opening. Authelia-guarded apps with numeric upstreams are also asked directly, behind the login. | [nginx.nix](../../modules/system/nginx.nix) |
 | Single sign-on | Authelia checks one account and sends protected names to its login; Mealie and Horae use its OpenID provider. | [authelia.nix](../../modules/system/authelia.nix) |
 | Homepage | The dashboard at `homehub.tv` links apps in six groups and shows NAS resources and weather. | [homepage.nix](../../modules/services/homepage.nix) |
 | Dev previews | `dev-port` picks a free port and prints a temporary HTTPS link at `dev-<port>.homehub.tv`. | [dev-ports.nix](../../modules/development/dev-ports.nix) |
@@ -54,6 +60,15 @@ One wildcard front door carries every app.
 - **What comes out:** the NAS resolver points `homehub.tv` at its LAN address; Nginx serves HTTPS, forwards each configured name to its app and sends unconfigured names to the homepage.
 - **Who uses it:** you and other LAN machines using the same resolver and shares. The Grok Bot device reaches only the board; Nginx refuses it at every other name.
 - **What it relies on:** the NAS, Tailscale's LAN route away from home, and Cloudflare DNS renewal.
+
+## App-opening checks
+
+Every home app is opened each minute, so a broken front door or app warns you before you find it by hand.
+
+- **What goes in:** each configured `homehub.tv` name opened through Nginx, plus a direct ask to each Authelia-guarded app with a numeric upstream.
+- **What comes out:** `app-not-opening` after 10 minutes for one app, and `front-door-down` after 5 minutes when Nginx or the checker is down or most apps fail. Both alerts notify you only and start no agent; front-door-down replaces the single-app alerts.
+- **Who uses it:** you, notified when an app stops opening. The checker's own visits stay out of the Nginx access log, so Grafana's traffic numbers stay real.
+- **What it relies on:** the login answering for a guarded app proves nothing, so those apps are asked directly too. Syncthing's named upstreams are only checked up to its login.
 
 ## Who gets in
 
