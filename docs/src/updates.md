@@ -33,6 +33,7 @@ flowchart LR
     health -->|"rolls back broken services on"| nas
     health -->|"broken or rolled back opens"| repair
     inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
+    inputs -->|"no finished run in 30 hours or eight days,<br/>alerts you only"| board
     repair -->|"opens a quiet board task for failures<br/>and closes it once fixed"| board
     repair -->|"posts its summary after<br/>every run, unpinged"| board
     secrets -->|"pinned by flake.lock in"| main
@@ -41,7 +42,7 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/system/nix/nix.nix), [update package](../../packages/update/package.nix) |
-| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
+| Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. If a scope finishes nothing for over 30 hours (own) or eight days (upstream), you get an alert and no repair session starts. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
 | Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
 | NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
 | Repair sessions | Failed input updates and broken NAS switches go to Kintsugi under the `upgrade-health` or `nightly-inputs` need. It sends a Pi session on the NAS, which works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
@@ -54,8 +55,8 @@ flowchart LR
 Inputs move on their own so both machines stay current.
 
 - **What goes in:** your own project inputs, then upstream inputs and package pins.
-- **What comes out:** one validated pull request, merged when checks pass. Failure opens a repair session. A still-unfinished branch blocks the next run and posts one board task, not repeated while it is open.
-- **What it relies on:** the pipeline and host build.
+- **What comes out:** one validated pull request, merged when checks pass. Failure opens a repair session. An unfinished branch blocks the next run and posts one board task, not repeated while open. Nothing finishing for over 30 hours (own) or eight days (upstream) alerts you only, starting no session; skipped runs do not count, so repeated skips alert too.
+- **What it relies on:** the pipeline and host build, and a per-scope last-success record, stamped only by a merged or already-current run. The record is created on first activation, so the clock starts then.
 - **What you can change:** which inputs count as your own, by owner in the lock file.
 
 ## NAS auto-upgrade
