@@ -1,6 +1,7 @@
 { den, ... }:
 let
   local = "http://127.0.0.1:${toString (import ./_endpoint.nix).port}";
+  loki = "http://127.0.0.1:${toString (import ../../system/monitoring/_loki-endpoint.nix).port}";
 in
 {
   den.aspects.local-models = {
@@ -33,6 +34,26 @@ in
             for = "10m";
             summary = "A local model is failing to answer.";
             runbook = "The reading is the percentage of requests answered in the last 2 hours by the model that did worst; requests a client cancelled or got wrong are left out. Failures by model, with their errors: ${local}/api/metrics/activity?limit=999, where resp_status_code is 500 or more. Then read journalctl -u llama-swap. If models crash while starting, compare what nvidia-smi shows in use with codyos.localAi.vramLimitMb and each model's vramMb. Do not open request captures: they hold private conversations.";
+          };
+
+          models-stay-loaded = {
+            type = "latency";
+            notifyOnly = true;
+            indicator.probe = pkgs.writeShellApplication {
+              name = "models-stay-loaded";
+              runtimeInputs = [
+                pkgs.coreutils
+                pkgs.curl
+                pkgs.jq
+              ];
+              runtimeEnv.LOKI = loki;
+              text = builtins.readFile ./llama-swap-models-stay-loaded.sh;
+            };
+            interval = "5m";
+            target.max = 5;
+            for = "10m";
+            summary = "Local models keep pushing each other off the graphics card.";
+            runbook = "The reading is how many times the most evicted model was evicted in the last hour. Normal use stays at 3 or fewer. journalctl -u llama-swap -g 'capacity: model=' shows which model evicted which. Models evict each other when their vramMb together exceed codyos.localAi.vramLimitMb. Make them fit, or move one off the card with vramMb = 0 and --device none. evictCost sets which stays loaded longest.";
           };
         };
     };

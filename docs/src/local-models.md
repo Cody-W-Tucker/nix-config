@@ -18,6 +18,9 @@ flowchart LR
   ocr["glm-ocr-f16"]
   stt["fluid-speech-pro-clean"]
   vega["vega"]
+  swap["llama-swap on the NAS<br/>loads and evicts GPU models"]
+  loki["Loki on the NAS<br/>llama-swap logs"]
+  cody["Cody"]
 
   docs -->|"writes titles and text"| q9
   docs -->|"reads page scans"| ocr
@@ -31,11 +34,13 @@ flowchart LR
   hermes -->|"transcribes voice"| stt
   classifiers -->|"classifies bookmarks and turns"| laya
   laya -->|"runs its worker"| vega
+  swap -->|"capacity logs forwarded to"| loki
+  loki -->|"alerts Cody only, no agent,<br/>when evictions pass five in an hour"| cody
 ```
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one when requested and evicting idle GPU models when the card is full. The embedding model is the exception: it runs on the processor, uses no graphics memory and stays loaded. Consumers declare the model they need, and a probe checks the worst-answering model's success rate every five minutes. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
+| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one on request and evicting idle GPU models when the card is full. The embedding model runs on the processor and stays loaded. Probes check the worst-answering model's success every five minutes and count evictions in Loki, alerting you only past five in an hour for the most-evicted model. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
 | Classifiers | Laya answers classification questions with Vega and falls back to a cloud teacher when unsure; corrections become training labels. | [laya.nix](../../modules/ai/models/laya.nix) |
 | GPU | Both hosts run NVIDIA's driver; the NAS caps its card's power and clock and publishes GPU metrics. | [nvidia.nix](../../modules/system/nvidia.nix) |
 
@@ -56,7 +61,7 @@ flowchart LR
 Most local models share one GPU, so asking for one can unload another and make the next request wait. The embedding model runs on the processor instead: it stays loaded beside any other model, at the cost of slower answers, especially for large batches. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
 
 - **What goes in:** requests from the services in the map, plus embeddings from beast's deja client over the tailnet.
-- **What is watched:** each model's share of answered requests over the last two hours, taken from the worst-answering model. Requests a client cancelled or got wrong do not count, and no counted requests means no failure. Below 98% for ten minutes sends the problem to [Health](health.md).
+- **What is watched:** each model's answered-request share over two hours, from the worst-answering model. Cancelled or wrong requests do not count; none counted means no failure. Below 98% for ten minutes sends the problem to [Health](health.md). Evictions in Loki are counted per model: past five in an hour for ten minutes alerts you only, starting no agent; unreachable Loki fails the probe, not zero.
 - **What stops when it is down:** Paperless-GPT cannot title or read scans, Karakeep stops summarising and embedding, and Hindsight cannot retain or recall memories. Feed curation loses its bookmark comparison, history and session search loses matching by meaning, Hermes loses transcription and chat titles, and Laya loses Vega.
 - **What you can change:** which models exist and when idle ones unload, beside each declaration; where the embedding model runs is likewise set beside its declaration. The 9B model therefore takes turns with transcription rather than running alongside it, but runs beside embeddings.
 
