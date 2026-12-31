@@ -24,7 +24,8 @@ snapshot() {
 }
 
 push_once() {
-  local ssh_opts="ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3"
+  local ssh_opts="ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3" started
+  started=$(date +%s)
 
   snapshot "$HOME/.local/share/opencode/opencode.db" opencode/opencode.db || return 1
   snapshot "$HOME/.local/share/opencode/opencode-stable.db" opencode/opencode-stable.db || return 1
@@ -56,6 +57,8 @@ push_once() {
     rsync -aR --delete --timeout=60 -e "$ssh_opts" --exclude='*.lock' --exclude='session_search.sqlite*' --exclude='.gemini/antigravity-cli/brain/*/scratch' "${paths[@]}" "$dest/home/" || return 1
   fi
   rsync -a --delete --timeout=60 -e "$ssh_opts" "$stage/" "$dest/databases/" || return 1
+  echo "$started" >"$stage/copied-through" || return 1
+  rsync -a --timeout=60 -e "$ssh_opts" "$stage/copied-through" "$dest/databases/" || return 1
 }
 
 deadline=$(($(date +%s) + 3600))
