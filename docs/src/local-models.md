@@ -58,7 +58,7 @@ flowchart LR
 
 ## Model service
 
-The local models share one GPU, so asking for one can unload another and make the next request wait. The embedding model runs on the GPU beside the 9B model within the 7500 MB budget, protected by the highest eviction cost, so a 9B request evicts the reranker before it. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
+The local models share one GPU, so asking for one can unload another and make the next request wait. The embedding model runs on the GPU beside the 9B model within the 7500 MB budget, protected by the highest eviction cost, so a 9B request evicts the reranker before it. The 9B model serves one request at a time, so a second waits, and a request beyond its context is refused. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
 
 - **What goes in:** requests from the services in the map, plus embeddings from beast's deja client over the tailnet.
 - **What is watched:** each model's answered-request share over two hours, from the worst-answering model. Cancelled or wrong requests do not count; none counted means no failure. Below 98% for ten minutes sends the problem to [Health](health.md). Evictions in Loki are counted per model: past five in an hour for ten minutes alerts you only, starting no agent; unreachable Loki fails the probe, not zero.
