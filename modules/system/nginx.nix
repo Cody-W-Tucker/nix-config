@@ -117,13 +117,35 @@
         };
 
       server.meta.need = {
-        experience = "I open home apps by name with a valid certificate, at home or over Tailscale.";
+        experience = "Every home app opens when I go to it by name, with a valid certificate, at home or over Tailscale.";
         partOf = null;
+        alerts =
+          let
+            frontDoorDown = ''nginx_up == 0 or avg by (host) (probe_success{job="nginx-apps", through="nginx"}) < 0.5'';
+          in
+          {
+            front-door-down = {
+              notifyOnly = true;
+              expr = "max by (host) (clamp_max(${frontDoorDown}, 0))";
+              for = "5m";
+              summary = "Most home apps can't be opened. Nginx on {{ $labels.host }} is down, or most apps have failed to open through it for 5 minutes.";
+              runbook = "Check that Nginx runs, that app names resolve on the NAS and that the certificate is valid.";
+            };
+
+            app-not-opening = {
+              notifyOnly = true;
+              expr = ''min by (host, app) (probe_success{job="nginx-apps"}) == 0 unless on (host) (${frontDoorDown})'';
+              for = "10m";
+              summary = "{{ $labels.app }} doesn't open. It has returned a server error or no answer for 10 minutes.";
+              runbook = ''Query probe_success{job="nginx-apps"} and probe_http_status_code for this app. through="nginx" opens its address, and through="direct" asks the app behind the login page.'';
+            };
+          };
       };
 
       server.nixos =
         {
           config,
+          lib,
           mkNginxVhost,
           pkgs,
           ...
@@ -131,6 +153,24 @@
         let
           inherit (config.codyos.site) domain;
           inherit (config.codyos.site) grokbot;
+          blackbox = config.services.prometheus.exporters.blackbox;
+          checkAgent = "codyos-nginx-check";
+          apps = lib.filterAttrs (
+            name: _: name == domain || builtins.match "[a-z0-9-]+\\.${lib.escapeRegex domain}" name != null
+          ) config.services.nginx.virtualHosts;
+          # The login page answers for a guarded app even when the app is down.
+          guardedApps = lib.filterAttrs (
+            _: vhost:
+            vhost.locations ? "/internal/authelia/authz"
+            && builtins.match "http://[0-9.]+:[0-9]+" (toString vhost.locations."/".proxyPass) != null
+          ) apps;
+          appTarget = through: app: url: {
+            targets = [ url ];
+            labels = {
+              inherit app through;
+              host = config.networking.hostName;
+            };
+          };
         in
         {
           sops.secrets = {
@@ -166,7 +206,11 @@
             appendHttpConfig = ''
               proxy_headers_hash_max_size 1024;
               proxy_headers_hash_bucket_size 128;
-              access_log /var/log/nginx/access.log;
+              map $http_user_agent $is_visit {
+                default 1;
+                ${checkAgent} 0;
+              }
+              access_log /var/log/nginx/access.log combined if=$is_visit;
               geo $from_grokbot {
                 default 0;
                 ${grokbot.tailscale} 1;
@@ -196,6 +240,54 @@
                 default = true;
                 locations."/".return = "302 https://${domain}/";
               };
+          };
+
+          services.prometheus = {
+            exporters.blackbox = {
+              enable = true;
+              listenAddress = "127.0.0.1";
+              port = 9116;
+              configFile = (pkgs.formats.yaml { }).generate "blackbox.yml" {
+                modules.app = {
+                  prober = "http";
+                  timeout = "10s";
+                  http = {
+                    valid_status_codes = lib.range 200 499;
+                    follow_redirects = false;
+                    preferred_ip_protocol = "ip4";
+                    headers.User-Agent = checkAgent;
+                  };
+                };
+              };
+            };
+            scrapeConfigs = [
+              {
+                job_name = "nginx-apps";
+                metrics_path = "/probe";
+                params.module = [ "app" ];
+                scrape_interval = "1m";
+                scrape_timeout = "15s";
+                static_configs =
+                  lib.mapAttrsToList (app: _: appTarget "nginx" app "https://${app}/") apps
+                  ++ lib.mapAttrsToList (
+                    app: vhost: appTarget "direct" app "${vhost.locations."/".proxyPass}/"
+                  ) guardedApps;
+                relabel_configs = [
+                  {
+                    source_labels = [ "__address__" ];
+                    target_label = "__param_target";
+                  }
+                  {
+                    source_labels = [ "__param_target" ];
+                    target_label = "instance";
+                  }
+                  {
+                    target_label = "__address__";
+                    replacement = "127.0.0.1:${toString blackbox.port}";
+                  }
+                ];
+              }
+            ];
           };
 
           networking.firewall = {
