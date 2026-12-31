@@ -1,6 +1,6 @@
 # Local models
 
-One GPU on the NAS runs small models for documents, memory, search, voice and classification. Models take turns in a shared GPU budget, and no shared model service runs on beast — Hex's dictation model, on [Speak](speak.md), is the exception, running locally there.
+One GPU on the NAS runs most small models for documents, memory, search, voice and classification. Those models take turns in a shared GPU budget; the embedding model runs on the processor instead, uses no graphics memory, and stays loaded beside any of them. No shared model service runs on beast — Hex's dictation model, on [Speak](speak.md), is the exception, running locally there.
 
 ```mermaid
 flowchart LR
@@ -35,7 +35,7 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one when requested and evicting idle ones when the GPU is full. Consumers declare the model they need. A probe checks every five minutes that the worst-answering model answered at least 98% of its requests in the last two hours. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
+| Model service | One OpenAI-compatible endpoint on the NAS serves every local model, loading one when requested and evicting idle GPU models when the card is full. The embedding model is the exception: it runs on the processor, uses no graphics memory and stays loaded. Consumers declare the model they need, and a probe checks the worst-answering model's success rate every five minutes. | [llama-swap.nix](../../modules/ai/models/llama-swap.nix) |
 | Classifiers | Laya answers classification questions with Vega and falls back to a cloud teacher when unsure; corrections become training labels. | [laya.nix](../../modules/ai/models/laya.nix) |
 | GPU | Both hosts run NVIDIA's driver; the NAS caps its card's power and clock and publishes GPU metrics. | [nvidia.nix](../../modules/system/nvidia.nix) |
 
@@ -45,7 +45,7 @@ flowchart LR
 | --- | --- | --- |
 | qwen-3.5-9b | Writes document titles and text; retains and consolidates memories. | Paperless-GPT, Hindsight |
 | qwen-3.5-4b | Summarises and describes saved links; titles chats and profile summaries. | Karakeep, both Hermes instances |
-| qwen3-embedding-0.6b | Embeds saved pages, feed entries, memories, bookmarks and sessions. | Hindsight, Karakeep, Hister, Miniflux curator, deja |
+| qwen3-embedding-0.6b | Embeds saved pages, feed entries, memories, bookmarks and sessions, on the processor so it stays loaded beside the GPU models. | Hindsight, Karakeep, Hister, Miniflux curator, deja |
 | bge-reranker-v2-m3 | Reranks Hindsight recall candidates. | Hindsight |
 | glm-ocr-f16 | Reads page images for Paperless-GPT. | Paperless-GPT |
 | fluid-speech-pro-clean | Transcribes voice notes and requests from the tailnet. | Hermes |
@@ -53,12 +53,12 @@ flowchart LR
 
 ## Model service
 
-All local models share one GPU, so asking for one can unload another and make the next request wait. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
+Most local models share one GPU, so asking for one can unload another and make the next request wait. The embedding model runs on the processor instead: it stays loaded beside any other model, at the cost of slower answers, especially for large batches. The budget leaves headroom for GPU work the router cannot see, such as QMD search and Immich photo processing, which can still exceed that headroom.
 
 - **What goes in:** requests from the services in the map, plus embeddings from beast's deja client over the tailnet.
 - **What is watched:** each model's share of answered requests over the last two hours, taken from the worst-answering model. Requests a client cancelled or got wrong do not count, and no counted requests means no failure. Below 98% for ten minutes sends the problem to [Health](health.md).
 - **What stops when it is down:** Paperless-GPT cannot title or read scans, Karakeep stops summarising and embedding, and Hindsight cannot retain or recall memories. Feed curation loses its bookmark comparison, history and session search loses matching by meaning, Hermes loses transcription and chat titles, and Laya loses Vega.
-- **What you can change:** which models exist and when idle ones unload, beside each declaration. The 9B model therefore takes turns with transcription and embeddings rather than running alongside them.
+- **What you can change:** which models exist and when idle ones unload, beside each declaration; where the embedding model runs is likewise set beside its declaration. The 9B model therefore takes turns with transcription rather than running alongside it, but runs beside embeddings.
 
 ## Laya
 
