@@ -23,6 +23,8 @@
         embedding = import ./_deja-embedding.nix (
           if host.localAi then "127.0.0.1" else osConfig.codyos.site.hosts.nas.tailscale
         );
+        # Deja names a project by its last two folders: here the repository's code and the run's.
+        pipelineRun = "${lib.strings.replicate 12 "[0-9a-f]"}/01${lib.strings.replicate 24 "?"}";
         dejaMcp = pkgs.writeShellApplication {
           name = "deja-mcp";
           runtimeInputs = [ pkgs.sqlite ];
@@ -45,6 +47,7 @@
 
         xdg.configFile."deja/exclude".text = ''
           harness:claude
+          ${pipelineRun}
         '';
 
         codyos.harness.skills.deja-search = "${deja.src}/skills/deja-search";
