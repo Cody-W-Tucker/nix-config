@@ -1,6 +1,6 @@
 # Health
 
-Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs and outbound records in one place. Kintsugi on the NAS turns firing alerts into Pi repair sessions; only repairs needing you become board tasks, and every run leaves its summary in the board's `repairs` channel.
+Monitoring runs on the NAS: it scrapes and stores both machines' metrics, logs and outbound records in one place. Kintsugi on the NAS turns most firing alerts into Pi repair sessions; only repairs needing you become board tasks, and every run leaves its summary in the board's `repairs` channel.
 
 ```mermaid
 flowchart LR
@@ -47,7 +47,7 @@ flowchart LR
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
 | Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
 | Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups, [memory saving](agents.md#memory-hindsight) and [local models](local-models.md#model-service) also declare objectives beside their alerts. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [backups.nix](../../modules/system/backups/backups.nix) |
-| Escalation | Kintsugi checks firing alerts every five minutes on the NAS and sends each problem to a Pi session. The message names the experience at risk, the reading against its target, and the runbook. A failed-service alert names the unit; its runbook sends unknown units to the user manager. Every run posts to `repairs`, and you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Escalation | Kintsugi checks firing alerts every five minutes on the NAS and sends each problem to a Pi session naming the experience at risk, its target reading and runbook. A failed-service alert names the unit. Every run posts to `repairs`; you get a board task only when a session needs you. The two [Nginx opening alerts](network.md#app-opening-checks) notify you only. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
 ## Coverage
