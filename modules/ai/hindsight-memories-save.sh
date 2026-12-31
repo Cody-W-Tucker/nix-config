@@ -1,3 +1,4 @@
+set -euo pipefail
 since=$(date -u -d '24 hours ago' +%s)
 for bank in cody jordan; do
   offset=0
@@ -20,9 +21,11 @@ for bank in cody jordan; do
     if [[ $out == *$'\n'* ]]; then
       printf '%s\n' "${out%$'\n'*}"
     fi
-    if [[ ${out##*$'\n'} == STOP ]]; then
-      break
-    fi
+    case ${out##*$'\n'} in
+      STOP) break ;;
+      MORE) ;;
+      *) exit 1 ;;
+    esac
     offset=$((offset + 100))
   done
 done | jq -Rrs '
