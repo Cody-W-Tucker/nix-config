@@ -283,10 +283,9 @@ in
               ubatchSize = 512;
               flashAttention = true;
               ttl = 0;
-              gpuLayers = 999;
-              vramMb = 1050;
+              vramMb = 0;
               evictCost = 100;
-              extraArgs = args "--fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
+              extraArgs = args "--device none --fit off --embeddings --pooling last --parallel 2 --kv-unified --cache-type-k q8_0 --cache-type-v q8_0";
             };
           };
 
