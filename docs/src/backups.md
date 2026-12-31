@@ -12,7 +12,7 @@ flowchart LR
     photosDocs["Photos and documents<br/>Immich · Paperless"]
     share["Synced folders<br/>/mnt/backup/Share"]
     nfsProject["Projects and Knowledge<br/>NFS homes"]
-    push["Agent history push<br/>02:30"]
+    push["Agent history push<br/>every two hours while beast is awake"]
     beastSessions["beast agent sessions"]
     beastCopy["beast-agents copies"]
     g2["GAP: no copy leaves the NAS<br/>wanted, no target chosen"]:::gap
@@ -40,7 +40,7 @@ flowchart LR
 | Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports and missing metrics alert, and snapshot age is an objective. | [backups.nix](../../modules/system/backups/backups.nix), [_dashboards/](../../modules/system/backups/_dashboards/) |
 | NFS shares | The NAS exports Projects and Knowledge read-write to the LAN; beast mounts them live. | [nfs.nix](../../modules/system/nfs.nix) |
 | Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. | [syncthing.nix](../../modules/system/syncthing.nix) |
-| Beast session copy | Overnight, beast snapshots agent databases and sends session folders to the NAS, retrying about every minute for up to an hour after a failed push at wake. | [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
+| Beast session copy | Every two hours while beast is awake, beast snapshots agent databases and sends session folders to the NAS, retrying about every minute for up to an hour after a failed push. | [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 
 ## Nightly Restic
 
