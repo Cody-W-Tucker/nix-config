@@ -37,7 +37,7 @@ in
       ast_grep = {
         enable = true;
         cmd = [
-          "playbook-harness"
+          "harness"
           "lsp"
         ];
         filetypes = [ "nix" ];

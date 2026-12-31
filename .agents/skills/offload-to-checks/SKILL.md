@@ -23,11 +23,11 @@ The No Mistakes lint step runs `nix flake check`. Its `checks.x86_64-linux.lint`
 
 ## The end-of-turn check
 
-The flake's `turn-check` is the playbook's `playbook-turn-check` composed with `lib.turnCheck`; the playbook harness runs it when a turn ends, once per unchanged state, and answers each harness in its own format.
-The playbook's part lints every language in `checks/rules`, lists files git cannot see, and evaluates every host when `.nix` files or the lock differ from the merge base, reporting hosts that stop evaluating or gain warnings.
+The flake's `turn-check` is Kiwari's `turn-check` composed with `lib.turnCheck`; `harness` runs it when a turn ends, once per unchanged state, and answers each harness in its own format.
+Kiwari's part lints every language in `checks/rules`, lists files git cannot see, and evaluates every host when `.nix` files or the lock differ from the merge base, reporting hosts that stop evaluating or gain warnings.
 This repository adds one step, `packages/den-routing`, which notes how Den routing changed and never blocks the turn.
 A new step is a package in `packages/` added to `steps` in `modules/flake/packages.nix`: it exits 1 with its report on stdout when the agent must act, and 0 otherwise; anything it prints on success reaches the person.
-Add a step only for a class of failure evaluation can see, never for one instance, and offer a step every NixOS project would want back to the playbook.
+Add a step only for a class of failure evaluation can see, never for one instance, and offer a step every NixOS project would want back to Kiwari.
 
 - Test with `XDG_STATE_HOME` pointed at a scratch directory: a bad state reports and exits 1, the fixed state exits 0. Remove every probe edit.
 - Build it with `nix build --no-link .#<step>`; shellcheck runs during the build.

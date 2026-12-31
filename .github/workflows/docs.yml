@@ -11,7 +11,7 @@ permissions:
 jobs:
   docs:
     name: Docs
-    uses: Cody-W-Tucker/dev-templates/.github/workflows/docs.yml@7e05edf8f492f8200b97fd53b5f5356c1332f628
+    uses: Cody-W-Tucker/kiwari/.github/workflows/docs.yml@f23eb28660d7a43cf46941af2d899becb17e8880
     with:
       nixpkgs-input: nixpkgs-unstable
       publish: true

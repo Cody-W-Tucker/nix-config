@@ -16,12 +16,12 @@ NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server). Each
 - Do not write a wrapper, patch or package to close a cosmetic gap. Configure the tool as its docs say, themed only through settings it already has (Stylix colours, not literals), and report the gap.
 - Do not add activation scripts, `preStart` steps, tmpfiles rules or `home.activation` entries that delete or migrate leftovers. Give the user the exact one-time commands in your reply.
 - Files: lowercase kebab-case names matching upstream package names. Put durable editing rules in the nearest `AGENTS.md`, not a README.
-- Temporary workarounds use the `playbook-workarounds` skill.
+- Temporary workarounds use the `kiwari-workarounds` skill.
 - When unsure whether a change fits the system, read the Vision section of `STRATEGY.md`; it is guidance, not a gate.
 
-## Playbook
+## Kiwari
 
-Before your first edit in a session, run `nix run --inputs-from . playbook#playbook-agents -- show` and follow its output as part of this file.
+Before your first edit in a session, run `nix run --inputs-from . kiwari -- agents show` and follow its output as part of this file.
 It says how a change is delivered, what the checks expect, where decisions go and how work is reported.
-Do not copy its text here: it comes from the playbook version this project runs, so an update brings the new text with it.
+Do not copy its text here: it comes from the Kiwari version this project runs, so an update brings the new text with it.
 Where this file says something different about this project, this file wins.

@@ -20,7 +20,7 @@ in
       provides.to-users.homeManager =
         { lib, ... }:
         {
-          playbook.workarounds.opencode-stylix-tui = {
+          kiwari.workarounds.opencode-stylix-tui = {
             reason = "Stylix sets programs.opencode.tui, which OpenCode 2 replaced with programs.opencode.cli, so programs.opencode.tui is forced empty and cli.theme selects the stylix theme.";
             upstream = "https://github.com/nix-community/stylix/pull/2537";
             reviewBy = "2027-03-25";

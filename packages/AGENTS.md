@@ -24,7 +24,7 @@ Take the first row that fits. Each one keeps itself up to date, so adding a depe
 
 A pin, patch or override is a temporary workaround, not another way to add software.
 
-- Declare it with the `playbook-workarounds` skill in the same change, changing as little of the standard route as possible.
+- Declare it with the `kiwari-workarounds` skill in the same change, changing as little of the standard route as possible.
 - Write `undo` as the edit that returns the software to its row in the table above.
 - Give it an `obsolete` predicate or a `probe` whenever a reliable signal exists, so a build says when it is no longer needed.
 - When a build warns that it is obsolete, remove it and go back to the standard route in that change. Do not move the review date of a workaround that is no longer needed.

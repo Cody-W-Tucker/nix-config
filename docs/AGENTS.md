@@ -49,5 +49,5 @@ Keep procedures in `.agents/skills/` (`backup-recovery`, `new-machine`, `hermes-
 
 ## Publishing
 
-`nix build .#checks.x86_64-linux.docs` runs `playbook-docs check` as part of `nix flake check`.
+`nix build .#checks.x86_64-linux.docs` runs `kiwari docs check` as part of `nix flake check`.
 [The docs workflow](../.github/workflows/docs.yml) publishes to GitHub Pages on pushes to `main`.

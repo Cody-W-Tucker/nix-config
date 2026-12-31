@@ -9,7 +9,7 @@ The checks that run on their own already cover formatting, lint, evaluation and 
 
 Check by hand only what those cannot see:
 
-- **The value a host ends up with:** `project eval --json .#nixosConfigurations.<host>.config.<option>` on each affected host; fall back to `nix eval` with the same arguments if it fails. Search finds where a value is defined; evaluation decides what the host gets.
+- **The value a host ends up with:** `kiwari eval --json .#nixosConfigurations.<host>.config.<option>` on each affected host; fall back to `nix eval` with the same arguments if it fails. Search finds where a value is defined; evaluation decides what the host gets.
 - **What a change pulls into a closure** (wiring, a new service, a flake input): the `nix-diff-audit` skill.
 - **Why routing changed:** the `den-trace` skill.
 - **Why evaluation is slow or memory-heavy:** the `nix-perf` skill.

@@ -50,7 +50,7 @@ in
             nvidiaSmi = lib.getExe' config.hardware.nvidia.package "nvidia-smi";
           in
           {
-            playbook.needs.gpu-cooling = {
+            kintsugi.needs.gpu-cooling = {
               experience = "The graphics card runs local models all day without overheating in its small case.";
               servedBy = [ "systemd.services.nvidia-power-limit" ];
               alerts.gpu-hot = {
