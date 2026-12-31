@@ -1,4 +1,7 @@
 { den, ... }:
+let
+  local = "http://127.0.0.1:${toString (import ./_endpoint.nix).port}";
+in
 {
   den.aspects.local-models = {
     meta.need = "This machine can run local models, quickly and within its card.";
@@ -9,6 +12,29 @@
     meta.need = {
       experience = "Local models answer my apps, my agents and my voice notes.";
       partOf = "local-models";
+
+      objectives =
+        { pkgs, ... }:
+        {
+          models-answer = {
+            type = "success";
+            indicator.probe = pkgs.writeShellApplication {
+              name = "models-answer";
+              runtimeInputs = [
+                pkgs.coreutils
+                pkgs.curl
+                pkgs.jq
+              ];
+              runtimeEnv.LLAMA_SWAP = local;
+              text = builtins.readFile ./llama-swap-models-answer.sh;
+            };
+            interval = "5m";
+            target.min = 98;
+            for = "10m";
+            summary = "A local model is failing to answer.";
+            runbook = "The reading is the percentage of requests answered in the last 2 hours by the model that did worst; requests a client cancelled or got wrong are left out. Failures by model, with their errors: ${local}/api/metrics/activity?limit=999, where resp_status_code is 500 or more. Then read journalctl -u llama-swap. If models crash while starting, compare what nvidia-smi shows in use with codyos.localAi.vramLimitMb and each model's vramMb. Do not open request captures: they hold private conversations.";
+          };
+        };
     };
 
     nixos =
