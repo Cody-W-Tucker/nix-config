@@ -27,7 +27,7 @@ flowchart LR
 | --- | --- | --- |
 | Neovim | The same NixVim setup and keymaps on beast and the NAS, with extra language tooling on beast. | [`modules/development/nixvim/`](../../modules/development/nixvim) |
 | lazygit and git | Shell `gg` and Neovim `<Leader>gg` open lazygit, where Ctrl-N runs the review; git identity, aliases and rebase pull are set on both hosts. Lazygit never updates itself, so Nix alone changes its version. | [`modules/development/git.nix`](../../modules/development/git.nix) |
-| No Mistakes gate | The review pipeline agents reach through `kata start` and `kata submit` (`project` only on `sprint/*` and `part/*` branches); a hand-started run goes through the same gate. | [`modules/development/kata.nix`](../../modules/development/kata.nix); see [Harnesses](harnesses.md) |
+| No Mistakes gate | The review pipeline agents reach through `kata start` and `kata submit`; a hand-started run goes through the same gate. On `sprint/*` and `part/*` branches `kata` refuses, so old locked `project` instructions still apply there, though the `project` command no longer exists in CodyOS. | [`modules/development/kata.nix`](../../modules/development/kata.nix); see [Harnesses](harnesses.md) |
 
 ## Neovim
 
