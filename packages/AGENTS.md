@@ -26,5 +26,5 @@ A pin, patch or override is a temporary workaround, not another way to add softw
 
 - Declare it with the `kintsugi-workarounds` skill in the same change, changing as little of the standard route as possible.
 - Write `undo` as the edit that returns the software to its row in the table above.
-- Give it an `obsolete` predicate or a `probe` whenever a reliable signal exists, so a build says when it is no longer needed.
+- Give it an `obsolete` predicate or a `probe` whenever a reliable signal exists: a build warns from the predicate, and `kin workarounds --test` runs the probe.
 - When a build warns that it is obsolete, remove it and go back to the standard route in that change. Do not move the review date of a workaround that is no longer needed.
