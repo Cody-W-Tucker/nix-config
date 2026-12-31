@@ -121,14 +121,14 @@
         partOf = null;
         alerts =
           let
-            frontDoorDown = ''nginx_up == 0 or avg by (host) (probe_success{job="nginx-apps", through="nginx"}) < 0.5'';
+            frontDoorDown = ''nginx_up == 0 or avg by (host) (probe_success{job="nginx-apps", through="nginx"}) < 0.5 or avg by (host) (up{job="nginx-apps"}) < 0.5'';
           in
           {
             front-door-down = {
               notifyOnly = true;
               expr = "max by (host) (clamp_max(${frontDoorDown}, 0))";
               for = "5m";
-              summary = "Most home apps can't be opened. Nginx on {{ $labels.host }} is down, or most apps have failed to open through it for 5 minutes.";
+              summary = "Most home apps can't be opened. Nginx on {{ $labels.host }} is down, the app checker is down, or most apps have failed to open through it for 5 minutes.";
               runbook = "Check that Nginx runs, that app names resolve on the NAS and that the certificate is valid.";
             };
 
@@ -153,6 +153,7 @@
         let
           inherit (config.codyos.site) domain;
           inherit (config.codyos.site) grokbot;
+          localHost = config.codyos.site.hosts.${config.networking.hostName};
           blackbox = config.services.prometheus.exporters.blackbox;
           checkAgent = "codyos-nginx-check";
           apps = lib.filterAttrs (
@@ -206,9 +207,12 @@
             appendHttpConfig = ''
               proxy_headers_hash_max_size 1024;
               proxy_headers_hash_bucket_size 128;
-              map $http_user_agent $is_visit {
+              map "$remote_addr:$http_user_agent" $is_visit {
                 default 1;
-                ${checkAgent} 0;
+                127.0.0.1:${checkAgent} 0;
+                ::1:${checkAgent} 0;
+                ${localHost.lan}:${checkAgent} 0;
+                ${localHost.tailscale}:${checkAgent} 0;
               }
               access_log /var/log/nginx/access.log combined if=$is_visit;
               geo $from_grokbot {
