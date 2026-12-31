@@ -15,6 +15,7 @@ flowchart LR
     push["Agent history push<br/>every two hours while beast is awake"]
     beastSessions["beast agent sessions"]
     beastCopy["beast-agents copies"]
+    syncAlerts["Sync alerts<br/>notify you, no agent"]
     g2["GAP: no copy leaves the NAS<br/>wanted, no target chosen"]:::gap
 
     apps -->|"exported before Restic"| exports
@@ -26,6 +27,7 @@ flowchart LR
     beastSessions -->|"snapshotted and rsynced over LAN"| push
     push -->|"writes to"| beastCopy
     beastCopy -->|"copied by Restic"| restic
+    share -->|"files waiting an hour, beast unreachable for 30 minutes, or conflict copies"| syncAlerts
     restic -.- g2
     zfs -.- g2
 
@@ -39,7 +41,7 @@ flowchart LR
 | ZFS snapshots | Automatic snapshots protect photos, documents, synced files and the backup pool. | [backups.nix](../../modules/system/backups/backups.nix) |
 | Backup status | Grafana and [Health](health.md) read the restic exporter; failures, skipped exports and missing metrics alert, and snapshot age is an objective. | [backups.nix](../../modules/system/backups/backups.nix), [_dashboards/](../../modules/system/backups/_dashboards/) |
 | NFS shares | The NAS exports Projects and Knowledge read-write to the LAN; beast mounts them live. | [nfs.nix](../../modules/system/nfs.nix) |
-| Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. | [syncthing.nix](../../modules/system/syncthing.nix) |
+| Syncthing | One shared folder syncs Documents, Music, Pictures and Videos between beast and NAS, ignoring build artifacts and `.git`. On the NAS, three alert-only objectives notify you when files wait an hour, beast is on but unreachable for 30 minutes, or conflict copies appear. | [syncthing.nix](../../modules/system/syncthing.nix) |
 | Beast session copy | Every two hours while beast is awake, beast snapshots agent databases and sends session folders to the NAS, retrying about every minute for up to an hour after a failed push. | [agent-history.nix](../../modules/ai/harness/agent-history.nix) |
 
 ## Nightly Restic
@@ -80,12 +82,12 @@ Projects and Knowledge stay on the NAS and beast works in them directly.
 
 ## Syncthing
 
-Documents, Music, Pictures and Videos are one synced folder, snapshotted on the NAS.
+Documents, Music, Pictures and Videos are one synced folder, snapshotted on the NAS. When sync breaks, you hear about it and no agent starts, because what to do is not yet known.
 
 - **What goes in:** changes in any of the four home folders on either machine.
-- **What comes out:** matching files and ZFS snapshots; build artifacts and `.git` are ignored.
+- **What comes out:** matching files and ZFS snapshots; build artifacts and `.git` are ignored. Files or deletions waiting an hour while both sides are connected, or in error, alert you only and start no agent. Beast on but disconnected for 30 minutes, and any `.sync-conflict-*` copies, do the same. Only the NAS evaluates them, because only the NAS runs Kintsugi.
 - **Who uses it:** you on both machines, the web folders behind sign-on, and members of the `users` group; the folder is closed to other users.
-- **What it relies on:** Syncthing on both hosts; declared devices and folders reset UI edits.
+- **What it relies on:** Syncthing on both hosts; declared devices and folders reset UI edits. A silent beast is never an alert: the waiting and connection readings pause while beast is off or asleep.
 
 ## Gaps
 

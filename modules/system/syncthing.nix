@@ -1,6 +1,7 @@
 { den, ... }:
 let
   guiPort = 8384;
+  share = "/mnt/backup/Share";
 in
 {
   den.aspects = {
@@ -10,14 +11,75 @@ in
     };
 
     syncthing = {
-      meta.need = "My documents, music, pictures and videos are the same on beast and the NAS.";
+      meta.need = {
+        experience = "My documents, music, pictures and videos are the same on beast and the NAS.";
+        objectives =
+          { config, pkgs, ... }:
+          let
+            probe =
+              name:
+              pkgs.writeShellApplication {
+                inherit name;
+                runtimeInputs = [
+                  pkgs.curl
+                  pkgs.gnused
+                  pkgs.jq
+                ];
+                runtimeEnv = {
+                  SYNCTHING = "http://127.0.0.1:${toString guiPort}";
+                  SYNCTHING_CONFIG = config.services.syncthing.configDir;
+                  PROMETHEUS = "http://127.0.0.1:${toString config.services.prometheus.port}";
+                };
+                text = builtins.readFile ./syncthing/api.sh + builtins.readFile ./syncthing/${name}.sh;
+              };
+          in
+          {
+            files-in-sync = {
+              type = "freshness";
+              notifyOnly = true;
+              indicator.probe = probe "files-in-sync";
+              interval = "5m";
+              target.max = 0;
+              for = "1h";
+              summary = "Files have been waiting to sync between beast and the NAS for an hour.";
+              runbook = "The reading is how many files and deletions are waiting on either side while both are on, plus files or folders Syncthing reports an error for. https://nas-syncthing.${config.codyos.site.domain} lists them under Out of Sync Items and Failed Items.";
+            };
+
+            beast-connected = {
+              type = "availability";
+              notifyOnly = true;
+              indicator.probe = probe "beast-connected";
+              interval = "5m";
+              target.min = 1;
+              for = "30m";
+              summary = "Beast is on, but Syncthing on the NAS can't reach it, so files aren't syncing.";
+              runbook = "The reading is 1 when connected and 0 when beast is on but not connected. There is no reading while beast is off or asleep. Check that syncthing runs on beast, then journalctl -u syncthing on both hosts.";
+            };
+
+            no-conflict-copies = {
+              type = "correctness";
+              notifyOnly = true;
+              indicator.probe = pkgs.writeShellApplication {
+                name = "no-conflict-copies";
+                runtimeInputs = [
+                  pkgs.coreutils
+                  pkgs.findutils
+                ];
+                text = "find ${share} -name '*.sync-conflict-*' -printf x | wc -c";
+              };
+              interval = "1h";
+              target.max = 0;
+              summary = "Syncthing kept two versions of a file because it changed on both machines.";
+              runbook = "The reading is how many conflict copies exist. List them with find ${share} -name '*.sync-conflict-*', compare each with the file it is named after, keep the right version and delete the copy.";
+            };
+          };
+      };
 
       nixos =
         { config, lib, ... }:
 
         let
           inherit (config.codyos.site) user;
-          share = "/mnt/backup/Share";
           homeFolders = [
             "Documents"
             "Music"
