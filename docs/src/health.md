@@ -11,7 +11,7 @@ flowchart LR
     audit["Outbound audit on both<br/>OpenSnitch · DNS on NAS"]
     stores["Prometheus · Loki on NAS<br/>metrics · logs · egress"]
     grafana["Grafana"]
-    rules["Alert rules<br/>system · user · hardware · backups"]
+    rules["Alert rules<br/>system · user · hardware · backups · local models"]
     kintsugi["Kintsugi on NAS<br/>checks firing alerts"]
     repair["Pi repair sessions<br/>on the NAS"]
     board["Message board tasks"]
@@ -46,7 +46,7 @@ flowchart LR
 | Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics, each host's failed user services, and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [logging.nix](../../modules/system/monitoring/logging.nix) |
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
 | Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
-| Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups and [memory saving](agents.md#memory-hindsight) also declare objectives beside their alerts. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [backups.nix](../../modules/system/backups/backups.nix) |
+| Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups, [memory saving](agents.md#memory-hindsight) and [local models](local-models.md#model-service) also declare objectives beside their alerts. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [backups.nix](../../modules/system/backups/backups.nix) |
 | Escalation | Kintsugi checks firing alerts every five minutes on the NAS and sends each problem to a Pi session. The message names the experience at risk, the reading against its target, and the runbook. A failed-service alert names the unit; its runbook sends unknown units to the user manager. Every run posts to `repairs`, and you get a board task only when a session needs you. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
@@ -71,7 +71,7 @@ Every new outbound connection is recorded in passing, so you can see which progr
 
 You are pinged about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders; every run still leaves a summary in `repairs`.
 
-- **What goes in:** firing alert and objective rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups, memory saves failing and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
+- **What goes in:** firing alert and objective rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups, memory saves failing, a local model failing to answer and a silent NAS. One open non-quiet question for a host holds back that host's other reminders.
 - **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
 - **Who uses it:** you, answering on the board and reading the repairs history; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
 - **What it relies on:** the board, or Discord if it fails; a recovered problem clears only once it stays recovered, which needs each host's load series still arriving. Quiet nightly tasks never ping or block. A stopped NAS warns no one.
