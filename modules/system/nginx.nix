@@ -128,7 +128,7 @@
               notifyOnly = true;
               expr = "max by (host) (clamp_max(${frontDoorDown}, 0))";
               for = "5m";
-              summary = "Most home apps can't be opened. Nginx on {{ $labels.host }} is down, the app checker is down, or most apps have failed to open through it for 5 minutes.";
+              summary = "Home apps may not open. For 5 minutes, Nginx on {{ $labels.host }} or the app checker has been down, or most apps have failed to open.";
               runbook = "Check that Nginx runs, that app names resolve on the NAS and that the certificate is valid.";
             };
 
@@ -154,12 +154,11 @@
           inherit (config.codyos.site) domain;
           inherit (config.codyos.site) grokbot;
           localHost = config.codyos.site.hosts.${config.networking.hostName};
-          blackbox = config.services.prometheus.exporters.blackbox;
+          inherit (config.services.prometheus.exporters) blackbox;
           checkAgent = "codyos-nginx-check";
           apps = lib.filterAttrs (
             name: _: name == domain || builtins.match "[a-z0-9-]+\\.${lib.escapeRegex domain}" name != null
           ) config.services.nginx.virtualHosts;
-          # The login page answers for a guarded app even when the app is down.
           guardedApps = lib.filterAttrs (
             _: vhost:
             vhost.locations ? "/internal/authelia/authz"
@@ -272,7 +271,7 @@
                 scrape_interval = "1m";
                 scrape_timeout = "15s";
                 static_configs =
-                  lib.mapAttrsToList (app: _: appTarget "nginx" app "https://${app}/") apps
+                  builtins.map (app: appTarget "nginx" app "https://${app}/") (builtins.attrNames apps)
                   ++ lib.mapAttrsToList (
                     app: vhost: appTarget "direct" app "${vhost.locations."/".proxyPass}/"
                   ) guardedApps;
