@@ -26,12 +26,13 @@
             servedBy = [ "services.music-assistant" ];
           };
 
-          kiwari.workarounds.home-assistant-starlink-grpc-core = {
+          kintsugi.workarounds.home-assistant-starlink-grpc-core = {
             reason = "Home Assistant ${pkgs.home-assistant.version} pins starlink-grpc-core==1.2.5 and unpacks three values from status_data(), while nixpkgs' starlink-grpc-core ${pkgs.python314Packages.starlink-grpc-core.version} returns four, so services.home-assistant.package overrides starlink-grpc-core to 1.2.5. Obsolete once home-assistant is 2026.12.0 or newer, which raises the requirement to 1.3.1 and reads four values.";
             upstream = "https://github.com/home-assistant/core/pull/194083";
             reviewBy = "2027-03-29";
             breaks = "Home Assistant's Starlink integration fails every poll with \"ValueError: too many values to unpack (expected 3, got 4)\" and shows no Starlink status or history.";
             undo = "In modules/services/home-assistant.nix, delete the services.home-assistant.package override and this entry.";
+            keeps = "home-assistant";
             obsolete = lib.versionAtLeast pkgs.home-assistant.version "2026.12.0";
           };
 

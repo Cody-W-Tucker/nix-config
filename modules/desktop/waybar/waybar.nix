@@ -56,12 +56,13 @@
         ];
       };
 
-      kiwari.workarounds.ai-usagebar-sqlite = {
+      kintsugi.workarounds.ai-usagebar-sqlite = {
         reason = "ai-usagebar bundles SQLite, but nixpkgs' cargo-setup-hook sets LIBSQLITE3_SYS_USE_PKG_CONFIG=1, so its binaries link the system SQLite, which upstream's package does not provide; aiUsagebar adds it to buildInputs. Obsolete reads true only if upstream adds sqlite to buildInputs; a fix that turns the variable off shows at review.";
         upstream = "https://github.com/akitaonrails/ai-usagebar/blob/main/nix/package.nix";
         reviewBy = "2027-02-27";
         breaks = "The ai-usagebar package fails to build or run because its Rust binaries cannot find the SQLite library they link against.";
         undo = "In modules/desktop/waybar/waybar.nix, delete the `aiUsagebar` override that appends pkgs.sqlite to buildInputs and use `upstreamAiUsagebar` for `aiUsagebarCmd`, home.packages, and the custom/ai-usage on-click.";
+        keeps = "status-bar";
         obsolete = lib.any (dep: lib.getName dep == "sqlite") (upstreamAiUsagebar.buildInputs or [ ]);
       };
 

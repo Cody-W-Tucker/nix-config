@@ -20,12 +20,13 @@ in
       provides.to-users.homeManager =
         { lib, ... }:
         {
-          kiwari.workarounds.opencode-stylix-tui = {
+          kintsugi.workarounds.opencode-stylix-tui = {
             reason = "Stylix sets programs.opencode.tui, which OpenCode 2 replaced with programs.opencode.cli, so programs.opencode.tui is forced empty and cli.theme selects the stylix theme.";
             upstream = "https://github.com/nix-community/stylix/pull/2537";
             reviewBy = "2027-03-25";
             breaks = "Every Beast build warns that programs.opencode.tui is ignored by OpenCode 2.";
             undo = "In modules/ai/harness/opencode.nix, delete `tui = lib.mkForce { };` and this entry; delete cli.theme too if Stylix now sets it.";
+            keeps = "agents-anywhere";
             obsolete = !lib.hasInfix "tui = " (builtins.readFile "${inputs.stylix}/modules/opencode/hm.nix");
           };
 

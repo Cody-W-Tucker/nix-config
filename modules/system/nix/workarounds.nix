@@ -7,13 +7,15 @@ in
 
   den.aspects.workarounds = {
     nixos = {
-      imports = [ inputs.kiwari.nixosModules.workarounds ];
-      kiwari = { inherit today; };
+      imports = [ inputs.kintsugi.nixosModules.workarounds ];
+      kintsugi = { inherit today; };
     };
 
     provides.to-users.homeManager = {
-      imports = [ inputs.kiwari.homeManagerModules.workarounds ];
-      kiwari = { inherit today; };
+      imports = [ inputs.kintsugi.homeManagerModules.workarounds ];
+      kintsugi = { inherit today; };
+
+      codyos.harness.skills.kintsugi-workarounds = "${inputs.kintsugi}/skills/kintsugi-workarounds";
     };
   };
 }

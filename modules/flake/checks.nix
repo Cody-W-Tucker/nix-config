@@ -22,6 +22,5 @@ in
     docs = lint "docs" [
       inputs.kiwari.packages.x86_64-linux.kiwari
     ] "kiwari docs check";
-  }
-  // inputs.kiwari.lib.workaroundProbes self.nixosConfigurations;
+  };
 }
