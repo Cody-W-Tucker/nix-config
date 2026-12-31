@@ -21,6 +21,7 @@ flowchart LR
     pr -->|"merges"| main
     inputs -->|"validates and merges flake updates"| main
     inputs -.->|"failure opens"| repair
+    main -->|"overdue, unneeded or untestable workarounds open"| repair
     main -->|"builds one pinned revision"| build
     build -->|"stores closures in"| cache
     cache -->|"feeds prebuilt packages to"| update
@@ -33,7 +34,7 @@ flowchart LR
     health -->|"rolls back broken services on"| nas
     health -->|"broken or rolled back opens"| repair
     inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
-    repair -->|"opens a quiet board task<br/>and closes it once fixed"| board
+    repair -->|"opens a quiet board task for failures<br/>and closes it once fixed"| board
     repair -->|"posts its summary after<br/>every run, unpinged"| board
     secrets -->|"pinned by flake.lock in"| main
 ```
@@ -47,7 +48,7 @@ flowchart LR
 | Repair sessions | Failed input updates and broken NAS switches go to Kintsugi under the `upgrade-health` or `nightly-inputs` need. It sends a Pi session on the NAS, which works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
-| Stated needs and workarounds | Features state what they give you; workarounds carry a review date and removal steps, and `kin workarounds` lists them. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
+| Stated needs and workarounds | Features state what they give you; workarounds carry a review date and removal steps, and `kin workarounds` lists them. At 03:00 the NAS tests them and gives one repair session those overdue, no longer needed, or whose test could not tell. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 
 ## Nightly input updates
 
@@ -72,6 +73,7 @@ A broken switch returns the NAS to the previous generation.
 Unattended nightly failures are repaired quietly by Pi on the NAS.
 
 - **What goes in:** failed input updates and broken NAS switches, reported to Kintsugi under the need they threaten, with a message and where to look first.
+- **Workarounds:** the agent merges a removal itself only when it tested on the NAS that the need is still met; otherwise it asks you first. These sessions open no quiet task.
 - **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead; a cannot-run task's answer starts no agent. Every run's summary also goes to `repairs`, unpinged; see [Health](health.md#who-hears-about-it).
 - **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
 - **What it relies on:** Kintsugi and Pi on the NAS, and the board. Pi is told never to loosen a target or alert to clear a problem.
