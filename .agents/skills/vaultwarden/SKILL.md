@@ -15,7 +15,7 @@ The NAS build stops with `the key 'vaultwarden-admin-token' cannot be found` unt
 2. The user copies the `$argon2id$...` line it prints.
 3. In their `nixos-secrets` checkout, the user runs `sops edit secrets/secrets.yaml` and adds `vaultwarden-admin-token: '<the $argon2id$ line>'`, single-quoted.
 4. The user commits and pushes `nixos-secrets` and says so.
-5. Run `nix flake update nixos-secrets` in the worktree and commit the lock. The user runs `update`.
+5. Update the `nixos-secrets` lock (`nix flake update nixos-secrets`) and deliver the change through Kata. The user runs `update`.
 
 ## Invite an account
 

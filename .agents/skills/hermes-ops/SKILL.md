@@ -21,7 +21,7 @@ The user edits and pushes `nixos-secrets`; agents never handle raw OAuth credent
 
 1. Run a `gws` login carrying only the scopes Hermes should have (do not reuse a full personal login).
 2. In `nixos-secrets`, run `sops edit secrets/hermes-gws.yaml` and place the JSON output of `gws auth export --unmasked` as a YAML block string under `oauth: |-` indented by two spaces (keep the export out of terminal logs and chat).
-3. Commit and push `nixos-secrets`, then update the `nixos-secrets` flake lock in CodyOS and deploy to the NAS.
+3. Commit and push `nixos-secrets`, then update the `nixos-secrets` flake lock in CodyOS through Kata and deploy to the NAS.
 
 ## Troubleshoot Google Workspace tokens
 
