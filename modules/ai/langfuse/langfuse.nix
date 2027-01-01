@@ -280,14 +280,14 @@
               )
               {
                 langfuse-web = app // {
-                  image = "docker.langfuse.com/langfuse/langfuse:4.101.0@sha256:4992628a2ba61e49224819c66a7de2aac7a0c7255ee51e1023ee492480ca0a47";
+                  image = "docker.langfuse.com/langfuse/langfuse:4.108.0@sha256:0ae6de26017759d5e1fdb1733ecf6f52b07662aa2e54aaf3629586f6569413eb";
                   ports = [ "127.0.0.1:3030:3000" ];
                 };
                 langfuse-worker = app // {
-                  image = "docker.langfuse.com/langfuse/langfuse-worker:4.101.0@sha256:870d9eda1a14f7667a13c2078a966a5968e932ac156f23651737d488a7729a85";
+                  image = "docker.langfuse.com/langfuse/langfuse-worker:4.108.0@sha256:eac0b45afe9c5ed410aac1b4f4e18737100dac7be3bf44037945356a272980de";
                 };
                 postgres = {
-                  image = "docker.io/postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a";
+                  image = "docker.io/postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57";
                   environment = {
                     TZ = "UTC";
                     PGTZ = "UTC";
@@ -295,7 +295,7 @@
                   volumes = [ "/mnt/appdata/langfuse/postgres:/var/lib/postgresql/data" ];
                 };
                 clickhouse = {
-                  image = "docker.io/clickhouse/clickhouse-server:26.3@sha256:3ac485974445bce0c173af84e4b32b8b5d86ba8c7f20daa0ded1ecd44184b8d8";
+                  image = "docker.io/clickhouse/clickhouse-server:26.3@sha256:8d64a1013eb270a434631bc97ccb578baf5327cfb7eeab79820bd878027bdb3b";
                   user = "101:101";
                   environment.CLICKHOUSE_USER = "clickhouse";
                   volumes = [
@@ -304,7 +304,7 @@
                   ];
                 };
                 minio = {
-                  image = "cgr.dev/chainguard/minio:latest@sha256:d55f7d1f66811a6c43e045dcbda56809e1d7517af3e873db801970799a4a30b1";
+                  image = "cgr.dev/chainguard/minio:latest@sha256:474964d16792c39330e2c0abbf52ed515c3e4ac0fcdec977705ee1eae4e63e60";
                   entrypoint = "sh";
                   cmd = [
                     "-c"
