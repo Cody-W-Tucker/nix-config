@@ -1,7 +1,5 @@
 { inputs, ... }:
 let
-  mkInstantiate = import ./_instantiate.nix { inherit inputs; };
-
   channels = {
     stable = {
       inherit (inputs) nixpkgs;
@@ -33,10 +31,19 @@ in
       };
 
       config = {
-        instantiate = lib.mkDefault (mkInstantiate {
-          inherit (channel.nixpkgs.lib) nixosSystem;
-          inherit (config) system;
-        });
+        instantiate = lib.mkDefault (
+          args:
+          channel.nixpkgs.lib.nixosSystem (
+            args
+            // {
+              inherit (config) system;
+              specialArgs = {
+                inherit inputs;
+                inherit (inputs) self;
+              };
+            }
+          )
+        );
         home-manager.module = lib.mkDefault channel.home-manager.nixosModules.home-manager;
         nixvimModule = lib.mkDefault channel.nixvim.homeModules.nixvim;
       };

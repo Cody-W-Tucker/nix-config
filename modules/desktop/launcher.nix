@@ -12,15 +12,15 @@
       in
       {
         home.packages = [
-          (pkgs.callPackage ./_scripts/clipboard-history.nix { })
-          (pkgs.callPackage ./_scripts/focus-or-run.nix { })
-          (pkgs.callPackage ./_scripts/keybindings.nix {
+          (pkgs.callPackage ./_launcher-scripts/clipboard-history.nix { })
+          (pkgs.callPackage ./_launcher-scripts/focus-or-run.nix { })
+          (pkgs.callPackage ./_launcher-scripts/keybindings.nix {
             binds = config.wayland.windowManager.hyprland.settings.bind;
           })
-          (pkgs.callPackage ./_scripts/media-switcher.nix { inherit (osConfig.codyos.site) domain; })
-          (pkgs.callPackage ./_scripts/power-menu.nix { })
-          (pkgs.callPackage ./_scripts/reminder.nix { })
-          (pkgs.callPackage ./_scripts/rofi-launcher.nix { })
+          (pkgs.callPackage ./_launcher-scripts/media-switcher.nix { inherit (osConfig.codyos.site) domain; })
+          (pkgs.callPackage ./_launcher-scripts/power-menu.nix { })
+          (pkgs.callPackage ./_launcher-scripts/reminder.nix { })
+          (pkgs.callPackage ./_launcher-scripts/rofi-launcher.nix { })
         ];
 
         programs.rofi = {
