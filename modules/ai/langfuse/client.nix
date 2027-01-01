@@ -12,7 +12,7 @@
     {
       imports = [
         (inputs.cognitive-assistant.lib.harness.langfuse (
-          pkgs.callPackage ./_claude-package.nix {
+          pkgs.callPackage ./_claude-plugin.nix {
             src = inputs.claude-observability-plugin;
             inherit (pkgs.unstable) python3;
           }

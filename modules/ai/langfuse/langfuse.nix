@@ -386,7 +386,7 @@
       let
         cfg = config.services.hermes-agent;
         pyPkgs = cfg.package.python.pkgs;
-        sdk = import ../harness/_sdk.nix;
+        sdk = import ./_sdk.nix;
         publishedLangfuseManifest = "${config.codyos.site.user.home}/.cache/cognitive-assistant/langfuse-versions.json";
         langfuseManifest = "/run/hermes-langfuse-versions/langfuse-versions.json";
         langfuse = pkgs.runCommand "langfuse" { } ''
