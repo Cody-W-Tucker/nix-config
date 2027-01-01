@@ -1,7 +1,6 @@
 { den, ... }:
 let
-  loki = import ./_loki-endpoint.nix;
-  userExporter = import ./_user-exporter-endpoint.nix;
+  ports = import ./_ports.nix;
   inherit (den.lib.policy) pipe;
 in
 {
@@ -169,7 +168,7 @@ in
                   job_name = "user-services";
                   static_configs = [
                     {
-                      targets = [ "127.0.0.1:${toString userExporter.port}" ];
+                      targets = [ "127.0.0.1:${toString ports.userExporter}" ];
                       labels = {
                         host = config.networking.hostName;
                         scope = "user";
@@ -202,7 +201,7 @@ in
                 auth_enabled = false;
                 server = {
                   http_listen_address = "0.0.0.0";
-                  http_listen_port = loki.port;
+                  http_listen_port = ports.loki;
                 };
 
                 common = {

@@ -1,7 +1,7 @@
 { den, ... }:
 let
   local = "http://127.0.0.1:${toString (import ./_endpoint.nix).port}";
-  loki = "http://127.0.0.1:${toString (import ../../system/monitoring/_loki-endpoint.nix).port}";
+  loki = "http://127.0.0.1:${toString (import ../../system/monitoring/_ports.nix).loki}";
 in
 {
   den.aspects.local-models = {
