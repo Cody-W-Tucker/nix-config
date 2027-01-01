@@ -690,11 +690,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798831702,
-        "narHash": "sha256-AU1H3Uki6ecktP0mTl7rWv5UbRSWNvtat3sX48VyN7g=",
+        "lastModified": 1798833156,
+        "narHash": "sha256-GQtMXKxsKfz1nfCRNmHBs26YUlpsxL3DK0LMmvTzf58=",
         "owner": "Cody-W-Tucker",
         "repo": "kiwari",
-        "rev": "9eb0cacbde8ba4f717bf8f93eac968bf8babc376",
+        "rev": "f7888afe4f2915a5af79d8a78f56a203cb11cd27",
         "type": "github"
       },
       "original": {
