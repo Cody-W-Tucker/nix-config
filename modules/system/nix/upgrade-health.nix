@@ -75,12 +75,31 @@ in
             cp "$persist/previous" "$state/generation"
           '';
         };
-        check = pkgs.writeShellApplication {
-          name = health;
-          runtimeInputs = runtimeInputs ++ [
+        checkoutIsPushed = pkgs.writeShellApplication {
+          name = "nixos-upgrade-checkout-is-pushed";
+          runtimeInputs = [
             pkgs.git
             pkgs.util-linux
           ];
+          text = ''
+            checkout=/etc/nixos
+            as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
+            changes=$(as_owner status --porcelain) || exit 1
+            if [ -n "$changes" ]; then
+              echo "Skipping NAS switch: $checkout has uncommitted changes:"
+              echo "$changes"
+              exit 1
+            fi
+            ahead=$(as_owner rev-list --count '@{upstream}..HEAD') || exit 1
+            if [ "$ahead" -ne 0 ]; then
+              echo "Skipping NAS switch: $checkout has $ahead unpushed commit(s)."
+              exit 1
+            fi
+          '';
+        };
+        check = pkgs.writeShellApplication {
+          name = health;
+          inherit runtimeInputs;
           text = common + ''
             mkdir -p "$state" "$persist"
             mode=''${1:-}
@@ -115,6 +134,16 @@ in
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               if [ "$booted" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
+                if [ "$booted" = "$(readlink -f "$previous")" ]; then
+                  generation=''${previous#system-}
+                  nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
+                    report_keep "The bootloader did not start $target and $previous could not be restored"
+                  previous_target=$(readlink -f "$profile")
+                  "$previous_target/bin/switch-to-configuration" boot ||
+                    report_keep "The bootloader did not start $target and $previous could not be staged"
+                  echo "$target" > "$rejected"
+                  report "The bootloader did not start $target; $previous_target is the boot default again"
+                fi
                 report_keep "Rebooted after the upgrade but the bootloader did not start $target"
               fi
             else
@@ -123,12 +152,9 @@ in
                 if [ -e "$persist/pending" ] || { [ -n "$built" ] && [ "$built" = "$(cat "$rejected" 2>/dev/null)" ]; }; then
                   exit 0
                 fi
-                checkout=/etc/nixos
-                as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
-                changes=$(as_owner status --porcelain 2>/dev/null) || exit 0
-                [ -z "$changes" ] || exit 0
-                ahead=$(as_owner rev-list --count '@{upstream}..HEAD' 2>/dev/null) || exit 0
-                [ "$ahead" = 0 ] || exit 0
+                if ! ${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed >/dev/null 2>&1; then
+                  exit 0
+                fi
                 report "The NAS upgrade failed before switching: missing snapshot"
               fi
               previous=$(cat "$state/generation")
@@ -146,9 +172,12 @@ in
             fi
 
             if [ "$mode" != boot ] && needs_reboot "$target" "$booted"; then
-              while [ -e /run/systemd/shutdown/scheduled ]; do
+              waited=0
+              while [ -e /run/systemd/shutdown/scheduled ] && [ "$waited" -lt 120 ]; do
                 sleep 5s
+                waited=$((waited + 5))
               done
+              [ ! -e /run/systemd/shutdown/scheduled ] || exit 0
             fi
 
             sleep 2m
@@ -163,6 +192,19 @@ in
               reason="newly failing: $broken"
             elif [ "$(readlink -f /run/current-system)" != "$target" ]; then
               reason="the new version did not activate"
+            fi
+
+            if [ "$mode" != boot ] && [ -z "$broken" ] && needs_reboot "$target" "$booted" &&
+              [ "$booted" = "$(readlink -f "$previous")" ] &&
+              [ "$(readlink -f /run/current-system)" = "$(readlink -f "$previous")" ]; then
+              generation=''${previous#system-}
+              nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
+                report_keep "The reboot into $target did not happen and $previous could not be restored"
+              "$(readlink -f "$profile")/bin/switch-to-configuration" boot ||
+                report_keep "The reboot into $target did not happen and $previous could not be staged as the boot default"
+              rm -f "$persist/pending"
+              echo "The reboot into $target did not happen; the next upgrade will try again"
+              exit 0
             fi
 
             if [ -z "$reason" ]; then
@@ -228,7 +270,10 @@ in
               OnFailure = [ "${health}.service" ];
             };
             serviceConfig = {
-              ExecCondition = [ "${notRejected}/bin/${health}-not-rejected" ];
+              ExecCondition = [
+                "${notRejected}/bin/${health}-not-rejected"
+                "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed"
+              ];
               ExecStartPre = [ "${snapshot}/bin/${health}-snapshot" ];
             };
           };

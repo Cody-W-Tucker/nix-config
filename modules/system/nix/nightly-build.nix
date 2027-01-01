@@ -54,28 +54,6 @@
           '';
         };
 
-        checkoutIsPushed = pkgs.writeShellApplication {
-          name = "nixos-upgrade-checkout-is-pushed";
-          runtimeInputs = [
-            pkgs.git
-            pkgs.util-linux
-          ];
-          text = ''
-            checkout=/etc/nixos
-            as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
-            changes=$(as_owner status --porcelain) || exit 1
-            if [ -n "$changes" ]; then
-              echo "Skipping NAS switch: $checkout has uncommitted changes:"
-              echo "$changes"
-              exit 1
-            fi
-            ahead=$(as_owner rev-list --count '@{upstream}..HEAD') || exit 1
-            if [ "$ahead" -ne 0 ]; then
-              echo "Skipping NAS switch: $checkout has $ahead unpushed commit(s)."
-              exit 1
-            fi
-          '';
-        };
       in
       {
         system.autoUpgrade = {
@@ -95,7 +73,6 @@
           services = {
             nixos-upgrade = {
               after = [ "nightly-build.service" ];
-              serviceConfig.ExecCondition = [ "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed" ];
             };
 
             nightly-build = {
