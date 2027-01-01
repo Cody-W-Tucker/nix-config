@@ -1,6 +1,6 @@
 # Updates and repair
 
-The NAS updates itself and prebuilds both hosts overnight; beast changes only when you run `update`. Failed input updates, nightly builds and NAS upgrades start an agent; a service that degrades later is left to ordinary failed-unit monitoring.
+The NAS updates itself and prebuilds both hosts overnight; beast changes only when you run `update`. Failed input updates start an agent directly; a failed nightly build or NAS upgrade is first diagnosed by an agent with no tools, and only a package conflict starts a repair agent. A service that degrades later is left to ordinary failed-unit monitoring.
 
 ```mermaid
 flowchart LR
@@ -13,17 +13,22 @@ flowchart LR
     beast["beast"]
     nas["NAS"]
     upgrade["NAS auto-upgrade"]
+    diagnose["Diagnosis<br/>agent with no tools"]
     repair["Repair session"]
-    retry["Immediate retry<br/>verified merged revision"]
+    retry["Immediate retry<br/>native rebuild and upgrade"]
     board["Message board"]
     secrets["nixos-secrets repo"]
 
     pr -->|"merges"| main
     inputs -->|"validates and merges flake updates"| main
     inputs -.->|"failure opens"| repair
-    build -.->|"failure opens"| repair
-    upgrade -.->|"failure opens, unless the build also failed"| repair
+    build -.->|"failure is diagnosed"| diagnose
+    upgrade -.->|"failure is diagnosed, unless the build also failed"| diagnose
+    diagnose -->|"package conflict only"| repair
+    diagnose -->|"temporary failure is retried"| retry
+    diagnose -->|"cause is unclear"| board
     repair -->|"fix merged and verified as upstream main"| retry
+    retry -.->|"retry fails"| board
     retry -->|"rebuilds both hosts"| build
     retry -->|"then auto-upgrades"| upgrade
     main -->|"builds one pinned revision"| build
@@ -37,7 +42,7 @@ flowchart LR
     upgrade -->|"when boot inputs changed, stages the boot and reboots"| nas
     inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
     inputs -->|"no finished run in 30 hours or eight days,<br/>alerts you only"| board
-    repair -->|"opens a quiet board task for failures<br/>and closes it once fixed"| board
+    repair -->|"repair is blocked"| board
     repair -->|"posts its summary after<br/>every run, unpinged"| board
     secrets -->|"pinned by flake.lock in"| main
 ```
@@ -47,8 +52,8 @@ flowchart LR
 | Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/system/nix/nix.nix), [update package](../../packages/update/package.nix) |
 | Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. If a scope finishes nothing for over 30 hours (own) or eight days (upstream), you get an alert and no repair session starts. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
 | Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
-| NAS auto-upgrade | Switches to `main` at 04:00 when the checkout is clean and pushed; NixOS itself reboots when boot inputs changed, and systemd-boot counts failed boots. A failed upgrade opens a repair session instead of a second generic alert, and nothing checks the switched system or rolls it back, so a service that degrades afterwards surfaces through ordinary failed-unit monitoring. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [baseline.nix](../../modules/system/baseline.nix) |
-| Repair sessions | Failed inputs, builds and NAS upgrades start a Pi session on the NAS, under the `nightly-inputs` or `nightly-build` need (one session if build and upgrade both failed). It works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. Once a fix merges, native rebuild and auto-upgrade retry immediately. A service degrading later stays with ordinary monitoring. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| NAS auto-upgrade | Switches to `main` at 04:00 when clean and pushed; NixOS reboots when boot inputs changed, and systemd-boot counts failed boots. A failed upgrade is diagnosed and opens a repair session only for a package conflict, instead of a second generic alert. Nothing checks the switched system or rolls it back, so later degradation surfaces through ordinary monitoring. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [baseline.nix](../../modules/system/baseline.nix) |
+| Repair sessions | Failed inputs start a Pi session directly. Failed builds and NAS upgrades are diagnosed first by a Pi agent with no tools; only a package conflict starts a repair agent. A temporary failure is retried; a reboot or unwell service goes to native upgrade and monitoring. Unclear causes, blocked repairs and failed retries become board questions. A merged fix triggers an immediate native retry. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
 | Stated needs and workarounds | Features state what they give you. Every harness gets the Kintsugi needs, coverage, repair and workarounds skills. Workarounds carry a review date and removal steps, `kin workarounds` lists them, and a build warns at update time when one is overdue or no longer needed. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
@@ -67,18 +72,19 @@ Inputs move on their own so both machines stay current.
 The NAS follows `main` by itself overnight, with no check on the switch itself.
 
 - **What goes in:** `main` after the nightly build, when the checkout is clean and pushed.
-- **What comes out:** a switched NAS, rebooting into the new boot when boot inputs changed. If the upgrade itself fails, a repair session opens (with no duplicate generic alert) and, once its fix merges, the native build and auto-upgrade retry immediately. Nothing rolls back; a service that degrades afterwards is ordinary failed-unit monitoring's job, and systemd-boot counts failed boots.
+- **What comes out:** a switched NAS, rebooting into the new boot when boot inputs changed. If the upgrade fails, it is diagnosed first and a repair session opens only for a package conflict; once a fix merges, the native build and auto-upgrade retry immediately. Nothing rolls back; a service that degrades afterwards is ordinary failed-unit monitoring's job, and systemd-boot counts failed boots.
 - **What it relies on:** the nightly build finishing first, and a clean, pushed checkout checked before the switch. The previous generation stays in the boot menu.
 - **What you can change:** the switch time, in the nightly-build file linked above.
 
 ## Repair sessions and escalation
 
-Failed input updates, nightly builds and NAS upgrades are repaired quietly by Pi on the NAS.
+Failed input updates are repaired quietly by Pi on the NAS; failed builds and upgrades earn a repair agent only when diagnosis finds a package conflict.
 
-- **What goes in:** failed input updates, reported to Kintsugi under the `nightly-inputs` need, with a message and where to look first. A failed nightly build or NAS upgrade is reported under the `nightly-build` need — one session if both failed, not two. A service degrading later is not reported here; ordinary failed-unit monitoring reports it instead (see [Health](health.md#who-hears-about-it)).
-- **What comes out:** a quiet board task, closed once fixed, with no ping at start or success. Once merged, a build or upgrade repair's verified revision triggers native rebuild and auto-upgrade immediately, even outside 04:00. If Pi needs a decision or cannot run, you get a board task instead. A cannot-run task's answer starts no agent. Summaries go to `repairs`, unpinged.
+- **What goes in:** failed input updates, reported under the `nightly-inputs` need with a message and where to look first. A failed build or NAS upgrade goes first to a diagnosing Pi agent with no tools, shown the failure evidence — one diagnosis if both failed. Only a package-conflict diagnosis starts a repair agent. Later service degradation is ordinary monitoring's job (see [Health](health.md#who-hears-about-it)).
+- **What comes out:** for failed inputs, a quiet board task, closed once fixed. A temporary failure is retried; reboot needs and unwell services go to native upgrade and monitoring. An unclear cause, a blocked repair or a failed retry becomes a board question, and no second repair starts while it is open. A merged package-conflict fix retries rebuild and auto-upgrade immediately.
 - **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
-- **What it relies on:** Kintsugi and Pi on the NAS, and the board. Pi is told to use the kintsugi-repair skill and verify recovery on the affected host. Pi is also told never to loosen a target or alert to clear a problem.
+- **What it relies on:** Kintsugi and Pi on the NAS, and the board. For builds and upgrades, the six protocol commands are defined in `nightly-repair.nix`. Until the locked protocol version matches the approved one, those reports go to the ordinary agent with the previous instructions, and the build warns. Pi is told never to loosen a target or alert to clear a problem.
+- **What you can change:** the approved protocol version, in `nightly-repair.nix`; approving the locked version admits that protocol for builds and upgrades.
 
 ## Secrets and new machines
 
