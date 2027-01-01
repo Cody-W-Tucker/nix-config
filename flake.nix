@@ -135,11 +135,12 @@
         kiwari.follows = "";
       };
     };
+    # nixperf: ignore[PERF078]
     kata = {
       url = "github:Cody-W-Tucker/kata";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        kiwari.follows = "";
+        kiwari.follows = "kiwari";
       };
     };
   };
