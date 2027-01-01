@@ -189,8 +189,12 @@ in
               systemctl reboot
               exit 0
             fi
-            [ "$current" != "$previous" ] ||
+            if [ "$current" = "$previous" ]; then
+              if [ "$mode" = boot ]; then
+                report "The NAS upgrade broke ($reason) and rolling back did not fix it"
+              fi
               report "The NAS version did not change overnight, but there is a problem ($reason)"
+            fi
 
             echo "Rolling back from $current to $previous: $reason"
             echo "$target" > "$rejected"
@@ -201,6 +205,7 @@ in
             systemd-run --collect --wait --quiet --service-type=exec --unit=${health}-rollback \
               "$(readlink -f "$profile")/bin/switch-to-configuration" switch ||
               echo "The rollback switch reported an error"
+            systemctl start navidrome.service || true
             previous_target=$(readlink -f "$profile")
             if [ "$(kernel_of "$previous_target")" != "$running_kernel" ] && [ "$(cat "$persist/rebooted-for" 2>/dev/null)" != "$previous_target" ]; then
               echo "Rebooting into the rolled-back kernel $(kernel_of "$previous_target") to verify the rollback"
