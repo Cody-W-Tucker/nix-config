@@ -1,9 +1,8 @@
 { den, ... }:
 let
-  loki = import ./_loki-endpoint.nix;
-  userExporter = import ./_user-exporter-endpoint.nix;
+  ports = import ./_ports.nix;
   nodePort = 9002;
-  userPort = userExporter.port;
+  userPort = ports.userExporter;
   diskPort = 9633;
   forwardJournal = host: port: lib: {
     services.fluent-bit = {
@@ -141,7 +140,7 @@ in
       provides.to-users.user.linger = true;
 
       forward-to-nas.nixos =
-        { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale loki.port lib;
+        { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale ports.loki lib;
 
       forward-local.nixos =
         { config, lib, ... }:
