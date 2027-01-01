@@ -28,7 +28,10 @@ in
           upstream-inputs-updated = updated "upstream" "weekly" 192;
         };
     };
-    includes = [ den.aspects.nightly-repair ];
+    includes = [
+      den.aspects.escalate
+      den.aspects.nightly-repair
+    ];
 
     nixos =
       { config, pkgs, ... }:
@@ -134,8 +137,18 @@ in
             kata remove "$branch" "$head"
           '';
         };
+        updateFailed = pkgs.writeShellApplication {
+          name = "nightly-inputs-failed";
+          runtimeInputs = [
+            pkgs.git
+            config.services.kintsugi.package
+          ];
+          text = builtins.readFile ./nightly-inputs-failed.sh;
+        };
       in
       {
+        codyos.escalate.handledUnits = [ "nightly-inputs@.*" ];
+
         systemd = {
           tmpfiles.rules = [
             "d ${lastSuccess} 0755 ${user.name} users - -"
@@ -151,7 +164,7 @@ in
               restartIfChanged = false;
               unitConfig = {
                 X-StopOnRemoval = false;
-                OnFailure = "nightly-repair@%i.service";
+                OnFailure = "nightly-inputs-failed@%i.service";
               };
               path = [
                 "/etc/profiles/per-user/${user.name}"
@@ -165,6 +178,22 @@ in
                 UMask = "0077";
                 Nice = 19;
                 IOSchedulingClass = "idle";
+              };
+            };
+
+            "nightly-inputs-failed@" = {
+              description = "Open a repair session for a failed flake input update (%i)";
+              restartIfChanged = false;
+              unitConfig.X-StopOnRemoval = false;
+              path = [
+                "/etc/profiles/per-user/${user.name}"
+                "/run/current-system/sw"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                User = user.name;
+                ExecStart = "${updateFailed}/bin/nightly-inputs-failed %i";
+                TimeoutStartSec = "15min";
               };
             };
 

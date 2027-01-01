@@ -32,6 +32,16 @@
                   '';
                 }
               );
+              diagnose = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "diagnosis-agent";
+                  text = ''
+                    message=$(cat)
+                    exec pi -p --no-session --no-tools --no-mcp --no-extensions --no-skills \
+                      --no-prompt-templates --no-context-files -- "$message" </dev/null
+                  '';
+                }
+              );
               directory = "/etc/nixos";
             };
             notify.command = "/etc/profiles/per-user/${user.name}/bin/board";
