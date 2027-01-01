@@ -48,7 +48,7 @@ flowchart LR
 | Repair sessions | Failed input updates and broken NAS switches go to Kintsugi under the `upgrade-health` or `nightly-inputs` need. It sends a Pi session on the NAS, which works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
-| Stated needs and workarounds | Features state what they give you; workarounds carry a review date and removal steps, `kin workarounds` lists them, and a build warns at update time when one is overdue or no longer needed. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
+| Stated needs and workarounds | Features state what they give you. Every harness gets the Kintsugi needs, coverage, repair and workarounds skills. Workarounds carry a review date and removal steps, `kin workarounds` lists them, and a build warns at update time when one is overdue or no longer needed. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
 
 ## Nightly input updates
 
@@ -75,7 +75,7 @@ Unattended nightly failures are repaired quietly by Pi on the NAS.
 - **What goes in:** failed input updates and broken NAS switches, reported to Kintsugi under the need they threaten, with a message and where to look first.
 - **What comes out:** a quiet board task the agent closes once fixed, with no ping at the start or on success. If Pi needs a decision or cannot run, you get a board task instead; a cannot-run task's answer starts no agent. Every run's summary also goes to `repairs`, unpinged; see [Health](health.md#who-hears-about-it).
 - **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
-- **What it relies on:** Kintsugi and Pi on the NAS, and the board. Pi is told never to loosen a target or alert to clear a problem.
+- **What it relies on:** Kintsugi and Pi on the NAS, and the board. Pi is told to use the kintsugi-repair skill and verify recovery on the affected host. Pi is also told never to loosen a target or alert to clear a problem.
 
 ## Secrets and new machines
 
