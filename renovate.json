@@ -61,7 +61,7 @@
         "digest",
         "pinDigest"
       ],
-      "groupName": "container images"
+      "groupName": "container images and npm packages"
     },
     {
       "description": "Langfuse's databases move when Langfuse's own setup does; only rebuilds of the current release are proposed",
