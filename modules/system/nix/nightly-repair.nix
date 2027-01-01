@@ -35,7 +35,7 @@
             NOT_SWITCHED_MEANING = "Nothing on the NAS changed.";
             UNCHANGED_MEANING = "Nothing was switched or rolled back.";
             UNCLEAR_MEANING = "It is not clear yet whether anything switched.";
-            UPGRADE_INSTRUCTIONS = "Start with: journalctl -u nixos-upgrade-health -u nixos-upgrade --since -12h";
+            UPGRADE_INSTRUCTIONS = "Start with: journalctl -u nixos-upgrade-health -u nixos-upgrade-health-boot -u nixos-upgrade --since -12h";
 
             OWN_UPDATE_FAILED = updateFailed "your own projects";
             UPSTREAM_UPDATE_FAILED = updateFailed "upstream packages";
@@ -50,7 +50,7 @@
       {
         codyos.escalate.handledUnits = [
           "nightly-inputs@.*"
-          "nixos-upgrade(-health)?[.]service"
+          "nixos-upgrade(-health(-boot)?)?[.]service"
         ];
 
         systemd.services."nightly-repair@" = {
