@@ -30,7 +30,7 @@ flowchart LR
 | Every change traces to intent | Past sessions searchable through [deja](harnesses.md#past-sessions) hold the decisions and reasons behind every commit. |
 | No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days, unless you delete them all with `gcCleanup`. Backups run nightly. |
 | Observable | This manual maps how the parts connect; [Health](health.md) watches whether they run. |
-| You set the direction | Changes that pass their checks reach the NAS overnight; if the upgrade itself fails, an agent repair retries it immediately once fixed. A service degrading later is ordinary monitoring's job, and nothing rolls back automatically. New features and open questions come to you; beast changes only when you run `update`. |
+| You set the direction | Changes that pass their checks reach the NAS overnight; if the upgrade fails on a package conflict, an agent repair retries it immediately once fixed. A service degrading later is ordinary monitoring's job, and nothing rolls back automatically. New features and open questions come to you; beast changes only when you run `update`. |
 | Gaps are visible | A missing connection is drawn in red on the map where you would expect it, with a way to close it. |
 
 ## Finding your way in

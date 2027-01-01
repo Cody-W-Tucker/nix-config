@@ -4,103 +4,27 @@
     meta.need = {
       experience = "An agent fixes overnight build conflicts and the NAS retries the repaired update without waiting for another night.";
       partOf = "nightly-build";
+      servedBy = [ "services.kintsugi" ];
     };
     includes = [ den.aspects.escalate ];
 
-    nixos =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      let
-        inherit (config.codyos.site) user;
-        request = "/run/nightly-repair-revision";
-        updateFailed =
-          inputs:
-          "The overnight flake update failed. Updates to ${inputs} were not merged, so both hosts stay on the versions they had.";
-        nightlyRepair = pkgs.writeShellApplication {
-          name = "nightly-repair";
-          runtimeInputs = [
-            pkgs.coreutils
-            pkgs.systemd
-            config.services.kintsugi.package
-          ];
-          excludeShellChecks = [
-            "SC2089"
-            "SC2090"
-          ];
-          runtimeEnv = {
-            RETRY_INSTRUCTIONS = lib.trim ''
-              For a package conflict, fix the build through Kata and verify both hosts in the pipeline.
-              Only after the repair merges, confirm its full merge SHA is the current upstream main.
-              Request the immediate native retry with: echo FULL_MERGE_SHA > ${request}
-              Check nightly-build and nixos-upgrade logs for the result. Never activate directly.
-              Leave unrelated service degradation to service monitoring.
-            '';
-            OWN_UPDATE_FAILED = updateFailed "your own projects";
-            UPSTREAM_UPDATE_FAILED = updateFailed "upstream packages";
-            UPDATE_INSTRUCTIONS = lib.trim ''
-              Start with: journalctl -u nightly-inputs@UPDATE_SCOPE --since -12h
-              The next update waits until no update/flake-inputs-UPDATE_SCOPE-* branch is left.
-            '';
-          };
-          text = builtins.readFile ./nightly-repair.sh;
-        };
-      in
-      {
-        codyos.escalate.handledUnits = [
-          "nightly-inputs@.*"
-          "nightly-build[.]service"
-          "nixos-upgrade[.]service"
-        ];
+    nixos = {
+      codyos.escalate.handledUnits = [
+        "nightly-build[.]service"
+        "nixos-upgrade[.]service"
+        "kintsugi-package-conflict-retry[.]service"
+      ];
 
-        systemd = {
-          tmpfiles.rules = [ "f ${request} 0600 ${user.name} users - -" ];
-          paths.nightly-retry = {
-            wantedBy = [ "multi-user.target" ];
-            pathConfig.PathChanged = request;
-          };
-          services = {
-            nightly-retry = {
-              description = "Retry a repaired overnight build from upstream main";
-              path = [
-                config.nix.package
-                pkgs.jq
-                pkgs.systemd
-              ];
-              serviceConfig.Type = "oneshot";
-              serviceConfig.TimeoutStartSec = "3h";
-              script = ''
-                systemctl is-failed --quiet nightly-build.service nixos-upgrade.service nightly-inputs@own.service nightly-inputs@upstream.service || exit 0
-                revision=$(head -c 42 ${request})
-                [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-                main=$(nix flake metadata --json --refresh github:Cody-W-Tucker/nix-config | jq -er '.locked.rev')
-                [ "$revision" = "$main" ]
-                [ "$revision" != "$(cat /run/nightly-retry-last 2>/dev/null || true)" ] || exit 0
-                echo "$revision" > /run/nightly-retry-last
-                systemctl start nightly-build.service
-                systemctl start --no-block nixos-upgrade.service
-              '';
-            };
-            "nightly-repair@" = {
-              description = "Open a repair session for a failed nightly update (%i)";
-              restartIfChanged = false;
-              unitConfig.X-StopOnRemoval = false;
-              path = [
-                "/etc/profiles/per-user/${user.name}"
-                "/run/current-system/sw"
-              ];
-              serviceConfig = {
-                Type = "oneshot";
-                User = user.name;
-                ExecStart = "${nightlyRepair}/bin/nightly-repair %i";
-                TimeoutStartSec = "15min";
-              };
-            };
-          };
-        };
+      services.kintsugi.protocols.package-conflict = {
+        approved = "d0926e9105cf";
+        need = "nightly-build";
+        units = [
+          "nightly-build"
+          "nixos-upgrade"
+        ];
+        repository = "/etc/nixos";
+        instructions = "Fix the build through Kata and verify both hosts in the pipeline.";
       };
+    };
   };
 }
