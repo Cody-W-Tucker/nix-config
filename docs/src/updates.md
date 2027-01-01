@@ -32,8 +32,8 @@ flowchart LR
     upgrade -->|"starts"| health
     health -->|"rolls back broken services on"| nas
     upgrade -->|"when boot inputs changed, stages the boot and reboots"| nas
-    health -->|"after that reboot, judges the booted system on"| nas
-    health -->|"broken or rolled back opens"| repair
+    health -->|"after that reboot, before boot-complete, judges the booted system on"| nas
+    health -->|"broken upgrade or healthy rollback starts"| repair
     inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
     inputs -->|"no finished run in 30 hours or eight days,<br/>alerts you only"| board
     repair -->|"opens a quiet board task for failures<br/>and closes it once fixed"| board
@@ -46,7 +46,7 @@ flowchart LR
 | Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/system/nix/nix.nix), [update package](../../packages/update/package.nix) |
 | Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. If a scope finishes nothing for over 30 hours (own) or eight days (upstream), you get an alert and no repair session starts. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
 | Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
-| NAS auto-upgrade | Switches to `main` at 04:00; NixOS itself reboots when boot inputs changed. Health judges the live switch, or the booted system after that reboot, and a broken one rolls back to the previous generation. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
+| NAS auto-upgrade | Switches to `main` at 04:00; NixOS itself reboots when boot inputs changed. Health judges the live switch, or a pending booted system before `boot-complete.target`, and rolls a broken one back. A healthy rollback passes and separately starts repair. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
 | Repair sessions | Failed input updates and broken NAS switches go to Kintsugi under the `upgrade-health` or `nightly-inputs` need. It sends a Pi session on the NAS, which works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
@@ -66,8 +66,8 @@ Inputs move on their own so both machines stay current.
 A broken switch returns the NAS to the previous generation.
 
 - **What goes in:** `main` after the nightly build, when the checkout is clean and pushed.
-- **What comes out:** a switched NAS, or a rollback when services fail or activation did not happen; the rolled-back build stays held until `main` changes.
-- **What it relies on:** a pre-switch sample of failed services. Native auto-upgrade stages boot and reboots when boot inputs differ. Health records pending, blocks another upgrade until boot judges it, and on a confirmed cancellation restores the previous boot default for a next-night retry. A failed boot check stages the previous generation and reboots to verify.
+- **What comes out:** a switched NAS, or a rollback when services fail or activation did not happen; the rolled-back build stays held until `main` changes. If a staged reboot is cancelled, the previous boot default is restored for a next-night retry, and pending blocks another upgrade meanwhile. A failed boot check stages the previous generation and reboots to verify it.
+- **What it relies on:** a pre-switch sample of failed services, persisted across a reboot. Native auto-upgrade switches live or stages the next boot; health records a staged profile differing from the running system as pending. The boot check runs before `boot-complete.target` while pending exists, and ordinary boots skip it. A healthy rollback passes and separately starts repair; unknown boots pause without clearing pending.
 - **What you can change:** nothing at switch time; manual `update --nas` skips this check.
 
 ## Repair sessions and escalation

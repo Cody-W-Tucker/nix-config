@@ -18,7 +18,6 @@ in
         common = ''
           state=/run/${health}
           persist=/var/lib/${health}
-          rejected=$persist/rejected
           profile=/nix/var/nix/profiles/system
           # Units a timer starts fail on their own schedule, so they say nothing about the switch.
           unhealthy() {
@@ -59,19 +58,16 @@ in
           name = "${health}-snapshot";
           inherit runtimeInputs;
           text = common + ''
-            mkdir -p "$state" "$(dirname "$rejected")"
+            mkdir -p "$state" "$persist"
             clear_persist_state
-            rm -f "$state/units" "$state/units-first" "$state/units-second"
+            rm -f "$state/generation"
             unhealthy > "$state/units-first" || true
             sleep 1m
             unhealthy > "$state/units-second" || true
             # Keep units seen in either sample, so one that fails on and off is not mistaken for new breakage.
-            sort -u "$state/units-first" "$state/units-second" > "$state/units"
-            # Persist across a reboot into the new kernel, which the check below may need.
-            mkdir -p "$persist"
-            cp "$state/units" "$persist/units.tmp" && mv "$persist/units.tmp" "$persist/units"
-            previous=$(readlink "$profile")
-            printf '%s\n' "$previous" > "$persist/previous"
+            sort -u "$state/units-first" "$state/units-second" > "$persist/units.tmp"
+            mv "$persist/units.tmp" "$persist/units"
+            readlink "$profile" > "$persist/previous"
             cp "$persist/previous" "$state/generation"
           '';
         };
@@ -101,6 +97,7 @@ in
           name = health;
           inherit runtimeInputs;
           text = common + ''
+            rejected=$persist/rejected
             mkdir -p "$state" "$persist"
             mode=''${1:-}
             booted=$(readlink -f /run/booted-system)
@@ -113,18 +110,37 @@ in
               echo "$1" | tee "$state/summary"
               exit 1
             }
-            needs_reboot() {
-              local item
-              for item in kernel initrd kernel-modules; do
-                [ "$(readlink -f "$1/$item" 2>/dev/null)" != "$(readlink -f "$2/$item" 2>/dev/null)" ] && return 0
-              done
-              return 1
+            # Native autoUpgrade either switches live or stages the next boot.
+            if [ "$mode" = staged ]; then
+              target=$(readlink -f "$profile")
+              if [ "$target" != "$(readlink -f /run/current-system)" ]; then
+                echo "$target" > "$persist/pending"
+              fi
+              exit 0
+            fi
+            recovered() {
+              echo "$1" | tee "$state/summary"
+              clear_persist_state
+              systemctl --no-block start nightly-repair@switch.service
+              exit 0
             }
             resolve_previous() {
               readlink -f "$(dirname "$profile")/$previous"
             }
+            restore_profile() {
+              local generation=''${previous#system-}
+              nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
+                report_keep "The NAS upgrade broke ($1) and $previous could not be restored"
+              if [ "$2" = boot ]; then
+                "$(resolve_previous)/bin/switch-to-configuration" boot ||
+                  report_keep "The NAS upgrade broke ($1) and $previous could not be staged"
+              fi
+            }
             another_switch() {
               [ "$(readlink "$profile")" = "$1" ] && return 0
+              if [ -e "$persist/pending" ]; then
+                report_keep "Another switch interrupted boot verification"
+              fi
               clear_persist_state
               echo "Another switch happened during the check; leaving it alone"
               exit 0
@@ -133,63 +149,55 @@ in
               [ -f "$persist/pending" ] || exit 0
               target=$(cat "$persist/pending")
               { [ -s "$persist/previous" ] && [ -e "$persist/units" ]; } ||
-                report "The persisted pre-upgrade state is missing, so the rebooted upgrade cannot be judged"
+                report_keep "The persisted pre-upgrade state is missing, so the rebooted upgrade cannot be judged"
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               if [ "$booted" != "$target" ]; then
                 if [ "$booted" = "$(resolve_previous)" ]; then
-                  generation=''${previous#system-}
-                  nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
-                    report_keep "The bootloader did not start $target and $previous could not be restored"
-                  previous_target=$(readlink -f "$profile")
-                  "$previous_target/bin/switch-to-configuration" boot ||
-                    report_keep "The bootloader did not start $target and $previous could not be staged"
-                  if [ "$target" != "$previous_target" ]; then
-                    echo "$target" > "$rejected"
-                  fi
-                  report "The bootloader did not start $target; $previous_target is the boot default again"
+                  restore_profile "bootloader did not start $target" boot
+                  echo "$target" > "$rejected"
+                  target=$booted
+                  echo "$target" > "$persist/pending"
+                  current=$(readlink "$profile")
+                  touch "$persist/rollback"
+                else
+                  report_keep "Rebooted after the upgrade but the bootloader did not start $target"
                 fi
-                report_keep "Rebooted after the upgrade but the bootloader did not start $target"
               fi
             else
               if [ ! -e "$state/generation" ]; then
-                built=$(readlink -f /nix/var/nix/gcroots/nightly-build/nas || true)
-                if [ -e "$persist/pending" ] || { [ -n "$built" ] && [ "$built" = "$(cat "$rejected" 2>/dev/null)" ]; }; then
-                  exit 0
-                fi
-                if ! ${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed >/dev/null 2>&1; then
-                  exit 0
-                fi
+                [ -e "$persist/pending" ] && exit 0
+                [ "$(systemctl show --property=Result --value nixos-upgrade.service)" = exec-condition ] && exit 0
                 report "The NAS upgrade failed before switching: missing snapshot"
               fi
               previous=$(cat "$state/generation")
               current=$(readlink "$profile")
               target=$(readlink -f "$profile")
-              if needs_reboot "$target" "$booted"; then
+              if [ "$target" != "$(readlink -f /run/current-system)" ]; then
                 echo "$target" > "$persist/pending"
               fi
             fi
             rm -f "$state/generation" "$state/summary"
-            if [ "$mode" = boot ]; then
-              cp "$persist/units" "$state/units"
-            elif [ ! -e "$state/units" ]; then
+            if [ ! -e "$persist/units" ]; then
               report_keep "The pre-upgrade service state is missing, so the upgrade cannot be judged"
             fi
 
-            if [ "$mode" != boot ] && needs_reboot "$target" "$booted"; then
-              waited=0
-              while [ -e /run/systemd/shutdown/scheduled ] && [ "$waited" -lt 120 ]; do
-                sleep 5s
-                waited=$((waited + 5))
-              done
+            sleep 2m
+            if [ "$mode" != boot ] && [ -f "$persist/pending" ]; then
               [ ! -e /run/systemd/shutdown/scheduled ] || exit 0
+              another_switch "$current"
+              [ "$(cat "$persist/pending")" = "$target" ] || report_keep "The staged generation changed"
+              [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ] || report_keep "Unexpected running system after staging"
+              restore_profile "cancelled reboot into $target" boot
+              rm -f "$persist/pending"
+              echo "The reboot into $target did not happen; the next upgrade will try again"
+              exit 0
             fi
 
-            sleep 2m
             unhealthy > "$state/first"
             sleep 1m
             unhealthy > "$state/second"
-            broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$state/units" | paste -sd ' ')
+            broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$persist/units" | paste -sd ' ')
 
             another_switch "$current"
             reason=""
@@ -199,28 +207,15 @@ in
               reason="the new version did not activate"
             fi
 
-            # A live switch since boot can make the last good system newer than the booted one.
-            if [ "$mode" != boot ] && [ -z "$broken" ] && needs_reboot "$target" "$booted" &&
-              { [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ] || [ "$booted" = "$(resolve_previous)" ]; }; then
-              generation=''${previous#system-}
-              nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
-                report_keep "The reboot into $target did not happen and $previous could not be restored"
-              "$(readlink -f "$profile")/bin/switch-to-configuration" boot ||
-                report_keep "The reboot into $target did not happen and $previous could not be staged as the boot default"
-              rm -f "$persist/pending"
-              echo "The reboot into $target did not happen; the next upgrade will try again"
-              exit 0
-            fi
-
             if [ -z "$reason" ]; then
               if [ "$mode" = boot ] && [ "$target" = "$(resolve_previous)" ] && [ -f "$persist/rollback" ]; then
-                report "The NAS upgrade was rolled back"
+                recovered "The NAS upgrade was rolled back"
               fi
               # A switch also exits with an error when a unit was already failing before it.
               # Activation always rewrites the current-system link, so its age shows whether a switch ran.
               if [ "$mode" != boot ] &&
                 [ "$(systemctl show --property=Result --value nixos-upgrade.service)" != success ] &&
-                [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$state/units")" ]; then
+                [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$persist/units")" ]; then
                 report "The NAS upgrade failed before switching, so the NAS stays on its current version"
               fi
               clear_persist_state
@@ -230,7 +225,7 @@ in
 
             if [ "$mode" = boot ]; then
               if [ "$target" = "$(resolve_previous)" ]; then
-                report "The NAS upgrade broke ($reason) and rolling back did not fix it"
+                report_keep "The NAS upgrade broke ($reason) and rolling back did not fix it"
               fi
             elif [ "$current" = "$previous" ]; then
               report "The NAS version did not change overnight, but there is a problem ($reason)"
@@ -238,13 +233,9 @@ in
 
             echo "Rolling back from $current to $previous: $reason"
             echo "$target" > "$rejected"
-            generation=''${previous#system-}
-            nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
-              report_keep "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
+            restore_profile "$reason" "$mode"
             if [ "$mode" = boot ]; then
-              previous_target=$(readlink -f "$profile")
-              "$previous_target/bin/switch-to-configuration" boot ||
-                report_keep "The NAS upgrade broke ($reason) and the previous generation could not be staged"
+              previous_target=$(resolve_previous)
               touch "$persist/rollback"
               echo "$previous_target" > "$persist/pending"
               systemctl reboot
@@ -258,7 +249,7 @@ in
             unhealthy > "$state/rollback-first" || true
             sleep 1m
             unhealthy > "$state/rollback-second" || true
-            left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
+            left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$persist/units" | paste -sd ' ')
             another_switch "$previous"
             clear_persist_state
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
@@ -281,6 +272,7 @@ in
                 "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed"
               ];
               ExecStartPre = [ "${snapshot}/bin/${health}-snapshot" ];
+              ExecStartPost = [ "${check}/bin/${health} staged" ];
             };
           };
 
@@ -302,6 +294,8 @@ in
             description = "Re-check services after rebooting into an unattended upgrade";
             restartIfChanged = false;
             wantedBy = [ "multi-user.target" ];
+            requiredBy = [ "boot-complete.target" ];
+            before = [ "boot-complete.target" ];
             unitConfig = {
               ConditionPathExists = "/var/lib/${health}/pending";
               X-StopOnRemoval = false;
