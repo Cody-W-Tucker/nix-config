@@ -92,6 +92,24 @@ in
               rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
               exit 1
             }
+            restore_navidrome() {
+              if [ -f "$navidrome_backup" ]; then
+                systemctl stop navidrome.service || true
+                cp "$navidrome_backup" "$navidrome_db"
+                chown navidrome:media "$navidrome_db" || true
+                chmod 600 "$navidrome_db" || true
+                rm -f /var/lib/navidrome/navidrome.db-wal /var/lib/navidrome/navidrome.db-shm
+              fi
+            }
+            another_switch() {
+              [ "$(readlink "$profile")" = "$1" ] && return 0
+              if [ "$(cat "$persist/rebooted-for" 2>/dev/null)" = "$target" ]; then
+                [ "$(readlink "$profile")" = "$previous" ] && restore_navidrome
+                rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+              fi
+              echo "Another switch happened during the check; leaving it alone"
+              exit 0
+            }
             if [ "$mode" = boot ]; then
               [ -f "$persist/pending" ] || exit 0
               target=$(cat "$persist/pending")
@@ -123,13 +141,7 @@ in
             unhealthy > "$state/second"
             broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$state/units" | paste -sd ' ')
 
-            if [ "$(readlink "$profile")" != "$current" ]; then
-              if [ "$(cat "$persist/rebooted-for" 2>/dev/null)" = "$target" ]; then
-                rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
-              fi
-              echo "Another switch happened during the check; leaving it alone"
-              exit 0
-            fi
+            another_switch "$current"
             reason=""
             if [ -n "$broken" ]; then
               reason="newly failing: $broken"
@@ -170,13 +182,7 @@ in
             echo "Rolling back from $current to $previous: $reason"
             echo "$target" > "$rejected"
             rm -f "$persist/pending"
-            if [ -f "$navidrome_backup" ]; then
-              systemctl stop navidrome.service || true
-              cp "$navidrome_backup" "$navidrome_db"
-              chown navidrome:media "$navidrome_db" || true
-              chmod 600 "$navidrome_db" || true
-              rm -f /var/lib/navidrome/navidrome.db-wal /var/lib/navidrome/navidrome.db-shm
-            fi
+            restore_navidrome
             generation=''${previous#system-}
             nix-env --profile "$profile" --switch-generation "''${generation%-link}"
             systemd-run --collect --wait --quiet --service-type=exec --unit=${health}-rollback \
@@ -196,6 +202,7 @@ in
             sleep 1m
             unhealthy > "$state/rollback-second" || true
             left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
+            another_switch "$previous"
             rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
