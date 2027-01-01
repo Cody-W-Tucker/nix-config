@@ -14,6 +14,7 @@ flake_update_failed() {
   fi
 }
 
+protocol=()
 case "$1" in
   own | upstream)
     scope=$1
@@ -26,7 +27,9 @@ case "$1" in
     need=nightly-build
     message="The overnight $1 failed. Check whether a package conflict blocked the build."
     instructions="Start with: journalctl -u nightly-build -u nixos-upgrade --since -12h"
+    protocol=(--protocol package-conflict)
+    RETRY_INSTRUCTIONS=${BUILD_INSTRUCTIONS:-$RETRY_INSTRUCTIONS}
     ;;
   *) exit 1 ;;
 esac
-escalate "$need" "$message" "$instructions"$'\n'"$RETRY_INSTRUCTIONS"
+escalate "${protocol[@]}" "$need" "$message" "$instructions"$'\n'"$RETRY_INSTRUCTIONS"

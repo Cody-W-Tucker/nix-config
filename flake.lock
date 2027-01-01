@@ -662,11 +662,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798763950,
-        "narHash": "sha256-jzB3xzr+v3py5lSrD3zD4TAKFzZKJVVml7oZCLTpi8E=",
+        "lastModified": 1798819775,
+        "narHash": "sha256-NWe/ycWW+MeCE8Ws9wM0CdJ8dwQFjWyisPJVkyqDtfE=",
         "owner": "Cody-W-Tucker",
         "repo": "kintsugi",
-        "rev": "92487841e7b36c87e9c96c09a4397b653b0df91e",
+        "rev": "a1e93307eb8fb78f77fc54530c68d89c3e0c6a02",
         "type": "github"
       },
       "original": {
