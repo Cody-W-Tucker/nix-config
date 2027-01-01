@@ -1,3 +1,4 @@
+connected=$(api "config/folders/Share" | jq -r --arg connected "$connected" '.devices[].deviceID | select(. as $id | $connected | split("\n") | index($id))')
 if [ -n "$connected" ]; then
   echo 1
 else
