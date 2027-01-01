@@ -4,7 +4,7 @@
 
 - `runtime.nix` owns agent packages, rtk and agent-only env loading. `kiwari.nix` wires dev shells, turn checks, the language server and Kiwari tools. It also passes `inputs.prompts.lib.harness.interactive` to Pi sessions that No Mistakes did not start.
 - `opencode.nix` owns shared settings, NAS `opencode.web`, Beast `opencode.remote` and `opencode.desktop`, and `opencode.browse` on both hosts with the NAS relay in `opencode.browse.server`.
-- NAS clients join `harness.includes` from their owning service file (or `langfuse-client.nix`). Reserve `mcp.nix` for external servers with no single owner. `skills.nix` links coding skills to Claude Code and `~/.agents/skills`.
+- An integration lives with the project it integrates, even when `harness` consumes it: NAS clients join `harness.includes` from their owning service folder. Reserve `mcp.nix` for external servers with no single owner. `skills.nix` links coding skills to Claude Code and `~/.agents/skills`.
 
 - Manage agents, skills, tools and configuration here. Do not edit `~/.config/opencode` or `~/.claude` directly.
 - A tool brings its own skill, MCP entry, plugin and secrets in its own file. Set Home Manager options (`programs.opencode.*`, `programs.claude-code.*`, `programs.mcp.servers`) directly; the only harness options are `codyos.harness.skills` (one skill, two harness locations) and `codyos.harness.agentEnvFiles` (secret env for the agents). Claude Code plugins go straight into `programs.claude-code.plugins.<name>`.
