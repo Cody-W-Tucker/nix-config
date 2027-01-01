@@ -4,6 +4,7 @@
     meta.need = {
       experience = "An agent fixes overnight build conflicts and the NAS retries the repaired update without waiting for another night.";
       partOf = "nightly-build";
+      servedBy = [ "services.kintsugi" ];
     };
     includes = [ den.aspects.escalate ];
 
