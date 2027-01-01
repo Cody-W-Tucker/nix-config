@@ -103,8 +103,10 @@ in
             }
             another_switch() {
               [ "$(readlink "$profile")" = "$1" ] && return 0
+              if [ "$(readlink "$profile")" = "$previous" ] && [ "$(cat "$persist/previous" 2>/dev/null)" = "$previous" ]; then
+                restore_navidrome
+              fi
               if [ "$(cat "$persist/rebooted-for" 2>/dev/null)" = "$target" ]; then
-                [ "$(readlink "$profile")" = "$previous" ] && restore_navidrome
                 rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
               fi
               echo "Another switch happened during the check; leaving it alone"
@@ -117,8 +119,10 @@ in
                 report "The persisted pre-upgrade state is missing, so the rebooted upgrade cannot be judged"
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
-              [ "$(readlink -f "$profile")" = "$target" ] ||
+              [ "$(readlink -f "$profile")" = "$target" ] || {
+                [ "$(readlink "$profile")" = "$previous" ] && restore_navidrome
                 report "Rebooted after the upgrade but the bootloader did not start $target"
+              }
             else
               if [ ! -e "$state/generation" ]; then
                 echo "No upgrade ran"
