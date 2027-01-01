@@ -145,7 +145,10 @@
         };
       };
 
-      opensnitch.nixos.systemd.services.opensnitchd.serviceConfig.MemoryMax = "2G";
+      opensnitch.nixos.systemd.services.opensnitchd.serviceConfig = {
+        MemoryMax = "2G";
+        Restart = "on-failure";
+      };
 
       server.nixos.services.loki.configuration.limits_config.retention_stream = [
         {
