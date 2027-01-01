@@ -24,7 +24,12 @@ in
           navidrome_backup=$persist/navidrome.db
 
           kernel_of() {
-            ls "$1/kernel-modules/lib/modules" 2>/dev/null | head -n 1
+            local module
+            for module in "$1"/kernel-modules/lib/modules/*; do
+              [ -e "$module" ] || continue
+              basename "$module"
+              break
+            done
           }
 
           # Units a timer starts fail on their own schedule, so they say nothing about the switch.
