@@ -56,46 +56,49 @@
           "nixos-upgrade[.]service"
         ];
 
-        systemd.tmpfiles.rules = [ "f ${request} 0600 ${user.name} users - -" ];
-        systemd.paths.nightly-retry = {
-          wantedBy = [ "multi-user.target" ];
-          pathConfig.PathChanged = request;
-        };
-        systemd.services.nightly-retry = {
-          description = "Retry a repaired overnight build from upstream main";
-          path = [
-            config.nix.package
-            pkgs.jq
-            pkgs.systemd
-          ];
-          serviceConfig.Type = "oneshot";
-          serviceConfig.TimeoutStartSec = "3h";
-          script = ''
-            systemctl is-failed --quiet nightly-build.service nixos-upgrade.service nightly-inputs@own.service nightly-inputs@upstream.service || exit 0
-            revision=$(head -c 42 ${request})
-            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-            main=$(nix flake metadata --json --refresh github:Cody-W-Tucker/nix-config | jq -er '.locked.rev')
-            [ "$revision" = "$main" ]
-            [ "$revision" != "$(cat /run/nightly-retry-last 2>/dev/null || true)" ] || exit 0
-            echo "$revision" > /run/nightly-retry-last
-            systemctl start nightly-build.service
-            systemctl start --no-block nixos-upgrade.service
-          '';
-        };
-
-        systemd.services."nightly-repair@" = {
-          description = "Open a repair session for a failed nightly update (%i)";
-          restartIfChanged = false;
-          unitConfig.X-StopOnRemoval = false;
-          path = [
-            "/etc/profiles/per-user/${user.name}"
-            "/run/current-system/sw"
-          ];
-          serviceConfig = {
-            Type = "oneshot";
-            User = user.name;
-            ExecStart = "${nightlyRepair}/bin/nightly-repair %i";
-            TimeoutStartSec = "15min";
+        systemd = {
+          tmpfiles.rules = [ "f ${request} 0600 ${user.name} users - -" ];
+          paths.nightly-retry = {
+            wantedBy = [ "multi-user.target" ];
+            pathConfig.PathChanged = request;
+          };
+          services = {
+            nightly-retry = {
+              description = "Retry a repaired overnight build from upstream main";
+              path = [
+                config.nix.package
+                pkgs.jq
+                pkgs.systemd
+              ];
+              serviceConfig.Type = "oneshot";
+              serviceConfig.TimeoutStartSec = "3h";
+              script = ''
+                systemctl is-failed --quiet nightly-build.service nixos-upgrade.service nightly-inputs@own.service nightly-inputs@upstream.service || exit 0
+                revision=$(head -c 42 ${request})
+                [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+                main=$(nix flake metadata --json --refresh github:Cody-W-Tucker/nix-config | jq -er '.locked.rev')
+                [ "$revision" = "$main" ]
+                [ "$revision" != "$(cat /run/nightly-retry-last 2>/dev/null || true)" ] || exit 0
+                echo "$revision" > /run/nightly-retry-last
+                systemctl start nightly-build.service
+                systemctl start --no-block nixos-upgrade.service
+              '';
+            };
+            "nightly-repair@" = {
+              description = "Open a repair session for a failed nightly update (%i)";
+              restartIfChanged = false;
+              unitConfig.X-StopOnRemoval = false;
+              path = [
+                "/etc/profiles/per-user/${user.name}"
+                "/run/current-system/sw"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                User = user.name;
+                ExecStart = "${nightlyRepair}/bin/nightly-repair %i";
+                TimeoutStartSec = "15min";
+              };
+            };
           };
         };
       };
