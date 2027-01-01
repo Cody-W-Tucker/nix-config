@@ -121,10 +121,7 @@ in
               return 1
             }
             resolve_previous() {
-              case "$previous" in
-                /*) readlink -f "$previous" ;;
-                *) readlink -f "$(dirname "$profile")/$previous" ;;
-              esac
+              readlink -f "$(dirname "$profile")/$previous"
             }
             another_switch() {
               [ "$(readlink "$profile")" = "$1" ] && return 0
