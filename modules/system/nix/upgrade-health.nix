@@ -137,14 +137,16 @@ in
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               if [ "$booted" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
-                if [ "$booted" = "$(resolve_previous)" ]; then
+                if [ "$booted" = "$(resolve_previous)" ] || [ "$(readlink -f "$profile")" = "$(resolve_previous)" ]; then
                   generation=''${previous#system-}
                   nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
                     report_keep "The bootloader did not start $target and $previous could not be restored"
                   previous_target=$(readlink -f "$profile")
                   "$previous_target/bin/switch-to-configuration" boot ||
                     report_keep "The bootloader did not start $target and $previous could not be staged"
-                  echo "$target" > "$rejected"
+                  if [ "$target" != "$previous_target" ]; then
+                    echo "$target" > "$rejected"
+                  fi
                   report "The bootloader did not start $target; $previous_target is the boot default again"
                 fi
                 report_keep "Rebooted after the upgrade but the bootloader did not start $target"
