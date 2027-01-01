@@ -91,10 +91,12 @@
           services = {
             nixos-upgrade = {
               after = [ "nightly-build.service" ];
+              unitConfig.OnFailure = "nightly-repair@upgrade.service";
               serviceConfig.ExecCondition = [ "${checkoutIsPushed}/bin/nixos-upgrade-checkout-is-pushed" ];
             };
 
             nightly-build = {
+              unitConfig.OnFailure = "nightly-repair@build.service";
               description = "Build all hosts from main for the binary cache";
               after = [ "network-online.target" ];
               wants = [ "network-online.target" ];

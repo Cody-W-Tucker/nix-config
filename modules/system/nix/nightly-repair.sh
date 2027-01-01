@@ -15,8 +15,18 @@ flake_update_failed() {
 }
 
 case "$1" in
-  own | upstream) scope=$1 ;;
+  own | upstream)
+    scope=$1
+    flake_update_failed
+    ;;
+  build | upgrade)
+    if [ "$1" = upgrade ] && systemctl is-failed --quiet nightly-build.service; then
+      exit 0
+    fi
+    need=nightly-build
+    message="The overnight $1 failed. Check whether a package conflict blocked the build."
+    instructions="Start with: journalctl -u nightly-build -u nixos-upgrade --since -12h"
+    ;;
   *) exit 1 ;;
 esac
-flake_update_failed
-escalate "$need" "$message" "$instructions"
+escalate "$need" "$message" "$instructions"$'\n'"$RETRY_INSTRUCTIONS"
