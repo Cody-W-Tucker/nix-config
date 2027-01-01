@@ -66,6 +66,7 @@ def main(directory):
         f"langfuse_{key} {float(value)}"
         for key, value in row.items()
         if value is not None
+        and (not key.startswith("delay_") or row.get("completed"))
     ]
     lines.extend(container_metrics())
     lines.append(f"langfuse_metrics_timestamp_seconds {int(time.time())}")
