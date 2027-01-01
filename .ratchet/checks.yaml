@@ -70,8 +70,8 @@ checks:
   - id: no-git-push
     kind: action
     from:
-      source: AGENTS.md
-      quote: "It says how a change is delivered, what the checks expect, where decisions go and how work is reported."
+      source: modules/development/kata.md
+      quote: "Deliver every change with `kata`: load the `kata` skill, or run `kata guide route`, before the first write, commit, push, or merge."
     level: enforce
     match:
       program: [git]
@@ -93,7 +93,7 @@ checks:
     kind: action
     from:
       source: AGENTS.md
-      quote: "It says how a change is delivered, what the checks expect, where decisions go and how work is reported."
+      quote: "It says what the checks expect, how documentation is handled, where decisions go and how work is reported."
     level: enforce
     match:
       program: [git]

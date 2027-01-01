@@ -20,7 +20,7 @@ A new machine joins CodyOS as a Den host: a host file and hardware file in `modu
 2. Copy hardware configuration from `/etc/nixos-aside` to `modules/hosts/_<host>-hardware.nix`.
 3. Create `modules/hosts/<host>.nix` modeled on `modules/hosts/beast.nix` or `modules/hosts/nas.nix` with `den.hosts.x86_64-linux.<host>` (`channel`, `users.codyt = { }`, `lan`, `tailscale`) and `den.aspects.<host>` (`provides.to-users.homeManager.home.stateVersion`, `nixos` importing hardware and setting `networking.hostName` and `system.stateVersion`).
 4. List the purposes the machine serves in `den.aspects.<host>.includes`, as `beast.nix` and `nas.nix` do.
-5. Commit and merge from an existing machine, run `update`, then pull on the new machine.
+5. Deliver the change through Kata from an existing machine; once merged, the user runs `update` and pulls on the new machine.
 
 ## 3. Give it access to secrets
 
@@ -31,7 +31,7 @@ A new machine joins CodyOS as a Den host: a host file and hardware file in `modu
    ```
 
 2. The user adds the recipient to `.sops.yaml` in `nixos-secrets`, runs `sops updatekeys` on each file the host reads, adds host-only secrets, and commits/pushes `nixos-secrets`.
-3. Update the `nixos-secrets` lock in a worktree (`nix flake update nixos-secrets`), merge it as a pull request, run `update`, then pull on the new machine.
+3. Update the `nixos-secrets` lock (`nix flake update nixos-secrets`) and deliver the change through Kata; once merged, the user runs `update` and pulls on the new machine.
 
 ## 4. First build
 
