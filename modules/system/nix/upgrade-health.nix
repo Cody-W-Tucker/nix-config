@@ -18,7 +18,6 @@ in
         common = ''
           state=/run/${health}
           persist=/var/lib/${health}
-          rejected=$persist/rejected
           profile=/nix/var/nix/profiles/system
           # Units a timer starts fail on their own schedule, so they say nothing about the switch.
           unhealthy() {
@@ -98,6 +97,7 @@ in
           name = health;
           inherit runtimeInputs;
           text = common + ''
+            rejected=$persist/rejected
             mkdir -p "$state" "$persist"
             mode=''${1:-}
             booted=$(readlink -f /run/booted-system)
