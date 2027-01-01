@@ -145,6 +145,8 @@
         };
       };
 
+      opensnitch.nixos.systemd.services.opensnitchd.serviceConfig.MemoryMax = "2G";
+
       server.nixos.services.loki.configuration.limits_config.retention_stream = [
         {
           selector = ''{job="egress"}'';
