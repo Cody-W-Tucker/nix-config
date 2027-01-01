@@ -70,8 +70,9 @@ in
             cp "$state/units" "$persist/units"
             readlink "$profile" > "$persist/previous" || true
             # A new Navidrome can migrate its DB irreversibly, so keep the pre-switch copy for a rollback.
-            if [ -f "$navidrome_db" ]; then
-              ${pkgs.python3}/bin/python3 -c 'import sqlite3,sys; src=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro",uri=True); dst=sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$navidrome_db" "$navidrome_backup" || true
+            rm -f "$navidrome_backup" "$navidrome_backup.tmp"
+            if [ -f "$navidrome_db" ] && ${pkgs.python3}/bin/python3 -c 'import sqlite3,sys; src=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro",uri=True); dst=sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$navidrome_db" "$navidrome_backup.tmp"; then
+              chmod 600 "$navidrome_backup.tmp" && mv "$navidrome_backup.tmp" "$navidrome_backup"
             fi
           '';
         };
@@ -93,18 +94,18 @@ in
               [ "$(readlink -f "$profile")" = "$target" ] ||
                 report "Rebooted after the upgrade but the bootloader did not start $target"
             else
-              if [ ! -e "$state/generation" ] && [ ! -e "$persist/previous" ]; then
+              if [ ! -e "$state/generation" ]; then
                 echo "No upgrade ran"
                 exit 0
               fi
-              previous=$(cat "$persist/previous" 2>/dev/null || cat "$state/generation")
+              previous=$(cat "$state/generation")
               current=$(readlink "$profile")
               target=$(readlink -f "$profile")
             fi
             rm -f "$state/generation" "$state/summary"
-            if [ -e "$persist/units" ]; then
+            if [ "$mode" = boot ] && [ -e "$persist/units" ]; then
               cp "$persist/units" "$state/units"
-            else
+            elif [ ! -e "$state/units" ]; then
               touch "$state/units"
             fi
 
@@ -133,7 +134,7 @@ in
                 [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$state/units")" ]; then
                 report "The NAS upgrade failed before switching, so the NAS stays on its current version"
               fi
-              rm -f "$persist/pending" "$persist/rebooted-for"
+              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup"
               echo "Healthy after the upgrade"
               exit 0
             fi
@@ -181,7 +182,7 @@ in
             sleep 1m
             unhealthy > "$state/rollback-second" || true
             left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
-            rm -f "$persist/pending" "$persist/rebooted-for"
+            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup"
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
             fi
