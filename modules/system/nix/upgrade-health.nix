@@ -124,6 +124,9 @@ in
             broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$state/units" | paste -sd ' ')
 
             if [ "$(readlink "$profile")" != "$current" ]; then
+              if [ "$(cat "$persist/rebooted-for" 2>/dev/null)" = "$target" ]; then
+                rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+              fi
               echo "Another switch happened during the check; leaving it alone"
               exit 0
             fi
@@ -135,6 +138,9 @@ in
             fi
 
             if [ -z "$reason" ]; then
+              if [ "$mode" = boot ] && [ "$current" = "$previous" ]; then
+                report "The NAS upgrade was rolled back"
+              fi
               # A switch also exits with an error when a unit was already failing before it.
               # Activation always rewrites the current-system link, so its age shows whether a switch ran.
               if [ "$mode" != boot ] &&
