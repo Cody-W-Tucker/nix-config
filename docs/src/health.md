@@ -12,6 +12,7 @@ flowchart LR
     stores["Prometheus · Loki on NAS<br/>metrics · logs · egress"]
     grafana["Grafana"]
     rules["Alert rules<br/>system · user · hardware · backups · local models"]
+    wa["Workaround probes<br/>both hosts"]
     kintsugi["Kintsugi on NAS<br/>checks firing alerts"]
     repair["Pi repair sessions<br/>on the NAS"]
     board["Message board tasks"]
@@ -32,6 +33,7 @@ flowchart LR
     stores -->|"queried by Grafana"| grafana
     stores -->|"evaluated by Prometheus"| rules
     rules -->|"fires alerts into"| kintsugi
+    wa -->|"once when the NAS starts a system<br/>with a different lockfile, an<br/>unneeded workaround alerts"| kintsugi
     kintsugi -->|"sends each problem to"| repair
     repair -->|"asks on a board task when<br/>it needs you or cannot run"| board
     repair -->|"posts its summary<br/>after every run, unpinged"| repairs
@@ -82,7 +84,7 @@ Every new outbound connection is recorded in passing, so you can see which progr
 
 ## Who hears about it
 
-You are pinged about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders; every run still leaves a summary in `repairs`.
+You are pinged about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders; every run still leaves a summary in `repairs`. You also get a session for a workaround that probing finds unneeded when the NAS starts a system with a different `flake.lock`.
 
 - **What goes in:** alert and objective rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups, memory saves failing, a local model failing to answer, a silent NAS and flake inputs not finishing on schedule. An open question holds back its reminders while open, and a host's next problem waits until no agent works on its host.
 - **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
