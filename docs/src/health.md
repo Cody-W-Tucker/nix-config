@@ -80,7 +80,7 @@ Every new outbound connection is recorded in passing, so you can see which progr
 
 - **What goes in:** new connections from either host and DNS queries on the NAS; internal networks, tailnet names and local domain names are dropped.
 - **What comes out:** the Network Activity dashboard by program, destination, country and blocked lookups. Its background filter hides Tailscale and Syncthing by default.
-- **What it relies on:** allow-only logging. It never prompts or blocks, and VPN-confined downloads show only their tunnel endpoint.
+- **What it relies on:** allow-only logging. It never prompts or blocks, and VPN-confined downloads show only their tunnel endpoint. OpenSnitch is capped at 2G on both hosts, so a ballooning daemon is killed and restarted alone instead of taking the host's memory with it.
 
 ## Who hears about it
 
