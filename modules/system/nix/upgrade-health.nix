@@ -137,7 +137,7 @@ in
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               if [ "$booted" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
-                if [ "$booted" = "$(resolve_previous)" ] || [ "$(readlink -f "$profile")" = "$(resolve_previous)" ]; then
+                if [ "$booted" = "$(resolve_previous)" ]; then
                   generation=''${previous#system-}
                   nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
                     report_keep "The bootloader did not start $target and $previous could not be restored"
@@ -199,13 +199,14 @@ in
               reason="the new version did not activate"
             fi
 
+            # A live switch since boot can make the last good system newer than the booted one.
             if [ "$mode" != boot ] && [ -z "$broken" ] && needs_reboot "$target" "$booted" &&
-              [ "$booted" = "$(resolve_previous)" ]; then
+              { [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ] || [ "$booted" = "$(resolve_previous)" ]; }; then
               generation=''${previous#system-}
               nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
-                report "The reboot into $target did not happen and $previous could not be restored"
+                report_keep "The reboot into $target did not happen and $previous could not be restored"
               "$(readlink -f "$profile")/bin/switch-to-configuration" boot ||
-                report "The reboot into $target did not happen and $previous could not be staged as the boot default"
+                report_keep "The reboot into $target did not happen and $previous could not be staged as the boot default"
               rm -f "$persist/pending"
               echo "The reboot into $target did not happen; the next upgrade will try again"
               exit 0
