@@ -12,6 +12,7 @@ flowchart LR
   hermes{{"Your Hermes"}}
   har{{"Any harness"}}
   phone(["Your phone"])
+  g1["GAP: Base is not<br/>on your phone"]:::gap
   you -->|"write and organise notes"| obs
   help -->|"tidies notes and commits Personal locally"| obs
   obs -->|"saves over NFS to /mnt/knowledge"| notes
@@ -19,6 +20,9 @@ flowchart LR
   qmd -->|"searches notes"| hermes
   qmd -->|"searches notes"| har
   notes <-->|"Personal syncs both ways<br/>through Syncthing"| phone
+  phone -.- g1
+  g1 -.- notes
+  classDef gap stroke:#d33,stroke-width:3px,color:#d33
 ```
 
 | Part | How it's set up now | Lives in |
@@ -43,3 +47,9 @@ QMD lets agents search your notes without opening Obsidian.
 - **What comes out:** search over the index for every harness and your Hermes. The NAS runs QMD locally and beast reaches it over SSH; Hermes uses a QMD service on the NAS.
 - **What it relies on:** if QMD or its service stops on the NAS, agents lose note search; if the hourly refresh stops, agents search an ageing index; SSH from beast must reach it.
 - **What you can change:** which hosts get QMD in `qmd.nix`; the hourly refresh cadence there; collections and models in QMD's own config.
+
+## Gaps
+
+| Gap | What it costs you | A way to close it |
+| --- | --- | --- |
+| `Base` is not on your phone. | `Base` notes are reachable only from beast and through agent search. | Add `Base` as a Syncthing folder to the phone, as `Personal` has. |
