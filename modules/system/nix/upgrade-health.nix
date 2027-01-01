@@ -206,12 +206,14 @@ in
             rm -f "$persist/pending"
             restore_navidrome
             generation=''${previous#system-}
-            nix-env --profile "$profile" --switch-generation "''${generation%-link}"
+            nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
+              report "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
             systemd-run --collect --wait --quiet --service-type=exec --unit=${health}-rollback \
               "$(readlink -f "$profile")/bin/switch-to-configuration" switch ||
-              echo "The rollback switch reported an error"
+              report "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
             systemctl start navidrome.service || true
             previous_target=$(readlink -f "$profile")
+            another_switch "$previous"
             if [ "$(kernel_of "$previous_target")" != "$running_kernel" ] && [ "$(cat "$persist/rebooted-for" 2>/dev/null)" != "$previous_target" ]; then
               echo "Rebooting into the rolled-back kernel $(kernel_of "$previous_target") to verify the rollback"
               echo "$previous_target" > "$persist/pending"
