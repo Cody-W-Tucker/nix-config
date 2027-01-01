@@ -200,7 +200,7 @@ in
             fi
 
             if [ "$mode" != boot ] && [ -z "$broken" ] && needs_reboot "$target" "$booted" &&
-              [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ]; then
+              [ "$booted" = "$(resolve_previous)" ]; then
               generation=''${previous#system-}
               nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
                 report "The reboot into $target did not happen and $previous could not be restored"
