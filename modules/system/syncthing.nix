@@ -7,7 +7,10 @@ in
   den.aspects = {
     backups = {
       includes = [ den.aspects.syncthing ];
-      server.includes = [ den.aspects.syncthing.nginx ];
+      server.includes = [
+        den.aspects.syncthing.nginx
+        den.aspects.syncthing.phone
+      ];
     };
 
     syncthing = {
@@ -154,6 +157,17 @@ in
                 iifname "tailscale0" ip saddr ${config.codyos.site.hosts.nas.tailscale} tcp dport ${toString guiPort} accept
               '';
         };
+
+      phone.nixos = {
+        services.syncthing.settings = {
+          devices.phone.id = "N3EH32A-6IST57D-YAZVM7Z-ORDEU7B-4ZP5RNA-4ZRI2TX-3QUBQKF-W3EI4QE";
+          folders.Personal = {
+            path = "/mnt/knowledge/Personal";
+            devices = [ "phone" ];
+          };
+        };
+        systemd.services.syncthing.unitConfig.RequiresMountsFor = [ "/mnt/knowledge/Personal" ];
+      };
 
       nginx.nixos =
         { config, mkNginxVhost, ... }:
