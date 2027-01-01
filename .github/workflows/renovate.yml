@@ -1,4 +1,4 @@
-name: Update container images
+name: Update container images and npm packages
 on:
   workflow_dispatch:
   schedule:
