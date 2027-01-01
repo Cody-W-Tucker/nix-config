@@ -145,11 +145,10 @@ in
               report_keep "The pre-upgrade service state is missing, so the upgrade cannot be judged"
             fi
 
-            if [ "$mode" != boot ] && needs_reboot "$target" "$booted" &&
-              [ -e /run/systemd/shutdown/scheduled ]; then
-              echo "$target" > "$persist/pending"
-              echo "Waiting for the reboot into $target"
-              exit 0
+            if [ "$mode" != boot ] && needs_reboot "$target" "$booted"; then
+              while [ -e /run/systemd/shutdown/scheduled ]; do
+                sleep 5s
+              done
             fi
 
             sleep 2m
