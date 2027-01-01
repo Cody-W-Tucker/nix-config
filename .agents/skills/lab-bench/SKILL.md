@@ -57,6 +57,10 @@ Use den-trace to find which aspects a feature pulls in. The bench resolves aspec
 
 ### Stand-ins that are known to work
 
+**Never bind-mount a mock over a Coreutils executable, even in a private mount namespace.** On the NAS, `sleep`, `rm`, `uname` and `cat` resolve to the same binary. A fake `sleep` called `rm`, which ran the fake `sleep` again. A fake `uname` did the same through `cat`. Both exhausted host memory.
+
+Check the actual command paths with `readlink -f` before mocking. Put mocks in a temporary directory first on the test's `PATH`. If the script resets `PATH` or uses absolute paths, supply explicit test paths in a disposable copy. Verify command resolution inside the test environment before running it. A mount namespace alone sets no process or memory limits.
+
 | Missing in a VM | Stand-in |
 | --- | --- |
 | SOPS secrets (aspects mode) | the `sops.secrets` option stub in `examples/backups/stubs.nix`; the scenario writes `/run/secrets/<name>` with a test value. Host mode evaluates real sops and only warns |
