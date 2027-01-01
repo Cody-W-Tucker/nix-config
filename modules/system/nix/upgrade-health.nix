@@ -67,12 +67,17 @@ in
             sort -u "$state/units-first" "$state/units-second" > "$state/units"
             # Persist across a reboot into the new kernel, which the check below may need.
             mkdir -p "$persist"
+            rm -f "$persist/pending" "$persist/rebooted-for"
             cp "$state/units" "$persist/units"
             readlink "$profile" > "$persist/previous" || true
             # A new Navidrome can migrate its DB irreversibly, so keep the pre-switch copy for a rollback.
             rm -f "$navidrome_backup" "$navidrome_backup.tmp"
-            if [ -f "$navidrome_db" ] && ${pkgs.python3}/bin/python3 -c 'import sqlite3,sys; src=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro",uri=True); dst=sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$navidrome_db" "$navidrome_backup.tmp"; then
-              chmod 600 "$navidrome_backup.tmp" && mv "$navidrome_backup.tmp" "$navidrome_backup"
+            if [ -f "$navidrome_db" ]; then
+              if (umask 077; ${pkgs.python3}/bin/python3 -c 'import sqlite3,sys; src=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro",uri=True); dst=sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$navidrome_db" "$navidrome_backup.tmp"); then
+                chmod 600 "$navidrome_backup.tmp" && mv "$navidrome_backup.tmp" "$navidrome_backup"
+              else
+                rm -f "$navidrome_backup.tmp"
+              fi
             fi
           '';
         };
@@ -84,6 +89,7 @@ in
             mode=''${1:-}
             report() {
               echo "$1" | tee "$state/summary"
+              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup" "$navidrome_backup.tmp"
               exit 1
             }
             if [ "$mode" = boot ]; then
@@ -116,6 +122,7 @@ in
             broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$state/units" | paste -sd ' ')
 
             if [ "$mode" != boot ] && [ "$(readlink "$profile")" != "$current" ]; then
+              rm -f "$persist/pending" "$persist/rebooted-for"
               echo "Another switch happened during the check; leaving it alone"
               exit 0
             fi
@@ -134,7 +141,7 @@ in
                 [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$state/units")" ]; then
                 report "The NAS upgrade failed before switching, so the NAS stays on its current version"
               fi
-              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup"
+              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup" "$navidrome_backup.tmp"
               echo "Healthy after the upgrade"
               exit 0
             fi
@@ -182,7 +189,7 @@ in
             sleep 1m
             unhealthy > "$state/rollback-second" || true
             left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
-            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup"
+            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup" "$navidrome_backup.tmp"
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
             fi
