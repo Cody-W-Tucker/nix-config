@@ -136,7 +136,7 @@ in
                 report "The persisted pre-upgrade state is missing, so the rebooted upgrade cannot be judged"
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
-              if [ "$booted" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
+              if [ "$booted" != "$target" ]; then
                 if [ "$booted" = "$(resolve_previous)" ]; then
                   generation=''${previous#system-}
                   nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
