@@ -59,6 +59,7 @@ in
           inherit runtimeInputs;
           text = common + ''
             mkdir -p "$state" "$(dirname "$rejected")"
+            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
             readlink "$profile" > "$state/generation" || rm -f "$state/generation"
             unhealthy > "$state/units-first" || true
             sleep 1m
@@ -67,11 +68,10 @@ in
             sort -u "$state/units-first" "$state/units-second" > "$state/units"
             # Persist across a reboot into the new kernel, which the check below may need.
             mkdir -p "$persist"
-            rm -f "$persist/pending" "$persist/rebooted-for"
-            cp "$state/units" "$persist/units"
-            readlink "$profile" > "$persist/previous" || true
+            cp "$state/units" "$persist/units.tmp" && mv "$persist/units.tmp" "$persist/units"
+            previous=$(readlink "$profile")
+            printf '%s\n' "$previous" > "$persist/previous"
             # A new Navidrome can migrate its DB irreversibly, so keep the pre-switch copy for a rollback.
-            rm -f "$navidrome_backup" "$navidrome_backup.tmp"
             if [ -f "$navidrome_db" ]; then
               if (umask 077; ${pkgs.python3}/bin/python3 -c 'import sqlite3,sys; src=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro",uri=True); dst=sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$navidrome_db" "$navidrome_backup.tmp"); then
                 chmod 600 "$navidrome_backup.tmp" && mv "$navidrome_backup.tmp" "$navidrome_backup"
@@ -89,12 +89,14 @@ in
             mode=''${1:-}
             report() {
               echo "$1" | tee "$state/summary"
-              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup" "$navidrome_backup.tmp"
+              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
               exit 1
             }
             if [ "$mode" = boot ]; then
               [ -f "$persist/pending" ] || exit 0
               target=$(cat "$persist/pending")
+              { [ -s "$persist/previous" ] && [ -e "$persist/units" ]; } ||
+                report "The persisted pre-upgrade state is missing, so the rebooted upgrade cannot be judged"
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               [ "$(readlink -f "$profile")" = "$target" ] ||
@@ -121,8 +123,7 @@ in
             unhealthy > "$state/second"
             broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$state/units" | paste -sd ' ')
 
-            if [ "$mode" != boot ] && [ "$(readlink "$profile")" != "$current" ]; then
-              rm -f "$persist/pending" "$persist/rebooted-for"
+            if [ "$(readlink "$profile")" != "$current" ]; then
               echo "Another switch happened during the check; leaving it alone"
               exit 0
             fi
@@ -141,7 +142,7 @@ in
                 [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$state/units")" ]; then
                 report "The NAS upgrade failed before switching, so the NAS stays on its current version"
               fi
-              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup" "$navidrome_backup.tmp"
+              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
               echo "Healthy after the upgrade"
               exit 0
             fi
@@ -189,7 +190,7 @@ in
             sleep 1m
             unhealthy > "$state/rollback-second" || true
             left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
-            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$navidrome_backup" "$navidrome_backup.tmp"
+            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
             fi
