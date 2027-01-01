@@ -59,7 +59,7 @@ in
           inherit runtimeInputs;
           text = common + ''
             mkdir -p "$state" "$(dirname "$rejected")"
-            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp" "$state/units" "$state/units-first" "$state/units-second"
             readlink "$profile" > "$state/generation" || rm -f "$state/generation"
             unhealthy > "$state/units-first" || true
             sleep 1m
@@ -111,10 +111,10 @@ in
               target=$(readlink -f "$profile")
             fi
             rm -f "$state/generation" "$state/summary"
-            if [ "$mode" = boot ] && [ -e "$persist/units" ]; then
+            if [ "$mode" = boot ]; then
               cp "$persist/units" "$state/units"
             elif [ ! -e "$state/units" ]; then
-              touch "$state/units"
+              report "The pre-upgrade service state is missing, so the upgrade cannot be judged"
             fi
 
             sleep 2m
