@@ -15,7 +15,12 @@ in
       imports = [ inputs.kintsugi.homeManagerModules.workarounds ];
       kintsugi = { inherit today; };
 
-      codyos.harness.skills.kintsugi-workarounds = "${inputs.kintsugi}/skills/kintsugi-workarounds";
+      codyos.harness.skills = {
+        kintsugi-coverage = "${inputs.kintsugi}/skills/kintsugi-coverage";
+        kintsugi-needs = "${inputs.kintsugi}/skills/kintsugi-needs";
+        kintsugi-repair = "${inputs.kintsugi}/skills/kintsugi-repair";
+        kintsugi-workarounds = "${inputs.kintsugi}/skills/kintsugi-workarounds";
+      };
     };
   };
 }
