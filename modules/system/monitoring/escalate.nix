@@ -44,6 +44,7 @@
               );
               directory = "/etc/nixos";
             };
+            workarounds.flake = inputs.self;
             notify.command = "/etc/profiles/per-user/${user.name}/bin/board";
             instructions = ''
               Use the kintsugi-repair skill to investigate and verify recovery on the affected host.
