@@ -2,7 +2,7 @@
 {
   den.aspects.nightly-repair = {
     meta.need = {
-      experience = "When overnight automation fails, an agent starts on it, and I am asked only what it cannot decide.";
+      experience = "An agent fixes overnight build conflicts and the NAS retries the repaired update without waiting for another night.";
       partOf = "nightly-build";
     };
     includes = [ den.aspects.escalate ];
@@ -16,6 +16,7 @@
       }:
       let
         inherit (config.codyos.site) user;
+        request = "/run/nightly-repair-revision";
         updateFailed =
           inputs:
           "The overnight flake update failed. Updates to ${inputs} were not merged, so both hosts stay on the versions they had.";
@@ -23,6 +24,7 @@
           name = "nightly-repair";
           runtimeInputs = [
             pkgs.coreutils
+            pkgs.systemd
             config.services.kintsugi.package
           ];
           excludeShellChecks = [
@@ -30,13 +32,13 @@
             "SC2090"
           ];
           runtimeEnv = {
-            HEALTH_CHECK_UNFINISHED = "The health check after the NAS upgrade did not finish";
-            ROLLED_BACK_MEANING = "The upgrade broke something, and the new version is held until main changes.";
-            NOT_SWITCHED_MEANING = "Nothing on the NAS changed.";
-            UNCHANGED_MEANING = "Nothing was switched or rolled back.";
-            UNCLEAR_MEANING = "It is not clear yet whether anything switched.";
-            UPGRADE_INSTRUCTIONS = "Start with: journalctl -u nixos-upgrade-health -u nixos-upgrade-health-boot -u nixos-upgrade --since -12h";
-
+            RETRY_INSTRUCTIONS = lib.trim ''
+              For a package conflict, fix the build through Kata and verify both hosts in the pipeline.
+              Only after the repair merges, confirm its full merge SHA is the current upstream main.
+              Request the immediate native retry with: echo FULL_MERGE_SHA > ${request}
+              Check nightly-build and nixos-upgrade logs for the result. Never activate directly.
+              Leave unrelated service degradation to service monitoring.
+            '';
             OWN_UPDATE_FAILED = updateFailed "your own projects";
             UPSTREAM_UPDATE_FAILED = updateFailed "upstream packages";
             UPDATE_INSTRUCTIONS = lib.trim ''
@@ -50,22 +52,53 @@
       {
         codyos.escalate.handledUnits = [
           "nightly-inputs@.*"
-          "nixos-upgrade(-health(-boot)?)?[.]service"
+          "nightly-build[.]service"
+          "nixos-upgrade[.]service"
         ];
 
-        systemd.services."nightly-repair@" = {
-          description = "Open a repair session for failed overnight automation (%i)";
-          restartIfChanged = false;
-          unitConfig.X-StopOnRemoval = false;
-          path = [
-            "/etc/profiles/per-user/${user.name}"
-            "/run/current-system/sw"
-          ];
-          serviceConfig = {
-            Type = "oneshot";
-            User = user.name;
-            ExecStart = "${nightlyRepair}/bin/nightly-repair %i";
-            TimeoutStartSec = "15min";
+        systemd = {
+          tmpfiles.rules = [ "f ${request} 0600 ${user.name} users - -" ];
+          paths.nightly-retry = {
+            wantedBy = [ "multi-user.target" ];
+            pathConfig.PathChanged = request;
+          };
+          services = {
+            nightly-retry = {
+              description = "Retry a repaired overnight build from upstream main";
+              path = [
+                config.nix.package
+                pkgs.jq
+                pkgs.systemd
+              ];
+              serviceConfig.Type = "oneshot";
+              serviceConfig.TimeoutStartSec = "3h";
+              script = ''
+                systemctl is-failed --quiet nightly-build.service nixos-upgrade.service nightly-inputs@own.service nightly-inputs@upstream.service || exit 0
+                revision=$(head -c 42 ${request})
+                [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+                main=$(nix flake metadata --json --refresh github:Cody-W-Tucker/nix-config | jq -er '.locked.rev')
+                [ "$revision" = "$main" ]
+                [ "$revision" != "$(cat /run/nightly-retry-last 2>/dev/null || true)" ] || exit 0
+                echo "$revision" > /run/nightly-retry-last
+                systemctl start nightly-build.service
+                systemctl start --no-block nixos-upgrade.service
+              '';
+            };
+            "nightly-repair@" = {
+              description = "Open a repair session for a failed nightly update (%i)";
+              restartIfChanged = false;
+              unitConfig.X-StopOnRemoval = false;
+              path = [
+                "/etc/profiles/per-user/${user.name}"
+                "/run/current-system/sw"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                User = user.name;
+                ExecStart = "${nightlyRepair}/bin/nightly-repair %i";
+                TimeoutStartSec = "15min";
+              };
+            };
           };
         };
       };
