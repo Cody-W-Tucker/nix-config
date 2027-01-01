@@ -2,22 +2,22 @@
   writeShellApplication,
   coreutils,
   diffutils,
+  gawk,
   git,
-  gnused,
   jq,
   nix,
 }:
 
 writeShellApplication {
-  name = "den-routing";
+  name = "den-routing-diff";
   runtimeInputs = [
     coreutils
     diffutils
+    gawk
     git
-    gnused
     jq
     nix
   ];
   runtimeEnv.DEN_ROUTING = ./routing.nix;
-  text = builtins.readFile ./den-routing.sh;
+  text = builtins.readFile ./den-routing-diff.sh;
 }

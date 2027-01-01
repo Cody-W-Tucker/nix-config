@@ -136,7 +136,7 @@ checks:
         - "rtk nix fmt"
         - "kiwari check -- nix flake check"
         - "kiwari check --flake formatting"
-        - "nix build --no-link .#den-routing"
+        - "nix build --no-link .#den-routing-diff"
         - "nix eval --json .#nixosConfigurations.nas.config.services.foo.enable"
         - "nix flake update nixos-secrets"
         - "nix run .#turn-check"
