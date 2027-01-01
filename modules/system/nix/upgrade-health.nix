@@ -173,6 +173,9 @@ in
               previous=$(cat "$state/generation")
               current=$(readlink "$profile")
               target=$(readlink -f "$profile")
+              if [ "$target" != "$(readlink -f /run/current-system)" ]; then
+                echo "$target" > "$persist/pending"
+              fi
             fi
             rm -f "$state/generation" "$state/summary"
             if [ ! -e "$persist/units" ]; then
@@ -236,7 +239,7 @@ in
               touch "$persist/rollback"
               echo "$previous_target" > "$persist/pending"
               systemctl reboot
-              exit 1
+              exit 0
             fi
             systemd-run --collect --wait --quiet --service-type=exec --unit=${health}-rollback \
               "$(readlink -f "$profile")/bin/switch-to-configuration" switch ||
