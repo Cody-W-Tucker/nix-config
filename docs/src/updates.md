@@ -31,6 +31,7 @@ flowchart LR
     upgrade -->|"switches"| nas
     upgrade -->|"starts"| health
     health -->|"rolls back broken services on"| nas
+    health -->|"when the kernel changed, reboots and re-checks at boot on"| nas
     health -->|"broken or rolled back opens"| repair
     inputs -.->|"blocked by an unfinished branch,<br/>posts one board task"| board
     inputs -->|"no finished run in 30 hours or eight days,<br/>alerts you only"| board
@@ -44,7 +45,7 @@ flowchart LR
 | Update command | `update` fast-forwards `main` and switches beast; `update --nas` also switches the NAS. Both refuse dirty or unpushed checkouts; `gcCleanup` removes all old generations. | [nix.nix](../../modules/system/nix/nix.nix), [update package](../../packages/update/package.nix) |
 | Nightly input updates | Updates your own inputs daily and upstream inputs and packages Friday; each change builds both hosts, and a blocked run posts one board task. If a scope finishes nothing for over 30 hours (own) or eight days (upstream), you get an alert and no repair session starts. | [nightly-inputs.nix](../../modules/system/nix/nightly-inputs.nix), [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix) |
 | Nightly build | Builds both hosts from one `main` revision into a signed binary cache; failure records a marker for `runtime-truth failed`, not Inbox. | [nightly-build.nix](../../modules/system/nix/nightly-build.nix), [binary-cache.nix](../../modules/system/nix/binary-cache.nix) |
-| NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
+| NAS auto-upgrade | Switches to `main` at 04:00, then checks for new service failures or missing activation. A changed kernel reboots first and is judged at boot; a rollback restores the pre-switch Navidrome database. | [upgrade-health.nix](../../modules/system/nix/upgrade-health.nix), [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
 | Repair sessions | Failed input updates and broken NAS switches go to Kintsugi under the `upgrade-health` or `nightly-inputs` need. It sends a Pi session on the NAS, which works quietly, posts every run's summary to `repairs`, and asks on the board only when stuck. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
@@ -65,7 +66,7 @@ A broken switch returns the NAS to the previous generation.
 
 - **What goes in:** `main` after the nightly build, when the checkout is clean and pushed.
 - **What comes out:** a switched NAS, or a rollback when services fail or activation did not happen; the rolled-back build stays held until `main` changes.
-- **What it relies on:** a pre-switch sample of failed services. Rollback cannot undo database changes.
+- **What it relies on:** a pre-switch sample of failed services. When newly failing services coincide with a changed kernel, it reboots once into the new system and judges it at boot, and likewise reboots into the previous kernel to verify a rollback. A pre-switch Navidrome database copy is restored on rollback, since its migrations cannot be undone; other database changes are not undone.
 - **What you can change:** nothing at switch time; manual `update --nas` skips this check.
 
 ## Repair sessions and escalation
