@@ -17,8 +17,15 @@ in
         ];
         common = ''
           state=/run/${health}
-          rejected=/var/lib/${health}/rejected
+          persist=/var/lib/${health}
+          rejected=$persist/rejected
           profile=/nix/var/nix/profiles/system
+          navidrome_db=/var/lib/navidrome/navidrome.db
+          navidrome_backup=$persist/navidrome.db
+
+          kernel_of() {
+            ls "$1/kernel-modules/lib/modules" 2>/dev/null | head -n 1
+          }
 
           # Units a timer starts fail on their own schedule, so they say nothing about the switch.
           unhealthy() {
@@ -58,24 +65,48 @@ in
             unhealthy > "$state/units-second" || true
             # Keep units seen in either sample, so one that fails on and off is not mistaken for new breakage.
             sort -u "$state/units-first" "$state/units-second" > "$state/units"
+            # Persist across a reboot into the new kernel, which the check below may need.
+            mkdir -p "$persist"
+            cp "$state/units" "$persist/units"
+            readlink "$profile" > "$persist/previous" || true
+            # A new Navidrome can migrate its DB irreversibly, so keep the pre-switch copy for a rollback.
+            if [ -f "$navidrome_db" ]; then
+              ${pkgs.python3}/bin/python3 -c 'import sqlite3,sys; src=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro",uri=True); dst=sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$navidrome_db" "$navidrome_backup" || true
+            fi
           '';
         };
         check = pkgs.writeShellApplication {
           name = health;
           inherit runtimeInputs;
           text = common + ''
-            if [ ! -e "$state/generation" ]; then
-              echo "No upgrade ran"
-              exit 0
-            fi
-            previous=$(cat "$state/generation")
-            rm -f "$state/generation" "$state/summary"
-            current=$(readlink "$profile")
-
+            mkdir -p "$state" "$persist"
+            mode=''${1:-}
             report() {
               echo "$1" | tee "$state/summary"
               exit 1
             }
+            if [ "$mode" = boot ]; then
+              [ -f "$persist/pending" ] || exit 0
+              target=$(cat "$persist/pending")
+              previous=$(cat "$persist/previous")
+              current=$(readlink "$profile")
+              [ "$(readlink -f "$profile")" = "$target" ] ||
+                report "Rebooted after the upgrade but the bootloader did not start $target"
+            else
+              if [ ! -e "$state/generation" ] && [ ! -e "$persist/previous" ]; then
+                echo "No upgrade ran"
+                exit 0
+              fi
+              previous=$(cat "$persist/previous" 2>/dev/null || cat "$state/generation")
+              current=$(readlink "$profile")
+              target=$(readlink -f "$profile")
+            fi
+            rm -f "$state/generation" "$state/summary"
+            if [ -e "$persist/units" ]; then
+              cp "$persist/units" "$state/units"
+            else
+              touch "$state/units"
+            fi
 
             sleep 2m
             unhealthy > "$state/first"
@@ -83,11 +114,10 @@ in
             unhealthy > "$state/second"
             broken=$(comm -12 "$state/first" "$state/second" | comm -23 - "$state/units" | paste -sd ' ')
 
-            if [ "$(readlink "$profile")" != "$current" ]; then
+            if [ "$mode" != boot ] && [ "$(readlink "$profile")" != "$current" ]; then
               echo "Another switch happened during the check; leaving it alone"
               exit 0
             fi
-            target=$(readlink -f "$profile")
             reason=""
             if [ -n "$broken" ]; then
               reason="newly failing: $broken"
@@ -98,11 +128,25 @@ in
             if [ -z "$reason" ]; then
               # A switch also exits with an error when a unit was already failing before it.
               # Activation always rewrites the current-system link, so its age shows whether a switch ran.
-              if [ "$(systemctl show --property=Result --value nixos-upgrade.service)" != success ] &&
+              if [ "$mode" != boot ] &&
+                [ "$(systemctl show --property=Result --value nixos-upgrade.service)" != success ] &&
                 [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$state/units")" ]; then
                 report "The NAS upgrade failed before switching, so the NAS stays on its current version"
               fi
+              rm -f "$persist/pending" "$persist/rebooted-for"
               echo "Healthy after the upgrade"
+              exit 0
+            fi
+
+            # A switch cannot load the new kernel, so new-kernel modules (e.g. a new NVIDIA driver) mismatch the running kernel. Reboot into the new system and judge it there, once per target.
+            running_kernel=$(uname -r)
+            target_kernel=$(kernel_of "$target")
+            if [ -n "$target_kernel" ] && [ "$running_kernel" != "$target_kernel" ] && [ "$(cat "$persist/rebooted-for" 2>/dev/null)" != "$target" ]; then
+              echo "Rebooting into the new kernel $target_kernel (running $running_kernel) before judging the upgrade: $reason"
+              echo "$target" > "$persist/pending"
+              echo "$target" > "$persist/rebooted-for"
+              sync
+              systemctl reboot
               exit 0
             fi
             [ "$current" != "$previous" ] ||
@@ -110,16 +154,34 @@ in
 
             echo "Rolling back from $current to $previous: $reason"
             echo "$target" > "$rejected"
+            rm -f "$persist/pending"
+            if [ -f "$navidrome_backup" ]; then
+              systemctl stop navidrome.service || true
+              cp "$navidrome_backup" "$navidrome_db"
+              chown navidrome:media "$navidrome_db" || true
+              chmod 600 "$navidrome_db" || true
+              rm -f /var/lib/navidrome/navidrome.db-wal /var/lib/navidrome/navidrome.db-shm
+            fi
             generation=''${previous#system-}
             nix-env --profile "$profile" --switch-generation "''${generation%-link}"
             systemd-run --collect --wait --quiet --service-type=exec --unit=${health}-rollback \
               "$(readlink -f "$profile")/bin/switch-to-configuration" switch ||
               echo "The rollback switch reported an error"
+            previous_target=$(readlink -f "$profile")
+            if [ "$(kernel_of "$previous_target")" != "$running_kernel" ] && [ "$(cat "$persist/rebooted-for" 2>/dev/null)" != "$previous_target" ]; then
+              echo "Rebooting into the rolled-back kernel $(kernel_of "$previous_target") to verify the rollback"
+              echo "$previous_target" > "$persist/pending"
+              echo "$previous_target" > "$persist/rebooted-for"
+              sync
+              systemctl reboot
+              exit 0
+            fi
             sleep 1m
             unhealthy > "$state/rollback-first" || true
             sleep 1m
             unhealthy > "$state/rollback-second" || true
             left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
+            rm -f "$persist/pending" "$persist/rebooted-for"
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
             fi
@@ -150,6 +212,22 @@ in
             serviceConfig = {
               Type = "oneshot";
               ExecStart = "${check}/bin/${health}";
+              TimeoutStartSec = "30min";
+            };
+          };
+
+          "${health}-boot" = {
+            description = "Re-check services after rebooting into an unattended upgrade";
+            restartIfChanged = false;
+            wantedBy = [ "multi-user.target" ];
+            unitConfig = {
+              ConditionPathExists = "/var/lib/${health}/pending";
+              X-StopOnRemoval = false;
+              OnFailure = "nightly-repair@switch.service";
+            };
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = "${check}/bin/${health} boot";
               TimeoutStartSec = "30min";
             };
           };
