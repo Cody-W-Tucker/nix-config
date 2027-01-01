@@ -120,6 +120,12 @@ in
               done
               return 1
             }
+            resolve_previous() {
+              case "$previous" in
+                /*) readlink -f "$previous" ;;
+                *) readlink -f "$(dirname "$profile")/$previous" ;;
+              esac
+            }
             another_switch() {
               [ "$(readlink "$profile")" = "$1" ] && return 0
               clear_persist_state
@@ -134,7 +140,7 @@ in
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               if [ "$booted" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
-                if [ "$booted" = "$(readlink -f "$previous")" ]; then
+                if [ "$booted" = "$(resolve_previous)" ]; then
                   generation=''${previous#system-}
                   nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
                     report_keep "The bootloader did not start $target and $previous could not be restored"
@@ -195,8 +201,8 @@ in
             fi
 
             if [ "$mode" != boot ] && [ -z "$broken" ] && needs_reboot "$target" "$booted" &&
-              [ "$booted" = "$(readlink -f "$previous")" ] &&
-              [ "$(readlink -f /run/current-system)" = "$(readlink -f "$previous")" ]; then
+              [ "$booted" = "$(resolve_previous)" ] &&
+              [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ]; then
               generation=''${previous#system-}
               nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
                 report_keep "The reboot into $target did not happen and $previous could not be restored"
