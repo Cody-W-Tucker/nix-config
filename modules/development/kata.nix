@@ -10,9 +10,7 @@
     in
     {
       home.packages = [
-        (inputs.kata.packages.${system}.kata.override {
-          inherit (inputs.kiwari.packages.${system}) kiwari;
-        })
+        inputs.kata.packages.${system}.kata
       ];
 
       codyos.harness.skills.kata = "${inputs.kata}/skills/kata";

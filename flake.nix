@@ -139,7 +139,7 @@
       url = "github:Cody-W-Tucker/kata";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        kiwari.follows = "";
+        kiwari.follows = "kiwari";
       };
     };
   };

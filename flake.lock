@@ -633,7 +633,9 @@
     },
     "kata": {
       "inputs": {
-        "kiwari": [],
+        "kiwari": [
+          "kiwari"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
