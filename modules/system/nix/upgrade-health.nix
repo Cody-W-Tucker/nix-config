@@ -77,7 +77,10 @@ in
         };
         check = pkgs.writeShellApplication {
           name = health;
-          inherit runtimeInputs;
+          runtimeInputs = runtimeInputs ++ [
+            pkgs.git
+            pkgs.util-linux
+          ];
           text = common + ''
             mkdir -p "$state" "$persist"
             mode=''${1:-}
@@ -120,6 +123,12 @@ in
                 if [ -e "$persist/pending" ] || { [ -n "$built" ] && [ "$built" = "$(cat "$rejected" 2>/dev/null)" ]; }; then
                   exit 0
                 fi
+                checkout=/etc/nixos
+                as_owner() { runuser -u ${config.codyos.site.user.name} -- git -C "$checkout" "$@"; }
+                changes=$(as_owner status --porcelain 2>/dev/null) || exit 0
+                [ -z "$changes" ] || exit 0
+                ahead=$(as_owner rev-list --count '@{upstream}..HEAD' 2>/dev/null) || exit 0
+                [ "$ahead" = 0 ] || exit 0
                 report "The NAS upgrade failed before switching: missing snapshot"
               fi
               previous=$(cat "$state/generation")
@@ -137,8 +146,7 @@ in
             fi
 
             if [ "$mode" != boot ] && needs_reboot "$target" "$booted" &&
-              { [ "$(systemctl show --property=Result --value nixos-upgrade.service)" = success ] ||
-                [ -e /run/systemd/shutdown/scheduled ]; }; then
+              [ -e /run/systemd/shutdown/scheduled ]; then
               echo "$target" > "$persist/pending"
               echo "Waiting for the reboot into $target"
               exit 0
