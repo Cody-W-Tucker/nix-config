@@ -203,9 +203,9 @@ in
               [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ]; then
               generation=''${previous#system-}
               nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
-                report_keep "The reboot into $target did not happen and $previous could not be restored"
+                report "The reboot into $target did not happen and $previous could not be restored"
               "$(readlink -f "$profile")/bin/switch-to-configuration" boot ||
-                report_keep "The reboot into $target did not happen and $previous could not be staged as the boot default"
+                report "The reboot into $target did not happen and $previous could not be staged as the boot default"
               rm -f "$persist/pending"
               echo "The reboot into $target did not happen; the next upgrade will try again"
               exit 0
