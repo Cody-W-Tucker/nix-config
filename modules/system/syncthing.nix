@@ -164,6 +164,10 @@ in
           folders.Personal = {
             path = "/mnt/knowledge/Personal";
             devices = [ "phone" ];
+            ignorePatterns = [
+              ".git"
+              ".obsidian"
+            ];
           };
         };
         systemd.services.syncthing.unitConfig.RequiresMountsFor = [ "/mnt/knowledge/Personal" ];
