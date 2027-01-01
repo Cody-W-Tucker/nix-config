@@ -137,17 +137,15 @@ in
             kata remove "$branch" "$head"
           '';
         };
-        updateFailed = pkgs.writeShellApplication {
-          name = "nightly-inputs-failed";
-          runtimeInputs = [
-            pkgs.git
-            config.services.kintsugi.package
-          ];
-          text = builtins.readFile ./nightly-inputs-failed.sh;
-        };
       in
       {
         codyos.escalate.handledUnits = [ "nightly-inputs@.*" ];
+
+        services.kintsugi.protocols.package-conflict.updates."nightly-inputs@" =
+          ''
+            nightly-inputs@own updates your own projects, and nightly-inputs@upstream updates upstream packages.
+            The unfinished update is the newest update/flake-inputs-<own or upstream>-* branch, in its worktree below ~/worktrees/codyos. Continue its No Mistakes run there. Its full log is in journalctl -u nightly-inputs@<own or upstream> --since -12h, where the package that failed can be far above the end.
+            After the merge, remove the branch and worktree with kata remove, because the next update waits until they are gone. Then run: touch ${lastSuccess}/<own or upstream>'';
 
         systemd = {
           tmpfiles.rules = [
@@ -162,10 +160,7 @@ in
               after = [ "network-online.target" ];
               wants = [ "network-online.target" ];
               restartIfChanged = false;
-              unitConfig = {
-                X-StopOnRemoval = false;
-                OnFailure = "nightly-inputs-failed@%i.service";
-              };
+              unitConfig.X-StopOnRemoval = false;
               path = [
                 "/etc/profiles/per-user/${user.name}"
                 "/run/current-system/sw"
@@ -178,22 +173,6 @@ in
                 UMask = "0077";
                 Nice = 19;
                 IOSchedulingClass = "idle";
-              };
-            };
-
-            "nightly-inputs-failed@" = {
-              description = "Open a repair session for a failed flake input update (%i)";
-              restartIfChanged = false;
-              unitConfig.X-StopOnRemoval = false;
-              path = [
-                "/etc/profiles/per-user/${user.name}"
-                "/run/current-system/sw"
-              ];
-              serviceConfig = {
-                Type = "oneshot";
-                User = user.name;
-                ExecStart = "${updateFailed}/bin/nightly-inputs-failed %i";
-                TimeoutStartSec = "15min";
               };
             };
 

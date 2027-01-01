@@ -16,7 +16,7 @@
       ];
 
       services.kintsugi.protocols.package-conflict = {
-        approved = "3e8f1da8b9c3";
+        approved = "d0926e9105cf";
         need = "nightly-build";
         units = [
           "nightly-build"
