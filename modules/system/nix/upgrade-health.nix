@@ -213,7 +213,7 @@ in
             fi
 
             if [ -z "$reason" ]; then
-              if [ "$mode" = boot ] && [ "$current" = "$previous" ] && [ -f "$persist/rollback" ]; then
+              if [ "$mode" = boot ] && [ "$target" = "$(resolve_previous)" ] && [ -f "$persist/rollback" ]; then
                 report "The NAS upgrade was rolled back"
               fi
               # A switch also exits with an error when a unit was already failing before it.
@@ -228,10 +228,11 @@ in
               exit 0
             fi
 
-            if [ "$current" = "$previous" ]; then
-              if [ "$mode" = boot ]; then
+            if [ "$mode" = boot ]; then
+              if [ "$target" = "$(resolve_previous)" ]; then
                 report "The NAS upgrade broke ($reason) and rolling back did not fix it"
               fi
+            elif [ "$current" = "$previous" ]; then
               report "The NAS version did not change overnight, but there is a problem ($reason)"
             fi
 
