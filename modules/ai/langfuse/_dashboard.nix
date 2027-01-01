@@ -84,7 +84,9 @@ in
       (series "A" "Langfuse database" "langfuse_clickhouse_disk_bytes")
     ])
     (panel 10 "ClickHouse SELECT latency · last 5 min" "s" [
-      (series "A" "Mean" "rate(langfuse_clickhouse_select_seconds_total[5m]) / rate(langfuse_clickhouse_select_total[5m])")
+      (series "A" "Mean"
+        "rate(langfuse_clickhouse_select_seconds_total[5m]) / rate(langfuse_clickhouse_select_total[5m])"
+      )
     ])
     (panel 11 "Monitoring freshness" "s" [
       (series "A" "Sample age" "time() - langfuse_metrics_timestamp_seconds")
