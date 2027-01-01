@@ -1,6 +1,6 @@
 # den-routing-diff
 
-Diagnostic step for Kiwari's `turn-check` that reports when Den aspect routing changes for any CodyOS host.
+Diagnostic step for Kiwari's `turn-check` that reports when Den aspect routing changes for any host defined under `den.hosts.x86_64-linux` (currently beast and nas).
 
 ## What it captures
 
@@ -29,3 +29,4 @@ Hashing the repository root keeps worktrees isolated from one another. On the fi
 - **No output (exit 0):** Routing is unchanged since the previous snapshot, the snapshot was just seeded, `KIWARI_TURN_NIX_CHANGED=0` skipped evaluation, or the command ran outside a CodyOS checkout.
 - **Grouped host diff (exit 0):** Lists `- <aspect> (<class>)` for removed routes and `+ <aspect> (<class>)` for added routes under each affected host. If an unexpected host or aspect appears, use the `den-trace` skill (`.agents/skills/den-trace/SKILL.md`) to inspect the full resolution chain and excluded entries.
 - **Evaluation error (exit 1):** Prints `den-routing-diff: cannot evaluate current routing` to stderr and leaves the previous snapshot intact so the next successful run still diffs against the last known good state.
+- **Diff error (exit 1):** Prints `den-routing-diff: cannot diff routing snapshots` to stderr when `diff` itself fails (exit status above 1); the previous snapshot also stays intact.
