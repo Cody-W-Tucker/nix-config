@@ -903,11 +903,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1798703951,
-        "narHash": "sha256-LXfWHZlcZZwWHk3D8wGRC2qWhPIe7OzYka7wgxqxnlU=",
-        "rev": "32495c760d5d963a175b0048d9447612acc3574f",
+        "lastModified": 1798710443,
+        "narHash": "sha256-WWV7E1y7MqKFtK90Nx8CVCBB11j49trobazCqwvaJLA=",
+        "rev": "821c98069bbf0f185e1db4017a330eac4a9c5195",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.4395.32495c760d5d/nixexprs.tar.zst"
+        "url": "https://github.com/NixOS/nixpkgs/archive/821c98069bbf0f185e1db4017a330eac4a9c5195.tar.gz"
       },
       "original": {
         "type": "tarball",
