@@ -198,7 +198,6 @@ in
             fi
 
             if [ "$mode" != boot ] && [ -z "$broken" ] && needs_reboot "$target" "$booted" &&
-              [ "$booted" = "$(resolve_previous)" ] &&
               [ "$(readlink -f /run/current-system)" = "$(resolve_previous)" ]; then
               generation=''${previous#system-}
               nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
