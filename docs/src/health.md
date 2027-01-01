@@ -18,6 +18,7 @@ flowchart LR
     repairs["Repairs channel on the board"]
     inbox["Discord Inbox"]
     rt["runtime-truth on both hosts<br/>switch gate · failed marker · beast app notice"]
+    tracing["Langfuse tracing on NAS<br/>collector · API log · ClickHouse and containers"]
 
     beast -->|"reports metrics through"| exp
     nas -->|"reports metrics through"| exp
@@ -36,6 +37,8 @@ flowchart LR
     repair -->|"posts its summary<br/>after every run, unpinged"| repairs
     board -->|"your answer or dismissal<br/>of a question returns to"| repair
     board -->|"when the board is down, the<br/>question goes to Discord instead"| inbox
+    tracing -->|"reports collector, API, ingestion and container metrics through"| exp
+    tracing -->|"reports collector retries in"| logs
     rt -->|"notifies open apps on"| beast
     rt -->|"stops bad switches on"| beast
     rt -->|"stops bad switches on"| nas
@@ -45,9 +48,10 @@ flowchart LR
 | --- | --- | --- |
 | Metrics | Prometheus on the NAS collects both hosts' node, disk and GPU metrics, each host's failed user services, and the NAS's nginx, ZFS and restic metrics, keeping a year. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [logging.nix](../../modules/system/monitoring/logging.nix) |
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
-| Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. Langfuse and Uptime Kuma keep separate dashboards, though Langfuse's export jobs appear in backup alerts. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/) |
-| Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups, [memory saving](agents.md#memory-hindsight) and [local models](local-models.md#model-service) also declare objectives beside their alerts. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [backups.nix](../../modules/system/backups/backups.nix) |
+| Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. A Langfuse tracing dashboard is provisioned beside Langfuse on the NAS; Uptime Kuma keeps its own. | [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/), [_dashboard.nix](../../modules/ai/langfuse/_dashboard.nix) |
+| Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups, [memory saving](agents.md#memory-hindsight) and [local models](local-models.md#model-service) also declare objectives beside their alerts. Langfuse declares five tracing alerts beside its server. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring.nix](../../modules/system/monitoring/monitoring.nix), [_alerts.nix](../../modules/ai/langfuse/_alerts.nix) |
 | Escalation | Kintsugi checks alerts every five minutes on the NAS and sends each problem to a Pi session naming the experience, target and runbook. A failed-service alert names the unit. Every run posts to `repairs`; you get a board task only when a session needs you. The two [Nginx alerts](network.md#app-opening-checks), three [Syncthing alerts](backups.md#syncthing), the local-model eviction alert and two [input-update freshness alerts](updates.md#nightly-input-updates) notify you only. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Langfuse tracing | The NAS collector exposes metrics on loopback, a separate Nginx log records only API status and time, and a minutely sampler reads recent observations, ClickHouse counters and container cgroups. | [_monitoring.nix](../../modules/ai/langfuse/_monitoring.nix), [_dashboard.nix](../../modules/ai/langfuse/_dashboard.nix), [_alerts.nix](../../modules/ai/langfuse/_alerts.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
 ## Coverage
@@ -58,6 +62,15 @@ Both machines report the same basic health; the NAS adds service and storage wat
 - **What comes out:** a year of metrics, fourteen days of journals, and thirty days of outbound and DNS records.
 - **Who uses it:** you in Grafana, and the alert rules reading the same metrics.
 - **What it relies on:** Tailscale for beast's data to reach the NAS. A silent beast raises nothing because beast suspends after an hour idle; nothing outside the NAS notices when the NAS is down. Evaluation fails when Prometheus collects no targets from another host, so a broken collection stops the build instead of quietly dropping beast.
+
+## Langfuse tracing
+
+You can tell whether traces are arriving, late, failing or backing up, rather than discovering gaps in Langfuse itself.
+
+- **What goes in:** collector metrics on NAS loopback; status and response time from a separate Langfuse API Nginx log; the last five minutes of aggregate observations and ClickHouse counters, read once a minute through a bounded read-only query; and each Langfuse container's CPU and memory from its cgroup.
+- **What comes out:** the Langfuse tracing dashboard in Grafana, covering throughput, ingestion delay, failures, retries, queue use, API time and errors, ClickHouse disk and query time, and per-container use.
+- **Who uses it:** you in Grafana, and the five Langfuse alerts through the same Kintsugi path as other alerts: failed or refused delivery, a queue above 80% for five minutes, ingestion p95 above 30 seconds with at least twenty completed observations, five API server errors in five minutes, and missing monitoring.
+- **What it relies on:** the NAS collector, its Nginx log exporter and the minutely sampler feeding the node exporter. If the sampler stops, ingestion and ClickHouse panels go stale while collector panels remain.
 
 ## Outbound and DNS audit
 
