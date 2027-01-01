@@ -111,7 +111,7 @@
             if git -C /etc/nixos merge-base --is-ancestor "$1" "$2"; then
               echo yes
             else
-              [ $? = 1 ] && echo no
+              echo no
             fi
           '';
           retry = protocolCommand "retry" [ ] ''
