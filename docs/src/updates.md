@@ -56,7 +56,7 @@ flowchart LR
 | Repair sessions | Failed inputs follow the protocol without a diagnosis, under the `nightly-build` need. Failed builds and upgrades are diagnosed first; only a package conflict starts a repair agent. Temporary failures are retried. Unclear causes, blocked repairs and failed retries become board questions. A merged fix triggers an immediate native retry. | [nightly-repair.nix](../../modules/system/nix/nightly-repair.nix), [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Secrets | SOPS-encrypted secrets come from the private `nixos-secrets` flake input. | [secrets.nix](../../modules/system/secrets.nix) |
 | Firmware and boot | Installs firmware without reboot for next boot; systemd-boot counts failed boots. | [baseline.nix](../../modules/system/baseline.nix) |
-| Stated needs and workarounds | Features state what they give you. Every harness gets the Kintsugi needs, coverage, repair and workarounds skills. Workarounds carry a review date and removal steps, `kin workarounds` lists them, and a build warns at update time when one is overdue or no longer needed. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
+| Stated needs and workarounds | Features state what they give you, and every harness gets Kintsugi needs, coverage, repair and workarounds skills. Workarounds carry a review date and removal steps; `kin workarounds` lists them, and a build warns when one is overdue or no longer needed. When the NAS starts a system with a new `flake.lock`, both hosts' probes run, and an unneeded one alerts into a repair session. | [needs.nix](../../modules/system/nix/needs.nix), [workarounds.nix](../../modules/system/nix/workarounds.nix) |
 
 ## Nightly input updates
 
@@ -84,8 +84,8 @@ Failed input updates are repaired quietly by Pi on the NAS; failed builds and up
 - **What comes out:** a quiet board task opens for each failure and closes once fixed, with no ping. A temporary failure is retried; a reboot need or unwell service goes to native upgrade and monitoring. An unclear cause, blocked repair or failed retry becomes a board question, and no second repair starts while it is open.
 - **How a fix is chosen:** adapt the configuration, move to a fixed upstream version, otherwise add a dated workaround. Never remove, disable or hold back anything; ask Cody when only that would work. A merged workaround without a review date is also asked about.
 - **Who uses it:** you, on the board; your answer to a Pi question returns to that session. Alert-driven repairs are covered in [Health](health.md#who-hears-about-it).
-- **What it relies on:** Kintsugi, Pi and the board on the NAS. The locked Kintsugi protocol defines the commands, reads and retries the units; the facts it needs are stated in `nightly-repair.nix` and `nightly-inputs.nix`. Until versions match, reports go to the ordinary agent and the build warns. Pi never loosens a target or alert.
-- **What you can change:** the approved protocol version, in `nightly-repair.nix`; approving the locked version admits that protocol.
+- **What it relies on:** Kintsugi, Pi and the board on the NAS. The Kintsugi package-conflict protocol defines the commands, reads and retries the units; the facts it needs are stated in `nightly-repair.nix` and `nightly-inputs.nix`. Pi never loosens a target or alert.
+- **What you can change:** overriding the protocol's defaults, in `nightly-repair.nix`; setting a protocol there turns it on.
 
 ## Secrets and new machines
 

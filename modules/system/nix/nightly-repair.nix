@@ -16,13 +16,11 @@
       ];
 
       services.kintsugi.protocols.package-conflict = {
-        approved = "d0926e9105cf";
         need = "nightly-build";
         units = [
           "nightly-build"
           "nixos-upgrade"
         ];
-        repository = "/etc/nixos";
         instructions = "Fix the build through Kata and verify both hosts in the pipeline.";
       };
     };
