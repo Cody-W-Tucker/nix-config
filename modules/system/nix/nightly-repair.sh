@@ -1,26 +1,3 @@
-upgrade_failed() {
-  title=$(cat /run/nixos-upgrade-health/summary || echo "$HEALTH_CHECK_UNFINISHED")
-
-  case "$title" in
-    *"was rolled back"* | *"rolling back did not fix it"*)
-      meaning=$ROLLED_BACK_MEANING
-      ;;
-    *"failed before switching"*)
-      meaning=$NOT_SWITCHED_MEANING
-      ;;
-    *"did not change"*)
-      meaning=$UNCHANGED_MEANING
-      ;;
-    *)
-      meaning=$UNCLEAR_MEANING
-      ;;
-  esac
-
-  need=upgrade-health
-  message="$title. $meaning"
-  instructions=$UPGRADE_INSTRUCTIONS
-}
-
 flake_update_failed() {
   branch=$(git -C /etc/nixos for-each-ref --sort=-refname --count=1 \
     --format='%(refname:short)' "refs/heads/update/flake-inputs-$scope-*")
@@ -37,11 +14,9 @@ flake_update_failed() {
   fi
 }
 
-scope=$1
-if [ "$scope" = switch ]; then
-  upgrade_failed
-else
-  flake_update_failed
-fi
-
+case "$1" in
+  own | upstream) scope=$1 ;;
+  *) exit 1 ;;
+esac
+flake_update_failed
 escalate "$need" "$message" "$instructions"

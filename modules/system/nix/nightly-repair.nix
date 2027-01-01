@@ -2,7 +2,7 @@
 {
   den.aspects.nightly-repair = {
     meta.need = {
-      experience = "When overnight automation fails, an agent starts on it, and I am asked only what it cannot decide.";
+      experience = "When an overnight flake input update fails, an agent starts on it, and I am asked only what it cannot decide.";
       partOf = "nightly-build";
     };
     includes = [ den.aspects.escalate ];
@@ -30,13 +30,6 @@
             "SC2090"
           ];
           runtimeEnv = {
-            HEALTH_CHECK_UNFINISHED = "The health check after the NAS upgrade did not finish";
-            ROLLED_BACK_MEANING = "The upgrade broke something, and the new version is held until main changes.";
-            NOT_SWITCHED_MEANING = "Nothing on the NAS changed.";
-            UNCHANGED_MEANING = "Nothing was switched or rolled back.";
-            UNCLEAR_MEANING = "It is not clear yet whether anything switched.";
-            UPGRADE_INSTRUCTIONS = "Start with: journalctl -u nixos-upgrade-health -u nixos-upgrade-health-boot -u nixos-upgrade --since -12h";
-
             OWN_UPDATE_FAILED = updateFailed "your own projects";
             UPSTREAM_UPDATE_FAILED = updateFailed "upstream packages";
             UPDATE_INSTRUCTIONS = lib.trim ''
@@ -48,13 +41,10 @@
         };
       in
       {
-        codyos.escalate.handledUnits = [
-          "nightly-inputs@.*"
-          "nixos-upgrade(-health(-boot)?)?[.]service"
-        ];
+        codyos.escalate.handledUnits = [ "nightly-inputs@.*" ];
 
         systemd.services."nightly-repair@" = {
-          description = "Open a repair session for failed overnight automation (%i)";
+          description = "Open a repair session for a failed flake input update (%i)";
           restartIfChanged = false;
           unitConfig.X-StopOnRemoval = false;
           path = [
