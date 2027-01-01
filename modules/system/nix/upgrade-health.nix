@@ -42,6 +42,10 @@ in
                 done || true
             done | sort -u || true
           }
+
+          clear_persist_state() {
+            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+          }
         '';
         notRejected = pkgs.writeShellApplication {
           name = "${health}-not-rejected";
@@ -59,7 +63,8 @@ in
           inherit runtimeInputs;
           text = common + ''
             mkdir -p "$state" "$(dirname "$rejected")"
-            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp" "$state/units" "$state/units-first" "$state/units-second"
+            clear_persist_state
+            rm -f "$state/units" "$state/units-first" "$state/units-second"
             readlink "$profile" > "$state/generation" || rm -f "$state/generation"
             unhealthy > "$state/units-first" || true
             sleep 1m
@@ -89,7 +94,7 @@ in
             mode=''${1:-}
             report() {
               echo "$1" | tee "$state/summary"
-              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+              clear_persist_state
               exit 1
             }
             restore_navidrome() {
@@ -105,9 +110,10 @@ in
               [ "$(readlink "$profile")" = "$1" ] && return 0
               if [ "$(readlink "$profile")" = "$previous" ] && [ "$(cat "$persist/previous" 2>/dev/null)" = "$previous" ]; then
                 restore_navidrome
+                systemctl start navidrome.service || true
               fi
               if [ "$(cat "$persist/rebooted-for" 2>/dev/null)" = "$target" ]; then
-                rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+                clear_persist_state
               fi
               echo "Another switch happened during the check; leaving it alone"
               exit 0
@@ -120,7 +126,10 @@ in
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
               [ "$(readlink -f "$profile")" = "$target" ] || {
-                [ "$(readlink "$profile")" = "$previous" ] && restore_navidrome
+                if [ "$(readlink "$profile")" = "$previous" ]; then
+                  restore_navidrome
+                  systemctl start navidrome.service || true
+                fi
                 report "Rebooted after the upgrade but the bootloader did not start $target"
               }
             else
@@ -164,7 +173,7 @@ in
                 [ "$(stat --format=%Y /run/current-system)" -lt "$(stat --format=%Y "$state/units")" ]; then
                 report "The NAS upgrade failed before switching, so the NAS stays on its current version"
               fi
-              rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+              clear_persist_state
               echo "Healthy after the upgrade"
               exit 0
             fi
@@ -207,7 +216,7 @@ in
             unhealthy > "$state/rollback-second" || true
             left=$(comm -12 "$state/rollback-first" "$state/rollback-second" | comm -23 - "$state/units" | paste -sd ' ')
             another_switch "$previous"
-            rm -f "$persist/pending" "$persist/rebooted-for" "$persist/previous" "$persist/units" "$persist/units.tmp" "$navidrome_backup" "$navidrome_backup.tmp"
+            clear_persist_state
             if [ -n "$left" ] || [ "$(readlink -f /run/current-system)" != "$(readlink -f "$profile")" ]; then
               report "The NAS upgrade broke ($reason) and rolling back did not fix it (still failing: ''${left:-activation})"
             fi
