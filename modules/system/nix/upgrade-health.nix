@@ -81,10 +81,22 @@ in
           text = common + ''
             mkdir -p "$state" "$persist"
             mode=''${1:-}
+            booted=$(readlink -f /run/booted-system)
             report() {
               echo "$1" | tee "$state/summary"
               clear_persist_state
               exit 1
+            }
+            report_keep() {
+              echo "$1" | tee "$state/summary"
+              exit 1
+            }
+            needs_reboot() {
+              local item
+              for item in kernel initrd kernel-modules; do
+                [ "$(readlink -f "$1/$item" 2>/dev/null)" != "$(readlink -f "$2/$item" 2>/dev/null)" ] && return 0
+              done
+              return 1
             }
             another_switch() {
               [ "$(readlink "$profile")" = "$1" ] && return 0
@@ -99,30 +111,36 @@ in
                 report "The persisted pre-upgrade state is missing, so the rebooted upgrade cannot be judged"
               previous=$(cat "$persist/previous")
               current=$(readlink "$profile")
-              if [ "$(readlink -f /run/booted-system)" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
-                report "Rebooted after the upgrade but the bootloader did not start $target"
+              if [ "$booted" != "$target" ] || [ "$(readlink -f "$profile")" != "$target" ]; then
+                report_keep "Rebooted after the upgrade but the bootloader did not start $target"
               fi
             else
               if [ ! -e "$state/generation" ]; then
+                built=$(readlink -f /nix/var/nix/gcroots/nightly-build/nas || true)
+                if [ -e "$persist/pending" ] || { [ -n "$built" ] && [ "$built" = "$(cat "$rejected" 2>/dev/null)" ]; }; then
+                  exit 0
+                fi
                 report "The NAS upgrade failed before switching: missing snapshot"
               fi
               previous=$(cat "$state/generation")
               current=$(readlink "$profile")
               target=$(readlink -f "$profile")
+              if needs_reboot "$target" "$booted"; then
+                echo "$target" > "$persist/pending"
+              fi
             fi
             rm -f "$state/generation" "$state/summary"
             if [ "$mode" = boot ]; then
               cp "$persist/units" "$state/units"
             elif [ ! -e "$state/units" ]; then
-              report "The pre-upgrade service state is missing, so the upgrade cannot be judged"
+              report_keep "The pre-upgrade service state is missing, so the upgrade cannot be judged"
             fi
 
-            # Native autoUpgrade schedules shutdown -r +1 after staging a boot.
-            if [ "$mode" != boot ] &&
-              [ "$(systemctl show --property=Result --value nixos-upgrade.service)" = success ] &&
-              [ -e /run/systemd/shutdown/scheduled ]; then
+            if [ "$mode" != boot ] && needs_reboot "$target" "$booted" &&
+              { [ "$(systemctl show --property=Result --value nixos-upgrade.service)" = success ] ||
+                [ -e /run/systemd/shutdown/scheduled ]; }; then
               echo "$target" > "$persist/pending"
-              echo "Waiting for the scheduled reboot into $target"
+              echo "Waiting for the reboot into $target"
               exit 0
             fi
 
@@ -165,14 +183,13 @@ in
 
             echo "Rolling back from $current to $previous: $reason"
             echo "$target" > "$rejected"
-            rm -f "$persist/pending"
             generation=''${previous#system-}
             nix-env --profile "$profile" --switch-generation "''${generation%-link}" ||
-              report "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
+              report_keep "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
             if [ "$mode" = boot ]; then
               previous_target=$(readlink -f "$profile")
               "$previous_target/bin/switch-to-configuration" boot ||
-                report "The NAS upgrade broke ($reason) and the previous generation could not be staged"
+                report_keep "The NAS upgrade broke ($reason) and the previous generation could not be staged"
               touch "$persist/rollback"
               echo "$previous_target" > "$persist/pending"
               systemctl reboot
@@ -180,7 +197,7 @@ in
             fi
             systemd-run --collect --wait --quiet --service-type=exec --unit=${health}-rollback \
               "$(readlink -f "$profile")/bin/switch-to-configuration" switch ||
-              report "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
+              report_keep "The NAS upgrade broke ($reason) and rolling back did not fix it (the rollback switch failed)"
             another_switch "$previous"
             sleep 1m
             unhealthy > "$state/rollback-first" || true
