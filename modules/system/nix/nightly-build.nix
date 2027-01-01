@@ -79,6 +79,7 @@
       in
       {
         system.autoUpgrade = {
+          allowReboot = true;
           enable = true;
           flake = "github:Cody-W-Tucker/nix-config#nas";
           upgrade = false;
