@@ -27,7 +27,15 @@ let
       aspect = entry: builtins.concatStringsSep "." (entry."aspect-chain" ++ [ entry.name ]);
     in
     map (entry: "${name} ${aspect entry} (${entry.class})") contributing;
+  allRoutes = builtins.concatLists (
+    builtins.attrValues (builtins.mapAttrs routes den.hosts.x86_64-linux)
+  );
 in
-builtins.sort builtins.lessThan (
-  builtins.concatLists (builtins.attrValues (builtins.mapAttrs routes den.hosts.x86_64-linux))
+builtins.attrNames (
+  builtins.listToAttrs (
+    map (route: {
+      name = route;
+      value = null;
+    }) allRoutes
+  )
 )
