@@ -1,7 +1,7 @@
 agent: pi
 
 commands:
-  lint: nix flake check && nix run .#host-build
+  lint: nix flake check --no-build && nix run .#host-build
   format: nix fmt
 
 protected_paths:
@@ -12,13 +12,15 @@ protected_paths:
 
 test:
   instructions: |
-    Use the `codyos-verify` skill (`.agents/skills/codyos-verify/SKILL.md`): evaluate the
-    merged option on each affected host, or build the changed package, script or generated
-    file. The lint step builds every check and every host closure, so do not build host closures
-    here. Do not run `nix fmt`, `nix flake check` or any formatter or linter: the lint step
-    runs them once.
-    Never activate anything: no `nixos-rebuild switch`, `test` or `boot`, no `update`, and
-    no Home Manager `activate` script.
+    Use the `codyos-verify` skill (`.agents/skills/codyos-verify/SKILL.md`) to check only
+    what automated checks (`turn-check` and the `lint` step) cannot establish: the merged
+    option value on affected hosts, a changed package, script or generated file, or closure
+    and routing effects.
+    If automated checks already cover the change (for example prose, formatting, renames, or
+    pure refactors), do not invent checks: explain why and return `no-surface` immediately.
+    Never run `nix fmt`, `nix flake check`, linters, or full host builds here, and never
+    activate anything (`nixos-rebuild switch`, `test`, `boot`, `update`, or a Home Manager
+    `activate` script).
 
 document:
   instructions: |

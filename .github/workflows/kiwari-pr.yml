@@ -1,4 +1,4 @@
-name: Kiwari PR
+name: Require No Mistakes
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
