@@ -7,6 +7,7 @@
       meta.need = {
         experience = "I see my agents' traces in one place and can judge whether the harnesses and Hermes are working well.";
         partOf = "monitoring";
+        alerts = import ./_alerts.nix;
         servedBy = [
           "systemd.services.langfuse-clickhouse-backup"
           "systemd.services.langfuse-postgres-backup"
@@ -37,6 +38,7 @@
         in
         {
           imports = [
+            ./_monitoring.nix
             (inputs.cognitive-assistant.lib.harness.otel {
               endpoint = "http://127.0.0.1:3030";
             })
