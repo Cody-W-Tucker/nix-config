@@ -28,10 +28,10 @@ let
 in
 {
   den.aspects = {
-    health = {
+    monitoring = {
       includes = [ den.aspects.logging ];
-      desktop.includes = [
-        den.aspects.logging.desktop
+      agent.includes = [
+        den.aspects.logging.peer
         den.aspects.logging.forward-to-nas
       ];
     };
@@ -146,7 +146,7 @@ in
         { config, lib, ... }:
         forwardJournal "127.0.0.1" config.services.loki.configuration.server.http_listen_port lib;
 
-      desktop = {
+      peer = {
         prometheus-targets =
           { host, ... }:
           {

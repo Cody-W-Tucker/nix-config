@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.work.includes = [ den.aspects.excalidraw ];
+  den.aspects.work.server.includes = [ den.aspects.excalidraw ];
 
   den.aspects.excalidraw = {
     meta.need = "I sketch on a browser whiteboard.";

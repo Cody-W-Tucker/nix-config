@@ -1,12 +1,12 @@
 { den, ... }:
 {
   den.aspects = {
-    health = {
+    monitoring = {
       includes = [
         den.aspects.egress-audit
         den.aspects.egress-audit.opensnitch
       ];
-      server.includes = [ den.aspects.egress-audit.server ];
+      collector.includes = [ den.aspects.egress-audit.server ];
     };
 
     egress-audit = {

@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.aspects.harness.includes = [ den.aspects.kiwari ];
+  den.aspects.coding-agents.includes = [ den.aspects.kiwari ];
 
   den.aspects.kiwari.provides.to-users.homeManager =
     { config, pkgs, ... }:
@@ -9,7 +9,7 @@
 
       home.packages = [ inputs.kiwari.packages.${pkgs.stdenv.hostPlatform.system}.kiwari ];
 
-      codyos.harness.skills = config.programs.kiwari.skills;
+      codyos.codingAgents.skills = config.programs.kiwari.skills;
 
       programs.kiwari = {
         enable = true;

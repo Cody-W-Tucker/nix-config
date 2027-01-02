@@ -1,9 +1,12 @@
 { den, ... }:
 {
   den.aspects = {
-    edit = {
+    development = {
       includes = [ den.aspects.nixvim ];
-      desktop.includes = [ den.aspects.nixvim.desktop ];
+      workstation.includes = [
+        den.aspects.development
+        den.aspects.nixvim.workstation
+      ];
     };
 
     nixvim.provides.to-users.homeManager =

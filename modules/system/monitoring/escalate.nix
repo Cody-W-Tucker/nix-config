@@ -3,7 +3,7 @@
   den.default.includes = [ den.aspects.escalate.handled-units ];
 
   den.aspects = {
-    health.server.includes = [ den.aspects.escalate ];
+    monitoring.collector.includes = [ den.aspects.escalate ];
 
     escalate = {
       meta.need = {

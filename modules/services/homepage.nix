@@ -12,7 +12,7 @@ in
 {
   den.default.includes = [ den.aspects.homepage.cards ];
   den.aspects = {
-    network.server.includes = [ den.aspects.homepage ];
+    network.gateway.includes = [ den.aspects.homepage ];
 
     homepage = {
       meta.need = "I open one page that links every app and shows the NAS's status.";

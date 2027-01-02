@@ -1,14 +1,18 @@
 { den, inputs, ... }:
 {
   den.aspects = {
-    watch = {
-      meta.need = "My movies, shows, music and books sit in one library I reach from any device.";
-      includes = [ den.aspects.media ];
+    media.server = {
+      meta.need = {
+        name = "watch";
+        experience = "My movies, shows, music and books sit in one library I reach from any device.";
+        partOf = null;
+      };
+      includes = [ den.aspects.media-library ];
     };
 
-    download.includes = [ den.aspects.media ];
+    media-downloads.includes = [ den.aspects.media-library ];
 
-    media.nixos = {
+    media-library.nixos = {
       imports = [ inputs.vpn-confinement.nixosModules.default ];
 
       users.groups.media.gid = 983;

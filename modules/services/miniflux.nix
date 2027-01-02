@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    read.includes = [ den.aspects.miniflux ];
+    reading.includes = [ den.aspects.miniflux ];
 
     miniflux = {
       meta.need = {

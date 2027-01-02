@@ -5,7 +5,7 @@ in
 {
   den.aspects = {
     backups.server.includes = [ den.aspects.agent-history.server ];
-    backups.desktop.includes = [ den.aspects.agent-history.client ];
+    backups.client.includes = [ den.aspects.agent-history.client ];
 
     agent-history = {
       server.nixos =

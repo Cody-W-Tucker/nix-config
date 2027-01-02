@@ -4,8 +4,8 @@ let
 in
 {
   den.aspects = {
-    harness = {
-      desktop.includes = [
+    coding-agents = {
+      workstation.includes = [
         den.aspects.opencode.desktop
         den.aspects.opencode.remote
       ];
@@ -25,7 +25,7 @@ in
             upstream = "https://github.com/nix-community/stylix/pull/2537";
             reviewBy = "2027-03-25";
             breaks = "Every Beast build warns that programs.opencode.tui is ignored by OpenCode 2.";
-            undo = "In modules/ai/harness/opencode.nix, delete `tui = lib.mkForce { };` and this entry; delete cli.theme too if Stylix now sets it.";
+            undo = "In modules/ai/coding-agents/opencode.nix, delete `tui = lib.mkForce { };` and this entry; delete cli.theme too if Stylix now sets it.";
             keeps = "agents-anywhere";
             obsolete = !lib.hasInfix "tui = " (builtins.readFile "${inputs.stylix}/modules/opencode/hm.nix");
           };

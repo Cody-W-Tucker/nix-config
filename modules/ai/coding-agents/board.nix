@@ -1,5 +1,5 @@
 {
-  den.aspects.harness.provides.to-users.homeManager =
+  den.aspects.coding-agents.provides.to-users.homeManager =
     {
       config,
       osConfig,
@@ -24,6 +24,6 @@
           text = builtins.readFile ./board/board.sh;
         })
       ];
-      codyos.harness.skills.board = ./board/SKILL.md;
+      codyos.codingAgents.skills.board = ./board/SKILL.md;
     };
 }

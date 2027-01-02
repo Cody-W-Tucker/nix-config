@@ -1,8 +1,8 @@
 { den, inputs, ... }:
 {
   den.aspects = {
-    work.includes = [ den.aspects.horae ];
-    harness.includes = [ den.aspects.horae.client ];
+    work.server.includes = [ den.aspects.horae ];
+    coding-agents.includes = [ den.aspects.horae.client ];
 
     horae = {
       meta.need = "I track contract hours so I can bill clients and get paid.";
@@ -117,7 +117,7 @@
             '';
           };
 
-          codyos.harness = {
+          codyos.codingAgents = {
             agentEnvFiles = [ config.sops.templates."horae-agents-env".path ];
             skills.horae = ./horae/SKILL.md;
           };

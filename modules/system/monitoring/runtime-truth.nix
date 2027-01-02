@@ -2,9 +2,9 @@
 {
   den = {
     aspects = {
-      health = {
+      monitoring = {
         includes = [ den.aspects.runtime-truth ];
-        desktop.includes = [ den.aspects.stale-apps ];
+        agent.includes = [ den.aspects.stale-apps ];
       };
 
       runtime-truth = {

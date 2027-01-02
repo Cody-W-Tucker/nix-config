@@ -27,9 +27,9 @@ flowchart LR
 | Rule | Here |
 | --- | --- |
 | All configuration is declared | Each computer lists the purposes it serves; features join those purposes from their own files. See [Den conventions](../../modules/AGENTS.md). |
-| Every change traces to intent | Past sessions searchable through [deja](harnesses.md#past-sessions) hold the decisions and reasons behind every commit. |
+| Every change traces to intent | Past sessions searchable through [deja](coding-agents.md#past-sessions) hold the decisions and reasons behind every commit. |
 | No irreversible damage | Each switch is a new NixOS generation; older ones stay in the boot menu for at least 7 days, unless you delete them all with `gcCleanup`. Backups run nightly. |
-| Observable | This manual maps how the parts connect; [Health](health.md) watches whether they run. |
+| Observable | This manual maps how the parts connect; [Health](monitoring.md) watches whether they run. |
 | You set the direction | Changes that pass their checks reach the NAS overnight; if the upgrade fails on a package conflict, an agent repair retries it immediately once fixed. A service degrading later is ordinary monitoring's job, and nothing rolls back automatically. New features and open questions come to you; beast changes only when you run `update`. |
 | Gaps are visible | A missing connection is drawn in red on the map where you would expect it, with a way to close it. |
 
@@ -39,11 +39,11 @@ Each page covers one purpose. It opens with a map, then says how each part is se
 
 | To see | Open |
 | --- | --- |
-| How work gets built, and what agents share | [Harnesses](harnesses.md), [Edit by hand](edit.md) |
-| What you can hand off, and what it can reach | [Agents](agents.md) |
-| How what you say, write and save gets used | [Speak](speak.md), [Notes](notes.md), [Read](read.md) |
+| How work gets built, and what agents share | [Harnesses](coding-agents.md), [Edit by hand](development.md) |
+| What you can hand off, and what it can reach | [Agents](personal-assistants.md) |
+| How what you say, write and save gets used | [Speak](voice.md), [Notes](knowledge.md), [Read](reading.md) |
 | What runs your business and household | [Work](work.md), [Home](home.md) |
-| How something reaches your screen or speakers | [Download](download.md), [Watch](watch.md) |
+| How something reaches your screen or speakers | [Download](media-downloads.md), [Watch](media.md) |
 | What you sit in front of | [Desktop](desktop.md) |
 | What breaks if a model, a host or the network does | [Local models](local-models.md), [Network and sign-in](network.md) |
-| Whether it is running, updated and copied | [Health](health.md), [Updates and repair](updates.md), [Backups and sync](backups.md) |
+| Whether it is running, updated and copied | [Health](monitoring.md), [Updates and repair](system-updates.md), [Backups and sync](backups.md) |

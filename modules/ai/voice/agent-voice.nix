@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.speak.server.includes = [ den.aspects.agent-voice ];
+  den.aspects.voice.transcription.includes = [ den.aspects.agent-voice ];
 
   den.aspects.agent-voice = {
     meta.need = {

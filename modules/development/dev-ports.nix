@@ -21,7 +21,7 @@ let
 in
 {
   den.aspects = {
-    network.server.includes = [ den.aspects.dev-ports ];
+    network.gateway.includes = [ den.aspects.dev-ports ];
 
     dev-ports.nixos =
       {
@@ -64,6 +64,7 @@ in
         };
       };
 
-    harness.provides.to-users.homeManager.codyos.harness.skills.dev-server = ./dev-ports/SKILL.md;
+    coding-agents.provides.to-users.homeManager.codyos.codingAgents.skills.dev-server =
+      ./dev-ports/SKILL.md;
   };
 }
