@@ -1,5 +1,5 @@
 {
-  den.aspects.harness.provides.to-users.homeManager =
+  den.aspects.coding-agents.provides.to-users.homeManager =
     { config, lib, ... }:
     let
       pi = config.programs.pi-coding-agent;

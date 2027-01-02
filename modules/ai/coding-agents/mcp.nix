@@ -1,5 +1,5 @@
 {
-  den.aspects.harness.provides.to-users.homeManager =
+  den.aspects.coding-agents.provides.to-users.homeManager =
     {
       inputs,
       lib,

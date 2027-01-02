@@ -8,8 +8,8 @@ let
 in
 {
   den.aspects = {
-    updates.server.includes = [ den.aspects.binary-cache.server ];
-    updates.desktop.includes = [ den.aspects.binary-cache.client ];
+    system-updates.builder.includes = [ den.aspects.binary-cache.server ];
+    system-updates.client.includes = [ den.aspects.binary-cache.client ];
 
     binary-cache.server = {
       includes = [ den.aspects.nightly-build ];

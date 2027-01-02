@@ -1,5 +1,5 @@
 {
-  den.aspects.harness.provides.to-users.homeManager =
+  den.aspects.coding-agents.provides.to-users.homeManager =
     {
       config,
       inputs,
@@ -10,7 +10,7 @@
     let
       llmPkgs = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
       inherit (llmPkgs) rtk;
-      inherit (config.codyos.harness) agentEnvFiles;
+      inherit (config.codyos.codingAgents) agentEnvFiles;
       withAgentEnv =
         package:
         if agentEnvFiles == [ ] then
@@ -36,7 +36,7 @@
           };
     in
     {
-      options.codyos.harness.agentEnvFiles = lib.mkOption {
+      options.codyos.codingAgents.agentEnvFiles = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
         description = "Environment files sourced by OpenCode, Claude Code, Codex, Pi, Antigravity CLI and Grok, and by nothing else.";

@@ -37,7 +37,7 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Media folders | One `/mnt/media` tree with Movies, TV Shows, Music, Books, AudioBookShelf, Channels and Downloads. Jellyfin and Sonarr, Radarr, Lidarr, Readarr and Bazarr create group-writable files and folders there. | [`modules/services/media.nix`](../../modules/services/media.nix) |
+| Media folders | One `/mnt/media` tree with Movies, TV Shows, Music, Books, AudioBookShelf, Channels and Downloads. Jellyfin and Sonarr, Radarr, Lidarr, Readarr and Bazarr create group-writable files and folders there. | [`modules/services/media-library.nix`](../../modules/services/media-library.nix) |
 | Jellyfin | Movies and TV at media.homehub.tv with hardware transcoding; libraries live in its UI. The household watches on browser, TV, phone and the beast media picker. | [`modules/services/jellyfin.nix`](../../modules/services/jellyfin.nix) |
 | Navidrome | Music from `/mnt/media/Music` at music.homehub.tv; Feishin on beast and the browser play it. Music Assistant can read it when linked. | [`modules/services/navidrome.nix`](../../modules/services/navidrome.nix) |
 | Audiobookshelf | Audiobooks and podcasts at audiobooks.homehub.tv; library folders live in its UI. Shelfmark writes audiobooks under `AudioBookShelf/Books`; you listen on phone, browser or the beast picker. | [`modules/services/audiobookshelf.nix`](../../modules/services/audiobookshelf.nix) |

@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.network.server.includes = [ den.aspects.dns ];
+  den.aspects.network.gateway.includes = [ den.aspects.dns ];
 
   den.aspects.dns = {
     meta.need = "Every device at home gets its DNS from the NAS, with ad and malware domains blocked.";

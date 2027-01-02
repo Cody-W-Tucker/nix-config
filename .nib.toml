@@ -8,7 +8,7 @@ select = [
   "missing-phase-hook",
 ]
 
-# Den reads the name of monitoring.nix's unused host argument to choose scopes to collect.
+# Den reads the name of monitoring-stack.nix's unused host argument to choose scopes to collect.
 [[lint.overrides]]
-paths = ["modules/system/monitoring/monitoring.nix"]
+paths = ["modules/system/monitoring/monitoring-stack.nix"]
 ignore = ["unused-named-parameter", "shadowed-binding"]

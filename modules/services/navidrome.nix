@@ -1,8 +1,8 @@
 { den, ... }:
 {
   den.aspects = {
-    watch.includes = [ den.aspects.navidrome ];
-    watch.desktop.includes = [ den.aspects.navidrome.desktop ];
+    media.server.includes = [ den.aspects.navidrome ];
+    media.client.includes = [ den.aspects.navidrome.client ];
 
     navidrome = {
       meta.need = "I play my music library in Feishin.";
@@ -49,7 +49,7 @@
           ];
         };
 
-      desktop.provides.to-users.homeManager =
+      client.provides.to-users.homeManager =
         { pkgs, ... }:
         {
           kintsugi.needs.navidrome = {

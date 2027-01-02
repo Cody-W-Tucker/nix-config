@@ -1,10 +1,10 @@
 { den, inputs, ... }:
 {
   den.aspects = {
-    speak.desktop.includes = [ den.aspects.hex ];
-    harness = {
+    voice.dictation.includes = [ den.aspects.hex ];
+    coding-agents = {
       includes = [ den.aspects.hex.agent-tools ];
-      desktop.includes = [ den.aspects.hex.harness ];
+      workstation.includes = [ den.aspects.hex.mcp ];
     };
 
     hex = {
@@ -23,7 +23,7 @@
         };
       };
 
-      harness.provides.to-users.homeManager =
+      mcp.provides.to-users.homeManager =
         { config, lib, ... }:
         {
           programs.mcp.servers.hex = {
@@ -31,7 +31,7 @@
             args = [ "mcp" ];
           };
 
-          codyos.harness.skills = lib.genAttrs [
+          codyos.codingAgents.skills = lib.genAttrs [
             "hex"
             "hex-personal-commands"
           ] (name: "${inputs.hex}/skills/${name}");
@@ -71,7 +71,7 @@
             settings."labs.annotate_agent_tools" = true;
           };
 
-          codyos.harness.skills.hex-annotate = "${inputs.hex}/skills/hex-annotate";
+          codyos.codingAgents.skills.hex-annotate = "${inputs.hex}/skills/hex-annotate";
         };
     };
   };

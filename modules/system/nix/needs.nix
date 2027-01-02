@@ -14,6 +14,12 @@
           value = n;
         }) nodes
       );
+      needName =
+        id:
+        let
+          declared = byId.${id}.meta.need;
+        in
+        if builtins.isAttrs declared then declared.name or id else id;
       isNeed = id: byId ? ${id} && (byId.${id}.meta or { }) ? need;
       needNodes = builtins.filter (n: isNeed n.identity) nodes;
       pathParent =
@@ -52,7 +58,7 @@
           up = pathParent id;
         in
         if found != null then
-          found
+          needName found
         else if up != [ ] then
           builtins.head up
         else
@@ -69,14 +75,16 @@
           ];
           partOf = partOf n.identity;
         }
-        // (if builtins.isString declared then { experience = declared; } else declared);
+        // (
+          if builtins.isString declared then { experience = declared; } else removeAttrs declared [ "name" ]
+        );
     in
     {
       imports = [ inputs.kintsugi.nixosModules.needs ];
 
       kintsugi.needs = builtins.listToAttrs (
         map (n: {
-          name = n.identity;
+          name = needName n.identity;
           value = need n;
         }) needNodes
       );

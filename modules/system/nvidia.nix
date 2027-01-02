@@ -34,9 +34,7 @@ in
           ];
         };
 
-      desktop.includes = [ den.aspects.nvidia ];
-
-      server = {
+      power-limited = {
         includes = [ den.aspects.nvidia ];
 
         nixos =

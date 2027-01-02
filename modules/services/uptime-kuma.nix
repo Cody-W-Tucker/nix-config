@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.work.includes = [ den.aspects.uptime-kuma ];
+  den.aspects.work.server.includes = [ den.aspects.uptime-kuma ];
 
   den.aspects.uptime-kuma = {
     meta.need = {

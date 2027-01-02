@@ -1,8 +1,11 @@
 { den, ... }:
 {
   den.aspects = {
-    read = {
-      meta.need = "What I read and save feeds my agents, my client services, my own learning and CodyOS.";
+    reading = {
+      meta.need = {
+        name = "read";
+        experience = "What I read and save feeds my agents, my client services, my own learning and CodyOS.";
+      };
       includes = [ den.aspects.hister ];
     };
 

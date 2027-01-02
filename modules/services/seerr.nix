@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    download.includes = [ den.aspects.seerr ];
+    media-downloads.includes = [ den.aspects.seerr ];
 
     seerr = {
       meta.need = "Anyone at home requests a movie or show and it turns up in the library.";

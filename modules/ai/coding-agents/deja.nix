@@ -1,15 +1,15 @@
 { den, ... }:
 {
   den.aspects = {
-    harness.desktop.includes = [ den.aspects.deja.beast ];
+    coding-agents.workstation.includes = [ den.aspects.deja.exclude-pi ];
 
-    deja.beast.provides.to-users.homeManager = {
+    deja.exclude-pi.provides.to-users.homeManager = {
       xdg.configFile."deja/exclude".text = ''
         harness:pi
       '';
     };
 
-    harness.provides.to-users.homeManager =
+    coding-agents.provides.to-users.homeManager =
       {
         host,
         inputs,
@@ -49,7 +49,7 @@
           ${pipelineRun}
         '';
 
-        codyos.harness.skills.deja-search = "${deja.src}/skills/deja-search";
+        codyos.codingAgents.skills.deja-search = "${deja.src}/skills/deja-search";
 
         programs.mcp.servers.deja.command = lib.getExe dejaMcp;
 

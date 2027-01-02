@@ -1,5 +1,5 @@
 {
-  den.aspects.harness.provides.to-users.homeManager =
+  den.aspects.coding-agents.provides.to-users.homeManager =
     {
       config,
       lib,
@@ -7,7 +7,7 @@
       ...
     }:
     let
-      inherit (config.codyos.harness) skills;
+      inherit (config.codyos.codingAgents) skills;
       mkAgentsSkill =
         name: content:
         if lib.hm.strings.isPathLike content then
@@ -26,7 +26,7 @@
           lib.nameValuePair ".agents/skills/${name}/SKILL.md" { text = content; };
     in
     {
-      options.codyos.harness.skills = lib.mkOption {
+      options.codyos.codingAgents.skills = lib.mkOption {
         type = lib.types.attrsOf (lib.types.either lib.types.lines lib.types.path);
         default = { };
         description = ''

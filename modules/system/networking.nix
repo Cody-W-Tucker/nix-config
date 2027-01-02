@@ -3,7 +3,10 @@
   den.aspects = {
     network = {
       includes = [ den.aspects.networking ];
-      server.includes = [ den.aspects.networking.strict-fail2ban ];
+      gateway.includes = [
+        den.aspects.network
+        den.aspects.networking.strict-fail2ban
+      ];
     };
 
     networking = {

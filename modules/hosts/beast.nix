@@ -37,22 +37,17 @@
   den.aspects.beast = {
     includes = with den.aspects; [
       desktop
-      speak.desktop
-      notes.desktop
-      edit
-      edit.desktop
-      harness
-      harness.desktop
-      agents.desktop
-      work.desktop
-      watch.desktop
-      nvidia.desktop
-      updates
-      updates.desktop
-      health
-      health.desktop
-      backups
-      backups.desktop
+      voice.dictation
+      knowledge.editor
+      development.workstation
+      coding-agents.workstation
+      personal-assistants.client
+      work.scanner
+      media.client
+      nvidia
+      system-updates.client
+      monitoring.agent
+      backups.client
       network
     ];
 

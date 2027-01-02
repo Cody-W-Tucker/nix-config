@@ -51,7 +51,7 @@ Requests enter at Seerr for movies and TV; the Arr apps search and import the fi
 - **What goes in:** Seerr movie and TV requests, your searches in Lidarr for music and Readarr for books, and indexers added in Prowlarr's UI.
 - **What comes out:** releases queued in Transmission, finished downloads imported into the library folders set in each app's UI, and subtitles from Bazarr.
 - **Who uses it:** the household through Seerr for movies and TV, and you in Lidarr and Readarr.
-- **What it relies on:** indexer, download client and root folder settings stored in each app's UI, plus the VPN tunnel and group-writable permissions on the shared library (see [Watch](watch.md)).
+- **What it relies on:** indexer, download client and root folder settings stored in each app's UI, plus the VPN tunnel and group-writable permissions on the shared library (see [Watch](media.md)).
 
 ## Shelfmark
 

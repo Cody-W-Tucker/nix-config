@@ -14,4 +14,4 @@ Run manually with `nix run .#update-nix-packages`, or let `nightly-inputs@upstre
 | Dependabot | GitHub Actions in `.github/workflows/*.yml` | Monthly | [dependabot.yml](../../.github/dependabot.yml) |
 | `nightly-build` & `nixos-upgrade` | Prebuilds both hosts from `main` into the NAS binary cache and switches the NAS (`beast` switches only on manual `update`) | Daily at 03:00 / 04:00 | [nightly-build.nix](../../modules/system/nix/nightly-build.nix) |
 
-See [packages/AGENTS.md](../AGENTS.md) for how to add a new local package with `updateScript`, and [docs/src/updates.md](../../docs/src/updates.md) for the full update and repair flow.
+See [packages/AGENTS.md](../AGENTS.md) for how to add a new local package with `updateScript`, and [docs/src/system-updates.md](../../docs/src/system-updates.md) for the full update and repair flow.

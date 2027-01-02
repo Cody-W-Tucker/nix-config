@@ -7,23 +7,23 @@ Name the host a part runs on whenever the two hosts differ. The book is public: 
 
 What Cody does:
 
-- `harnesses.md`: Building with coding agents, what they share, and where their work goes, including review, traces and the Inbox.
-- `agents.md`: Handing things off to Cody's and Jordan's Hermes, what each can reach, their memory and their voice.
-- `speak.md`: Cody's own dictation, meetings and screen markup.
-- `edit.md`: Changing a file by hand, asking for help inside it, and committing it.
-- `notes.md`: Writing in Obsidian, and who can search it.
-- `read.md`: How feeds, bookmarks and browsing history feed each other and the agents.
+- `coding-agents.md`: Building with coding agents, what they share, and where their work goes, including review, traces and the Inbox.
+- `personal-assistants.md`: Handing things off to Cody's and Jordan's Hermes, what each can reach, their memory and their voice.
+- `voice.md`: Cody's own dictation, meetings and screen markup.
+- `development.md`: Changing a file by hand, asking for help inside it, and committing it.
+- `knowledge.md`: Writing in Obsidian, and who can search it.
+- `reading.md`: How feeds, bookmarks and browsing history feed each other and the agents.
 - `work.md`: Documents, time, whiteboard and customers' websites.
 - `home.md`: House, recipes, budget, photos and location.
-- `watch.md`: What plays the library, and where.
-- `download.md`: A request's path to the library.
+- `media.md`: What plays the library, and where.
+- `media-downloads.md`: A request's path to the library.
 - `desktop.md`: Login, bar, notifications, everyday apps, shell and desk hardware.
 
 What keeps it going:
 
 - `local-models.md`: Which model does which job, and who depends on it.
-- `updates.md`: A change's path to each machine, and what happens when it breaks.
-- `health.md`: Whether each machine is OK, and who hears about it.
+- `system-updates.md`: A change's path to each machine, and what happens when it breaks.
+- `monitoring.md`: Whether each machine is OK, and who hears about it.
 - `backups.md`: What is copied where, and how it comes back.
 - `network.md`: How a request reaches an app, and who gets in.
 

@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    download.includes = [ den.aspects.arr-stack ];
+    media-downloads.includes = [ den.aspects.arr-stack ];
 
     arr-stack = {
       meta.need = "Requested movies, shows, music and books are found, fetched and subtitled for me.";

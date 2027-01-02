@@ -8,8 +8,8 @@ let
 in
 {
   den.aspects = {
-    harness.includes = [ den.aspects.qmd.client ];
-    notes.server.includes = [ den.aspects.qmd.server ];
+    coding-agents.includes = [ den.aspects.qmd.client ];
+    knowledge.index.includes = [ den.aspects.qmd.server ];
     hermes-cody.includes = [ den.aspects.qmd.hermes ];
 
     qmd = {

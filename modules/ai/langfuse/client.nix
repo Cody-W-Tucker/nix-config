@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.aspects.harness.includes = [ den.aspects.langfuse.client ];
+  den.aspects.coding-agents.includes = [ den.aspects.langfuse.client ];
 
   den.aspects.langfuse.client.provides.to-users.homeManager =
     {
@@ -27,6 +27,6 @@
         '';
       };
 
-      codyos.harness.agentEnvFiles = [ config.sops.templates."opencode-langfuse-env".path ];
+      codyos.codingAgents.agentEnvFiles = [ config.sops.templates."opencode-langfuse-env".path ];
     };
 }

@@ -1,5 +1,5 @@
 {
-  den.aspects.nixvim.desktop.provides.to-users.homeManager =
+  den.aspects.nixvim.workstation.provides.to-users.homeManager =
     { lib, pkgs, ... }:
     let
       prettierFirst.__raw = ''{ "prettierd", "prettier", stop_after_first = true }'';

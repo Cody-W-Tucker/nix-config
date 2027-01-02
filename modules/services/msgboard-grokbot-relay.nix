@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.work.includes = [ den.aspects.msgboard-grokbot-relay ];
+  den.aspects.work.server.includes = [ den.aspects.msgboard-grokbot-relay ];
 
   den.aspects.msgboard-grokbot-relay = {
     meta.need = "When someone writes to Grok Bot on the message board, it is woken without polling the board all the time.";
