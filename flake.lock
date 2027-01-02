@@ -623,11 +623,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798862372,
-        "narHash": "sha256-FwaZE2d8oOq2MPNYYFfTy76FFWholDonPkd0D1AJRCQ=",
+        "lastModified": 1798913729,
+        "narHash": "sha256-DXsi60nxwNWhLHkHBY4wzoyad32Y/lKzzeLn7OYu4ZQ=",
         "owner": "Cody-W-Tucker",
         "repo": "kata",
-        "rev": "e9ef0dd571982e7044a5f0a275465669e8bb0d9e",
+        "rev": "e57085a5acb6bdcc9eec8550253b1122be94828f",
         "type": "github"
       },
       "original": {
@@ -672,11 +672,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798905200,
-        "narHash": "sha256-0lJ18bQyrK27OjhWzy4fqfz4Q9Vo/JqgfZlUgxNIAZg=",
+        "lastModified": 1798913886,
+        "narHash": "sha256-2YiXhaxF2JO1F8Rij1ghKezIxYN/jxJlAJ5fUAMigck=",
         "owner": "Cody-W-Tucker",
         "repo": "kiwari",
-        "rev": "4141318aa4752cf4d5beb4ccb0aebe91c7aba064",
+        "rev": "674d6a08effadcc8663495db21b4be25dc35b84d",
         "type": "github"
       },
       "original": {
