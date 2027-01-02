@@ -79,48 +79,21 @@
         {
           config,
           inputs,
-          lib,
-          pkgs,
           ...
         }:
         {
+          imports = [ inputs.miniflux-curator.nixosModules.default ];
+
           sops.templates."miniflux-curator-env".content = ''
             MINIFLUX_API_KEY=${config.sops.placeholder."miniflux/API_KEY"}
             KARAKEEP_API_KEY=${config.sops.placeholder."karakeep-api-key"}
           '';
 
-          users.users.miniflux-curator = {
-            isSystemUser = true;
-            group = "miniflux-curator";
-          };
-          users.groups.miniflux-curator = { };
-
-          systemd.services.miniflux-curator = {
-            description = "Miniflux RSS Auto-Curator";
-            startAt = [
-              "*-*-* 07:15:00"
-              "*-*-* 23:15:00"
-            ];
-            environment = {
-              MINIFLUX_URL = "http://127.0.0.1:7777";
-              KARAKEEP_URL = "https://karakeep.${config.codyos.site.domain}";
-              OPENAI_HOST = "http://127.0.0.1:8081";
-              EMBED_MODEL = "qwen3-embedding-0.6b";
-              AUTO_MARK_READ_BELOW = "4.5";
-              DRY_RUN = "false";
-            };
-            serviceConfig = {
-              Type = "oneshot";
-              User = "miniflux-curator";
-              Group = "miniflux-curator";
-              StateDirectory = "miniflux-curator";
-              StateDirectoryMode = "0750";
-              WorkingDirectory = "/var/lib/miniflux-curator";
-              EnvironmentFile = config.sops.templates."miniflux-curator-env".path;
-              ExecStart =
-                lib.getExe' inputs.miniflux-curator.packages.${pkgs.stdenv.hostPlatform.system}.default
-                  "miniflux-curator";
-            };
+          services.miniflux-curator = {
+            enable = true;
+            minifluxUrl = "http://127.0.0.1:7777";
+            karakeepUrl = "https://karakeep.${config.codyos.site.domain}";
+            environmentFile = config.sops.templates."miniflux-curator-env".path;
           };
         };
     };
