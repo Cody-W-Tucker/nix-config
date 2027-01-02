@@ -1,3 +1,12 @@
 agent: pi
 auto_fix:
-  review: 3
+  review: 2
+review_agents:
+  reviewer_after_round:
+    agent: pi
+    model: opencode-go/subq-savant-1.5
+    after_round: 2
+  fixer_after_round:
+    agent: pi
+    model: opencode-go/subq-savant-1.5
+    after_round: 2
