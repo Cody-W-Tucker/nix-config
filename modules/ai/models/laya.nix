@@ -3,15 +3,7 @@
   den.aspects.local-models.includes = [ den.aspects.laya ];
 
   den.aspects.laya = {
-    meta.need = {
-      experience = "Links I save are sorted the way I would sort them, and the sorting keeps learning my taste.";
-      servedBy = [
-        "systemd.services.laya"
-        "systemd.services.laya-train"
-        "systemd.timers.laya-train"
-        "environment.systemPackages.laya-feedback"
-      ];
-    };
+    meta.need = "Links I save are sorted the way I would sort them, and the sorting keeps learning my taste.";
 
     nixos =
       {
