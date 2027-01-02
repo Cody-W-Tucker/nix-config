@@ -13,7 +13,7 @@ let
 in
 {
   den.aspects = {
-    harness.includes = [ den.aspects.interview ];
+    coding-agents.includes = [ den.aspects.interview ];
     hermes-cody.includes = [ den.aspects.interview.hermes ];
 
     interview = {

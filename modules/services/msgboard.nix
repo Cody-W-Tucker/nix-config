@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.work.includes = [ den.aspects.msgboard ];
+  den.aspects.work.server.includes = [ den.aspects.msgboard ];
 
   den.aspects.msgboard = {
     meta.need = "I have a message board at home where people and agents can share channels, threads and tasks.";

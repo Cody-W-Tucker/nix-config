@@ -1,7 +1,11 @@
 { den, inputs, ... }:
 {
   den = {
-    aspects.updates.includes = [ den.aspects.nix ];
+    aspects.system-updates = {
+      includes = [ den.aspects.nix ];
+      client.includes = [ den.aspects.system-updates ];
+      builder.includes = [ den.aspects.system-updates ];
+    };
     schema.host.includes = [ den.aspects.nix.overlay ];
 
     aspects.nix = {

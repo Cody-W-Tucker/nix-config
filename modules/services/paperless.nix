@@ -2,8 +2,8 @@
 {
   den.aspects = {
     work = {
-      includes = [ den.aspects.paperless ];
-      desktop.includes = [ den.aspects.paperless.scanner ];
+      server.includes = [ den.aspects.paperless ];
+      scanner.includes = [ den.aspects.paperless.scanner ];
     };
 
     paperless = {

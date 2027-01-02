@@ -85,8 +85,8 @@ in
             nix flake update "''${inputs[@]}"
             what="Cody's own project inputs"
             if [ "$scope" = upstream ]; then
-              what="the upstream flake inputs and external packages"
-              nix run .#update-external-packages
+              what="the upstream flake inputs and local Nix packages"
+              nix run .#update-nix-packages
             fi
             if [ -z "$(git status --porcelain)" ]; then
               echo "Already current"
@@ -102,8 +102,6 @@ in
               git status --short >&2
               exit 1
             fi
-
-            nix run .#host-build || echo "The warm build failed; the pipeline's lint step reports it"
 
             remaining=$((10800 - ($(date +%s) - started) - 60))
             if [ "$remaining" -le 0 ]; then
@@ -143,7 +141,7 @@ in
         services.kintsugi.protocols.package-conflict.updates."nightly-inputs@" =
           ''
             nightly-inputs@own updates your own projects, and nightly-inputs@upstream updates upstream packages.
-            The unfinished update is the newest update/flake-inputs-<own or upstream>-* branch, in its worktree below ~/worktrees/codyos. Continue its run through Kata (kata status, kata submit, kata land) there. Its full log is in journalctl -u nightly-inputs@<own or upstream> --since -12h, where the package that failed can be far above the end.
+            The unfinished update is the newest update/flake-inputs-<own or upstream>-* branch, in its worktree below ~/worktrees/codyos. Continue its run through Kata (kata status, kata submit, kata land) there. The service log is in journalctl -u nightly-inputs@<own or upstream> --since -12h, and the full host-build output is in no-mistakes axi logs --step lint --full inside that worktree.
             After the merge, remove the branch and worktree with kata remove, because the next update waits until they are gone. Then run: touch ${lastSuccess}/<own or upstream>'';
 
         systemd = {

@@ -13,7 +13,7 @@ in
       // {
         turn-check = inputs.kiwari.lib.turnCheck {
           inherit pkgs;
-          steps = [ pkgs.den-routing ];
+          steps = [ pkgs.den-routing-diff ];
         };
       };
   };

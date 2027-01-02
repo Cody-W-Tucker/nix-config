@@ -10,9 +10,9 @@ let
 in
 {
   den.aspects = {
-    agents.includes = [ den.aspects.firecrawl.server ];
+    personal-assistants.server.includes = [ den.aspects.firecrawl.server ];
     hermes-cody.includes = [ den.aspects.firecrawl.hermes ];
-    harness.includes = [ den.aspects.firecrawl.client ];
+    coding-agents.includes = [ den.aspects.firecrawl.client ];
 
     firecrawl = {
       server.nixos =

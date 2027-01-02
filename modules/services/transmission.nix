@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    download.includes = [ den.aspects.transmission ];
+    media-downloads.includes = [ den.aspects.transmission ];
 
     transmission = {
       meta.need = "Library downloads finish without me watching them.";

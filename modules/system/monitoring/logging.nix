@@ -1,9 +1,8 @@
 { den, ... }:
 let
-  loki = import ./_loki-endpoint.nix;
-  userExporter = import ./_user-exporter-endpoint.nix;
+  ports = import ./_ports.nix;
   nodePort = 9002;
-  userPort = userExporter.port;
+  userPort = ports.userExporter;
   diskPort = 9633;
   forwardJournal = host: port: lib: {
     services.fluent-bit = {
@@ -29,10 +28,10 @@ let
 in
 {
   den.aspects = {
-    health = {
+    monitoring = {
       includes = [ den.aspects.logging ];
-      desktop.includes = [
-        den.aspects.logging.desktop
+      agent.includes = [
+        den.aspects.logging.peer
         den.aspects.logging.forward-to-nas
       ];
     };
@@ -141,13 +140,13 @@ in
       provides.to-users.user.linger = true;
 
       forward-to-nas.nixos =
-        { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale loki.port lib;
+        { config, lib, ... }: forwardJournal config.codyos.site.hosts.nas.tailscale ports.loki lib;
 
       forward-local.nixos =
         { config, lib, ... }:
         forwardJournal "127.0.0.1" config.services.loki.configuration.server.http_listen_port lib;
 
-      desktop = {
+      peer = {
         prometheus-targets =
           { host, ... }:
           {

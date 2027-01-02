@@ -1,8 +1,8 @@
 { den, ... }:
 {
   den.aspects = {
-    read.includes = [ den.aspects.karakeep ];
-    harness.includes = [ den.aspects.karakeep.client ];
+    reading.includes = [ den.aspects.karakeep ];
+    coding-agents.includes = [ den.aspects.karakeep.client ];
 
     karakeep = {
       meta.need = {

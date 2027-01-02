@@ -21,13 +21,13 @@ let
 in
 {
   den.aspects.google-workspace = {
-    desktop.provides.to-users.homeManager =
+    cli.provides.to-users.homeManager =
       { pkgs, ... }:
       {
         home.packages = [ (cli pkgs) ];
       };
 
-    hermes.includes = [ den.aspects.google-workspace.desktop ];
+    hermes.includes = [ den.aspects.google-workspace.cli ];
 
     hermes.nixos =
       {

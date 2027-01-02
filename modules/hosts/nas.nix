@@ -14,27 +14,22 @@
 
   den.aspects.nas = {
     includes = with den.aspects; [
-      agents
-      speak.server
-      read
-      work
+      personal-assistants.server
+      voice.transcription
+      reading
+      work.server
       home
-      watch
-      download
-      notes.server
-      edit
-      harness
-      harness.server
+      media.server
+      media-downloads
+      knowledge.index
+      development
+      coding-agents.server
       local-models
-      nvidia.server
-      updates
-      updates.server
-      health
-      health.server
-      backups
+      nvidia.power-limited
+      system-updates.builder
+      monitoring.collector
       backups.server
-      network
-      network.server
+      network.gateway
     ];
 
     provides.to-users.homeManager.home.stateVersion = "25.11";

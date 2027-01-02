@@ -42,7 +42,7 @@ flowchart LR
 | Music Assistant | Whole-home audio at music-assistant.homehub.tv; shares Home Assistant's module and is covered on Watch. | [`modules/services/home-assistant.nix`](../../modules/services/home-assistant.nix) |
 | Mealie | Recipes and meal plans at mealie.homehub.tv; both Hermes read them through its API. | [`modules/services/mealie.nix`](../../modules/services/mealie.nix) |
 | Actual Budget | Household budget at budget.homehub.tv; both Hermes use the `actual` CLI and ask before changing it. | [`modules/services/actual-budget.nix`](../../modules/services/actual-budget.nix) |
-| Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration. | [`modules/services/photos.nix`](../../modules/services/photos.nix) |
+| Photos (Immich) | Photo and video library at photos.homehub.tv with NVIDIA acceleration. | [`modules/services/immich.nix`](../../modules/services/immich.nix) |
 | Dawarich | Location history at tracker.homehub.tv; Cody's Hermes can read and correct it. | [`modules/services/dawarich.nix`](../../modules/services/dawarich.nix) |
 
 ## Home Assistant

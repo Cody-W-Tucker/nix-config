@@ -1,7 +1,11 @@
 { den, inputs, ... }:
 {
-  den.aspects.agents = {
-    meta.need = "An always-on personal agent has my context, learns how I like to work and helps me manage my life.";
+  den.aspects.personal-assistants.server = {
+    meta.need = {
+      name = "agents";
+      experience = "An always-on personal agent has my context, learns how I like to work and helps me manage my life.";
+      partOf = null;
+    };
     includes = [ den.aspects.hermes ];
   };
 

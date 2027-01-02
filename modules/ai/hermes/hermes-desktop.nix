@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.aspects.agents.desktop.includes = [ den.aspects.hermes-desktop ];
+  den.aspects.personal-assistants.client.includes = [ den.aspects.hermes-desktop ];
 
   den.aspects.hermes-desktop.provides.to-users.homeManager =
     { pkgs, ... }:

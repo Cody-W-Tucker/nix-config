@@ -16,6 +16,7 @@ NixOS and Home Manager for two hosts, `beast` (desktop) and `nas` (server). Each
 - Do not write a wrapper, patch or package to close a cosmetic gap. Configure the tool as its docs say, themed only through settings it already has (Stylix colours, not literals), and report the gap.
 - Do not add activation scripts, `preStart` steps, tmpfiles rules or `home.activation` entries that delete or migrate leftovers. Give the user the exact one-time commands in your reply.
 - Files: lowercase kebab-case names matching upstream package names. Put durable editing rules in the nearest `AGENTS.md`, not a README.
+- Directory READMEs: keep external repo links, what CodyOS uses them for, and navigation to configs, child directories, and `docs/src/` in `README.md` (never durable rules). Update the nearest `README.md` when adding, moving, or removing a directory or external integration; keep root `README.md` at 40 lines or fewer.
 - Temporary workarounds use the `kintsugi-workarounds` skill.
 - When unsure whether a change fits the system, read the Vision section of `STRATEGY.md`; it is guidance, not a gate.
 

@@ -1,0 +1,314 @@
+{ den, ... }:
+let
+  ports = import ./_ports.nix;
+  inherit (den.lib.policy) pipe;
+in
+{
+  den = {
+    quirks.prometheus-targets.description = "Scrape endpoints advertised by selected exporter aspects.";
+
+    policies.collect-prometheus-targets = { host, ... }: [
+      (pipe.from "prometheus-targets" [ (pipe.collect ({ host, ... }: true)) ])
+    ];
+
+    schema.host.includes = [ den.policies.collect-prometheus-targets ];
+
+    aspects.monitoring = {
+      agent.includes = [ den.aspects.monitoring ];
+      collector.includes = [
+        den.aspects.monitoring
+        den.aspects.monitoring-stack
+      ];
+    };
+
+    aspects.monitoring-stack = {
+      meta.need = {
+        name = "monitoring";
+        experience = "I see both hosts' metrics and logs in Grafana.";
+        alerts.reporting-stopped = {
+          expr = ''up{job="server"} == 0'';
+          for = "15m";
+          summary = "{{ $labels.host }} has stopped reporting its health. Failed services and disk problems there will go unnoticed until it is back.";
+        };
+      };
+
+      includes = [ den.aspects.logging.forward-local ];
+
+      nixos =
+        {
+          config,
+          lib,
+          mkNginxVhost,
+          prometheus-targets,
+          ...
+        }:
+
+        let
+          inherit (config.codyos.site) domain;
+          advertised = lib.sort (a: b: a.host < b.host) prometheus-targets;
+          targetsFor =
+            job:
+            map (target: {
+              targets = [ "${target.host}:${toString target.ports.${job}}" ];
+              labels.host = target.host;
+            }) (builtins.filter (target: target.ports ? ${job}) advertised);
+          selfTarget = exporter: {
+            targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.${exporter}.port}" ];
+            labels.host = config.networking.hostName;
+          };
+          selfJob = job: exporter: {
+            job_name = job;
+            static_configs = [ (selfTarget exporter) ];
+          };
+          peerJob = job: {
+            job_name = job;
+            static_configs = targetsFor job;
+          };
+        in
+        {
+          assertions = [
+            {
+              assertion = targetsFor "client" != [ ];
+              message = "Prometheus collected no targets from other hosts; check den.policies.collect-prometheus-targets.";
+            }
+          ];
+
+          codyos.homepage.cards.Grafana = {
+            group = "System";
+            order = 10;
+            card = {
+              href = "https://monitoring.${domain}";
+              icon = "grafana";
+              description = "Logging & Dashboard";
+            };
+          };
+
+          services = {
+            grafana = {
+              enable = true;
+              settings = {
+                security.secret_key = "SW2YcwTIb9zpOOhoPsMm";
+                server = {
+                  http_port = 3001;
+                  domain = "monitoring.${domain}";
+                  root_url = "https://monitoring.${domain}";
+                };
+                "auth.proxy" = {
+                  enabled = true;
+                  header_name = "Remote-User";
+                  header_property = "username";
+                  headers = "Email:Remote-Email Name:Remote-Name";
+                  auto_sign_up = true;
+                  whitelist = "127.0.0.1";
+                };
+                auth.signout_redirect_url = "https://auth.${domain}/logout";
+                users.auto_assign_org_role = "Admin";
+              };
+              provision = {
+                enable = true;
+                dashboards.settings.providers = [
+                  {
+                    name = "codyos";
+                    options.path = ./_dashboards;
+                  }
+                ];
+                datasources.settings.datasources = [
+                  {
+                    name = "Prometheus";
+                    type = "prometheus";
+                    uid = "PBFA97CFB590B2093";
+                    url = "http://127.0.0.1:${toString config.services.prometheus.port}";
+                  }
+                  {
+                    name = "Loki";
+                    type = "loki";
+                    uid = "loki";
+                    url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
+                  }
+                ];
+              };
+            };
+            prometheus = {
+              enable = true;
+              listenAddress = "127.0.0.1";
+              port = 9001;
+              retentionTime = "365d";
+              exporters = {
+                nginx = {
+                  enable = true;
+                  port = 9115;
+                  scrapeUri = "http://127.0.0.1:9114/nginx_status";
+                };
+                nginxlog = {
+                  enable = true;
+                  group = "nginx";
+                  settings = {
+                    consul.enable = false;
+                    namespaces = [
+                      {
+                        name = "nginxlog";
+                        format = ''$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent"'';
+                        source.files = [ "/var/log/nginx/access.log" ];
+                      }
+                    ];
+                  };
+                };
+                zfs = {
+                  enable = true;
+                  pools = [ "backup" ];
+                  listenAddress = "127.0.0.1";
+                  user = "root";
+                  group = "root";
+                  extraFlags = [
+                    "--collector.dataset-snapshot"
+                    "--properties.dataset-snapshot=creation"
+                    "--collector.pool"
+                    "--properties.pool=health,allocated,free,size"
+                    "--no-collector.dataset-filesystem"
+                    "--no-collector.dataset-volume"
+                  ];
+                };
+              };
+              scrapeConfigs = [
+                (selfJob "server" "node")
+                (peerJob "client")
+                {
+                  job_name = "user-services";
+                  static_configs = [
+                    {
+                      targets = [ "127.0.0.1:${toString ports.userExporter}" ];
+                      labels = {
+                        host = config.networking.hostName;
+                        scope = "user";
+                      };
+                    }
+                  ]
+                  ++ map (
+                    target:
+                    target
+                    // {
+                      labels = target.labels // {
+                        scope = "user";
+                      };
+                    }
+                  ) (targetsFor "user");
+                }
+                {
+                  job_name = "smartctl";
+                  static_configs = [ (selfTarget "smartctl") ] ++ targetsFor "smartctl";
+                }
+                (peerJob "nvidia-gpu")
+                (selfJob "nginx" "nginx")
+                (selfJob "nginx-logs" "nginxlog")
+                (selfJob "zfs-backup" "zfs")
+              ];
+            };
+            loki = {
+              enable = true;
+              configuration = {
+                auth_enabled = false;
+                server = {
+                  http_listen_address = "0.0.0.0";
+                  http_listen_port = ports.loki;
+                };
+
+                common = {
+                  path_prefix = config.services.loki.dataDir;
+                  storage.filesystem = {
+                    chunks_directory = "${config.services.loki.dataDir}/chunks";
+                    rules_directory = "${config.services.loki.dataDir}/rules";
+                  };
+                  replication_factor = 1;
+                  ring = {
+                    kvstore.store = "inmemory";
+                    instance_addr = "127.0.0.1";
+                  };
+                };
+
+                ingester = {
+                  chunk_encoding = "snappy";
+                  lifecycler.join_after = "0s";
+                };
+
+                limits_config = {
+                  retention_period = "336h";
+                  ingestion_burst_size_mb = 16;
+                  reject_old_samples = true;
+                  reject_old_samples_max_age = "12h";
+                  split_queries_by_interval = "24h";
+                  max_query_series = 20000;
+                };
+
+                table_manager = {
+                  retention_deletes_enabled = true;
+                  retention_period = "336h";
+                };
+
+                compactor = {
+                  retention_enabled = true;
+                  compaction_interval = "10m";
+                  working_directory = "${config.services.loki.dataDir}/compactor";
+                  delete_request_cancel_period = "10m";
+                  retention_delete_delay = "2h";
+                  retention_delete_worker_count = 150;
+                  delete_request_store = "filesystem";
+                };
+
+                schema_config.configs = [
+                  {
+                    from = "2024-01-01";
+                    store = "tsdb";
+                    object_store = "filesystem";
+                    schema = "v13";
+                    index = {
+                      prefix = "index_";
+                      period = "24h";
+                    };
+                  }
+                ];
+
+                query_range.cache_results = true;
+              };
+            };
+
+            fluent-bit.settings.pipeline = {
+              inputs = [
+                {
+                  name = "tail";
+                  tag = "nginx.access";
+                  path = "/var/log/nginx/access.log";
+                  read_from_head = false;
+                }
+              ];
+              outputs = [
+                {
+                  name = "loki";
+                  match = "nginx.access";
+                  host = "127.0.0.1";
+                  port = config.services.loki.configuration.server.http_listen_port;
+                  labels = "job=nginx-access,host=${config.networking.hostName}";
+                  line_format = "json";
+                }
+              ];
+            };
+
+            nginx.virtualHosts = mkNginxVhost {
+              host = "monitoring.${domain}";
+              port = config.services.grafana.settings.server.http_port;
+              proxyWebsockets = true;
+              sso = true;
+            };
+          };
+
+          systemd.services = {
+            fluent-bit.serviceConfig.SupplementaryGroups = [ "nginx" ];
+            prometheus-zfs-exporter.serviceConfig.DynamicUser = false;
+          };
+
+          networking.firewall.extraInputRules = ''
+            iifname "tailscale0" ip saddr ${config.codyos.site.hosts.beast.tailscale} tcp dport ${toString config.services.loki.configuration.server.http_listen_port} accept
+          '';
+        };
+    };
+  };
+}

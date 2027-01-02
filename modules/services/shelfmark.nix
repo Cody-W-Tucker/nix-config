@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    download.includes = [ den.aspects.shelfmark ];
+    media-downloads.includes = [ den.aspects.shelfmark ];
 
     shelfmark = {
       meta.need = "I find books and audiobooks to add to the library.";

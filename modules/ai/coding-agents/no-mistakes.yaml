@@ -1,0 +1,3 @@
+agent: pi
+auto_fix:
+  review: 3
