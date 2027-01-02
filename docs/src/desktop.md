@@ -13,6 +13,7 @@ flowchart TB
   launch["Launcher and helpers"]
   apps["Everyday apps"]
   shell["Shell and file browser"]
+  level["EasyEffects output levelling"]
   audio["PipeWire audio and devices"]
   game["Steam and GameMode"]
   rgb["Razer lighting"]
@@ -29,9 +30,11 @@ flowchart TB
   notif -->|"surfaces alerts and takes replies"| you
   you -->|"types in"| shell
   shell -->|"opens files in"| apps
-  apps -->|"sends sound to"| audio
+  apps -->|"sends non-game sound to"| level
+  level -->|"plays levelled sound through"| audio
   you -->|"plays with"| game
   game -->|"runs inside"| hypr
+  game -->|"sends Wine and Game-role sound straight to"| audio
   rgb -->|"stays on when the display blanks"| you
 ```
 
@@ -40,7 +43,7 @@ flowchart TB
 | Desktop session | greetd starts Hyprland through UWSM with no greeter; Stylix themes the session, Waybar shows status and the update badge, and Rofi focuses a running window before launching. | [`modules/desktop/`](../../modules/desktop) |
 | Everyday apps and file defaults | Zen and Chromium cover web windows; terminal viewers replace an office suite, with media, PDF and text defaults. | [`modules/desktop/`](../../modules/desktop) |
 | Shell and file browser | Zsh and Yazi are the same on both hosts and take desktop colours where Stylix runs. | [`modules/development/shell.nix`](../../modules/development/shell.nix) |
-| Audio | PipeWire adds a noise-canceling microphone; a Bluetooth headset stays in music mode until switched, and Pixel Buds are tuned with `pbpctrl`. | [`modules/desktop/audio.nix`](../../modules/desktop/audio.nix) |
+| Audio | PipeWire adds a noise-canceling microphone; EasyEffects levels output loudness except Wine and Game-role streams, which bypass it; a Bluetooth headset stays in music mode until switched, and Pixel Buds are tuned with `pbpctrl`. | [`modules/desktop/audio.nix`](../../modules/desktop/audio.nix) |
 | Gaming and Razer lighting | Steam and GameMode run on beast; OpenRazer keeps Razer lighting on while the display blanks. | [`modules/desktop/gaming.nix`](../../modules/desktop/gaming.nix), [`modules/desktop/openrazer.nix`](../../modules/desktop/openrazer.nix) |
 
 ## Desktop session
@@ -63,9 +66,10 @@ The bar shows state at a glance, and its update badge is how beast changes get n
 
 ## Audio
 
-PipeWire is the audio graph, with one extra noise-canceling microphone.
+PipeWire is the audio graph, with one extra noise-canceling microphone. EasyEffects levels output loudness on beast, so the headset volume is the one loudness control; the microphone path stays as it was.
 
-- **What goes in:** app audio, calls, Bluetooth devices and media keys.
-- **What comes out:** a normal graph plus the Noise Canceling source. A Bluetooth headset stays in music mode until you switch profile in sound settings; Pixel Buds are tuned with `pbpctrl`.
-- **What it relies on:** if PipeWire or WirePlumber stops, audio and the Noise Canceling source stop.
-- **What you can change:** Bluetooth profiles, filter settings and Pixel Buds settings.
+- **What goes in:** non-game app output, Wine and Game-role streams, microphone input, Bluetooth devices and media keys.
+- **What comes out:** output at about one loudness, the Noise Canceling source, and unlevelled Wine and Game-role sound. Near-silent noise stays quiet instead of being lifted. A Bluetooth headset stays in music mode until you switch profile in sound settings; Pixel Buds are tuned with `pbpctrl`.
+- **Who uses it:** EasyEffects levels every output except Wine and Game-role streams. Microphone inputs skip it and keep the DeepFilterNet path.
+- **What it relies on:** if PipeWire or WirePlumber stops, audio and the Noise Canceling source stop. If EasyEffects stops, streams fall back to the output unlevelled.
+- **What you can change:** the levelling preset and its plugins, Bluetooth profiles, filter settings and Pixel Buds settings.
