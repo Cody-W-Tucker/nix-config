@@ -63,7 +63,7 @@ flowchart LR
 Inputs move on their own so both machines stay current.
 
 - **What goes in:** your own project inputs, then upstream inputs and package pins.
-- **What comes out:** one validated pull request merged on pass. Failure opens a repair session through the protocol, without a diagnosis. An unfinished branch blocks the next run and posts one board task, not repeated while open. Nothing finishing for over 30 hours (own) or eight days (upstream) alerts you only, starting no session; skipped runs do not count, so repeated skips alert too.
+- **What comes out:** one validated pull request merged. Failure opens a repair session through the protocol, without a diagnosis. An unfinished branch blocks the next run, posts one board task, not repeated while open. No finish for over 30 hours (own) or eight days (upstream) alerts you only with no reply needed, starting no session; skipped runs do not count, so repeated skips alert too.
 - **What it relies on:** the pipeline and host build, and a per-scope last-success record, stamped only by a merged or already-current run. The record is created on first activation, so the clock starts then.
 - **What you can change:** which inputs count as your own, by owner in the lock file.
 

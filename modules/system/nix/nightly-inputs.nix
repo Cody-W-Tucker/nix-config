@@ -19,8 +19,8 @@ in
             };
             interval = "15m";
             target.max = maxHours;
-            summary = "The ${schedule} update of ${scope} flake inputs hasn't finished on schedule.";
-            runbook = "The reading is hours since the update last merged, or found nothing to update. Read journalctl -u nightly-inputs@${scope}. A run is skipped while an older update/flake-inputs-${scope}- branch is unfinished: list those with git -C /etc/nixos branch --list 'update/flake-inputs-${scope}-*'.";
+            summary = "The ${schedule} update of ${scope} flake inputs is overdue. No reply needed.";
+            runbook = "Wait for the next scheduled run. This notice clears when an update merges or finds nothing to change. If it stays open after that run, check journalctl -u nightly-inputs@${scope} for a failed check or an unfinished update/flake-inputs-${scope}- branch blocking retries. The reading is hours since the last success.";
           };
         in
         {
