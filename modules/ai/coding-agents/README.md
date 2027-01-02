@@ -39,5 +39,5 @@ Shared configuration for OpenCode, Claude Code, Codex, Pi, and Antigravity acros
 | [board.nix](board.nix), [board/](board/) | `board` CLI and skill for posting questions/tasks to Msgboard |
 | [inbox.nix](inbox.nix) | `inbox` CLI for posting alerts/updates to Discord |
 | [mcp.nix](mcp.nix) | Shared external MCP servers (`exa`, `context7`, `gh_grep`, `nixos-option-search`) |
-| [no-mistakes.yaml](no-mistakes.yaml) | User-level No Mistakes agent default (`pi`) and auto-fix retry limit |
+| [no-mistakes.yaml](no-mistakes.yaml) | User-level No Mistakes agent default (`pi`), auto-fix limit, and reviewer/fixer escalation after round 2 |
 | [tuicr.toml](tuicr.toml) | Comment-label configuration for `tuicr` |
