@@ -2,16 +2,19 @@
 {
   den.aspects.coding-agents.includes = [ den.aspects.kin ];
 
-  den.aspects.kin.provides.to-users.homeManager =
-    { pkgs, ... }:
-    {
-      home.packages = [ inputs.kintsugi.packages.${pkgs.stdenv.hostPlatform.system}.kin ];
-
-      codyos.codingAgents.skills = {
-        kintsugi-coverage = "${inputs.kintsugi}/skills/kintsugi-coverage";
-        kintsugi-needs = "${inputs.kintsugi}/skills/kintsugi-needs";
-        kintsugi-repair = "${inputs.kintsugi}/skills/kintsugi-repair";
-        kintsugi-workarounds = "${inputs.kintsugi}/skills/kintsugi-workarounds";
-      };
+  den.aspects.kin = {
+    meta.need = {
+      experience = "I can inspect what each host needs, what is uncovered, and which workarounds are due with kin.";
+      partOf = "harness";
     };
+
+    provides.to-users.homeManager =
+      { config, ... }:
+      {
+        imports = [ inputs.kintsugi.homeManagerModules.kin ];
+
+        programs.kin.enable = true;
+        codyos.codingAgents.skills = config.programs.kin.skills;
+      };
+  };
 }

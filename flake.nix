@@ -3,7 +3,7 @@
   inputs = {
     laya-nix = {
       url = "github:Cody-W-Tucker/laya-nix";
-      flake = false;
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     sops-nix = {
@@ -41,7 +41,7 @@
       inputs.home-manager.follows = "home-manager";
     };
     nextmeeting = {
-      url = "github:Cody-W-Tucker/nextmeeting-nix?dir=packaging";
+      url = "github:Cody-W-Tucker/nextmeeting-nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # nixperf: ignore[PERF078]
