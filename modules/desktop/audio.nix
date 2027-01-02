@@ -77,6 +77,15 @@
               }
             ];
           };
+          extraConfig.pipewire-pulse."99-games"."stream.rules" = [
+            {
+              matches = [
+                { "application.process.binary" = "~wine.*"; }
+                { "media.role" = "Game"; }
+              ];
+              actions.update-props."node.name" = "unlevelled-game";
+            }
+          ];
           wireplumber = {
             extraConfig = {
               "bluetooth" = {
@@ -122,5 +131,48 @@
 
         services.blueman.enable = true;
       };
+
+    provides.to-users.homeManager = {
+      kintsugi.needs.steady-volume = {
+        experience = "Every app, video and song plays at about the same loudness, so my headset volume is the only control I touch.";
+        servedBy = [ "services.easyeffects" ];
+      };
+
+      services.easyeffects = {
+        enable = true;
+        preset.output = "everyday";
+        settings.EffectsPipelines = {
+          processAllInputs = false;
+          processAllOutputs = true;
+        };
+        extraPresets.everyday.output = {
+          blocklist = [ "unlevelled-game" ];
+          plugins_order = [
+            "autogain#0"
+            "compressor#0"
+            "limiter#0"
+          ];
+          "autogain#0" = {
+            target = -18.0;
+            reference = "Geometric Mean (SI)";
+            maximum-history = 15;
+            silence-threshold = -50.0;
+          };
+          "compressor#0" = {
+            mode = "Downward";
+            threshold = -18.0;
+            ratio = 2.0;
+            knee = -6.0;
+            attack = 20.0;
+            release = 250.0;
+            sidechain.mode = "RMS";
+          };
+          "limiter#0" = {
+            threshold = -1.0;
+            gain-boost = false;
+          };
+        };
+      };
+    };
   };
 }
