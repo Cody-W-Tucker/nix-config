@@ -14,7 +14,7 @@ flowchart LR
     rules["Alert rules<br/>system · user · hardware · backups · local models"]
     wa["Workaround probes<br/>both hosts"]
     kintsugi["Kintsugi on NAS<br/>checks firing alerts"]
-    repair["Pi repair sessions<br/>on the NAS"]
+    repair["Kintsugi Pi sessions<br/>repair and diagnosis on the NAS"]
     board["Message board tasks"]
     repairs["Repairs channel on the board"]
     inbox["Discord Inbox"]
@@ -37,6 +37,7 @@ flowchart LR
     kintsugi -->|"sends each problem to"| repair
     repair -->|"asks on a board task when<br/>it needs you or cannot run"| board
     repair -->|"posts its summary<br/>after every run, unpinged"| repairs
+    repair -->|"are traced under<br/>the kintsugi environment"| tracing
     board -->|"your answer or dismissal<br/>of a question returns to"| repair
     board -->|"when the board is down, the<br/>question goes to Discord instead"| inbox
     tracing -->|"reports collector, API, ingestion and container metrics through"| exp
@@ -52,7 +53,7 @@ flowchart LR
 | Logs and egress | fluent-bit ships both journals, nginx access logs and outbound connection records to Loki; DNS lookups are recorded on the NAS. | [logging.nix](../../modules/system/monitoring/logging.nix), [egress-audit.nix](../../modules/system/monitoring/egress-audit.nix) |
 | Dashboards | Grafana reads Prometheus and Loki with three dashboards from Nix, and custom dashboards stay in Grafana. A Langfuse tracing dashboard is provisioned beside Langfuse on the NAS; Uptime Kuma keeps its own. | [monitoring-stack.nix](../../modules/system/monitoring/monitoring-stack.nix), [_dashboards/](../../modules/system/monitoring/_dashboards/), [_dashboard.nix](../../modules/ai/langfuse/_dashboard.nix) |
 | Alert rules | Each need declares its alerts beside the service it watches, and Kintsugi generates the Prometheus rules from them. Backups, [memory saving](personal-assistants.md#memory-hindsight) and [local models](local-models.md#model-service) also declare objectives beside their alerts. Langfuse declares five tracing alerts beside its server. | [healthy-hosts.nix](../../modules/system/monitoring/healthy-hosts.nix), [monitoring-stack.nix](../../modules/system/monitoring/monitoring-stack.nix), [_alerts.nix](../../modules/ai/langfuse/_alerts.nix) |
-| Escalation | Kintsugi checks alerts every five minutes on the NAS and sends each problem to a Pi session naming the experience, target and runbook. A failed-service alert names the unit. Every run posts to `repairs`; you get a board task only when a session needs you. The two [Nginx alerts](network.md#app-opening-checks), three [Syncthing alerts](backups.md#syncthing), the local-model eviction alert and two [input-update freshness alerts](system-updates.md#nightly-input-updates) notify you only. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
+| Escalation | Kintsugi checks alerts every five minutes on the NAS and sends each problem to a Pi session with experience, target and runbook. A failed-service alert names the unit. Every run posts to `repairs`; you get a board task only for a decision or action only you can take. The [Nginx alerts](network.md#app-opening-checks), [Syncthing alerts](backups.md#syncthing), the local-model eviction alert and [input-update freshness alerts](system-updates.md#nightly-input-updates) notify you only. | [escalate.nix](../../modules/system/monitoring/escalate.nix) |
 | Langfuse tracing | The NAS collector exposes metrics on loopback, a separate Nginx log records only API status and time, and a minutely sampler reads recent observations, ClickHouse counters and container cgroups. | [_monitoring.nix](../../modules/ai/langfuse/_monitoring.nix), [_dashboard.nix](../../modules/ai/langfuse/_dashboard.nix), [_alerts.nix](../../modules/ai/langfuse/_alerts.nix) |
 | Runtime truth | Checks boot ordering before a switch, records the last failed nightly build for `runtime-truth failed`, and tells beast's open apps to restart after an update. | [runtime-truth.nix](../../modules/system/monitoring/runtime-truth.nix) |
 
@@ -87,7 +88,7 @@ Every new outbound connection is recorded in passing, so you can see which progr
 You are pinged about a repair only when its Pi session needs a decision, cannot run, or a problem outlasts its reminders; every run still leaves a summary in `repairs`. You also get a session for a workaround that probing finds unneeded when the NAS starts a system with a different `flake.lock`.
 
 - **What goes in:** alert and objective rules for failed system and user services, degraded systems, heat, load, memory, disk, pool and drive health, backups, memory saves failing, a local model failing to answer, a silent NAS and flake inputs not finishing on schedule. An open question holds back its reminders while open, and a host's next problem waits until no agent works on its host.
-- **What comes out:** Pi's own summary of every run, posted without a ping to the board's `repairs` channel; it is a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem is still broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
+- **What comes out:** Every run posts unpinged to `repairs`, leading with your part or that no action is needed; a history, not proof of a fix. A board task, pinged on Discord, when Pi asks, cannot run, or a problem stays broken a day later; a cannot-run task's answer starts no agent. A problem that keeps coming back reaches you after three tries.
 - **Who uses it:** you, answering on the board and reading the repairs history; your answer or dismissal of a Pi question returns to that session, except on a cannot-run task, where answers start nothing.
 - **What it relies on:** the board, or Discord if it fails; a recovered problem clears only once it stays recovered, which needs each host's load series still arriving. Quiet nightly tasks never ping or block. A stopped NAS warns no one.
 
