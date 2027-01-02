@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    harness.server.includes = [ den.aspects.langfuse ];
+    coding-agents.server.includes = [ den.aspects.langfuse ];
 
     langfuse = {
       meta.need = {

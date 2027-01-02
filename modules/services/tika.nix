@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    work.includes = [ den.aspects.tika ];
+    work.server.includes = [ den.aspects.tika ];
 
     tika = {
       meta.need = {

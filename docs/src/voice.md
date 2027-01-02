@@ -1,6 +1,6 @@
 # Speak
 
-Dictation, meetings and screen annotations run through Hex on beast without a round trip to the NAS. The NAS speech service and the agents' voice belong to [Agents](agents.md).
+Dictation, meetings and screen annotations run through Hex on beast without a round trip to the NAS. The NAS speech service and the agents' voice belong to [Agents](personal-assistants.md).
 
 ```mermaid
 flowchart LR

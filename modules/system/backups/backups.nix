@@ -41,7 +41,11 @@ in
           };
         };
     };
-    server.includes = [ den.aspects.restic ];
+    client.includes = [ den.aspects.backups ];
+    server.includes = [
+      den.aspects.backups
+      den.aspects.restic
+    ];
   };
 
   den.aspects.restic = {

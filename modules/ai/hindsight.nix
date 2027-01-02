@@ -5,7 +5,7 @@ let
 in
 {
   den.aspects = {
-    agents.includes = [ den.aspects.hindsight ];
+    personal-assistants.server.includes = [ den.aspects.hindsight ];
 
     hindsight = {
       meta.need = {

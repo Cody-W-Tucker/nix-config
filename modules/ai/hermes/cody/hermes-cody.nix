@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.aspects.agents.includes = [ den.aspects.hermes-cody ];
+  den.aspects.personal-assistants.server.includes = [ den.aspects.hermes-cody ];
 
   den.aspects.hermes-cody = {
     meta.need = {

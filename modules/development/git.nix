@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.edit.includes = [ den.aspects.git ];
+  den.aspects.development.includes = [ den.aspects.git ];
 
   den.aspects.git = {
     nixos =

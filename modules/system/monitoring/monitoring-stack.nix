@@ -12,10 +12,18 @@ in
     ];
 
     schema.host.includes = [ den.policies.collect-prometheus-targets ];
-    aspects.health.server.includes = [ den.aspects.monitoring ];
 
     aspects.monitoring = {
+      agent.includes = [ den.aspects.monitoring ];
+      collector.includes = [
+        den.aspects.monitoring
+        den.aspects.monitoring-stack
+      ];
+    };
+
+    aspects.monitoring-stack = {
       meta.need = {
+        name = "monitoring";
         experience = "I see both hosts' metrics and logs in Grafana.";
         alerts.reporting-stopped = {
           expr = ''up{job="server"} == 0'';

@@ -1,6 +1,6 @@
 { den, inputs, ... }:
 {
-  den.aspects.harness.includes = [ den.aspects.kata ];
+  den.aspects.coding-agents.includes = [ den.aspects.kata ];
 
   den.aspects.kata.provides.to-users.homeManager =
     { lib, pkgs, ... }:
@@ -13,7 +13,7 @@
         inputs.kata.packages.${system}.kata
       ];
 
-      codyos.harness.skills.kata = "${inputs.kata}/skills/kata";
+      codyos.codingAgents.skills.kata = "${inputs.kata}/skills/kata";
 
       programs = {
         opencode = { inherit context; };

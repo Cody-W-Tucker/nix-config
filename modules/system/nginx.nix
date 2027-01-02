@@ -2,7 +2,7 @@
 {
   den.default.includes = [ den.aspects.nginx ];
   den.aspects = {
-    network.server.includes = [ den.aspects.nginx.server ];
+    network.gateway.includes = [ den.aspects.nginx.server ];
 
     nginx = {
       nixos =

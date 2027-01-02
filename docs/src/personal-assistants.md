@@ -49,7 +49,7 @@ flowchart LR
 | Interviews | Your Hermes asks you persona and cross-project questions on the NAS; a socket service runs as you and saves answers to the same persona ledger coding sessions use. | [interview.nix](../../modules/ai/interview.nix) |
 | Jordan's Hermes | Jordan's assistant for the house, meals, budget, documents and her own work, with its own login, chats, files and memory bank. | [hermes-jordan.nix](../../modules/ai/hermes/jordan/hermes-jordan.nix), [second-gateway.nix](../../modules/ai/hermes/jordan/second-gateway.nix) |
 | Memory (Hindsight) | One NAS memory service holds a separate bank for each assistant; both retain and recall automatically. Save success over the last day is checked against a target, so failed saves reach a repair agent. | [hindsight.nix](../../modules/ai/hindsight.nix) |
-| Agent voice | Both assistants hear voice notes through the same NAS speech model, with their own transcript history and vocabulary. | [voice.nix](../../modules/ai/voice/voice.nix) |
+| Agent voice | Both assistants hear voice notes through the same NAS speech model, with their own transcript history and vocabulary. | [agent-voice.nix](../../modules/ai/voice/agent-voice.nix) |
 | Web extraction | Firecrawl runs on the NAS and falls back to its cloud service; both assistants and coding agents use it. | [firecrawl.nix](../../modules/services/firecrawl.nix) |
 
 | Thing | What Hermes does with it | Which Hermes |
@@ -86,7 +86,7 @@ Your Hermes can interview you in chat, so answers land in the same persona your 
 
 - **What goes in:** your answers to queued persona questions and questions about goals that span projects.
 - **What comes out:** answers saved to the persona ledger, alongside what coding sessions record.
-- **Who uses it:** your Hermes on the NAS, through the interview skills it is given. Operations that draft, test or publish the persona stay in coding sessions. OpenCode gets a project interview of its own; see [Harnesses](harnesses.md).
+- **Who uses it:** your Hermes on the NAS, through the interview skills it is given. Operations that draft, test or publish the persona stay in coding sessions. OpenCode gets a project interview of its own; see [Harnesses](coding-agents.md).
 - **What it relies on:** the service runs as you from the prompts repository, where interview cases are scoped, and writes to your local persona ledger.
 
 ## Jordan's Hermes
@@ -108,7 +108,7 @@ One memory service gives each assistant a bank of its own, so each learns its ow
 
 ## Agent voice
 
-The assistants hear voice notes through the shared NAS speech service; their vocabulary and transcript history are separate from Hex dictation (see [Speak](speak.md)).
+The assistants hear voice notes through the shared NAS speech service; their vocabulary and transcript history are separate from Hex dictation (see [Speak](voice.md)).
 
 - **What goes in:** voice notes for both assistants, plus corrections made to transcripts.
 - **What comes out:** corrected transcripts; raw audio is temporary, while transcripts stay in backups.

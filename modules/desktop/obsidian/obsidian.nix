@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.notes.desktop.includes = [ den.aspects.obsidian ];
+  den.aspects.knowledge.editor.includes = [ den.aspects.obsidian ];
 
   den.aspects.obsidian.provides.to-users.homeManager =
     {
