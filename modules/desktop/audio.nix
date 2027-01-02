@@ -117,7 +117,10 @@
           };
         };
 
-        security.rtkit.enable = true;
+        security.rtkit = {
+          enable = true;
+          args = [ "--rttime-usec-max=10000000" ];
+        };
 
         hardware.bluetooth = {
           enable = true;
@@ -138,12 +141,27 @@
         servedBy = [ "services.easyeffects" ];
       };
 
+      kintsugi.workarounds.pipewire-spin-kills-easyeffects = {
+        reason = "When a browser stream stops or starts, PipeWire can run a client's audio thread without pause for seconds, and the kernel kills EasyEffects at rtkit's default 200 ms real-time limit. security.rtkit.args raises that limit to 10 s, just above the longest spin in the upstream report (9.78 s). obsolete stays false because no PipeWire release is known to fix it.";
+        upstream = "https://gitlab.freedesktop.org/pipewire/pipewire/-/work_items/5576";
+        reviewBy = "2027-03-01";
+        breaks = "Pausing a video or song kills EasyEffects (status=9/KILL), so levelling drops out for five seconds until systemd restarts it.";
+        undo = "In modules/desktop/audio.nix, delete args from security.rtkit and delete this kintsugi.workarounds.pipewire-spin-kills-easyeffects entry.";
+        keeps = "steady-volume";
+      };
+
       services.easyeffects = {
         enable = true;
         preset.output = "everyday";
-        settings.EffectsPipelines = {
-          processAllInputs = false;
-          processAllOutputs = true;
+        settings = {
+          EffectsPipelines = {
+            processAllInputs = false;
+            processAllOutputs = true;
+          };
+          StreamInputs = {
+            useDefaultInputDevice = false;
+            inputDevice = "none";
+          };
         };
         extraPresets.everyday.output = {
           blocklist = [ "unlevelled-game" ];
